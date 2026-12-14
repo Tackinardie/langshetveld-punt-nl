@@ -1123,7 +1123,7 @@ De API is in fase 1 compleet voor alle beheerobjecten en bevat al de opslag voor
 
 | Resource | Bewerkingen | Opmerkingen |
 | --- | --- | --- |
-| Sessie en account | Inloggen (alleen met wachtwoord), uitloggen, wachtwoord herstellen, tweestapsverificatie, profiel | Tokens met korte levensduur en vernieuwing; sessies intrekbaar |
+| Sessie en account | Inloggen (alleen met wachtwoord), uitloggen, wachtwoord herstellen, tweestapsverificatie, profiel | Sessiesleutel in een beveiligde cookie, alleen in hash bewaard; verloopt bij geen gebruik en wordt vernieuwd bij inloggen; sessies direct intrekbaar (besluit A2, authenticatie) |
 | Clubs | Lijst (platformbeheer), ophalen, wijzigen, archiveren | Aanmaken alleen door platformbeheerder |
 | Clubinstellingen | Ophalen, wijzigen |  |
 | Accommodaties en velden | CRUD | Verwijderen geblokkeerd bij gebruik |
