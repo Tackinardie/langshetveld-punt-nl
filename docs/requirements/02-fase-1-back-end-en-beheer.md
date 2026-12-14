@@ -1030,7 +1030,7 @@ Privacy en logboek is alleen voor de clubbeheerder. Hier legt de club verantwoor
 | Doel | Terugzien wie wat wanneer heeft gewijzigd of ingezien, om te controleren en fouten te herstellen |
 | Bereikbaar | Privacy en logboek › Logboek; ook via "Alles in het logboek" op Overzicht en het blok Historie in het spelerdetail |
 | Weergave | Chronologische lijst, nieuwste bovenaan, gegroepeerd per dag. Per regel: tijd, wie (profielfoto en naam, of "Systeem" bij automatische acties), actie, object als link en een korte samenvatting ("Rugnummer 7 → 9") |
-| Detail | Tik op een regel: paneel met alle gewijzigde velden (oude en nieuwe waarde) en het kanaal (beheermodule, coach-app, import, systeem) |
+| Detail | Tik op een regel: paneel met alle gewijzigde velden (oude en nieuwe waarde) en het kanaal (beheermodule, coach-app, import, systeem, support; besluit D7, datamodel) |
 | Wat wordt vastgelegd | Aanmaken, wijzigen, archiveren en verwijderen; inzien van spelergegevens; importeren en exporteren; rollen toekennen en intrekken; inloggen en mislukte inlogpogingen van clubbeheerders; privacyverzoeken; anonimiseren |
 | Zoeken en filters | Periode, persoon, soort object (speler, team, staf, seizoen, club), actie en kanaal; zoeken op naam van het object |
 | Acties | Exporteren als CSV (met de actieve filters); import ongedaan maken vanaf de importregel (binnen 24 uur) |
