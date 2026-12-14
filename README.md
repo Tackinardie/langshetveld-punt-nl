@@ -2,8 +2,10 @@
 
 Platform voor coaches, trainers en clubbeheerders in het amateurvoetbal: teams, spelers, staf, trainingen en wedstrijden registreren en analyseren.
 
-- Requirements (algemeen, Fase 1 en Technische basis): https://claude.ai/artifact/3ho91k5NQNxdHuJ8SZzLJg
-- Schermontwerpen beheermodule (fase 1): https://claude.ai/artifact/Njtk7xr8FBPWdDPJoxSBXN
+- Stand van zaken en volgende stappen: [docs/overdracht.md](docs/overdracht.md)
+- Requirements: [docs/requirements](docs/requirements) (bron: https://claude.ai/artifact/3ho91k5NQNxdHuJ8SZzLJg)
+- Schermontwerpen fase 1: [docs/ontwerp](docs/ontwerp) (bron: https://claude.ai/artifact/Njtk7xr8FBPWdDPJoxSBXN)
+- Design system: [docs/design-system](docs/design-system)
 
 ## Opbouw
 
@@ -14,6 +16,7 @@ Platform voor coaches, trainers en clubbeheerders in het amateurvoetbal: teams, 
 | `packages/shared` | Gedeelde types en validatieregels voor API en front-end |
 | `infra/terraform` | Alle Scaleway-onderdelen als code (regio Amsterdam, nl-ams) |
 | `.github/workflows` | CI op elke pull request en uitrol naar test en productie |
+| `docs` | Requirements, schermontwerpen, design system en overdracht |
 
 De keuzes achter deze opbouw staan in het tabblad Technische basis (T1 t/m T10) van het requirementsdocument.
 

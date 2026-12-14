@@ -1,0 +1,39 @@
+# Technische basis
+
+Vastgesteld op 14 december 2026. Het platform draait bij Scaleway, een Europese cloudaanbieder, in de regio Amsterdam (nl-ams); Google Cloud is dezelfde dag als platform vervallen. Verder geldt het domein langshetveld.nl en één GitHub-repo. Deze keuzes gelden voor alle fases; het datamodel en de API-afspraken volgen hierna.
+
+## Besluiten
+
+| Nr | Onderwerp | Besluit | Waarom | Gevolg |
+| --- | --- | --- | --- | --- |
+| T1 | Platform | API als containers op Scaleway Serverless Containers; PostgreSQL in Scaleway Managed Database; regio Amsterdam (nl-ams) | Het datamodel is sterk relationeel (clubs, seizoenen, teams, rollen per team, logboek, bewaartermijnen); gegevens blijven in Nederland, bij een Europese aanbieder | Vaste databasekosten per omgeving; offline werken in fase 3 lossen we op in de app (lokale opslag en synchronisatie), niet in de database |
+| T2 | Inloggen | Eigen authenticatie in de API, met bewezen bibliotheken: argon2id voor wachtwoorden, TOTP voor de tweestapscode | Alle regels uit Fase 1 passen er precies in: uitnodigingslinks, herstelcodes, apparaat 30 dagen onthouden, oplopende wachttijd, overal uitloggen, logboek | Meer bouw- en testwerk; beveiligingstest van het inlogdeel voordat de pilotclub start |
+| T3 | Back-end | TypeScript op Node, met een lichtgewicht framework (Fastify) en een typeveilige databaselaag (Drizzle) | Eén taal voor API, beheermodule en coach-app; gedeelde types en validatie | Analyses in fase 2 ook in TypeScript of SQL |
+| T4 | Front-end | React met Vite, als web-app (PWA) | Groot ecosysteem; geschikt voor de beheermodule en voor de offline coach-app | Beheermodule en coach-app in één app met twee werkplekken, of twee apps met gedeelde componenten (besluit bij fase 2) |
+| T5 | Hosting en domein | Front-end als statische bestanden in Scaleway Object Storage, achter Scaleway Edge Services (certificaat en caching). Adressen: www.langshetveld.nl (publieke site), app.langshetveld.nl (beheermodule en later coach-app), api.langshetveld.nl (API) | Alles bij één aanbieder in Amsterdam; statische hosting is goedkoop en snel | DNS-records bij de huidige domeinregistratie; previews van pull requests gaan naar de testomgeving |
+| T6 | E-mail | De vijf e-mails gaan via de SMTP van de mailbox op het eigen domein, afzender noreply@langshetveld.nl, met SPF, DKIM en DMARC | Geen extra dienst nodig | Verzendlimieten van het mailpakket gelden; de API verstuurt via een eigen mailmodule, zodat later zonder codewijziging een maildienst (bijv. Scaleway Transactional Email) kan worden ingeschakeld |
+| T7 | Omgevingen | Twee Scaleway-projecten: langshetveld-test en langshetveld-prod, elk met een eigen database en eigen opslag | Testgegevens komen nooit bij echte clubs | Kosten voor twee databases; test op de kleinste maat |
+| T8 | Repo en uitrol | Eén repo met apps/api, apps/web en packages/shared. GitHub Actions bouwt en test elke pull request; images gaan naar de Scaleway Container Registry. Uitrol met een API-sleutel per omgeving in GitHub Secrets, die alleen rechten heeft op dat project. Merge naar main gaat naar test; een release-tag gaat naar productie | Eenvoudig, veilig en herhaalbaar | Branchbeveiliging op main: alleen via pull request met geslaagde tests; sleutels periodiek vervangen |
+| T9 | Clubscheiding | Eén database; club\_id op elke clubtabel; afgedwongen met row-level security in PostgreSQL | Een fout in de code lekt nooit gegevens van een andere club; één migratie voor alle clubs | Elk verzoek zet de club en de gebruiker in de databasesessie; de platformbeheerder gebruikt een aparte rol |
+| T10 | Eigenaarschap | Scaleway-organisatie op platformbeheer@langshetveld.nl, met tweestapsverificatie. Andere beheerders krijgen toegang via uitnodiging en rechten per project | Het platform staat los van persoonlijke accounts en is overdraagbaar aan een latere rechtsvorm | Facturen op naam van de organisatie; het beheeraccount is de eigenaar van alles |
+
+## Standaardonderdelen
+
+Deze volgen uit de besluiten en vragen geen aparte keuze.
+
+- **Bestanden** (clublogo, profielfoto's, importbestanden): een privé bucket in Scaleway Object Storage (Amsterdam), alleen bereikbaar via tijdelijke links van de API.
+- **Geheimen** (databasewachtwoord, SMTP-gegevens, sleutels): Scaleway Secret Manager.
+- **Geplande taken** (anonimiseren in de nacht, verlopen uitnodigingen, opschonen van sessies): Scaleway Serverless Jobs op een vast schema.
+- **Logging en bewaking**: Scaleway Cockpit, met meldingen bij fouten en hoge belasting. Het logboek voor clubs (S22) staat los hiervan in de database.
+- **Back-ups**: automatische dagelijkse back-ups van de database, met een bewaartermijn van 7 dagen voor test en 30 dagen voor productie.
+- **Infrastructuur als code**: alle Scaleway-onderdelen in Terraform (met de officiële Scaleway-provider) in dezelfde repo.
+
+## Nog te regelen
+
+- [x] Scaleway-account op platformbeheer@langshetveld.nl aangemaakt (14 december 2026).
+- [ ] Tweestapsverificatie aanzetten op het Scaleway-account.
+- [ ] Projecten langshetveld-test en langshetveld-prod aangemaakt, met factuurmelding (14 december 2026).
+- [ ] Basisopzet in github.com/Tackinardie/langshetveld-punt-nl (pull request 1). Daarna de uitrol inrichten volgens de README: state-bucket, API-sleutels per project, GitHub-omgevingen test en prod, UITROL\_AAN op true.
+- [ ] Mailpakket van het domein: SMTP-gegevens en het maximale aantal e-mails per uur en per dag.
+- [ ] Toegang tot het DNS van langshetveld.nl, voor de records van de front-end, de API en de e-mail.
+- [ ] Google Cloud: aangemaakte projecten en het factuuraccount opheffen, zodat er geen kosten ontstaan.

@@ -1,0 +1,38 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><style>
+body{margin:0}
+.cover{position:relative;width:960px;height:288px;background:var(--vlak-basis);overflow:hidden}
+.cover svg{position:absolute;left:0;top:0}
+.gras{fill:var(--kleur-2)}
+.limoen{fill:var(--kleur-3)}
+.inkt{fill:var(--inkt)}
+.krijt{fill:none;stroke:var(--op-kleur-2);stroke-width:3}
+.blok{rx:var(--hoek-0)}
+.tekst{position:absolute;left:40px;top:144px;max-width:880px}
+.naam{margin:0;font-family:var(--font-koppen);font-weight:800;font-size:64px;line-height:.95;letter-spacing:.005em;color:var(--inkt)}
+.regel{margin:12px 0 0;font-family:var(--font-tekst);font-size:14px;line-height:20px;color:var(--inkt-zacht)}
+</style></head>
+<body>
+<div class="cover">
+<!--
+blokken: kleur-2 560×88 (het veld), kleur-3 560×16 (de lijn langs het veld, ruimte-4), inkt 272×112, kleur-2 112×56 en kleur-3 112×48 aan de rechterrand
+schikking: een strook van ongelijke banden over de volle breedte (top-band, de naam is te breed voor de zone), gaten van ruimte-2 (8 px)
+patroon: letterlijk motief, de belijning van een voetbalveld over het grasgroene blok; gekozen omdat het beeldmerk en de lege staat het veld van bovenaf met de lijn langs de zijkant tonen
+maten: ruimte-2 8, ruimte-4 16, ruimte-5 24, ruimte-6 32, ruimte-8 64; hoek-0 voor alle blokken (rechte hoeken, 0–4 px)
+-->
+<svg width="960" height="112" viewBox="0 0 960 112" aria-hidden="true">
+  <rect class="gras blok" x="0" y="0" width="560" height="88"/>
+  <rect class="krijt" x="24" y="8" width="512" height="72"/>
+  <line class="krijt" x1="280" y1="8" x2="280" y2="80"/>
+  <circle class="krijt" cx="280" cy="44" r="24"/>
+  <rect class="krijt" x="24" y="24" width="64" height="40"/>
+  <rect class="krijt" x="472" y="24" width="64" height="40"/>
+  <rect class="limoen blok" x="0" y="96" width="560" height="16"/>
+  <rect class="inkt blok" x="568" y="0" width="272" height="112"/>
+  <rect class="gras blok" x="848" y="0" width="112" height="56"/>
+  <rect class="limoen blok" x="848" y="64" width="112" height="48"/>
+</svg>
+<div class="tekst"><h1 class="naam">langshetveld.nl</h1><p class="regel">Eén product, twee werkplekken: de lichte beheermodule en de donkere coach-app.</p></div>
+</div>
+</body></html>

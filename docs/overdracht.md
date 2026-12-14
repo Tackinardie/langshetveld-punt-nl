@@ -1,0 +1,48 @@
+# Overdracht naar Claude Code
+
+Stand van zaken op 14 december 2026. Tot nu toe is langshetveld.nl uitgewerkt in claude.ai: requirements, design system, schermontwerpen en de technische keuzes. Vanaf hier gaat het bouwen verder in Claude Code, in deze repo.
+
+## Wat er ligt
+
+| Onderdeel | Waar | Status |
+|---|---|---|
+| Requirements algemeen | `docs/requirements/01-algemeen.md` | Vastgesteld; versies Aftrap, Selectie en Topklasse; wachtlijst (TAB-ANA-06) staat als toekomstige functie in fase 4 |
+| Requirements fase 1 (beheermodule) | `docs/requirements/02-fase-1-back-end-en-beheer.md` | Vastgesteld, inclusief de besluiten uit de review van 14 december (bewaartermijn, inlogblokkade, apparaat onthouden, schermbreedtes, signalen, Niet in deze versie, uitnodigingslinks, wachtwoord vergeten, standaardindeling lichtingen) |
+| Technische basis (T1–T10) | `docs/requirements/03-technische-basis.md` | Vastgesteld: Scaleway nl-ams, TypeScript, Fastify, Drizzle, PostgreSQL met row-level security, React met Vite, eigen authenticatie |
+| Design system | `docs/design-system/` | Tokens, componenten, logo, iconen en lettertypes (Barlow, Barlow Condensed, IBM Plex Mono) |
+| Schermontwerpen fase 1 | `docs/ontwerp/` | 121 schermen als afbeelding en HTML, per pagina van het canvas; zie `docs/ontwerp/README.md` |
+| Code | `apps/`, `packages/`, `infra/` | Basisopzet met CI; uitrol staat nog uit |
+
+De bronnen in claude.ai blijven bestaan en zijn bij twijfel leidend:
+
+- Requirementsdocument: https://claude.ai/artifact/3ho91k5NQNxdHuJ8SZzLJg
+- Design-canvas met de schermen: https://claude.ai/artifact/Njtk7xr8FBPWdDPJoxSBXN
+
+Let op: bij het exporteren van de requirements naar markdown zijn ingebedde diagrammen weggevallen (2 in het algemene deel, 7 in fase 1). Ze staan er als tekstplaatshouder; de tekst eromheen is volledig.
+
+## Nog te doen door Martijn
+
+- [ ] Pull request 1 (basisopzet) mergen.
+- [ ] Tweestapsverificatie aanzetten op het Scaleway-account platformbeheer@langshetveld.nl.
+- [ ] Uitrol inrichten volgens de README: state-bucket `langshetveld-tfstate`, API-sleutel per project, GitHub-omgevingen `test` en `prod`, repo-variabele `UITROL_AAN=true`.
+- [ ] Mailpakket van het domein: SMTP-gegevens en het maximale aantal e-mails per uur en per dag.
+- [ ] Toegang tot het DNS van langshetveld.nl (records voor app, api, e-mail).
+- [ ] Google Cloud: aangemaakte projecten en factuuraccount opheffen.
+
+## Volgende stappen in Claude Code
+
+Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, in deze volgorde:
+
+1. **Datamodel.** Drizzle-schema en migraties voor fase 1: clubs, seizoenen, lichtingen, categorieën en spelvormen, teams, spelers (met contactpersonen en toestemmingen), staf en rollen per team, uitnodigingen, accounts en sessies, logboek, privacyverzoeken, bewaartermijnen. Met row-level security per club (T9) en tests die aantonen dat een club geen gegevens van een andere club ziet.
+2. **Authenticatie** (T2 en de regels in fase 1, S01–S05 en S33–S35): uitnodigen en activeren, inloggen, oplopende wachttijd, tweestapsverificatie met herstelcodes, apparaat 30 dagen onthouden, wachtwoord vergeten, overal uitloggen, logboek.
+3. **API per onderdeel** in de volgorde van het menu: Overzicht, Spelers, Teams, Seizoenen, Staf, Club, Privacy en logboek, Analyse, Platformbeheer.
+4. **Beheermodule** in React, scherm voor scherm volgens `docs/ontwerp/`, met de componenten uit `docs/design-system/`.
+5. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
+
+## Werkafspraken
+
+- Schrijf in het Nederlands, direct en zonder omhaal.
+- Leg beslispunten één voor één voor, zodat per punt een besluit kan worden genomen.
+- Wijk niet af van de specificatie zonder het te melden; nieuwe keuzes eerst voorleggen en daarna vastleggen in de requirements.
+- Geef na elke iteratie de link naar de laatste versie (pull request, document of scherm).
+- Voorbeeldgetallen in ontwerpen en testdata komen van de fictieve club v.v. De Waterkant (320 spelers, 18 teams, 45 staf).

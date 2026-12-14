@@ -1,0 +1,10 @@
+<!-- @dsCard group="Feedback" height=210 subtitle="Statuslabel met vaste statuskleur en signaalstip" -->
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><style>body{margin:0} .demo{padding:24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center} .rij{display:flex;flex-wrap:wrap;gap:16px;align-items:center} .kol{display:flex;flex-direction:column;gap:16px} .uitleg{font-family:var(--font-labels);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--inkt-zacht);width:100%}</style></head>
+<body>
+<div class="lhv demo kol" style="align-items:flex-start">
+  <div class="rij"><span class="lhv-status lhv-status--succes">Actief</span><span class="lhv-status lhv-status--succes">Beschikbaar</span><span class="lhv-status lhv-status--aandacht">Uitgenodigd</span><span class="lhv-status lhv-status--aandacht">Geblesseerd</span><span class="lhv-status lhv-status--fout">Verlopen</span><span class="lhv-status">Gearchiveerd</span><span class="lhv-status lhv-status--accent">Invaller</span></div>
+  <div class="rij"><span class="lhv-stip"></span><span class="lhv-mono">Signaalstip · aandacht</span><span class="lhv-stip lhv-stip--fout"></span><span class="lhv-mono">Signaalstip · fout</span></div>
+</div>
+<div class="lhv demo" data-theme="coach"><span class="lhv-status lhv-status--succes">Beschikbaar</span><span class="lhv-status lhv-status--aandacht">Geblesseerd</span><span class="lhv-status lhv-status--fout">Geschorst</span></div>
+</body></html>

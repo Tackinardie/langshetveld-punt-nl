@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Speler toevoegen · tabblad Team</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/b391ced7ad68de7669deed6d428300de">
+<link rel="stylesheet" href="/_blob/23261bd70bd274d4e33311b42514b95d">
+<link rel="stylesheet" href="/_blob/489d92a03c9c1ef6d6436048e7ea5153">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+@font-face{font-family:'Barlow Condensed';font-weight:600;src:url(/_blob/01413f284a903d44e306278d9235cdec) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:800;src:url(/_blob/5bdf778e43f6a0f313920d74d633be4f) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:400;src:url(/_blob/98df50a4e4e48e54c61c9d51de701864) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;src:url(/_blob/ac4fe35f651f9acd5fa96079380eaeb9) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;src:url(/_blob/9eb7d925cd5415fc83cb427da392eba4) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;src:url(/_blob/8a74959d27b8721524e2b0c7b5588610) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;src:url(/_blob/16b0c3f09ac89346924425257f5c03c6) format('woff2')}
+a{color:inherit}
+</style>
+</helmet>
+<div class="lhv lhv-scherm" data-theme="beheer" style="width: 1180px; height: 820px; box-sizing: border-box">
+<div class="lhv-beheerband"><span>Beheer · v.v. De Waterkant</span><span class="lhv-beheerband__rechts">Clubbeheerder · Kees Bakker</span></div><div class="lhv-scherm__romp"><nav class="lhv-menubalk" aria-label="Hoofdmenu"><a class="lhv-menubalk__item" href="#"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M5 12l-2 0l9 -9l9 9l-2 0"></path>
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"></path>
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"></path>
+</svg><span>Overzicht</span></a><a class="lhv-menubalk__item" href="#" aria-current="page"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"></path>
+  <path d="M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path>
+  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+  <path d="M21 21v-2a4 4 0 0 0 -3 -3.85"></path>
+</svg><span>Spelers</span><span class="lhv-stip" aria-label="Signaal"></span></a><a class="lhv-menubalk__item" href="#"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M15 4l6 2v5h-3v8a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1v-8h-3v-5l6 -2a3 3 0 0 0 6 0"></path>
+  <path d="M10.5 11h2.5l-1.5 5"></path>
+</svg><span>Teams</span></a><a class="lhv-menubalk__item" href="#"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path>
+  <path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path>
+  <path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1z"></path>
+  <path d="M4 20h14"></path>
+</svg><span>Analyse</span></a><a class="lhv-menubalk__item" href="#"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12z"></path>
+  <path d="M16 3v4"></path>
+  <path d="M8 3v4"></path>
+  <path d="M4 11h16"></path>
+  <path d="M11 15h1"></path>
+  <path d="M12 15v3"></path>
+</svg><span>Seizoenen</span></a><a class="lhv-menubalk__item" href="#"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path>
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h.5"></path>
+  <path d="M17.8 20.817l-2.172 1.138a.392 .392 0 0 1 -.568 -.41l.415 -2.411l-1.757 -1.707a.389 .389 0 0 1 .217 -.665l2.428 -.352l1.086 -2.193a.392 .392 0 0 1 .702 0l1.086 2.193l2.428 .352a.39 .39 0 0 1 .217 .665l-1.757 1.707l.414 2.41a.39 .39 0 0 1 -.567 .411l-2.172 -1.138z"></path>
+</svg><span>Staf</span><span class="lhv-menubalk__teller">5</span></a><a class="lhv-menubalk__item" href="#"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"></path>
+</svg><span>Club</span></a><a class="lhv-menubalk__item" href="#"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"></path>
+  <path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"></path>
+  <path d="M8 11v-4a4 4 0 1 1 8 0v4"></path>
+</svg><span>Privacy</span></a><div class="lhv-menubalk__vast"><div class="lhv-menubalk__scheiding"></div><a class="lhv-menubalk__item" href="#"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
+  <path d="M12 7l4.76 3.45l-1.76 5.55h-6l-1.76 -5.55z"></path>
+  <path d="M12 7v-4m3 13l2.5 3m-.74 -8.55l3.74 -1.45m-11.44 7.05l-2.56 2.95m.74 -8.55l-3.74 -1.45"></path>
+</svg><span>Naar coach-app</span></a><a class="lhv-menubalk__item" href="#"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path>
+  <path d="M12 10m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"></path>
+  <path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855"></path>
+</svg><span>Profiel</span></a></div></nav><div class="lhv-scherm__kolom"><header class="lhv-bovenbalk"><span class="lhv-clublogo">WK</span><span class="lhv-context">v.v. De Waterkant</span><button class="lhv-seizoenkiezer" style="font:inherit;color:inherit;background:transparent"><span class="lhv-mono lhv-seizoenkiezer__label">Seizoen</span><strong>2026-2027</strong><svg class="lhv-ico" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M6 9l6 6l6 -6"></path>
+</svg></button></header><div style="display:flex;align-items:center;gap:var(--ruimte-4);padding:var(--ruimte-4) var(--ruimte-6)"><div><div class="lhv-mono lhv-paginakop__kicker" style="margin:0">02 · Spelers</div><div style="font-family:var(--font-koppen);font-weight:800;font-size:32px;line-height:32px;text-transform:uppercase">Spelers <span class="lhv-paginakop__accent">(320)</span></div></div><div class="lhv-zoekveld" style="max-width:320px;margin-left:var(--ruimte-5)"><svg class="lhv-ico" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"></path>
+  <path d="M21 21l-6 -6"></path>
+</svg><span>Zoeken</span></div><button class="lhv-knop lhv-knop--primair" style="margin-left:auto"><svg class="lhv-ico" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M12 5l0 14"></path>
+  <path d="M5 12l14 0"></path>
+</svg>Speler toevoegen<span class="lhv-knop__splits"><svg class="lhv-ico" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M6 9l6 6l6 -6"></path>
+</svg></span></button></div><div class="lhv-split"><div class="lhv-split__lijst"><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">FA</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Fenna Akkermans</div><div class="lhv-lijstitem__meta">2015 · MO13-1</div></div></a><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">SB</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Sem Bakker</div><div class="lhv-lijstitem__meta">2016 · JO11-2</div></div></a><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">LB</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Luuk de Boer</div><div class="lhv-lijstitem__meta">2014 · JO13-1</div></div></a><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">YD</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Yara Dekker<span class="lhv-rijstip"></span></div><div class="lhv-lijstitem__meta">2016 · Geen team</div></div></a><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">MH</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Milan Hendriks<span class="lhv-rijstip"></span></div><div class="lhv-lijstitem__meta">2015 · JO12-1</div></div></a><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">NJ</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Noor Jansen</div><div class="lhv-lijstitem__meta">2016 · JO11-2</div></div></a><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">DK</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Daan Kok</div><div class="lhv-lijstitem__meta">2017 · JO10-1</div></div></a><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">LM</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Liv Meijer</div><div class="lhv-lijstitem__meta">2015 · MO13-1</div></div></a><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">BS</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Bram Smit<span class="lhv-rijstip"></span></div><div class="lhv-lijstitem__meta">2016 · Geen team</div></div></a><a class="lhv-lijstitem" href="#"><span class="lhv-avatar">DV</span><div style="flex:1;min-width:0"><div class="lhv-lijstitem__naam">Daan de Vries</div><div class="lhv-lijstitem__meta">2016 · JO11-2</div></div></a></div><div class="lhv-detail"><div class="lhv-detailkop"><span class="lhv-detailkop__nummer" aria-hidden="true">7</span><span class="lhv-detailkop__foto">DV</span><div style="position:relative"><div class="lhv-mono" style="opacity:.85">JO11 · O11 · Speler</div><h2 class="lhv-detailkop__naam">Daan de Vries</h2><div class="lhv-detailkop__meta lhv-mono"><span>Geboren 2016</span><span>Rugnummer 7</span><span>Rechtsbenig</span></div></div></div><div class="lhv-detailacties"><span class="lhv-status lhv-status--succes">Beschikbaar</span><span style="flex:1"></span><button class="lhv-knop lhv-knop--secundair lhv-knop--klein">Beschikbaarheid wijzigen</button><button class="lhv-knop lhv-knop--primair lhv-knop--klein"><svg class="lhv-ico lhv-ico--16" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"></path>
+  <path d="M13.5 6.5l4 4"></path>
+</svg>Bewerken</button><button class="lhv-knop lhv-knop--secundair lhv-knop--klein" aria-label="Meer"><svg class="lhv-ico lhv-ico--16" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M5 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
+  <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
+  <path d="M19 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path>
+</svg></button></div><div class="lhv-detailblokken"><section><h2 class="lhv-detailblok__titel">Teams</h2><div class="lhv-gegeven"><span class="lhv-gegeven__label">2026-2027</span><span class="lhv-gegeven__waarde">JO11-2 · vast · #7<br>JO10-1 · invaller</span></div><div class="lhv-gegeven"><span class="lhv-gegeven__label">2025-2026</span><span class="lhv-gegeven__waarde">JO10-2 · vast · #7</span></div><div class="lhv-gegeven"><span class="lhv-gegeven__label">2024-2025</span><span class="lhv-gegeven__waarde">JO9-1 · vast · #14</span></div></section><section><h2 class="lhv-detailblok__titel">Spelerkenmerken</h2><div class="lhv-gegeven"><span class="lhv-gegeven__label">Voorkeursvoet</span><span class="lhv-gegeven__waarde">Rechts</span></div><div class="lhv-gegeven"><span class="lhv-gegeven__label">Posities</span><span class="lhv-gegeven__waarde">Centrale middenvelder, rechtsback</span></div><div class="lhv-gegeven"><span class="lhv-gegeven__label">KNVB-relatienummer</span><span class="lhv-gegeven__waarde">BXKT41Q</span></div></section><section><h2 class="lhv-detailblok__titel">Contactpersonen</h2><div class="lhv-gegeven"><span class="lhv-gegeven__label">Marloes de Vries · moeder</span><span class="lhv-gegeven__waarde"><a href="#">06 12 34 56 78</a></span></div><div class="lhv-gegeven"><span class="lhv-gegeven__label">Erik de Vries · vader</span><span class="lhv-gegeven__waarde"><a href="#">erik@voorbeeld.nl</a></span></div></section><section><h2 class="lhv-detailblok__titel">Toestemmingen</h2><div class="lhv-gegeven"><span class="lhv-gegeven__label">Foto</span><span class="lhv-gegeven__waarde">Ja · 2 sep 2026 · Kees Bakker</span></div></section></div></div></div><div class="lhv-overlay"></div><aside class="lhv-paneel lhv-paneel--breed" aria-label="Speler toevoegen"><div class="lhv-paneel__kop" style="border-bottom:0;padding-bottom:var(--ruimte-2)"><div style="flex:1"><div class="lhv-mono" style="color:var(--inkt-zacht)">Spelers · nieuw · Sem Bakker</div><h2 class="lhv-paneel__titel">Speler toevoegen</h2></div><button class="lhv-knop lhv-knop--tekst" aria-label="Sluiten" style="padding:0 8px;text-decoration:none"><svg class="lhv-ico lhv-ico--24" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M18 6l-12 12"></path>
+  <path d="M6 6l12 12"></path>
+</svg></button></div><nav class="lhv-formtabs" role="tablist"><a class="lhv-formtab lhv-formtab--verplicht lhv-formtab--klaar" role="tab" href="#"><span class="lhv-formtab__naam">Basis<svg class="lhv-ico lhv-ico--16 lhv-formtab__vink" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="currentColor"
+ 
+>
+  
+  <path d="M17 3.34a10 10 0 1 1 -14.995 8.984l-.005 -.324l.005 -.324a10 10 0 0 1 14.995 -8.336zm-1.293 5.953a1 1 0 0 0 -1.32 -.083l-.094 .083l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.403 1.403l.083 .094l2 2l.094 .083a1 1 0 0 0 1.226 0l.094 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z"></path>
+</svg></span><span class="lhv-formtab__soort">Verplicht</span></a><a class="lhv-formtab" role="tab" href="#" aria-selected="true"><span class="lhv-formtab__naam">Team</span><span class="lhv-formtab__soort">Optioneel</span></a><a class="lhv-formtab" role="tab" href="#"><span class="lhv-formtab__naam">Kenmerken</span><span class="lhv-formtab__soort">Optioneel</span></a><a class="lhv-formtab" role="tab" href="#"><span class="lhv-formtab__naam">Contact</span><span class="lhv-formtab__soort">Optioneel</span></a><a class="lhv-formtab" role="tab" href="#"><span class="lhv-formtab__naam">Toestemming</span><span class="lhv-formtab__soort">Optioneel</span></a></nav><div class="lhv-paneel__romp lhv-paneel__romp--form" style="gap:var(--ruimte-5)"><p style="margin:0;font-size:17px;line-height:26px">Optioneel. Zonder team staat Sem bij Spelers onder "Zonder team".</p><div class="lhv-rij2"><div class="lhv-veld" style="max-width:none"><span class="lhv-veld__label">Team in 2026-2027 </span><span class="lhv-veld__invoer"><span class="lhv-veld__waarde">JO11-2</span><svg class="lhv-ico" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M6 9l6 6l6 -6"></path>
+</svg></span><span class="lhv-veld__hulp">Voorgevuld: je kwam vanuit JO11-2</span></div><div class="lhv-veld" style="max-width:none"><span class="lhv-veld__label">Rugnummer </span><span class="lhv-veld__invoer"><span class="lhv-veld__waarde">14</span></span><span class="lhv-veld__hulp">Vrij in JO11-2</span></div></div><div class="lhv-veld" style="max-width:none"><span class="lhv-veld__label">Type</span><span class="lhv-segment"><span class="lhv-segment--aan">Vast</span><span>Invaller</span></span><span class="lhv-veld__hulp">Een invaller speelt vast in een ander team en valt hier soms in.</span></div><div style="display:flex;justify-content:space-between"><button class="lhv-knop lhv-knop--tekst" style="padding:0"><svg class="lhv-ico lhv-ico--16" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M15 6l-6 6l6 6"></path>
+</svg>Basis</button><button class="lhv-knop lhv-knop--tekst" style="padding:0">Kenmerken<svg class="lhv-ico lhv-ico--16" aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+ 
+ 
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ 
+>
+  
+  <path d="M9 6l6 6l-6 6"></path>
+</svg></button></div></div><div class="lhv-paneel__voet lhv-paneel__voet--spreid"><button class="lhv-knop lhv-knop--secundair">Annuleren</button><span style="display:flex;gap:var(--ruimte-3)"><button class="lhv-knop lhv-knop--secundair">Opslaan en nog een</button><button class="lhv-knop lhv-knop--primair">Opslaan</button></span></div></aside></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":820}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

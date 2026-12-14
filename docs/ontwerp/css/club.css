@@ -1,0 +1,58 @@
+/* langshetveld.nl — club (S07, S30, S31, S08, S26, S27) */
+.lhv-clubtabs { margin: 0 var(--ruimte-6); }
+.lhv-tweeblok { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--ruimte-6); align-items: start; }
+.lhv-formblok { display: flex; flex-direction: column; gap: var(--ruimte-4); }
+.lhv-versieblok { display: flex; align-items: center; gap: var(--ruimte-4); padding: var(--ruimte-4); background: var(--kleur-2); color: var(--op-kleur-2); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 88%); }
+.lhv-versieblok__naam { font-family: var(--font-koppen); font-weight: 800; font-size: 40px; line-height: 38px; text-transform: uppercase; color: var(--kleur-3); }
+.lhv-kleurregel { display: grid; grid-template-columns: 56px minmax(0, 1fr) 140px; gap: var(--ruimte-3); align-items: center; padding: var(--ruimte-3) 0; border-bottom: 1px solid var(--lijn); }
+.lhv-kleurstaal { width: 56px; height: 56px; border-radius: var(--hoek-1); border: 1px solid var(--lijn-sterk); }
+.lhv-kleurregel__uitleg { font-size: 14px; line-height: 20px; color: var(--inkt-zacht); }
+.lhv-logovoorbeeld { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ruimte-2); }
+.lhv-logovoorbeeld > div { height: 112px; display: flex; align-items: center; justify-content: center; border-radius: var(--hoek-1); border: 1px solid var(--lijn-sterk); }
+.lhv-logo-wk { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; background: var(--kleur-1); color: #fff; font-family: var(--font-koppen); font-weight: 800; font-size: 26px; border: 3px solid var(--kleur-3); clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%); }
+.lhv-minivb { position: relative; height: 340px; overflow: hidden; border: 1px solid var(--inkt); border-radius: var(--hoek-1); background: var(--vlak-basis); }
+.lhv-minivb__binnen { position: absolute; top: 0; left: 0; width: 900px; height: 620px; transform: scale(.5); transform-origin: 0 0; display: flex; flex-direction: column; }
+.lhv-instelgroep { display: flex; flex-direction: column; }
+.lhv-instelling { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ruimte-5); align-items: center; padding: var(--ruimte-4) 0; border-bottom: 1px solid var(--lijn); }
+.lhv-instelling strong { display: block; font-weight: 600; }
+.lhv-instelling p { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--inkt-zacht); max-width: 560px; }
+.lhv-plattegrond { position: relative; border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-laag); overflow: hidden; }
+.lhv-legenda { display: flex; gap: var(--ruimte-4); font-size: 13px; color: var(--inkt-zacht); align-items: center; }
+.lhv-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.lhv-legenda i { display: inline-block; width: 14px; height: 14px; border-radius: 2px; }
+.lhv-veldlijst { display: flex; flex-direction: column; }
+.lhv-veldrij { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--ruimte-2); padding: var(--ruimte-3) 0; border-bottom: 1px solid var(--lijn); }
+.lhv-veldrij__naam { font-family: var(--font-koppen); font-weight: 800; font-size: 20px; text-transform: uppercase; }
+.lhv-veldrij__meta { font-size: 13px; color: var(--inkt-zacht); }
+.lhv-rooster { display: grid; grid-template-columns: 52px repeat(7, minmax(0, 1fr)); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); overflow: hidden; }
+.lhv-rooster__kop { height: 36px; display: flex; align-items: center; justify-content: center; font-family: var(--font-labels); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; border-bottom: 1px solid var(--inkt); border-left: 1px solid var(--lijn); }
+.lhv-rooster__kop:first-child { border-left: 0; }
+.lhv-rooster__tijden { position: relative; }
+.lhv-rooster__tijd { position: absolute; left: 0; right: 6px; text-align: right; font-family: var(--font-labels); font-size: 11px; color: var(--inkt-zacht); transform: translateY(-7px); }
+.lhv-rooster__dag { position: relative; border-left: 1px solid var(--lijn); background-image: repeating-linear-gradient(to bottom, var(--lijn) 0 1px, transparent 1px 56px); }
+.lhv-blokje { position: absolute; left: 4px; right: 4px; padding: 4px 6px; border-radius: var(--hoek-1); background: var(--kleur-2); color: var(--op-kleur-2); font-size: 12px; line-height: 15px; overflow: hidden; }
+.lhv-blokje b { display: block; font-family: var(--font-koppen); font-weight: 800; font-size: 15px; letter-spacing: .02em; }
+.lhv-blokje--conflict { background: var(--vlak-basis); color: var(--inkt); border: 2px solid var(--aandacht-tekst); }
+.lhv-blokje--rechts { left: 50%; }
+.lhv-blokje--links { right: 50%; }
+.lhv-catraster { display: grid; grid-template-columns: 64px repeat(13, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.lhv-catraster__kop { font-family: var(--font-labels); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--inkt-zacht); text-align: center; }
+.lhv-catraster .lhv-vink { justify-self: center; }
+.lhv-lichting { display: grid; grid-template-columns: 200px minmax(0, 1fr) 120px 220px 40px; gap: var(--ruimte-4); align-items: center; padding: var(--ruimte-4) 0; border-bottom: 1px solid var(--lijn); }
+.lhv-lichting__naam { font-family: var(--font-koppen); font-weight: 800; font-size: 26px; line-height: 26px; text-transform: uppercase; }
+/* S21 Mijn profiel */
+.lhv-profielkop { position: relative; display: flex; align-items: flex-end; gap: var(--ruimte-5); padding: var(--ruimte-5) var(--ruimte-6) var(--ruimte-6); margin: 0 calc(var(--ruimte-6) * -1); background: var(--kleur-2); color: var(--op-kleur-2); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 84%); }
+.lhv-profielkop__foto { position: relative; width: 104px; height: 104px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 3px solid var(--kleur-3); background: var(--kleur-1); color: var(--op-kleur-1); font-family: var(--font-koppen); font-weight: 800; font-size: 40px; }
+.lhv-profielkop__camera { position: absolute; right: -4px; bottom: -4px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--vlak-basis); color: var(--inkt); border: 1px solid var(--inkt); }
+.lhv-profielkop__naam { margin: 2px 0 0; font-family: var(--font-koppen); font-weight: 800; font-size: 56px; line-height: 52px; text-transform: uppercase; }
+.lhv-werkplek { font-family: var(--font-labels); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 6px; border-radius: var(--hoek-1); border: 1px solid var(--lijn-sterk); background: var(--vlak-basis); color: var(--inkt); white-space: nowrap; }
+.lhv-werkplek--coach { background: var(--inkt); color: var(--vlak-basis); border-color: var(--inkt); }
+.lhv-sterkte { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.lhv-sterkte i { height: 6px; border-radius: 3px; background: var(--lijn); }
+.lhv-sterkte i.aan { background: var(--succes); }
+.lhv-bijsnijden { position: relative; height: 300px; border-radius: var(--hoek-1); overflow: hidden; background: repeating-linear-gradient(45deg, #8a8f98 0 14px, #7a8089 14px 28px); }
+.lhv-bijsnijden__cirkel { position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; transform: translate(-50%, -50%); border-radius: 50%; box-shadow: 0 0 0 999px rgba(22, 22, 24, .55); border: 2px solid #fff; }
+.lhv-schuif { display: flex; align-items: center; gap: var(--ruimte-3); }
+.lhv-schuif__baan { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--lijn-sterk); }
+.lhv-schuif__baan::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 40%; border-radius: 2px; background: var(--kleur-1); }
+.lhv-schuif__baan::after { content: ""; position: absolute; left: 40%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--vlak-basis); border: 2px solid var(--kleur-1); }

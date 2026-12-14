@@ -1,0 +1,14 @@
+/* langshetveld.nl — staf (S18, S19, S20, S29) */
+.lhv-rollabels { display: flex; flex-wrap: wrap; gap: 4px; }
+.lhv-rollabel { display: inline-flex; align-items: center; gap: 5px; height: 24px; padding: 0 7px; border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); font-size: 13px; white-space: nowrap; }
+.lhv-rollabel b { font-family: var(--font-koppen); font-weight: 600; font-size: 15px; letter-spacing: .02em; }
+.lhv-rollabel--club { background: var(--kleur-2); border-color: var(--kleur-2); color: var(--op-kleur-2); }
+.lhv-rollabel--geen { border-style: dashed; color: var(--inkt-zacht); }
+.lhv-rolregel { display: flex; align-items: center; gap: var(--ruimte-3); min-height: 44px; border-bottom: 1px solid var(--lijn); }
+.lhv-rolregel__naam { flex: 1; font-weight: 500; }
+.lhv-rolregel--weg { color: var(--inkt-zacht); }
+.lhv-rolregel--weg .lhv-rolregel__naam { text-decoration: line-through; }
+.lhv-rolrij { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; gap: var(--ruimte-2); align-items: center; }
+.lhv-tekstvak { min-height: 88px; padding: 10px 12px; border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); color: var(--inkt-zacht); }
+.lhv-stafinvoer td:first-child { width: 280px; }
+.lhv-volkop { display: flex; align-items: flex-end; gap: var(--ruimte-4); }
