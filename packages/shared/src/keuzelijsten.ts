@@ -1,0 +1,179 @@
+/**
+ * Keuzelijsten uit het gegevenswoordenboek (fase 1, hoofdstuk 4).
+ *
+ * Dezelfde lijsten staan als CHECK in de database (besluit D10h); de database
+ * leest ze uit dit bestand, zodat er één bron is voor API, front-end en database.
+ */
+
+export const CLUB_STATUS = ["actief", "gearchiveerd"] as const;
+export type ClubStatus = (typeof CLUB_STATUS)[number];
+
+/** 4.2: bewaartermijn na vertrek van een speler, in seizoenen. */
+export const BEWAARTERMIJN_SEIZOENEN = [1, 2, 3] as const;
+export const BEWAARTERMIJN_STANDAARD = 2;
+
+export const SEIZOEN_STATUS = ["in_voorbereiding", "actief", "afgesloten"] as const;
+export type SeizoenStatus = (typeof SEIZOEN_STATUS)[number];
+
+/** 4.5: categorie van een team. Veteranen zijn eigen categorieën van de club. */
+export const TEAMCATEGORIE = ["JO", "MO", "heren", "vrouwen", "G", "veteranen"] as const;
+export type Teamcategorie = (typeof TEAMCATEGORIE)[number];
+
+export const LEEFTIJDSKLASSE_MIN = 7;
+export const LEEFTIJDSKLASSE_MAX = 19;
+export const VOLGNUMMER_MAX = 20;
+
+/**
+ * 4.10: categorie van een spelvorm. O7 t/m O19 gelden voor JO en MO samen;
+ * eigen veteranencategorieën staan apart (verwijzing naar de veteranencategorie).
+ */
+export const SPELVORMCATEGORIE = [
+  "O7", "O8", "O9", "O10", "O11", "O12", "O13", "O14", "O15", "O16", "O17", "O18", "O19",
+  "heren", "vrouwen", "G",
+] as const;
+export type Spelvormcategorie = (typeof SPELVORMCATEGORIE)[number];
+
+/** 4.10: spelvorm als aantal spelers op het veld, inclusief keeper (4-tegen-4 t/m 11-tegen-11). */
+export const SPELVORM = [4, 6, 8, 9, 11] as const;
+export type Spelvorm = (typeof SPELVORM)[number];
+
+export const PERIODES = [1, 2, 4] as const;
+export const MINUTEN_PER_PERIODE_MIN = 5;
+export const MINUTEN_PER_PERIODE_MAX = 45;
+
+export const WISSELREGEL = ["doorlopend", "maximaal"] as const;
+export type Wisselregel = (typeof WISSELREGEL)[number];
+
+export const VELDAFMETING = ["kwart", "half", "heel"] as const;
+export type Veldafmeting = (typeof VELDAFMETING)[number];
+
+export const SPELVORM_BRON = ["knvb", "aangepast"] as const;
+export type SpelvormBron = (typeof SPELVORM_BRON)[number];
+
+export const KNVB_STANDAARD_STATUS = ["concept", "gepubliceerd"] as const;
+
+export const TEAM_STATUS = ["actief", "gearchiveerd"] as const;
+export const LICHTING_STATUS = ["actief", "gearchiveerd"] as const;
+export const VETERANENCATEGORIE_STATUS = ["actief", "gearchiveerd"] as const;
+export const ACCOMMODATIE_STATUS = ["actief", "gearchiveerd"] as const;
+
+/** 4.3 */
+export const ONDERGROND = ["kunstgras", "natuurgras"] as const;
+export const OPDELING = ["niet", "helften", "kwarten"] as const;
+/** Deelvelden krijgen automatisch een letter: 2A, 2B (helften) of 2A t/m 2D (kwarten). */
+export const DEELVELD = ["A", "B", "C", "D"] as const;
+export const DRAAIING = [0, 90, 180, 270] as const;
+export const MAX_VASTE_TRAININGEN = 5;
+
+/** 4.6 */
+export const GESLACHT = ["jongen_man", "meisje_vrouw", "anders"] as const;
+export const VOORKEURSVOET = ["links", "rechts", "beide"] as const;
+export const POSITIE = ["keeper", "verdediger", "middenvelder", "aanvaller"] as const;
+export const SPELER_STATUS = ["actief", "vertrokken", "geanonimiseerd"] as const;
+export type SpelerStatus = (typeof SPELER_STATUS)[number];
+export const GEBOORTEJAAR_MIN = 1940;
+export const RUGNUMMER_MIN = 1;
+export const RUGNUMMER_MAX = 99;
+/** Besluit D5: maximaal 2 contactpersonen of noodcontacten per speler. */
+export const MAX_CONTACTEN = 2;
+
+/** Besluit D4: beschikbaar is geen periode maar het ontbreken ervan. */
+export const ONBESCHIKBAARHEID = ["geblesseerd", "geschorst", "afwezig"] as const;
+export type Onbeschikbaarheid = (typeof ONBESCHIKBAARHEID)[number];
+
+/** 4.7 */
+export const LIDMAATSCHAP_TYPE = ["vast", "invaller"] as const;
+/** Besluit D3: reden waarom een teamlidmaatschap of stafrol is beëindigd. */
+export const EINDE_REDEN = [
+  "uit_team_gehaald",
+  "verplaatst",
+  "team_gearchiveerd",
+  "vertrokken",
+  "ingetrokken",
+] as const;
+export type EindeReden = (typeof EINDE_REDEN)[number];
+
+/** 4.8 */
+export const ACCOUNT_STATUS = ["niet_geactiveerd", "actief"] as const;
+export const CLUBROL = ["geen", "clubbeheerder", "technisch_coordinator"] as const;
+export type Clubrol = (typeof CLUBROL)[number];
+export const TEAMROL = ["coach", "trainer", "assistent", "teammanager"] as const;
+export type Teamrol = (typeof TEAMROL)[number];
+/** Een staflid is voormalig na anonimiseren: de koppeling met het account is weg (D1). */
+export const STAFLID_STATUS = ["actief", "voormalig"] as const;
+
+/** 4.9, met besluit D2 (status gepland). */
+export const UITNODIGING_STATUS = ["gepland", "verstuurd", "geaccepteerd", "verlopen", "ingetrokken"] as const;
+export type UitnodigingStatus = (typeof UITNODIGING_STATUS)[number];
+/** Activatie: nieuw account (E01). Melding: bestaand account krijgt een nieuwe rol (E02). */
+export const UITNODIGING_SOORT = ["activatie", "melding"] as const;
+export const UITNODIGING_GELDIG_DAGEN = 14;
+export const PERSOONLIJKE_BOODSCHAP_MAX = 500;
+
+/** 4.12 */
+export const VERSIE = ["aftrap", "selectie", "topklasse"] as const;
+export type Versie = (typeof VERSIE)[number];
+export const ABONNEMENT_STATUS = ["pilot", "proef", "actief", "opgezegd", "verlopen"] as const;
+export const UITZONDERING_STAND = ["aan", "uit"] as const;
+
+/** S23 */
+export const PRIVACYVERZOEK_SOORT = ["inzage", "export", "correctie", "anonimiseren", "verwijderen"] as const;
+export const PRIVACYVERZOEK_INGEDIEND_DOOR = ["persoon", "ouder_verzorger", "anders"] as const;
+export const PRIVACYVERZOEK_STATUS = ["open", "afgehandeld"] as const;
+export const PERSOONSOORT = ["speler", "staflid"] as const;
+
+/** S17 */
+export const IMPORT_STATUS = ["bezig", "afgerond", "mislukt", "ongedaan_gemaakt"] as const;
+export const IMPORT_REGEL_SOORT = ["nieuw", "bijgewerkt"] as const;
+export const IMPORT_MAX_REGELS = 2000;
+
+/** S22, met besluit D7 (kanaal support). */
+export const LOGBOEK_KANAAL = ["beheermodule", "coach_app", "import", "systeem", "support"] as const;
+export type LogboekKanaal = (typeof LOGBOEK_KANAAL)[number];
+export const LOGBOEK_ACTIE = [
+  "aangemaakt",
+  "gewijzigd",
+  "gearchiveerd",
+  "hersteld",
+  "verwijderd",
+  "ingezien",
+  "geimporteerd",
+  "import_ongedaan_gemaakt",
+  "geexporteerd",
+  "rol_toegekend",
+  "rol_ingetrokken",
+  "ingelogd",
+  "inloggen_mislukt",
+  "privacyverzoek",
+  "geanonimiseerd",
+  "persoonsgegevens_gewist",
+] as const;
+export type LogboekActie = (typeof LOGBOEK_ACTIE)[number];
+export const LOGBOEK_OBJECT = [
+  "club",
+  "clubinstellingen",
+  "abonnement",
+  "seizoen",
+  "spelvorm",
+  "veteranencategorie",
+  "lichting",
+  "accommodatie",
+  "veld",
+  "team",
+  "vaste_training",
+  "speler",
+  "teamlidmaatschap",
+  "beschikbaarheid",
+  "contactpersoon",
+  "staflid",
+  "stafrol",
+  "uitnodiging",
+  "import",
+  "privacyverzoek",
+] as const;
+export type LogboekObject = (typeof LOGBOEK_OBJECT)[number];
+/** S22: het logboek wordt 2 jaar bewaard. */
+export const LOGBOEK_BEWAREN_JAREN = 2;
+
+/** Account-tokens (wachtwoord herstellen E03, e-mailadres bevestigen E04). */
+export const ACCOUNT_TOKEN_SOORT = ["wachtwoord_herstel", "email_bevestigen"] as const;

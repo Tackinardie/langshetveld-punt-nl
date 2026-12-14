@@ -33,6 +33,40 @@ pnpm test
 pnpm build
 ```
 
+## Database
+
+PostgreSQL 16 met Drizzle. Het schema staat in `apps/api/src/db/schema`, de migraties in `apps/api/drizzle`. De besluiten achter het datamodel (D1–D10) staan in [docs/requirements/04-datamodel.md](docs/requirements/04-datamodel.md).
+
+```bash
+docker compose up -d                                   # lokale PostgreSQL 16
+export DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
+pnpm --filter @langshetveld/api db:migreer             # migraties uitvoeren
+pnpm --filter @langshetveld/api db:voorbeeld           # fictieve club v.v. De Waterkant (18 teams, 320 spelers, 45 staf)
+TEST_DATABASE_URL=$DATABASE_URL pnpm test              # ook de tests op clubscheiding
+```
+
+Zonder `TEST_DATABASE_URL` slaan de databasetests zich over; in CI zijn ze verplicht.
+
+**Schema wijzigen.** Pas het schema aan en maak een migratie met `pnpm --filter @langshetveld/api db:genereer`. Rechten, row-level security en databasefuncties staan in handgeschreven migraties (`drizzle-kit generate --custom`). CI controleert dat schema en migraties gelijk zijn en dat elke tabel met `club_id` row-level security heeft.
+
+**Rollen (D10d).**
+
+| Rol | Gebruik |
+|---|---|
+| eigenaar (de gebruiker die de migraties uitvoert) | alleen migraties |
+| `langshetveld_api` | elk verzoek binnen een club; ziet alleen de club uit de context |
+| `langshetveld_platform` | platformbeheer: clubs, abonnementen, KNVB-standaarden; geen clubgegevens (D7) |
+| `langshetveld_functies` | eigenaar van de vaste databasefuncties; logt nooit in |
+
+De API logt in met een gebruiker die lid is van `langshetveld_api` en `langshetveld_platform`, en kiest per transactie de rol en de club (`apps/api/src/db/verbinding.ts`).
+
+**Support (D7).** Platformbeheer kan geen clubgegevens inzien. Vraagt een club om hulp waarvoor dat wel nodig is (logboek inzien, een afgesloten seizoen heropenen), dan:
+
+1. Vraagt de clubbeheerder het schriftelijk aan, per e-mail, met wat er moet gebeuren.
+2. Voert een aangewezen beheerder de handeling uit met een apart databaseaccount, alleen voor die club en alleen voor die handeling.
+3. Komt de handeling in het logboek van de club met kanaal `support` en in `referentie` een verwijzing naar het verzoek.
+4. Krijgt de clubbeheerder per e-mail bericht wat er is gedaan.
+
 ## Omgevingen en uitrol
 
 | Omgeving | Scaleway-project | Wanneer |

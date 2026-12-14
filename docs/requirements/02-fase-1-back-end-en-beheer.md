@@ -280,7 +280,7 @@ Bij het doorschuiven naar een nieuw seizoen (flow 6.4) verandert de naam automat
 | Voorkeursvoet | Keuze: links, rechts, beide | Nee |  | Rechts |
 | Voorkeursposities | Meerkeuze: keeper, verdediger, middenvelder, aanvaller | Nee |  | Middenvelder |
 | Beschikbaarheid | Keuze: beschikbaar, geblesseerd, geschorst, afwezig + periode | Ja | Standaard beschikbaar; geen toelichting op medische gronden | Geblesseerd t/m 20-12 |
-| Contactpersoon of noodcontact | Naam, e-mail, telefoon, relatie. Bij een minderjarige speler een contactpersoon (ouder of verzorger); bij een volwassen speler een noodcontact, die alleen bij nood wordt gebeld (bijv. partner). Volwassen = 18 of ouder op de peildatum: startjaar van het seizoen − geboortejaar ≥ 18 | Nee | Max. 2; alleen voor spelers onder 18 |  |
+| Contactpersoon of noodcontact | Naam, e-mail, telefoon, relatie. Bij een minderjarige speler een contactpersoon (ouder of verzorger); bij een volwassen speler een noodcontact, die alleen bij nood wordt gebeld (bijv. partner). Volwassen = 18 of ouder op de peildatum: startjaar van het seizoen − geboortejaar ≥ 18 | Nee | Max. 2, voor alle leeftijden; het label volgt de leeftijd (besluit D5, datamodel) |  |
 | Toestemming foto | Ja/nee + datum + vastgelegd door | Nee | Alleen tonen als profielfoto's zijn toegestaan | Ja, 1-9-2026 |
 | Status | Keuze: actief, vertrokken | Ja | Vertrokken start de bewaartermijn | Actief |
 | Profielfoto | Afbeelding (PNG of JPG), max. 2 MB, vierkant bijgesneden | Nee | Alleen als de club profielfoto's van spelers toestaat én er toestemming is vastgelegd; getoond in zwart-wit |  |
@@ -312,7 +312,7 @@ Bij het doorschuiven naar een nieuw seizoen (flow 6.4) verandert de naam automat
 | --- | --- | --- | --- | --- |
 | E-mailadres | E-mail | Ja |  | sanne@voorbeeld.nl |
 | Rollen | Clubrol en/of rollen per team | Ja | Minimaal één rol | Coach JO11-2 |
-| Status | Keuze: verstuurd, geaccepteerd, verlopen, ingetrokken | Ja | Verloopt na 14 dagen | Verstuurd |
+| Status | Keuze: gepland, verstuurd, geaccepteerd, verlopen, ingetrokken | Ja | Verloopt na 14 dagen; gepland = wacht op activeren van een seizoen in voorbereiding (besluit D2, datamodel) | Verstuurd |
 | Verstuurd op, door | Datum, staflid | Ja |  | 13-12-2026, Martijn Tack |
 
 ### 4.10 Spelvorm per categorie
@@ -467,7 +467,7 @@ Fase 1 telt 38 schermen. Elk scherm heeft dezelfde opbouw: rol, doel, inhoud, ac
 | Inhoud | Logo langshetveld.nl; velden e-mailadres en wachtwoord; link "Wachtwoord vergeten?"; knop "Inloggen" |
 | Acties | Inloggen; naar S03 |
 | States | Onjuiste gegevens (geen onderscheid tussen onbekend e-mailadres en fout wachtwoord); na 5 mislukte pogingen 15 minuten geblokkeerd |
-| Acceptatie | Na inloggen met tweestapsverificatie volgt het codescherm (S34); bij één club en één rol direct naar het startscherm van die rol; anders naar S05. Na 5 mislukte pogingen voor hetzelfde e-mailadres binnen 15 minuten is inloggen met dat adres tijdelijk geblokkeerd, met een oplopende wachttijd: 1 minuut, bij een volgende reeks van 5 fouten 5 minuten, daarna 15 en ten slotte 60 minuten; een geslaagde inlog zet de teller terug; vanaf de derde mislukte poging noemt de foutmelding het aantal resterende pogingen. De melding zegt nooit of het e-mailadres bestaat. Elke mislukte poging komt in het logboek (S22) |
+| Acceptatie | Na inloggen met tweestapsverificatie volgt het codescherm (S34); bij één club en één rol direct naar het startscherm van die rol; anders naar S05. Na 5 mislukte pogingen voor hetzelfde e-mailadres binnen 15 minuten is inloggen met dat adres tijdelijk geblokkeerd, met een oplopende wachttijd: 1 minuut, bij een volgende reeks van 5 fouten 5 minuten, daarna 15 en ten slotte 60 minuten; een geslaagde inlog zet de teller terug; vanaf de derde mislukte poging noemt de foutmelding het aantal resterende pogingen. De melding zegt nooit of het e-mailadres bestaat. Een mislukte poging op het account van een clubbeheerder komt in het logboek van zijn club(s) (S22); alle pogingen tellen mee voor de blokkade (besluit D6, datamodel) |
 
 #### S02 Account activeren
 
@@ -1030,11 +1030,11 @@ Privacy en logboek is alleen voor de clubbeheerder. Hier legt de club verantwoor
 | Doel | Terugzien wie wat wanneer heeft gewijzigd of ingezien, om te controleren en fouten te herstellen |
 | Bereikbaar | Privacy en logboek › Logboek; ook via "Alles in het logboek" op Overzicht en het blok Historie in het spelerdetail |
 | Weergave | Chronologische lijst, nieuwste bovenaan, gegroepeerd per dag. Per regel: tijd, wie (profielfoto en naam, of "Systeem" bij automatische acties), actie, object als link en een korte samenvatting ("Rugnummer 7 → 9") |
-| Detail | Tik op een regel: paneel met alle gewijzigde velden (oude en nieuwe waarde) en het kanaal (beheermodule, coach-app, import, systeem) |
+| Detail | Tik op een regel: paneel met alle gewijzigde velden (oude en nieuwe waarde) en het kanaal (beheermodule, coach-app, import, systeem, support; besluit D7, datamodel) |
 | Wat wordt vastgelegd | Aanmaken, wijzigen, archiveren en verwijderen; inzien van spelergegevens; importeren en exporteren; rollen toekennen en intrekken; inloggen en mislukte inlogpogingen van clubbeheerders; privacyverzoeken; anonimiseren |
 | Zoeken en filters | Periode, persoon, soort object (speler, team, staf, seizoen, club), actie en kanaal; zoeken op naam van het object |
 | Acties | Exporteren als CSV (met de actieve filters); import ongedaan maken vanaf de importregel (binnen 24 uur) |
-| Privacy | Na anonimiseren van een speler of staflid toont het logboek "Geanonimiseerde speler" of "Voormalig staflid" in plaats van de naam |
+| Privacy | Na anonimiseren van een speler of staflid toont het logboek "Geanonimiseerde speler" of "Voormalig staflid" in plaats van de naam; persoonsgegevens in de oude en nieuwe waarden worden dan gewist (besluit D6, datamodel) |
 | Bewaren | 2 jaar, daarna automatisch verwijderd; niemand kan regels wijzigen of verwijderen |
 | Acceptatie | Elke wijziging staat binnen 1 seconde in het logboek; filteren over 2 jaar logboek geeft resultaat binnen 2 seconden |
 
