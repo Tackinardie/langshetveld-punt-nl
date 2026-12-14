@@ -18,3 +18,12 @@ export function leeftijdsklasse(geboortejaar: number, seizoen: string): number {
   const eindjaar = Number(seizoen.slice(5, 9));
   return eindjaar - geboortejaar;
 }
+
+/**
+ * Besluit D5 en 4.6: een speler is volwassen als startjaar van het seizoen − geboortejaar ≥ 18.
+ * Bepaalt of de contacten van de speler Contactpersonen of Noodcontacten heten.
+ */
+export function isVolwassen(geboortejaar: number, seizoen: string): boolean {
+  const startjaar = Number(seizoen.slice(0, 4));
+  return startjaar - geboortejaar >= 18;
+}
