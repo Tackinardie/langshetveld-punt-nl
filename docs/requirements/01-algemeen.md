@@ -294,7 +294,7 @@ Het grootste deel van de spelers is minderjarig; privacy en dataminimalisatie zi
 | NFR-PRV-05 | Privacy (AVG) | Inzage-, correctie-, export- en verwijderverzoek per speler uitvoerbaar door clubbeheerder. | M |
 | NFR-PRV-06 | Privacy (AVG) | Instelbare bewaartermijn per club; standaard 2 seizoenen na vertrek van een speler, daarna verwijderen of anonimiseren. | M |
 | NFR-PRV-07 | Privacy (AVG) | Data opgeslagen en verwerkt binnen de EU. | M |
-| NFR-SEC-01 | Beveiliging | Inloggen met e-mail en wachtwoord; tweestapsverificatie verplicht voor clubbeheerders en door de club verplicht te stellen voor alle staf. | M |
+| NFR-SEC-01 | Beveiliging | Inloggen met e-mail en wachtwoord; tweestapsverificatie verplicht voor clubbeheerders en de platformbeheerder en door de club verplicht te stellen voor alle staf. | M |
 | NFR-SEC-02 | Beveiliging | Versleuteling in transit (TLS 1.2+) en at rest. | M |
 | NFR-SEC-03 | Beveiliging | Strikte scheiding van data per club (multi-tenant), afgedwongen in de API. | M |
 | NFR-SEC-04 | Beveiliging | Audit-log van inzage en wijzigingen in spelersdata. | S |

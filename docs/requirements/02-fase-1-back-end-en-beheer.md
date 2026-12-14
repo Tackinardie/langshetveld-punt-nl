@@ -496,7 +496,7 @@ Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-
 
 | Onderdeel | Specificatie |
 | --- | --- |
-| Rol | Clubbeheerder (verplicht), overige staf (optioneel of verplicht via clubinstelling) |
+| Rol | Clubbeheerder en platformbeheerder (verplicht), overige staf (optioneel of verplicht via clubinstelling); verplicht voor het account zodra één club het vereist (besluit A5, authenticatie) |
 | Doel | Account extra beveiligen met een authenticator-app |
 | Inhoud | Uitleg in twee zinnen; QR-code en handmatige sleutel; invoerveld voor de 6-cijferige code; na bevestigen 10 herstelcodes met knop kopiëren/downloaden |
 | Acceptatie | Zonder geldige code kan de stap niet worden afgerond; herstelcodes worden maar één keer getoond |
@@ -699,7 +699,7 @@ Overzicht is het startscherm van de beheermodule: in één oogopslag ziet de clu
 | Groep Toegang | Tweestapsverificatie verplicht voor alle staf (aan of uit; voor clubbeheerders altijd verplicht) |
 | Groep Coach-app | Evaluaties zichtbaar voor (rollen); werkt vanaf fase 2 |
 | Uitleg | Elke instelling heeft een korte zin over wat hij doet |
-| Gevolgen | Bewaartermijn verkorten: bevestiging met het aantal spelers dat daardoor eerder wordt geanonimiseerd, met een link naar die spelers; het anonimiseren gebeurt in de nacht na opslaan en is daarna niet terug te draaien (statistieken blijven anoniem bestaan). Profielfoto's uitzetten: bestaande foto's worden direct verborgen en na 30 dagen verwijderd. Tweestapsverificatie verplicht aanzetten: staf zonder tweestapsverificatie stelt die in bij de volgende keer inloggen (S04) |
+| Gevolgen | Bewaartermijn verkorten: bevestiging met het aantal spelers dat daardoor eerder wordt geanonimiseerd, met een link naar die spelers; het anonimiseren gebeurt in de nacht na opslaan en is daarna niet terug te draaien (statistieken blijven anoniem bestaan). Profielfoto's uitzetten: bestaande foto's worden direct verborgen en na 30 dagen verwijderd. Tweestapsverificatie verplicht aanzetten: staf zonder tweestapsverificatie stelt die direct in, ook in een lopende sessie (S04; besluit A5, authenticatie) |
 | Acceptatie | Elke wijziging staat in het logboek met oude en nieuwe waarde |
 
 #### S08 Accommodaties en velden
