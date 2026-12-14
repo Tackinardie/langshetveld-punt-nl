@@ -8,19 +8,25 @@ CREATE EXTENSION IF NOT EXISTS btree_gist;
 -- D10d: rollen zonder inlogrecht. De API logt in met een eigen gebruiker die lid is van
 -- langshetveld_api en langshetveld_platform, en kiest per transactie de rol met SET LOCAL ROLE.
 -- langshetveld_functies is eigenaar van de vaste databasefuncties (D6, D7) en logt nooit in.
+-- Rollen gelden voor de hele server. Gelijktijdige migraties (bijvoorbeeld parallelle tests)
+-- kunnen dezelfde rol tegelijk aanmaken; die fout wordt hier opgevangen.
 DO $$
+DECLARE
+  rol text;
 BEGIN
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'langshetveld_api') THEN
-    CREATE ROLE langshetveld_api NOLOGIN NOBYPASSRLS;
-  END IF;
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'langshetveld_platform') THEN
-    CREATE ROLE langshetveld_platform NOLOGIN NOBYPASSRLS;
-  END IF;
-  IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'langshetveld_functies') THEN
-    CREATE ROLE langshetveld_functies NOLOGIN NOBYPASSRLS;
-  END IF;
+  FOREACH rol IN ARRAY ARRAY['langshetveld_api', 'langshetveld_platform', 'langshetveld_functies'] LOOP
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = rol) THEN
+      BEGIN
+        EXECUTE format('CREATE ROLE %I NOLOGIN NOBYPASSRLS', rol);
+      EXCEPTION WHEN duplicate_object OR unique_violation THEN
+        NULL;
+      END;
+    END IF;
+  END LOOP;
   -- De eigenaar van het schema moet functies aan langshetveld_functies kunnen overdragen.
-  EXECUTE format('GRANT langshetveld_functies TO %I', current_user);
+  IF NOT pg_has_role(current_user, 'langshetveld_functies', 'MEMBER') THEN
+    EXECUTE format('GRANT langshetveld_functies TO %I', current_user);
+  END IF;
 END
 $$;
 --> statement-breakpoint
