@@ -312,7 +312,7 @@ Bij het doorschuiven naar een nieuw seizoen (flow 6.4) verandert de naam automat
 | --- | --- | --- | --- | --- |
 | E-mailadres | E-mail | Ja |  | sanne@voorbeeld.nl |
 | Rollen | Clubrol en/of rollen per team | Ja | Minimaal één rol | Coach JO11-2 |
-| Status | Keuze: verstuurd, geaccepteerd, verlopen, ingetrokken | Ja | Verloopt na 14 dagen | Verstuurd |
+| Status | Keuze: gepland, verstuurd, geaccepteerd, verlopen, ingetrokken | Ja | Verloopt na 14 dagen; gepland = wacht op activeren van een seizoen in voorbereiding (besluit D2, datamodel) | Verstuurd |
 | Verstuurd op, door | Datum, staflid | Ja |  | 13-12-2026, Martijn Tack |
 
 ### 4.10 Spelvorm per categorie
