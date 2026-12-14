@@ -33,11 +33,12 @@ Let op: bij het exporteren van de requirements naar markdown zijn ingebedde diag
 
 Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, in deze volgorde:
 
-1. **Datamodel.** Drizzle-schema en migraties voor fase 1: clubs, seizoenen, lichtingen, categorieën en spelvormen, teams, spelers (met contactpersonen en toestemmingen), staf en rollen per team, uitnodigingen, accounts en sessies, logboek, privacyverzoeken, bewaartermijnen. Met row-level security per club (T9) en tests die aantonen dat een club geen gegevens van een andere club ziet.
+1. **Datamodel.** Besluiten staan in `docs/requirements/04-datamodel.md`. Drizzle-schema en migraties voor fase 1: clubs, seizoenen, lichtingen, categorieën en spelvormen, teams, spelers (met contactpersonen en toestemmingen), staf en rollen per team, uitnodigingen, accounts en sessies, logboek, privacyverzoeken, bewaartermijnen. Met row-level security per club (T9) en tests die aantonen dat een club geen gegevens van een andere club ziet.
 2. **Authenticatie** (T2 en de regels in fase 1, S01–S05 en S33–S35): uitnodigen en activeren, inloggen, oplopende wachttijd, tweestapsverificatie met herstelcodes, apparaat 30 dagen onthouden, wachtwoord vergeten, overal uitloggen, logboek.
 3. **API per onderdeel** in de volgorde van het menu: Overzicht, Spelers, Teams, Seizoenen, Staf, Club, Privacy en logboek, Analyse, Platformbeheer.
-4. **Beheermodule** in React, scherm voor scherm volgens `docs/ontwerp/`, met de componenten uit `docs/design-system/`.
-5. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
+4. **Wedstrijden, trainingen en gebeurtenissen** (datalaag en API zonder schermen, BE-EVT-01 t/m 06): eerst een kort ontwerp ter besluit, op basis van de eisen uit fase 2 en 3 (besluit D9 in `docs/requirements/04-datamodel.md`).
+5. **Beheermodule** in React, scherm voor scherm volgens `docs/ontwerp/`, met de componenten uit `docs/design-system/`.
+6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
 
 ## Werkafspraken
 
