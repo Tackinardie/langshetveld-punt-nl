@@ -280,7 +280,7 @@ Bij het doorschuiven naar een nieuw seizoen (flow 6.4) verandert de naam automat
 | Voorkeursvoet | Keuze: links, rechts, beide | Nee |  | Rechts |
 | Voorkeursposities | Meerkeuze: keeper, verdediger, middenvelder, aanvaller | Nee |  | Middenvelder |
 | Beschikbaarheid | Keuze: beschikbaar, geblesseerd, geschorst, afwezig + periode | Ja | Standaard beschikbaar; geen toelichting op medische gronden | Geblesseerd t/m 20-12 |
-| Contactpersoon of noodcontact | Naam, e-mail, telefoon, relatie. Bij een minderjarige speler een contactpersoon (ouder of verzorger); bij een volwassen speler een noodcontact, die alleen bij nood wordt gebeld (bijv. partner). Volwassen = 18 of ouder op de peildatum: startjaar van het seizoen − geboortejaar ≥ 18 | Nee | Max. 2; alleen voor spelers onder 18 |  |
+| Contactpersoon of noodcontact | Naam, e-mail, telefoon, relatie. Bij een minderjarige speler een contactpersoon (ouder of verzorger); bij een volwassen speler een noodcontact, die alleen bij nood wordt gebeld (bijv. partner). Volwassen = 18 of ouder op de peildatum: startjaar van het seizoen − geboortejaar ≥ 18 | Nee | Max. 2, voor alle leeftijden; het label volgt de leeftijd (besluit D5, datamodel) |  |
 | Toestemming foto | Ja/nee + datum + vastgelegd door | Nee | Alleen tonen als profielfoto's zijn toegestaan | Ja, 1-9-2026 |
 | Status | Keuze: actief, vertrokken | Ja | Vertrokken start de bewaartermijn | Actief |
 | Profielfoto | Afbeelding (PNG of JPG), max. 2 MB, vierkant bijgesneden | Nee | Alleen als de club profielfoto's van spelers toestaat én er toestemming is vastgelegd; getoond in zwart-wit |  |
