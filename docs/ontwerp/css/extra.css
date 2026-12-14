@@ -1,0 +1,75 @@
+/* langshetveld.nl — privacy (S22, S23, S32), analyse (S28), toegang (S01–S05, S33–S35) */
+.lhv-dagkop { display: flex; align-items: baseline; gap: var(--ruimte-3); padding: var(--ruimte-3) 0 var(--ruimte-2); border-bottom: 1px solid var(--inkt); font-family: var(--font-koppen); font-weight: 800; font-size: 20px; text-transform: uppercase; }
+.lhv-dagkop span { font-family: var(--font-labels); font-weight: 500; font-size: 12px; letter-spacing: .06em; color: var(--inkt-zacht); }
+.lhv-logregel { display: grid; grid-template-columns: 56px 200px 150px minmax(0, 1fr) 110px; gap: var(--ruimte-3); align-items: center; min-height: 52px; padding: 6px 0; border-bottom: 1px solid var(--lijn); font-size: 14px; }
+.lhv-logregel--aan { background: var(--vlak-laag); box-shadow: inset 3px 0 0 var(--kleur-1); }
+.lhv-logregel__tijd { font-family: var(--font-labels); color: var(--inkt-zacht); padding-left: 6px; }
+.lhv-logregel__actie { font-weight: 600; }
+.lhv-logregel a { color: inherit; font-weight: 500; }
+.lhv-kanaal { justify-self: end; font-family: var(--font-labels); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 2px 6px; border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); color: var(--inkt-zacht); white-space: nowrap; }
+.lhv-systeem { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; background: var(--inkt); color: var(--vlak-basis); flex: none; }
+.lhv-wijziging { display: grid; grid-template-columns: 120px minmax(0, 1fr) 24px minmax(0, 1fr); gap: var(--ruimte-2); align-items: center; padding: var(--ruimte-2) 0; border-bottom: 1px solid var(--lijn); font-size: 14px; }
+.lhv-wijziging__oud { text-decoration: line-through; color: var(--inkt-zacht); }
+.lhv-wijziging__nieuw { font-weight: 600; }
+.lhv-termijn { font-weight: 600; white-space: nowrap; }
+.lhv-termijn--krap { color: var(--aandacht-tekst); }
+.lhv-wiskaart { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ruimte-4); }
+.lhv-wiskaart section { padding: var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); }
+.lhv-wiskaart ul { margin: var(--ruimte-2) 0 0; padding-left: 18px; font-size: 14px; line-height: 22px; }
+/* analyse */
+.lhv-filterbalk { display: flex; gap: var(--ruimte-3); align-items: flex-end; flex-wrap: wrap; }
+.lhv-filterbalk .lhv-veld { width: 190px; }
+.lhv-fasetab { display: inline-flex; align-items: center; gap: 4px; opacity: .55; }
+.lhv-verschil { font-family: var(--font-labels); font-weight: 500; white-space: nowrap; }
+.lhv-verschil--tekort { color: var(--aandacht-tekst); }
+.lhv-verschil--tekort::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--aandacht); }
+.lhv-grafiek { --serie-1: #1F6B3A; --serie-2: #6A4CE2; --serie-3: #767C88; padding: var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); }
+.lhv-grafiek__legenda { display: flex; gap: var(--ruimte-4); font-size: 13px; color: var(--inkt); }
+.lhv-grafiek__legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.lhv-grafiek__legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+.lhv-grafiek svg text { font-family: var(--font-labels); font-size: 11px; fill: var(--inkt-zacht); }
+.lhv-grafiek svg text.lhv-grafiek__waarde { fill: var(--inkt); font-weight: 500; }
+.lhv-tooltip { position: absolute; padding: 8px 10px; background: var(--inkt); color: var(--vlak-basis); border-radius: var(--hoek-1); font-size: 13px; line-height: 18px; white-space: nowrap; box-shadow: 0 6px 18px rgba(22, 22, 24, .25); }
+.lhv-stroom { display: flex; align-items: stretch; gap: var(--ruimte-2); }
+.lhv-stroom > div { flex: 1; padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); }
+.lhv-stroom strong { display: block; font-family: var(--font-koppen); font-weight: 800; font-size: 36px; line-height: 36px; }
+.lhv-stroom span { font-family: var(--font-labels); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--inkt-zacht); }
+.lhv-stroom__teken { flex: none !important; display: flex; align-items: center; border: 0 !important; background: none !important; padding: 0 !important; font-family: var(--font-koppen); font-weight: 800; font-size: 28px; color: var(--inkt-zacht); }
+.lhv-totaal td { font-weight: 700; border-top: 2px solid var(--inkt) !important; }
+.lhv-rang { display: grid; grid-template-columns: 56px 44px minmax(0, 1fr) 110px 110px 140px; gap: var(--ruimte-3); align-items: center; min-height: 52px; border-bottom: 1px solid var(--lijn); }
+.lhv-rang__nr { font-family: var(--font-koppen); font-weight: 800; font-size: 28px; text-align: center; }
+.lhv-rang--top .lhv-rang__nr { color: var(--kleur-2); }
+.lhv-rang__balk { position: relative; height: 8px; border-radius: 4px; background: var(--lijn); overflow: hidden; }
+.lhv-rang__balk i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--kleur-2); }
+.lhv-voorbeeldlabel { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1.5px dashed var(--inkt); border-radius: var(--hoek-1); font-family: var(--font-labels); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+/* toegang */
+.lhv-toegang { display: grid; grid-template-columns: 1fr 1fr; height: 100%; }
+.lhv-toegang__beeld { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: var(--ruimte-8) var(--ruimte-7); background: var(--kleur-2); color: var(--op-kleur-2); }
+.lhv-toegang__titel { margin: 0; font-family: var(--font-koppen); font-weight: 800; font-size: 72px; line-height: 64px; text-transform: uppercase; }
+.lhv-toegang__titel em { font-style: normal; color: var(--kleur-3); }
+.lhv-toegang__veld { position: absolute; right: -80px; bottom: -40px; width: 460px; opacity: .22; }
+.lhv-toegang__form { display: flex; flex-direction: column; justify-content: center; gap: var(--ruimte-4); padding: var(--ruimte-8) var(--ruimte-8); background: var(--vlak-basis); }
+.lhv-toegang__form h1 { margin: 0; font-family: var(--font-koppen); font-weight: 800; font-size: 44px; line-height: 44px; text-transform: uppercase; }
+.lhv-toegang__form .lhv-veld { max-width: none; }
+.lhv-toegang__form .lhv-knop--primair { justify-content: center; }
+.lhv-codevakken { display: grid; grid-template-columns: repeat(6, 56px); gap: 8px; }
+.lhv-codevak { height: 68px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); font-family: var(--font-koppen); font-weight: 800; font-size: 34px; }
+.lhv-codevak--focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+.lhv-melding-fout { display: flex; gap: var(--ruimte-3); align-items: flex-start; padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--fout-tekst); border-left-width: 4px; border-radius: var(--hoek-1); background: var(--vlak-hoog); color: var(--inkt); font-size: 14px; line-height: 20px; }
+.lhv-melding-fout svg { color: var(--fout-tekst); flex: none; }
+.lhv-melding-ok { display: flex; gap: var(--ruimte-3); align-items: flex-start; padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-left: 4px solid var(--succes); border-radius: var(--hoek-1); background: var(--vlak-hoog); font-size: 14px; line-height: 20px; }
+.lhv-clubkaart { padding: var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); display: flex; flex-direction: column; gap: var(--ruimte-2); }
+.lhv-clubkaart__kop { display: flex; align-items: center; gap: var(--ruimte-3); padding-bottom: var(--ruimte-2); border-bottom: 1px solid var(--inkt); }
+.lhv-clubkaart__kop strong { font-family: var(--font-koppen); font-weight: 800; font-size: 24px; text-transform: uppercase; }
+.lhv-rolknop { display: flex; align-items: center; gap: var(--ruimte-3); min-height: 52px; padding: 0 var(--ruimte-3); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-basis); font-weight: 500; }
+.lhv-rolknop--aan { border: 2px solid var(--kleur-1); }
+.lhv-rolknop .lhv-werkplek { margin-left: auto; }
+.lhv-qr { width: 168px; height: 168px; padding: 10px; background: #fff; border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); }
+.lhv-sleutel { font-family: var(--font-labels); font-size: 15px; letter-spacing: .12em; padding: 10px 12px; border: 1px dashed var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); }
+.lhv-herstelcodes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; padding: var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); font-family: var(--font-labels); font-size: 17px; letter-spacing: .1em; }
+.lhv-telefoon { display: flex; flex-direction: column; height: 100%; background: var(--vlak-basis); color: var(--inkt); }
+.lhv-telefoon__inhoud { flex: 1; display: flex; flex-direction: column; gap: var(--ruimte-4); padding: var(--ruimte-6) var(--ruimte-5); }
+.lhv-telefoon h1 { margin: 0; font-family: var(--font-koppen); font-weight: 800; font-size: 44px; line-height: 42px; text-transform: uppercase; }
+.lhv-geentoegang { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ruimte-4); max-width: 560px; margin: auto 0; padding-bottom: var(--ruimte-8); }
+.lhv-geentoegang__code { font-family: var(--font-koppen); font-weight: 800; font-size: 120px; line-height: 100px; color: var(--kleur-2); }
+.lhv-leeg span svg { width: 36px; height: 36px; }

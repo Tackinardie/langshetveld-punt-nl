@@ -1,0 +1,33 @@
+/* langshetveld.nl — e-mails (7.9) */
+.lhv-mailbord { min-height: 100%; padding: 32px 0 48px; background: #E4E6EA; display: flex; flex-direction: column; align-items: center; gap: 16px; font-family: var(--font-tekst); }
+.lhv-mailbord--donker { background: #0E0F11; }
+.lhv-inbox { width: 600px; display: grid; grid-template-columns: 72px 1fr; gap: 4px 12px; padding: 12px 16px; background: #fff; border: 1px solid #C9CCD3; border-radius: 4px; font-size: 13px; color: #44474F; }
+.lhv-mailbord--donker .lhv-inbox { background: #1B1D21; border-color: #2C2F35; color: #A9ADB6; }
+.lhv-inbox b { color: #161618; font-weight: 600; }
+.lhv-mailbord--donker .lhv-inbox b { color: #EDEEF1; }
+.lhv-mail { width: 600px; background: #fff; color: #161618; border-radius: 4px; overflow: hidden; box-shadow: 0 2px 8px rgba(22, 22, 24, .08); }
+.lhv-mailbord--donker .lhv-mail { background: #1B1D21; color: #EDEEF1; box-shadow: none; }
+.lhv-mail__kop { display: flex; align-items: center; gap: 12px; padding: 20px 32px; background: var(--kleur-2); color: var(--op-kleur-2); }
+.lhv-mail__kop strong { font-family: var(--font-koppen); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: .02em; }
+.lhv-mail__band { height: 6px; background: var(--kleur-3); }
+.lhv-mail__romp { padding: 32px; display: flex; flex-direction: column; gap: 16px; font-size: 16px; line-height: 25px; }
+.lhv-mail__romp h1 { margin: 0; font-family: var(--font-koppen); font-weight: 800; font-size: 34px; line-height: 34px; text-transform: uppercase; }
+.lhv-mail__romp p { margin: 0; }
+.lhv-mail__rollen { margin: 0; padding: 12px 16px; list-style: none; border-left: 4px solid var(--kleur-1); background: #F4F5F7; }
+.lhv-mailbord--donker .lhv-mail__rollen { background: #24272C; }
+.lhv-mail__rollen li { display: flex; justify-content: space-between; font-weight: 500; }
+.lhv-mail__rollen li span { font-family: var(--font-koppen); font-weight: 800; font-size: 18px; }
+.lhv-mail__citaat { margin: 0; padding: 4px 0 4px 16px; border-left: 2px solid #C9CCD3; color: #44474F; font-style: italic; }
+.lhv-mailbord--donker .lhv-mail__citaat { color: #C5C8CF; border-color: #3A3D44; }
+.lhv-mail__knop { align-self: flex-start; display: inline-block; padding: 14px 24px; border-radius: 4px; background: var(--kleur-1); color: var(--op-kleur-1); font-weight: 600; text-decoration: none; }
+.lhv-mail__link { font-size: 13px; line-height: 19px; color: #5B5F68; word-break: break-all; }
+.lhv-mailbord--donker .lhv-mail__link { color: #A9ADB6; }
+.lhv-mail__link a { color: var(--kleur-1); }
+.lhv-mailbord--donker .lhv-mail__link a { color: #8FB0E6; }
+.lhv-mail__klein { font-size: 14px; line-height: 21px; color: #5B5F68; }
+.lhv-mailbord--donker .lhv-mail__klein { color: #A9ADB6; }
+.lhv-mail__voet { padding: 20px 32px 24px; border-top: 1px solid #E4E6EA; font-size: 12px; line-height: 18px; color: #6B6F78; display: flex; flex-direction: column; gap: 10px; }
+.lhv-mailbord--donker .lhv-mail__voet { border-color: #2C2F35; color: #8E929B; }
+.lhv-mail__waarschuwing { padding: 12px 16px; border: 1px solid #C9CCD3; border-left: 4px solid var(--fout-tekst); border-radius: 4px; font-size: 15px; line-height: 22px; }
+.lhv-bordlabel { width: 600px; font-family: var(--font-labels); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #5B5F68; }
+.lhv-mailbord--donker .lhv-bordlabel { color: #8E929B; }

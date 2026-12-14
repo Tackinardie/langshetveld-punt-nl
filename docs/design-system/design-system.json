@@ -1,0 +1,171 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-13T17:02:35Z"
+ },
+ "title": "langshetveld.nl",
+ "namespace": "Langshetveld",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logo",
+  "Iconen"
+ ],
+ "assetGroups": {
+  "Logo": {
+   "name": "Logo",
+   "tile": "l",
+   "order": [
+    "logo-licht.svg",
+    "logo-donker.svg",
+    "beeldmerk-licht.svg",
+    "beeldmerk-donker.svg",
+    "app-icoon.svg",
+    "app-icoon-donker.svg",
+    "app-icoon-512.png",
+    "app-icoon-192.png"
+   ],
+   "files": {
+    "logo-licht.svg": {
+     "name": "logo-licht.svg",
+     "blob": "19afc3921de75474206f8dd29984eeaf",
+     "size": 13030,
+     "type": "image/svg+xml"
+    },
+    "logo-donker.svg": {
+     "name": "logo-donker.svg",
+     "blob": "53000f85e602e2dea7e7e885427c212f",
+     "size": 13030,
+     "type": "image/svg+xml"
+    },
+    "beeldmerk-licht.svg": {
+     "name": "beeldmerk-licht.svg",
+     "blob": "e07a8e1390b8b8603fd532799c114b86",
+     "size": 516,
+     "type": "image/svg+xml"
+    },
+    "beeldmerk-donker.svg": {
+     "name": "beeldmerk-donker.svg",
+     "blob": "7930d561d430990d1b7ea65363a1be45",
+     "size": 516,
+     "type": "image/svg+xml"
+    },
+    "app-icoon.svg": {
+     "name": "app-icoon.svg",
+     "blob": "f1369fb8f7fa394ca9253cfd5d21c980",
+     "size": 598,
+     "type": "image/svg+xml"
+    },
+    "app-icoon-donker.svg": {
+     "name": "app-icoon-donker.svg",
+     "blob": "9efab98f6d9b7f6ed0033fe131474f7b",
+     "size": 598,
+     "type": "image/svg+xml"
+    },
+    "app-icoon-512.png": {
+     "name": "app-icoon-512.png",
+     "blob": "7b06dfa456e30a15054cacc56a18c565",
+     "size": 4949,
+     "type": "image/png"
+    },
+    "app-icoon-192.png": {
+     "name": "app-icoon-192.png",
+     "blob": "36228cc2d4a512f452cd2c0269ae4024",
+     "size": 1911,
+     "type": "image/png"
+    }
+   }
+  },
+  "Iconen": {
+   "name": "Iconen",
+   "tile": "s",
+   "order": [
+    "home.svg",
+    "users.svg",
+    "shirt-sport.svg",
+    "chart-bar.svg",
+    "calendar.svg",
+    "user-star.svg",
+    "shield.svg",
+    "lock.svg",
+    "ball-football.svg",
+    "user-circle.svg"
+   ],
+   "files": {
+    "home.svg": {
+     "name": "home.svg",
+     "blob": "00ad90ef8934f556d66b48d0ff34d771",
+     "size": 415,
+     "type": "image/svg+xml"
+    },
+    "users.svg": {
+     "name": "users.svg",
+     "blob": "6a338ea0deaf6248c4c22b85bf8602e2",
+     "size": 461,
+     "type": "image/svg+xml"
+    },
+    "shirt-sport.svg": {
+     "name": "shirt-sport.svg",
+     "blob": "d8905200366a77c03ff732176174c807",
+     "size": 385,
+     "type": "image/svg+xml"
+    },
+    "chart-bar.svg": {
+     "name": "chart-bar.svg",
+     "blob": "127bac5b88bc4d296bc4c527c340baaa",
+     "size": 557,
+     "type": "image/svg+xml"
+    },
+    "calendar.svg": {
+     "name": "calendar.svg",
+     "blob": "f4591c731c9b83cb86496e7573f317c6",
+     "size": 487,
+     "type": "image/svg+xml"
+    },
+    "user-star.svg": {
+     "name": "user-star.svg",
+     "blob": "955299e60ddc38c726ada2ae60266599",
+     "size": 630,
+     "type": "image/svg+xml"
+    },
+    "shield.svg": {
+     "name": "shield.svg",
+     "blob": "bf4a275f98c6045211414a8aac797c9b",
+     "size": 349,
+     "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "d6cc65ef9c33def6bc87a713acce096b",
+     "size": 445,
+     "type": "image/svg+xml"
+    },
+    "ball-football.svg": {
+     "name": "ball-football.svg",
+     "blob": "96a4311d0b9748eeb04848ed0bc33723",
+     "size": 478,
+     "type": "image/svg+xml"
+    },
+    "user-circle.svg": {
+     "name": "user-circle.svg",
+     "blob": "e94dd9229c14e9058a90187cdbf8857e",
+     "size": 450,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Martijn Tack",
+  "at": "2026-12-13T17:02:35Z",
+  "via": "Claude (chat)",
+  "note": "Eerste versie: tokens, lettertypes, logo, iconen en 13 kerncomponenten uit het requirementsdocument, fase 1 hoofdstuk 2"
+ }
+}

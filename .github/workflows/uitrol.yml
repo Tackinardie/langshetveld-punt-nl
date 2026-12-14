@@ -1,0 +1,77 @@
+name: Uitrol
+
+# Merge naar main → testomgeving. Een release-tag (v1.2.3) → productie.
+# Werkt pas als in GitHub per omgeving (Settings > Environments: test en prod) staan:
+#   secrets: SCW_ACCESS_KEY, SCW_SECRET_KEY   (API-sleutel met rechten op alleen dat project)
+#   variabele: SCW_PROJECT_ID
+# en de repo-variabele UITROL_AAN = true.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uitrol-${{ startsWith(github.ref, 'refs/tags/') && 'prod' || 'test' }}
+  cancel-in-progress: false
+
+jobs:
+  uitrol:
+    if: vars.UITROL_AAN == 'true'
+    runs-on: ubuntu-latest
+    environment: ${{ startsWith(github.ref, 'refs/tags/') && 'prod' || 'test' }}
+    env:
+      OMGEVING: ${{ startsWith(github.ref, 'refs/tags/') && 'prod' || 'test' }}
+      SCW_ACCESS_KEY: ${{ secrets.SCW_ACCESS_KEY }}
+      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      SCW_DEFAULT_PROJECT_ID: ${{ vars.SCW_PROJECT_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.SCW_ACCESS_KEY }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      IMAGE_TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+
+      - name: Infrastructuur bijwerken (zonder nieuwe API-versie)
+        working-directory: infra/terraform
+        run: |
+          terraform init -backend-config=omgevingen/$OMGEVING.backend.hcl
+          terraform apply -auto-approve \
+            -var-file=omgevingen/$OMGEVING.tfvars \
+            -var project_id=$SCW_DEFAULT_PROJECT_ID \
+            -target=scaleway_registry_namespace.main
+          echo "REGISTRY=$(terraform output -raw registry_endpoint)" >> $GITHUB_ENV
+
+      - name: API-image bouwen en pushen
+        run: |
+          echo "$SCW_SECRET_KEY" | docker login rg.nl-ams.scw.cloud -u nologin --password-stdin
+          docker build -f apps/api/Dockerfile -t $REGISTRY/api:$IMAGE_TAG .
+          docker push $REGISTRY/api:$IMAGE_TAG
+
+      - name: API en overige infrastructuur uitrollen
+        working-directory: infra/terraform
+        run: |
+          terraform apply -auto-approve \
+            -var-file=omgevingen/$OMGEVING.tfvars \
+            -var project_id=$SCW_DEFAULT_PROJECT_ID \
+            -var api_image_tag=$IMAGE_TAG
+          echo "WEB_BUCKET=$(terraform output -raw web_bucket)" >> $GITHUB_ENV
+
+      - name: Front-end bouwen en uploaden
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @langshetveld/shared build
+          pnpm --filter @langshetveld/web build
+          aws s3 sync apps/web/dist s3://$WEB_BUCKET --delete \
+            --endpoint-url https://s3.nl-ams.scw.cloud --region nl-ams

@@ -1,0 +1,87 @@
+locals {
+  naam = "langshetveld-${var.omgeving}"
+}
+
+# Container Registry: hier zet GitHub Actions de API-images neer.
+resource "scaleway_registry_namespace" "main" {
+  name        = local.naam
+  description = "Images van langshetveld.nl (${var.omgeving})"
+  is_public   = false
+}
+
+# Database: PostgreSQL in Amsterdam (T1, T9).
+resource "random_password" "db" {
+  length  = 32
+  special = true
+}
+
+resource "scaleway_rdb_instance" "main" {
+  name           = local.naam
+  node_type      = var.db_node_type
+  engine         = "PostgreSQL-16"
+  is_ha_cluster  = false
+  user_name      = "langshetveld_admin"
+  password       = random_password.db.result
+  disable_backup = false
+
+  backup_schedule_frequency = 24
+  backup_schedule_retention = var.db_backup_dagen
+
+  tags = ["langshetveld", var.omgeving]
+}
+
+resource "scaleway_rdb_database" "main" {
+  instance_id = scaleway_rdb_instance.main.id
+  name        = "langshetveld"
+}
+
+# Bestanden (logo's, profielfoto's, importbestanden): privé bucket.
+resource "scaleway_object_bucket" "bestanden" {
+  name = "${local.naam}-bestanden"
+  tags = { omgeving = var.omgeving }
+}
+
+# Front-end: statische bestanden van apps/web.
+# Edge Services (certificaat en caching voor app.langshetveld.nl) volgt zodra de DNS bekend is.
+resource "scaleway_object_bucket" "web" {
+  name = "${local.naam}-web"
+  tags = { omgeving = var.omgeving }
+}
+
+resource "scaleway_object_bucket_website_configuration" "web" {
+  bucket = scaleway_object_bucket.web.name
+  index_document {
+    suffix = "index.html"
+  }
+  error_document {
+    key = "index.html"
+  }
+}
+
+# API: Serverless Containers.
+resource "scaleway_container_namespace" "main" {
+  name        = local.naam
+  description = "API van langshetveld.nl (${var.omgeving})"
+}
+
+resource "scaleway_container" "api" {
+  name           = "api"
+  namespace_id   = scaleway_container_namespace.main.id
+  registry_image = "${scaleway_registry_namespace.main.endpoint}/api:${var.api_image_tag}"
+  port           = 8080
+  cpu_limit      = 560
+  memory_limit   = 512
+  min_scale      = 0
+  max_scale      = var.omgeving == "prod" ? 5 : 1
+  privacy        = "public"
+  protocol       = "http1"
+  deploy         = true
+
+  environment_variables = {
+    OMGEVING = var.omgeving
+  }
+
+  secret_environment_variables = {
+    DATABASE_URL = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.endpoint_ip}:${scaleway_rdb_instance.main.endpoint_port}/${scaleway_rdb_database.main.name}?sslmode=require"
+  }
+}

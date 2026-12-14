@@ -1,0 +1,26 @@
+/* langshetveld.nl — teams (S11, S12, S13, S25) */
+.lhv-groepkop td { background: var(--vlak-laag); height: 44px !important; padding-top: 0 !important; padding-bottom: 0 !important; border-bottom: 1px solid var(--lijn-sterk) !important; }
+.lhv-groepkop__naam { display: flex; align-items: center; gap: var(--ruimte-2); font-family: var(--font-koppen); font-weight: 800; font-size: 20px; text-transform: uppercase; }
+.lhv-groepkop__tel { font-family: var(--font-labels); font-size: 12px; letter-spacing: .06em; color: var(--inkt-zacht); margin-left: var(--ruimte-3); font-weight: 500; text-transform: uppercase; }
+.lhv-teamnaam { font-family: var(--font-koppen); font-weight: 600; font-size: 19px; letter-spacing: .02em; }
+.lhv-label-afwijkend { font-family: var(--font-labels); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 1px 5px; background: var(--kleur-3); color: var(--op-kleur-3); border-radius: var(--hoek-1); margin-left: 6px; }
+.lhv-signaaltekst { display: inline-flex; align-items: center; gap: 6px; color: var(--aandacht-tekst); font-weight: 500; font-size: 14px; white-space: nowrap; }
+.lhv-signaaltekst::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--aandacht); }
+.lhv-teamkop { position: relative; padding: var(--ruimte-3) var(--ruimte-6) var(--ruimte-6); background: var(--kleur-2); color: var(--op-kleur-2); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 82%); }
+.lhv-teamkop__terug { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; font-family: var(--font-labels); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.lhv-teamkop__rij { display: flex; align-items: flex-end; gap: var(--ruimte-5); margin-top: var(--ruimte-2); }
+.lhv-teamkop__naam { margin: 0; font-family: var(--font-koppen); font-weight: 800; font-size: 72px; line-height: 64px; text-transform: uppercase; }
+.lhv-teamkop__meta { display: flex; flex-wrap: wrap; gap: 6px var(--ruimte-4); margin-top: var(--ruimte-2); font-family: var(--font-labels); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+.lhv-teamkop__tellers { display: flex; gap: var(--ruimte-5); margin-left: auto; }
+.lhv-teamkop__teller { display: flex; flex-direction: column; align-items: flex-end; }
+.lhv-teamkop__teller strong { font-family: var(--font-koppen); font-weight: 800; font-size: 44px; line-height: 40px; color: var(--kleur-3); }
+.lhv-teamkop__teller span { font-family: var(--font-labels); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.lhv-teamkop .lhv-knop--secundair { background: transparent; color: var(--op-kleur-2); border-color: currentColor; }
+.lhv-groeplabel { padding: var(--ruimte-3) 0 var(--ruimte-1); font-family: var(--font-labels); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--inkt-zacht); display: flex; justify-content: space-between; }
+.lhv-rugcel { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 36px; border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); font-family: var(--font-koppen); font-weight: 800; font-size: 18px; }
+.lhv-trainingsrij { display: grid; grid-template-columns: 140px 110px 110px 200px minmax(0, 1fr) 40px; gap: var(--ruimte-3); align-items: start; padding: var(--ruimte-3) 0; border-bottom: 1px solid var(--lijn); }
+.lhv-wizard { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--ruimte-6); flex: 1; min-height: 0; }
+.lhv-voorbeeld { padding: var(--ruimte-5); background: var(--kleur-2); color: var(--op-kleur-2); clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%); }
+.lhv-voorbeeld__naam { font-family: var(--font-koppen); font-weight: 800; font-size: 88px; line-height: 80px; color: var(--kleur-3); }
+.lhv-staflijn { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 160px 40px; gap: var(--ruimte-3); align-items: start; padding: var(--ruimte-3) 0; border-bottom: 1px solid var(--lijn); }
+.lhv-samenvatting { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ruimte-4) var(--ruimte-6); }
