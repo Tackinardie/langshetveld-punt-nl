@@ -39,6 +39,10 @@ const CLUBTABELLEN = [
   "logboek",
   "idempotentie",
   "analysefilter",
+  "wedstrijd",
+  "wedstrijdspeler",
+  "gebeurtenis",
+  "gebeurtenissoort",
 ] as const;
 
 /**

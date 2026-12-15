@@ -21,3 +21,6 @@ export * from "./api/privacy.js";
 export * from "./api/platform.js";
 export * from "./api/analyse.js";
 export * from "./api/overzicht.js";
+export * from "./teamrechten.js";
+export * from "./wedstrijdregels.js";
+export * from "./api/wedstrijden.js";

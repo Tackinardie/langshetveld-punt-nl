@@ -102,6 +102,36 @@ export async function maakTestclub(db: Database, naam: string, plaats: string, k
   });
   await db.insert(s.idempotentie).values({ clubId, staflidId: staflid!.id, sleutel: `sleutel-${kort}`, route: "POST /test" });
   await db.insert(s.analysefilter).values({ clubId, staflidId: staflid!.id, filters: { seizoen: null, lichting: null, categorie: null, team: null } });
+  const [wedstrijd] = await db
+    .insert(s.wedstrijd)
+    .values({
+      clubId,
+      teamId: team!.id,
+      aanvang: new Date("2026-12-12T09:00:00Z"),
+      tegenstander: `Tegenstander ${kort}`,
+      thuisUit: "thuis",
+      soort: "competitie",
+      spelvorm: team!.spelvorm,
+      periodes: team!.periodes,
+      minutenPerPeriode: team!.minutenPerPeriode,
+      timeOut: team!.timeOut,
+      wisselregel: team!.wisselregel,
+      maxWissels: team!.maxWissels,
+      veldafmeting: team!.veldafmeting,
+    })
+    .returning();
+  await db.insert(s.wedstrijdspeler).values({ clubId, wedstrijdId: wedstrijd!.id, spelerId: speler!.id, basis: true, vak: 1 });
+  await db.insert(s.gebeurtenissoort).values({ clubId, naam: `Balverovering ${kort}` });
+  await db.insert(s.gebeurtenis).values({
+    clubId,
+    wedstrijdId: wedstrijd!.id,
+    soort: "doelpunt_voor",
+    periode: 1,
+    seconde: 300,
+    tijdstip: new Date("2026-12-12T09:05:00Z"),
+    toestel: `toestel-${kort}`,
+    spelerId: speler!.id,
+  });
   await db.insert(s.privacyverzoek).values({
     clubId,
     persoonsoort: "speler",

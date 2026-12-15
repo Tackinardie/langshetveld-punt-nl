@@ -76,6 +76,8 @@ export const RECHTEN = {
   "privacy.beheren": cb("Privacyverzoeken en bewaartermijnen"),
   // Overzicht (S06)
   "overzicht.inzien": beiden("bereik", "Overzicht (3.1)"),
+  // Eigen soorten gebeurtenis (BE-EVT-06, stap 4)
+  "gebeurtenissoort.beheren": cb("Clubgegevens, huisstijl en instellingen wijzigen", "live.eigen-gebeurtenissen"),
 } as const satisfies Record<string, Regel>;
 
 export type Actie = keyof typeof RECHTEN;

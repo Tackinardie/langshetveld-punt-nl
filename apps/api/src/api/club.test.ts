@@ -85,7 +85,10 @@ describe.skipIf(!TEST_DATABASE_URL)("API fundament en menu Club", () => {
       expect(clubroutes().length).toBeGreaterThan(20);
       for (const r of clubroutes()) {
         expect(r.actie, `${r.method} ${r.url}`).toBeDefined();
-        expect(r.actie === "context" || (ACTIES as string[]).includes(r.actie!), `${r.method} ${r.url}: ${r.actie}`).toBe(true);
+        expect(
+          r.actie === "context" || r.actie === "team" || (ACTIES as string[]).includes(r.actie!),
+          `${r.method} ${r.url}: ${r.actie}`,
+        ).toBe(true);
       }
     });
 
@@ -96,6 +99,15 @@ describe.skipIf(!TEST_DATABASE_URL)("API fundament en menu Club", () => {
       ];
       for (const r of clubroutes()) {
         const naam = `${r.method} ${r.url}`;
+        // W2: routes van een team controleren het team zelf; een onbekend team of onbekende wedstrijd is
+        // voor iedereen niet gevonden (of eerst een ongeldig verzoek). De rechten per teamrol staan in wedstrijden.test.ts.
+        if (r.actie === "team") {
+          for (const [rol, b] of [...rollen, ["coach", coach] as const]) {
+            const res = await doe(b, r);
+            expect([400, 404], `${rol} ${naam}: ${res.body}`).toContain(res.statusCode);
+          }
+          continue;
+        }
         for (const [rol, b] of rollen) {
           const res = await doe(b, r);
           if (r.actie === "context") {
