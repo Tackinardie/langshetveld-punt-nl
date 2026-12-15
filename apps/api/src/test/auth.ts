@@ -27,12 +27,18 @@ export class Browser {
     public ip = "127.0.0.1",
   ) {}
 
-  async verzoek(method: "GET" | "POST" | "PUT" | "DELETE", url: string, body?: unknown): Promise<LightMyRequestResponse> {
+  async verzoek(
+    method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
+    url: string,
+    body?: unknown,
+    extraHeaders: Record<string, string> = {},
+  ): Promise<LightMyRequestResponse> {
     const res = await this.app.inject({
       method,
       url,
       remoteAddress: this.ip,
       headers: {
+        ...extraHeaders,
         origin: APP_URL,
         "user-agent": UA_WINDOWS,
         ...(this.cookies.size ? { cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ") } : {}),
@@ -52,6 +58,15 @@ export class Browser {
   }
   get(url: string) {
     return this.verzoek("GET", url);
+  }
+  patch(url: string, body: unknown) {
+    return this.verzoek("PATCH", url, body);
+  }
+  put(url: string, body: unknown) {
+    return this.verzoek("PUT", url, body);
+  }
+  delete(url: string) {
+    return this.verzoek("DELETE", url);
   }
 }
 

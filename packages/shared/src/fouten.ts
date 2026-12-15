@@ -1,0 +1,82 @@
+/**
+ * Foutstructuur van de API (API-05, besluit B3): { fout, melding, velden: [{ veld, code, melding }] }.
+ * De meldingen staan hier, zodat de front-end dezelfde teksten kan tonen.
+ */
+import type { z } from "zod";
+
+export type Veldfout = { veld: string; code: string; melding: string };
+export type Foutantwoord = { fout: string; melding: string; velden?: Veldfout[] } & Record<string, unknown>;
+
+export const FOUTMELDING = {
+  ongeldig: "Controleer de gemarkeerde velden",
+  niet_gevonden: "Deze pagina bestaat niet (meer).",
+  niet_ingelogd: "Log opnieuw in",
+  geen_recht: "Je hebt geen toegang tot deze pagina. Vraag je clubbeheerder om toegang.",
+  geen_toegang_beheer: "De beheermodule is voor clubbeheerders en technisch coördinatoren.",
+  functie_niet_in_versie: "Deze functie zit niet in de versie van jullie club.",
+  seizoen_afgesloten: "Dit seizoen is afgesloten en kan niet meer worden gewijzigd.",
+  gewijzigd_door_ander: "Iemand anders heeft dit intussen gewijzigd",
+  in_gebruik: "Dit is nog in gebruik en kan daarom niet worden verwijderd of gearchiveerd.",
+  bestaat_al: "Dit bestaat al.",
+  verzoek_loopt_nog: "Dit verzoek wordt nog verwerkt.",
+  origin: "Dit verzoek komt niet van langshetveld.nl.",
+  te_veel: "Te veel verzoeken. Probeer het later opnieuw.",
+  intern: "Er ging iets mis. Probeer het opnieuw.",
+  // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.
+  onjuist: "Dit klopt niet",
+  geblokkeerd: "Te veel mislukte pogingen. Wacht even en probeer het opnieuw.",
+  tweestap_instellen_vereist: "Stel eerst tweestapsverificatie in",
+  terug_naar_inloggen: "Log opnieuw in",
+  onbekend: "Deze link is niet (meer) geldig",
+  gebruikt: "Deze link is al gebruikt",
+  verlopen: "Deze link is verlopen",
+  niet_verlopen: "Deze uitnodiging is nog geldig",
+  geen_akkoord: "Ga akkoord met de gebruiksvoorwaarden en de privacyverklaring",
+  wachtwoord_ongeldig: "Kies een ander wachtwoord",
+  huidig_onjuist: "Je huidige wachtwoord klopt niet",
+  niet_gestart: "Start het instellen van tweestapsverificatie opnieuw",
+  verplicht: "Tweestapsverificatie is verplicht en kan niet uit",
+  niet_actief: "Tweestapsverificatie staat niet aan",
+} as const;
+export type Foutcode = keyof typeof FOUTMELDING;
+
+export const VELDFOUTMELDING = {
+  verplicht: "Vul dit veld in",
+  te_lang: "Dit is te lang",
+  te_kort: "Dit is te kort",
+  te_klein: "Dit getal is te klein",
+  te_groot: "Dit getal is te groot",
+  ongeldig: "Deze waarde klopt niet",
+  ongeldige_keuze: "Kies een van de mogelijkheden",
+  bestaat_al: "Deze naam bestaat al",
+  onbekend_veld: "Dit veld bestaat niet",
+} as const;
+export type Veldfoutcode = keyof typeof VELDFOUTMELDING;
+
+export function veldfout(veld: string, code: Veldfoutcode, melding?: string): Veldfout {
+  return { veld, code, melding: melding ?? VELDFOUTMELDING[code] };
+}
+
+/** Zet de fouten van een zod-schema om naar veldfouten met Nederlandse meldingen. */
+export function veldfoutenUitZod(issues: readonly z.core.$ZodIssue[]): Veldfout[] {
+  return issues.map((i) => {
+    const veld = i.path.map(String).join(".") || "(verzoek)";
+    // Een melding die het schema zelf meegeeft (bijv. "Gebruik de vorm 2026-2027") gaat voor.
+    const eigen = i.message && !i.message.startsWith("Invalid") && !i.message.startsWith("Too ") && !i.message.startsWith("Unrecognized") ? i.message : undefined;
+    switch (i.code) {
+      case "invalid_type":
+        return veldfout(veld, i.input === undefined ? "verplicht" : "ongeldig", eigen);
+      case "too_big":
+        return veldfout(veld, i.origin === "string" || i.origin === "array" ? "te_lang" : "te_groot", eigen);
+      case "too_small":
+        if (i.origin === "string" && i.minimum === 1) return veldfout(veld, "verplicht", eigen);
+        return veldfout(veld, i.origin === "string" || i.origin === "array" ? "te_kort" : "te_klein", eigen);
+      case "invalid_value":
+        return veldfout(veld, "ongeldige_keuze", eigen);
+      case "unrecognized_keys":
+        return veldfout(i.keys.join(", ") || veld, "onbekend_veld");
+      default:
+        return veldfout(veld, "ongeldig", eigen);
+    }
+  });
+}

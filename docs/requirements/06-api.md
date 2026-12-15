@@ -17,3 +17,20 @@ Besluiten over de API van fase 1 (stap 3 van het bouwplan), genomen bij de bouw 
 ## Afspraak over voorleggen
 
 Vanaf 15 december 2026 worden alleen substantiële keuzes voorgelegd: keuzes die de specificatie, de privacy of beveiliging, de kosten of de werking voor gebruikers raken. Technische keuzes met beperkte impact neemt Claude zelf; ze staan in dit document of in de beschrijving van de pull request.
+
+## Keuzes bij de bouw
+
+Kleine keuzes die bij het bouwen zijn genomen, per pull request. Geen ervan wijkt af van de specificatie, tenzij het erbij staat.
+
+**Fundament en Club**
+
+- De versie van een object is `gewijzigd_op` in microseconden, als tekst. Een PATCH zonder wijziging ten opzichte van de huidige waarden schrijft niets en logt niets.
+- Een ongeldige id in het pad geeft 404 (niet 400), zodat niet te zien is of iets bestaat (S35).
+- De rechtencontrole loopt vóór de validatie: een rol zonder recht krijgt 403, ook bij ongeldige invoer.
+- `Idempotency-Key` is 8 tot 100 tekens en geldt per staflid; de sleutels staan in de tabel `idempotentie`, met row-level security per club en staflid.
+- Een seizoen onthoudt op welke KNVB-standaard het is gebaseerd (`seizoen.knvb_standaard_id`); daarmee werken Herstellen en KNVB-wijzigingen overnemen (S26). Zonder standaard geeft herstellen 409 `geen_knvb_standaard`.
+- Een nieuwe veteranencategorie krijgt in open seizoenen de spelvorm van de heren als beginwaarde.
+- Een accommodatie archiveren kan niet zolang er vaste trainingen op haar velden staan in een niet afgesloten seizoen (409 `in_gebruik`, met de teams). Een veld verwijderen of de opdeling wijzigen kan niet als trainingen deelvelden gebruiken die dan verdwijnen.
+- De laatste actieve lichting die het bereik van een technisch coördinator vormt, kan niet worden gearchiveerd (422 `enige_bereik`).
+- Spelersaantallen per lichting (S27) tellen voor een technisch coördinator alleen teams binnen het eigen bereik.
+- Spelersfoto's uitzetten (S31) legt het moment vast (`club.profielfotos_uit_sinds`); de nachtelijke taak verwijdert de foto's 30 dagen later. Weer aanzetten binnen die 30 dagen wist het moment.

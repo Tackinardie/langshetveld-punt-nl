@@ -5,6 +5,8 @@ import {
   date,
   index,
   jsonb,
+  primaryKey,
+  smallint,
   pgTable,
   text,
   timestamp,
@@ -100,5 +102,26 @@ export const logboek = pgTable(
     check("logboek_actie", inLijst(t.actie, LOGBOEK_ACTIE)),
     check("logboek_objecttype", inLijst(t.objecttype, LOGBOEK_OBJECT)),
     check("logboek_wijzigingen_lijst", sql`${t.wijzigingen} is null or jsonb_typeof(${t.wijzigingen}) = 'array'`),
+  ],
+);
+
+/**
+ * Besluit B5d: sleutels tegen dubbele invoer (Idempotency-Key bij aanmaken). Een herhaald verzoek met
+ * dezelfde sleutel krijgt het eerste antwoord terug. De nachtelijke taak ruimt sleutels na 24 uur op.
+ */
+export const idempotentie = pgTable(
+  "idempotentie",
+  {
+    clubId: clubId().references(() => club.id),
+    staflidId: uuid("staflid_id").notNull(),
+    sleutel: varchar("sleutel", { length: 100 }).notNull(),
+    route: varchar("route", { length: 200 }).notNull(),
+    status: smallint("status"),
+    antwoord: jsonb("antwoord"),
+    aangemaaktOp: timestamp("aangemaakt_op", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: "idempotentie_pk", columns: [t.clubId, t.staflidId, t.sleutel] }),
+    index("idempotentie_aangemaakt").on(t.aangemaaktOp),
   ],
 );

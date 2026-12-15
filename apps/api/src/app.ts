@@ -1,7 +1,11 @@
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
+import swagger from "@fastify/swagger";
 import Fastify from "fastify";
+import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import type pg from "pg";
+import { clubroutes } from "./api/club/index.js";
+import { registreerFoutafhandeling } from "./api/fout.js";
 import { registreerClubroutes } from "./auth/clubcontext.js";
 import { maakAuthOmgeving, type AuthOmgeving } from "./auth/omgeving.js";
 import { registreerAuthRoutes } from "./auth/routes.js";
@@ -20,6 +24,22 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
   const app = Fastify({ logger: config.NODE_ENV !== "test", trustProxy: config.TRUST_PROXY });
   const frontend = new URL(config.APP_URL).origin;
 
+  // B3: invoer en antwoorden als zod-schema's; daaruit ook de OpenAPI-specificatie (API-06).
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+  registreerFoutafhandeling(app);
+  void app.register(swagger, {
+    openapi: {
+      info: {
+        title: "langshetveld.nl API",
+        version: "1",
+        description:
+          "API van langshetveld.nl. Clubroutes vallen onder /v1/clubs/{clubId}; fouten volgen { fout, melding, velden } (API-05).",
+      },
+    },
+    transform: jsonSchemaTransform,
+  });
+
   // A8f: alleen JSON; geen text/plain, zodat een formulier van een andere site niets kan versturen.
   app.removeContentTypeParser("text/plain");
 
@@ -31,9 +51,12 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
   app.addHook("onRequest", async (req, reply) => {
     if (VEILIGE_METHODES.has(req.method)) return;
     if (req.headers.origin !== frontend) {
-      return reply.code(403).send({ fout: "origin" });
+      return reply.code(403).send({ fout: "origin", melding: "Dit verzoek komt niet van langshetveld.nl." });
     }
   });
+
+  // API-06: de specificatie, bij elke build opnieuw opgebouwd uit de schema's van de routes.
+  app.get("/v1/openapi.json", { schema: { hide: true } }, async () => app.swagger());
 
   app.get("/health", async () => ({
     status: "ok",
@@ -44,7 +67,7 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
   if (afh.pool) {
     omg = maakAuthOmgeving(afh.pool, config, afh.naMail);
     registreerAuthRoutes(app, omg, config);
-    registreerClubroutes(app, omg);
+    registreerClubroutes(app, omg, clubroutes(afh.pool));
   }
 
   return app;

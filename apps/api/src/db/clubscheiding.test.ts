@@ -37,6 +37,7 @@ const CLUBTABELLEN = [
   "uitnodiging",
   "privacyverzoek",
   "logboek",
+  "idempotentie",
 ] as const;
 
 /**

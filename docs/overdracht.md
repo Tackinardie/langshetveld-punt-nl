@@ -42,7 +42,9 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Nachtelijke taken:* `ruimInloggegevensOp` (A8h) toevoegen aan de nachtelijke taak.
    - *Uitrol:* `APP_URL` en `SMTP_URL` in Terraform zodra domein en mailpakket bekend zijn; de API-databasegebruiker ook lid maken van `langshetveld_auth`.
    - *Voor de pilot:* beveiligingstest van het inlogdeel (T2, A8j).
-3. **API per onderdeel** in de volgorde van het menu: Overzicht, Spelers, Teams, Seizoenen, Staf, Club, Privacy en logboek, Analyse, Platformbeheer.
+3. **API per onderdeel.** Besluiten B1–B7 in `docs/requirements/06-api.md`; volgorde volgens B1: fundament en Club, Seizoenen, Teams, Spelers, Staf, Privacy en logboek, Analyse, Overzicht, Platformbeheer.
+   - *Fundament en Club:* ✓ gebouwd (pull request van 15 december 2026): rechtenmatrix in `packages/shared/src/rechten.ts`, foutstructuur, versiecontrole, `Idempotency-Key`, logboek, seizoenkeuze, OpenAPI op `GET /v1/openapi.json`; routes in `apps/api/src/api/club` voor S07, S08, S26, S27, S30 (zonder logo), S31.
+   - *Nog open:* `ruimIdempotentieOp` en het verwijderen van spelersfoto's 30 dagen na `profielfotos_uit_sinds` in de nachtelijke taak; links naar logo en plattegrond komen met de bestandsmodule (pull request Spelers); de inlogroutes hebben nog geen OpenAPI-schema's.
 4. **Wedstrijden, trainingen en gebeurtenissen** (datalaag en API zonder schermen, BE-EVT-01 t/m 06): eerst een kort ontwerp ter besluit, op basis van de eisen uit fase 2 en 3 (besluit D9 in `docs/requirements/04-datamodel.md`).
 5. **Beheermodule** in React, scherm voor scherm volgens `docs/ontwerp/`, met de componenten uit `docs/design-system/`.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
