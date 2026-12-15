@@ -38,6 +38,7 @@ const CLUBTABELLEN = [
   "privacyverzoek",
   "logboek",
   "idempotentie",
+  "analysefilter",
 ] as const;
 
 /**
