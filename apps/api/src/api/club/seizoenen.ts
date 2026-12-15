@@ -28,6 +28,7 @@ import { log } from "../logboek.js";
 import { ruimUitgenodigdeStafledenOp, verstuurGeplandeUitnodigingen } from "../uitnodigingen.js";
 import { controleerVersie, versieVan } from "../versie.js";
 import { kiesSeizoen } from "../seizoen.js";
+import { planSeizoen } from "../trainingreeks.js";
 import { kernVan } from "./overzicht.js";
 import { clubParams } from "./params.js";
 import { bereken, controleerKeuzes, leesConcept, maakSeizoenAan, vereisActiefSeizoen, type Opgeslagen } from "./seizoenconcept.js";
@@ -187,6 +188,8 @@ export async function seizoenroutes(app: FastifyInstance, omg: AuthOmgeving) {
           });
         }
         await db.execute(sql`update seizoen set status = 'actief' where id = ${s.id}::uuid`);
+        // W6: de trainingen van het nieuwe seizoen uit de vaste trainingen van de teams.
+        await planSeizoen(db, s.id);
         await log(db, {
           actie: "gewijzigd",
           objecttype: "seizoen",

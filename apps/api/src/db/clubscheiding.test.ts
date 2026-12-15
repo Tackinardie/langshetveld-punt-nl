@@ -43,6 +43,10 @@ const CLUBTABELLEN = [
   "wedstrijdspeler",
   "gebeurtenis",
   "gebeurtenissoort",
+  "training",
+  "trainingsonderdeel",
+  "oefening",
+  "aanwezigheid",
 ] as const;
 
 /**

@@ -60,6 +60,7 @@ const UNIEKE_VELDEN: Record<string, { veld: string; melding: string }> = {
   knvb_standaard_regel_categorie_uniek: { veld: "categorie", melding: "Deze categorie staat al in de standaard" },
   wedstrijdspeler_vak_uniek: { veld: "spelers", melding: "Dit vak is al bezet" },
   gebeurtenissoort_naam_uniek: { veld: "naam", melding: "Deze soort bestaat al" },
+  oefening_naam_uniek: { veld: "naam", melding: "Er is al een oefening met deze naam" },
   teamlidmaatschap_rugnummer_uniek: { veld: "rugnummer", melding: "Dit rugnummer is al vergeven in dit team" },
 };
 

@@ -143,6 +143,10 @@ const SOORTNAAM: Record<Logboekrij["objecttype"], string> = {
   wedstrijdselectie: "Wedstrijdselectie",
   gebeurtenis: "Registratie",
   gebeurtenissoort: "Soort registratie",
+  training: "Training",
+  trainingsonderdeel: "Trainingsonderdeel",
+  oefening: "Oefening",
+  aanwezigheid: "Aanwezigheid",
 };
 
 const ACTIENAAM: Record<Logboekrij["actie"], string> = {

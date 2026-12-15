@@ -32,6 +32,16 @@ export const TEAMRECHTEN = {
   "wedstrijd.verslag": { rollen: ALLE, functie: "wedstrijd.verslag", inzien: true },
   /** Speeltijd en statistieken over het seizoen (TAB-WVB-05, TAB-ONT-01). */
   "seizoen.speeltijd": { rollen: ALLE, functie: "seizoen.speeltijd", inzien: true },
+  /** Trainingen zien (ook de reeks uit de vaste trainingen, in elke versie). */
+  "training.inzien": { rollen: ALLE, inzien: true },
+  /** Trainingen plannen en wijzigen, onderdelen samenstellen (TAB-TRN-01, 03). */
+  "training.beheren": { rollen: ["coach", "trainer"], functie: "trainingen" },
+  /** Eén training afgelasten of terugzetten; ook zonder trainingsplanning in de versie. */
+  "training.afgelasten": { rollen: ["coach", "trainer"] },
+  /** De oefeningenbibliotheek van de club: met deze rol in een team van de club, of als clubbeheerder. */
+  "oefening.beheren": { rollen: ["coach", "trainer"], functie: "trainingen" },
+  /** Aanwezigheid bij trainingen en wedstrijden (TAB-TRN-02, TEL-OVR-01). */
+  "aanwezigheid.registreren": { rollen: ALLE, functie: "seizoen.speeltijd" },
 } as const satisfies Record<string, Teamregel>;
 
 export type Teamactie = keyof typeof TEAMRECHTEN;

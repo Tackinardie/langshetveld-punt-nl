@@ -49,6 +49,7 @@ export const FOUTMELDING = {
   standaard_gepubliceerd: "Deze KNVB-standaard is gepubliceerd en kan niet meer worden gewijzigd.",
   standaard_leeg: "Voeg eerst minstens één regel toe.",
   wedstrijd_heeft_gebeurtenissen: "Voor deze wedstrijd is al iets geregistreerd. Afgelasten kan wel.",
+  training_uit_reeks: "Deze training hoort bij de vaste trainingen van het team. Afgelasten kan wel.",
   ander_toestel: "Deze wedstrijd wordt al op een ander toestel geregistreerd. Samen registreren zit niet in de versie van jullie club.",
   ongedaan_maken_niet_mogelijk: "Deze import kan niet (meer) ongedaan worden gemaakt; dat kan tot 24 uur na afronden.",
   // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.

@@ -35,6 +35,7 @@ import { log } from "../logboek.js";
 import { kiesSeizoen, seizoenKort, vereisOpenSeizoen, type Seizoen } from "../seizoen.js";
 import { lijstParam } from "../sqlhulp.js";
 import { naamVan } from "../teamnaam.js";
+import { planReeks } from "../trainingreeks.js";
 import { meldNieuweRollen } from "../uitnodigingen.js";
 import { controleerVersie, verschillen } from "../versie.js";
 import { clubParams } from "./params.js";
@@ -213,6 +214,8 @@ async function archiveer(db: Database, team: Teamrij) {
   }
   const trainingen = await db.execute(sql`delete from vaste_training where team_id = ${team.id}::uuid returning id`);
   await db.execute(sql`update team set status = 'gearchiveerd' where id = ${team.id}::uuid`);
+  // W6: toekomstige trainingen uit de reeks die nog niemand heeft aangeraakt, vervallen.
+  await planReeks(db, team.id);
   await log(db, {
     actie: "gearchiveerd",
     objecttype: "team",
@@ -541,6 +544,8 @@ export async function teamroutes(app: FastifyInstance, omg: AuthOmgeving) {
             insert into vaste_training (club_id, team_id, dag, begintijd, eindtijd, veld_id, deelveld)
             values (huidige_club(), ${team.id}::uuid, ${t.dag}, ${t.begintijd}::time, ${t.eindtijd}::time, ${t.veldId}::uuid, ${t.deelveld})`);
         }
+        // W6: de trainingen tot het einde van het seizoen volgen de nieuwe vaste trainingen.
+        await planReeks(db, team.id);
         const nieuw = [...trainingen]
           .sort((a, c) => a.dag - c.dag || a.begintijd.localeCompare(c.begintijd))
           .map((t) => ({ dag: t.dag, begintijd: t.begintijd, eindtijd: t.eindtijd, veld_id: t.veldId, deelveld: t.deelveld }));

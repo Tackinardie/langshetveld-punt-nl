@@ -731,12 +731,21 @@ export async function wedstrijdroutes(app: FastifyInstance, pool: pg.Pool) {
                 select wedstrijd_id, speler_id, basis from wedstrijdspeler where wedstrijd_id = any(${lijstParam(ids, "uuid")})`)
             ).rows
           : [];
-        type Totaal = { inSelectie: number; basisplaatsen: number; seconden: number; doelpunten: number; assists: number; geleKaarten: number; rodeKaarten: number };
+        type Totaal = {
+          inSelectie: number;
+          basisplaatsen: number;
+          seconden: number;
+          doelpunten: number;
+          assists: number;
+          geleKaarten: number;
+          rodeKaarten: number;
+          aanwezigTrainingen: number;
+        };
         const totaal = new Map<string, Totaal>();
         const van = (id: string) => {
           let x = totaal.get(id);
           if (!x) {
-            x = { inSelectie: 0, basisplaatsen: 0, seconden: 0, doelpunten: 0, assists: 0, geleKaarten: 0, rodeKaarten: 0 };
+            x = { inSelectie: 0, basisplaatsen: 0, seconden: 0, doelpunten: 0, assists: 0, geleKaarten: 0, rodeKaarten: 0, aanwezigTrainingen: 0 };
             totaal.set(id, x);
           }
           return x;
@@ -764,6 +773,13 @@ export async function wedstrijdroutes(app: FastifyInstance, pool: pg.Pool) {
           select tl.speler_id from teamlidmaatschap tl join speler sp on sp.club_id = tl.club_id and sp.id = tl.speler_id
           where tl.team_id = ${req.params.teamId}::uuid and tl.beeindigd_op is null and sp.status = 'actief'`);
         for (const l of leden.rows) van(l.speler_id);
+        // Aanwezigheid bij gehouden trainingen (tot en met vandaag, niet afgelast).
+        const gehouden = sql`tr.team_id = ${req.params.teamId}::uuid and tr.status = 'gepland' and tr.datum <= current_date`;
+        const trainingen = await db.execute<{ n: number }>(sql`select count(*)::int as n from training tr where ${gehouden}`);
+        const aanwezig = await db.execute<{ speler_id: string; n: number }>(sql`
+          select a.speler_id, count(*)::int as n from aanwezigheid a join training tr on tr.club_id = a.club_id and tr.id = a.training_id
+          where ${gehouden} and a.status = 'aanwezig' group by a.speler_id`);
+        for (const a of aanwezig.rows) van(a.speler_id).aanwezigTrainingen = a.n;
         const spelerIds = [...totaal.keys()];
         const namen = new Map(
           spelerIds.length
@@ -776,6 +792,7 @@ export async function wedstrijdroutes(app: FastifyInstance, pool: pg.Pool) {
         return {
           seizoen: seizoenKort(seizoen),
           wedstrijden: wedstrijden.length,
+          trainingen: trainingen.rows[0]!.n,
           spelers: spelerIds
             .map((id) => ({ spelerId: id, naam: namen.get(id) ?? "Verwijderde speler", ...totaal.get(id)! }))
             .sort((a, b) => a.seconden - b.seconden || a.naam.localeCompare(b.naam, "nl")),

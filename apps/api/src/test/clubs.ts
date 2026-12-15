@@ -132,6 +132,13 @@ export async function maakTestclub(db: Database, naam: string, plaats: string, k
     toestel: `toestel-${kort}`,
     spelerId: speler!.id,
   });
+  const [training] = await db
+    .insert(s.training)
+    .values({ clubId, teamId: team!.id, datum: "2026-12-14", begintijd: "17:30", eindtijd: "18:45", thema: "Positiespel" })
+    .returning();
+  const [oefening] = await db.insert(s.oefening).values({ clubId, naam: `Rondo ${kort}`, duur: 15 }).returning();
+  await db.insert(s.trainingsonderdeel).values({ clubId, trainingId: training!.id, volgorde: 1, oefeningId: oefening!.id, duur: 15 });
+  await db.insert(s.aanwezigheid).values({ clubId, trainingId: training!.id, spelerId: speler!.id, status: "aanwezig" });
   await db.insert(s.privacyverzoek).values({
     clubId,
     persoonsoort: "speler",
