@@ -12,10 +12,18 @@ describe("api", () => {
 });
 
 describe("configuratie", () => {
-  it("buiten lokaal zijn eigen sleutels verplicht; in productie ook SMTP (A7, A8)", () => {
+  it("buiten lokaal zijn eigen sleutels en de bucket verplicht; in productie ook SMTP (A7, A8, B6)", () => {
     expect(() => leesConfig({ OMGEVING: "test" })).toThrow(/TWEESTAP_SLEUTELS/);
-    const sleutels = { TWEESTAP_SLEUTELS: `1:${Buffer.alloc(32, 9).toString("base64")}`, HERSTELCODE_SLEUTEL: Buffer.alloc(32, 8).toString("base64") };
-    expect(leesConfig({ OMGEVING: "test", ...sleutels })).toMatchObject({ COOKIE_SECURE: true, SMTP_URL: undefined });
+    expect(() => leesConfig({ OMGEVING: "test" })).toThrow(/S3_BUCKET/);
+    expect(() => leesConfig({ S3_BUCKET: "bestanden" })).toThrow(/S3_TOEGANGSSLEUTEL/);
+    const sleutels = {
+      TWEESTAP_SLEUTELS: `1:${Buffer.alloc(32, 9).toString("base64")}`,
+      HERSTELCODE_SLEUTEL: Buffer.alloc(32, 8).toString("base64"),
+      S3_BUCKET: "langshetveld-test-bestanden",
+      S3_TOEGANGSSLEUTEL: "SCWVOORBEELD",
+      S3_GEHEIM: "voorbeeld",
+    };
+    expect(leesConfig({ OMGEVING: "test", ...sleutels })).toMatchObject({ COOKIE_SECURE: true, SMTP_URL: undefined, S3_REGIO: "nl-ams" });
     expect(() => leesConfig({ OMGEVING: "prod", ...sleutels })).toThrow(/SMTP_URL/);
   });
 

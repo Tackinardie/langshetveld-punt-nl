@@ -1,4 +1,4 @@
-/** Club › Clubgegevens (S07), Huisstijl (S30, zonder logo-upload: zie B6h) en Instellingen (S31). */
+/** Club › Clubgegevens (S07), Huisstijl (S30, met het logo: B6) en Instellingen (S31). */
 import {
   bewaartermijnGevolgen,
   BEWAARTERMIJN_SEIZOENEN,
@@ -8,17 +8,22 @@ import {
   huisstijlWijzigen,
   instellingen,
   instellingenWijzigen,
+  MAX_BESTAND,
+  uitsnedeQuery,
 } from "@langshetveld/shared";
 import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import type pg from "pg";
 import { z } from "zod";
 import type { Database } from "../../db/verbinding.js";
 import { inClub } from "../beheer.js";
 import { log } from "../logboek.js";
 import { alleenGewijzigd, controleerVersie, verschillen } from "../versie.js";
 import { lijstParam } from "../sqlhulp.js";
+import type { AuthOmgeving } from "../../auth/omgeving.js";
+import { verwerkLogo } from "../../opslag/beeld.js";
+import { linkOfNull, type Opslag } from "../../opslag/opslag.js";
+import { bestandssleutel, ruweInhoud, vervangBestand } from "../../opslag/upload.js";
 import { clubParams } from "./params.js";
 
 type Clubrij = {
@@ -80,9 +85,8 @@ async function gegevens(db: Database) {
   };
 }
 
-const huisstijlVan = (c: Clubrij) => ({
-  // Het logo komt via een tijdelijke link (B6); die volgt met de bestandsmodule.
-  logo: null,
+const huisstijlVan = async (opslag: Opslag, c: Clubrij) => ({
+  logo: await linkOfNull(opslag, c.logo),
   kleur1: c.kleur1,
   kleur2: c.kleur2,
   kleur3: c.kleur3,
@@ -132,7 +136,8 @@ export async function gevolgenBewaartermijn(db: Database, nieuw: number, huidig:
   return { bewaartermijnSeizoenen: nieuw, eerder: r.rows[0]!.eerder, binnen30Dagen: r.rows[0]!.binnen30 };
 }
 
-export async function gegevensroutes(app: FastifyInstance, pool: pg.Pool) {
+export async function gegevensroutes(app: FastifyInstance, omg: AuthOmgeving) {
+  const { pool, opslag } = omg;
   const r = app.withTypeProvider<ZodTypeProvider>();
   const tags = ["Club"];
 
@@ -165,7 +170,7 @@ export async function gegevensroutes(app: FastifyInstance, pool: pg.Pool) {
   r.get(
     "/club/huisstijl",
     { config: { actie: "club.inzien" }, schema: { tags, summary: "Huisstijl (S30)", params: clubParams, response: { 200: huisstijl } } },
-    async (req) => inClub(pool, req, async (db) => huisstijlVan(await leesClub(db))),
+    async (req) => inClub(pool, req, async (db) => huisstijlVan(opslag, await leesClub(db))),
   );
 
   r.patch(
@@ -184,11 +189,71 @@ export async function gegevensroutes(app: FastifyInstance, pool: pg.Pool) {
       inClub(pool, req, async (db) => {
         const { versie, ...nieuw } = req.body;
         const huidig = await leesClub(db, true);
-        controleerVersie(huidig, versie, huisstijlVan(huidig));
+        controleerVersie(huidig, versie, await huisstijlVan(opslag, huidig));
         await wijzigClub(db, alleenGewijzigd(huidig, nieuw));
         await log(db, { actie: "gewijzigd", objecttype: "club", objectId: huidig.id, objectnaam: huidig.naam, wijzigingen: verschillen(huidig, nieuw) });
-        return huisstijlVan(await leesClub(db));
+        return await huisstijlVan(opslag, await leesClub(db));
       }),
+  );
+
+  // --- S30 Logo (B6): PNG, JPG of SVG tot 2 MB; opgeslagen als PNG van 512 × 512 px -------------
+  r.put(
+    "/club/huisstijl/logo",
+    {
+      config: { actie: "club.logo" },
+      bodyLimit: MAX_BESTAND.logo,
+      schema: {
+        tags,
+        summary: "Logo uploaden (S30): ruwe inhoud als image/png, image/jpeg of image/svg+xml, met het uitsnedevak in de query",
+        params: clubParams,
+        querystring: uitsnedeQuery,
+        response: { 200: huisstijl },
+      },
+    },
+    async (req) => {
+      const { x, y, grootte } = req.query;
+      const beeld = await verwerkLogo(ruweInhoud(req), grootte === undefined ? undefined : { x: x!, y: y!, grootte });
+      const sleutel = bestandssleutel(req.params.clubId, "logo", beeld.extensie);
+      return vervangBestand(opslag, req, { sleutel, beeld }, () =>
+        inClub(pool, req, async (db) => {
+          const huidig = await leesClub(db, true);
+          await db.execute(sql`update club set logo = ${sleutel} where id = huidige_club()`);
+          await log(db, {
+            actie: "gewijzigd",
+            objecttype: "club",
+            objectId: huidig.id,
+            objectnaam: huidig.naam,
+            wijzigingen: [{ veld: "logo", oud: huidig.logo ? "logo" : null, nieuw: "nieuw logo" }],
+          });
+          return { antwoord: await huisstijlVan(opslag, await leesClub(db)), oud: huidig.logo };
+        }),
+      );
+    },
+  );
+
+  r.delete(
+    "/club/huisstijl/logo",
+    {
+      config: { actie: "club.logo" },
+      schema: { tags, summary: "Logo verwijderen (S30); het bestand gaat direct weg (B6f)", params: clubParams, response: { 200: huisstijl } },
+    },
+    async (req) =>
+      vervangBestand(opslag, req, null, () =>
+        inClub(pool, req, async (db) => {
+          const huidig = await leesClub(db, true);
+          if (huidig.logo) {
+            await db.execute(sql`update club set logo = null where id = huidige_club()`);
+            await log(db, {
+              actie: "gewijzigd",
+              objecttype: "club",
+              objectId: huidig.id,
+              objectnaam: huidig.naam,
+              wijzigingen: [{ veld: "logo", oud: "logo", nieuw: null }],
+            });
+          }
+          return { antwoord: await huisstijlVan(opslag, await leesClub(db)), oud: huidig.logo };
+        }),
+      ),
   );
 
   // --- S31 Instellingen -------------------------------------------------------------------------

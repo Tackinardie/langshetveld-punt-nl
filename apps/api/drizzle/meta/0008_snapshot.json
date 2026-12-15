@@ -1,0 +1,5379 @@
+{
+  "id": "516c9428-96c1-4150-9969-0b410e80e93b",
+  "prevId": "266d34ac-29f5-4d26-b59a-065cec89f915",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.abonnement": {
+      "name": "abonnement",
+      "schema": "",
+      "columns": {
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "versie": {
+          "name": "versie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'topklasse'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pilot'"
+        },
+        "ingangsdatum": {
+          "name": "ingangsdatum",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "current_date"
+        },
+        "einddatum": {
+          "name": "einddatum",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notitie": {
+          "name": "notitie",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "abonnement_club_id_club_id_fk": {
+          "name": "abonnement_club_id_club_id_fk",
+          "tableFrom": "abonnement",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "abonnement_versie": {
+          "name": "abonnement_versie",
+          "value": "\"abonnement\".\"versie\" in ('aftrap', 'selectie', 'topklasse')"
+        },
+        "abonnement_status": {
+          "name": "abonnement_status",
+          "value": "\"abonnement\".\"status\" in ('pilot', 'proef', 'actief', 'opgezegd', 'verlopen')"
+        },
+        "abonnement_einddatum_verplicht": {
+          "name": "abonnement_einddatum_verplicht",
+          "value": "\"abonnement\".\"status\" not in ('proef', 'opgezegd') or \"abonnement\".\"einddatum\" is not null"
+        },
+        "abonnement_einddatum_na_ingang": {
+          "name": "abonnement_einddatum_na_ingang",
+          "value": "\"abonnement\".\"einddatum\" is null or \"abonnement\".\"einddatum\" >= \"abonnement\".\"ingangsdatum\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.abonnement_uitzondering": {
+      "name": "abonnement_uitzondering",
+      "schema": "",
+      "columns": {
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "functie_code": {
+          "name": "functie_code",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stand": {
+          "name": "stand",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reden": {
+          "name": "reden",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "abonnement_uitzondering_club_id_club_id_fk": {
+          "name": "abonnement_uitzondering_club_id_club_id_fk",
+          "tableFrom": "abonnement_uitzondering",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "abonnement_uitzondering_functie_code_functie_code_fk": {
+          "name": "abonnement_uitzondering_functie_code_functie_code_fk",
+          "tableFrom": "abonnement_uitzondering",
+          "tableTo": "functie",
+          "columnsFrom": [
+            "functie_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "abonnement_uitzondering_pk": {
+          "name": "abonnement_uitzondering_pk",
+          "columns": [
+            "club_id",
+            "functie_code"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "abonnement_uitzondering_stand": {
+          "name": "abonnement_uitzondering_stand",
+          "value": "\"abonnement_uitzondering\".\"stand\" in ('aan', 'uit')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.account": {
+      "name": "account",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "voornaam": {
+          "name": "voornaam",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "achternaam": {
+          "name": "achternaam",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "telefoon": {
+          "name": "telefoon",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "diplomas": {
+          "name": "diplomas",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "diploma_toelichting": {
+          "name": "diploma_toelichting",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "profielfoto": {
+          "name": "profielfoto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'niet_geactiveerd'"
+        },
+        "wachtwoord_hash": {
+          "name": "wachtwoord_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "wachtwoord_gewijzigd_op": {
+          "name": "wachtwoord_gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tweestap_geheim": {
+          "name": "tweestap_geheim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tweestap_actief_sinds": {
+          "name": "tweestap_actief_sinds",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tweestap_nieuw_geheim": {
+          "name": "tweestap_nieuw_geheim",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tweestap_laatste_tijdvak": {
+          "name": "tweestap_laatste_tijdvak",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_platformbeheerder": {
+          "name": "is_platformbeheerder",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "laatst_ingelogd_op": {
+          "name": "laatst_ingelogd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "voorwaarden_akkoord_op": {
+          "name": "voorwaarden_akkoord_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "laatste_staflid_id": {
+          "name": "laatste_staflid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "laatste_keuze_platform": {
+          "name": "laatste_keuze_platform",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "account_email_uniek": {
+          "name": "account_email_uniek",
+          "columns": [
+            {
+              "expression": "lower(\"email\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "account_status": {
+          "name": "account_status",
+          "value": "\"account\".\"status\" in ('niet_geactiveerd', 'actief')"
+        },
+        "account_actief_heeft_wachtwoord": {
+          "name": "account_actief_heeft_wachtwoord",
+          "value": "\"account\".\"status\" <> 'actief' or \"account\".\"wachtwoord_hash\" is not null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.account_token": {
+      "name": "account_token",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "soort": {
+          "name": "soort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nieuw_email": {
+          "name": "nieuw_email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "verloopt_op": {
+          "name": "verloopt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gebruikt_op": {
+          "name": "gebruikt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "account_token_account_id_account_id_fk": {
+          "name": "account_token_account_id_account_id_fk",
+          "tableFrom": "account_token",
+          "tableTo": "account",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "account_token_uniek": {
+          "name": "account_token_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token_hash"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "account_token_soort": {
+          "name": "account_token_soort",
+          "value": "\"account_token\".\"soort\" in ('wachtwoord_herstel', 'email_bevestigen')"
+        },
+        "account_token_nieuw_email": {
+          "name": "account_token_nieuw_email",
+          "value": "(\"account_token\".\"soort\" = 'email_bevestigen') = (\"account_token\".\"nieuw_email\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.club": {
+      "name": "club",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "naam": {
+          "name": "naam",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "korte_naam": {
+          "name": "korte_naam",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plaats": {
+          "name": "plaats",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "logo": {
+          "name": "logo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kleur_1": {
+          "name": "kleur_1",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kleur_2": {
+          "name": "kleur_2",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kleur_3": {
+          "name": "kleur_3",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "knvb_relatiecode": {
+          "name": "knvb_relatiecode",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'actief'"
+        },
+        "bewaartermijn_seizoenen": {
+          "name": "bewaartermijn_seizoenen",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 2
+        },
+        "evaluaties_zichtbaar_voor": {
+          "name": "evaluaties_zichtbaar_voor",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "array['coach', 'technisch_coordinator']::text[]"
+        },
+        "profielfotos_spelers": {
+          "name": "profielfotos_spelers",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "profielfotos_uit_sinds": {
+          "name": "profielfotos_uit_sinds",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tweestap_verplicht_staf": {
+          "name": "tweestap_verplicht_staf",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "welkomstchecklist_verborgen": {
+          "name": "welkomstchecklist_verborgen",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "club_naam_uniek": {
+          "name": "club_naam_uniek",
+          "columns": [
+            {
+              "expression": "lower(\"naam\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "club_status": {
+          "name": "club_status",
+          "value": "\"club\".\"status\" in ('actief', 'gearchiveerd')"
+        },
+        "club_kleur_1": {
+          "name": "club_kleur_1",
+          "value": "\"club\".\"kleur_1\" ~ '^#[0-9A-Fa-f]{6}$'"
+        },
+        "club_kleur_2": {
+          "name": "club_kleur_2",
+          "value": "\"club\".\"kleur_2\" ~ '^#[0-9A-Fa-f]{6}$'"
+        },
+        "club_kleur_3": {
+          "name": "club_kleur_3",
+          "value": "\"club\".\"kleur_3\" ~ '^#[0-9A-Fa-f]{6}$'"
+        },
+        "club_bewaartermijn": {
+          "name": "club_bewaartermijn",
+          "value": "\"club\".\"bewaartermijn_seizoenen\" in (1, 2, 3)"
+        },
+        "club_evaluaties_zichtbaar_voor": {
+          "name": "club_evaluaties_zichtbaar_voor",
+          "value": "\"club\".\"evaluaties_zichtbaar_voor\" <@ array['coach', 'trainer', 'assistent', 'teammanager', 'technisch_coordinator', 'clubbeheerder']::text[]"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.functie": {
+      "name": "functie",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "varchar(60)",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "naam": {
+          "name": "naam",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "volgorde": {
+          "name": "volgorde",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aftrap": {
+          "name": "aftrap",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "selectie": {
+          "name": "selectie",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "topklasse": {
+          "name": "topklasse",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.herstelcode": {
+      "name": "herstelcode",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code_hash": {
+          "name": "code_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gebruikt_op": {
+          "name": "gebruikt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "herstelcode_account_id_account_id_fk": {
+          "name": "herstelcode_account_id_account_id_fk",
+          "tableFrom": "herstelcode",
+          "tableTo": "account",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.inlogpoging": {
+      "name": "inlogpoging",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "soort": {
+          "name": "soort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'wachtwoord'"
+        },
+        "gelukt": {
+          "name": "gelukt",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ip_adres": {
+          "name": "ip_adres",
+          "type": "inet",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tijd": {
+          "name": "tijd",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "inlogpoging_email_tijd": {
+          "name": "inlogpoging_email_tijd",
+          "columns": [
+            {
+              "expression": "lower(\"email\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tijd",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "inlogpoging_ip_tijd": {
+          "name": "inlogpoging_ip_tijd",
+          "columns": [
+            {
+              "expression": "ip_adres",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tijd",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "inlogpoging_soort": {
+          "name": "inlogpoging_soort",
+          "value": "\"inlogpoging\".\"soort\" in ('wachtwoord', 'tweestap', 'herstelcode', 'wachtwoord_herstel')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.knvb_standaard": {
+      "name": "knvb_standaard",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "seizoen": {
+          "name": "seizoen",
+          "type": "varchar(9)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'concept'"
+        },
+        "gepubliceerd_op": {
+          "name": "gepubliceerd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "knvb_standaard_seizoen_uniek": {
+          "name": "knvb_standaard_seizoen_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "seizoen"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "knvb_standaard_seizoen": {
+          "name": "knvb_standaard_seizoen",
+          "value": "\"knvb_standaard\".\"seizoen\" ~ '^[0-9]{4}-[0-9]{4}$'"
+        },
+        "knvb_standaard_status": {
+          "name": "knvb_standaard_status",
+          "value": "\"knvb_standaard\".\"status\" in ('concept', 'gepubliceerd')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.knvb_standaard_regel": {
+      "name": "knvb_standaard_regel",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "knvb_standaard_id": {
+          "name": "knvb_standaard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categorie": {
+          "name": "categorie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spelvorm": {
+          "name": "spelvorm",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "periodes": {
+          "name": "periodes",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "minuten_per_periode": {
+          "name": "minuten_per_periode",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_out": {
+          "name": "time_out",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wisselregel": {
+          "name": "wisselregel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "max_wissels": {
+          "name": "max_wissels",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "veldafmeting": {
+          "name": "veldafmeting",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bron_url": {
+          "name": "bron_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "knvb_standaard_regel_knvb_standaard_id_knvb_standaard_id_fk": {
+          "name": "knvb_standaard_regel_knvb_standaard_id_knvb_standaard_id_fk",
+          "tableFrom": "knvb_standaard_regel",
+          "tableTo": "knvb_standaard",
+          "columnsFrom": [
+            "knvb_standaard_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "knvb_standaard_regel_categorie_uniek": {
+          "name": "knvb_standaard_regel_categorie_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "knvb_standaard_id",
+            "categorie"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "knvb_standaard_regel_categorie": {
+          "name": "knvb_standaard_regel_categorie",
+          "value": "\"knvb_standaard_regel\".\"categorie\" in ('O7', 'O8', 'O9', 'O10', 'O11', 'O12', 'O13', 'O14', 'O15', 'O16', 'O17', 'O18', 'O19', 'heren', 'vrouwen', 'G')"
+        },
+        "knvb_standaard_regel_spelvorm": {
+          "name": "knvb_standaard_regel_spelvorm",
+          "value": "\"knvb_standaard_regel\".\"spelvorm\" in (4, 6, 8, 9, 11)"
+        },
+        "knvb_standaard_regel_periodes": {
+          "name": "knvb_standaard_regel_periodes",
+          "value": "\"knvb_standaard_regel\".\"periodes\" in (1, 2, 4)"
+        },
+        "knvb_standaard_regel_minuten": {
+          "name": "knvb_standaard_regel_minuten",
+          "value": "\"knvb_standaard_regel\".\"minuten_per_periode\" between 5 and 45"
+        },
+        "knvb_standaard_regel_wisselregel": {
+          "name": "knvb_standaard_regel_wisselregel",
+          "value": "\"knvb_standaard_regel\".\"wisselregel\" in ('doorlopend', 'maximaal')"
+        },
+        "knvb_standaard_regel_max_wissels": {
+          "name": "knvb_standaard_regel_max_wissels",
+          "value": "(\"knvb_standaard_regel\".\"wisselregel\" = 'maximaal') = (\"knvb_standaard_regel\".\"max_wissels\" is not null)"
+        },
+        "knvb_standaard_regel_veldafmeting": {
+          "name": "knvb_standaard_regel_veldafmeting",
+          "value": "\"knvb_standaard_regel\".\"veldafmeting\" in ('kwart', 'half', 'heel')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.mailteller": {
+      "name": "mailteller",
+      "schema": "",
+      "columns": {
+        "uur": {
+          "name": "uur",
+          "type": "timestamp with time zone",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "aantal": {
+          "name": "aantal",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.sessie": {
+      "name": "sessie",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fase": {
+          "name": "fase",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'actief'"
+        },
+        "apparaat": {
+          "name": "apparaat",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ip_adres": {
+          "name": "ip_adres",
+          "type": "inet",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "laatst_gebruikt_op": {
+          "name": "laatst_gebruikt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "verloopt_op": {
+          "name": "verloopt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ingetrokken_op": {
+          "name": "ingetrokken_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "sessie_account": {
+          "name": "sessie_account",
+          "columns": [
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "sessie_account_id_account_id_fk": {
+          "name": "sessie_account_id_account_id_fk",
+          "tableFrom": "sessie",
+          "tableTo": "account",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "sessie_token_uniek": {
+          "name": "sessie_token_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token_hash"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "sessie_fase": {
+          "name": "sessie_fase",
+          "value": "\"sessie\".\"fase\" in ('tweestap', 'actief')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.uitgaande_mail": {
+      "name": "uitgaande_mail",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "soort": {
+          "name": "soort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "uitnodiging_id": {
+          "name": "uitnodiging_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "afzender_naam": {
+          "name": "afzender_naam",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ontvanger": {
+          "name": "ontvanger",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "onderwerp": {
+          "name": "onderwerp",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "html": {
+          "name": "html",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tekst": {
+          "name": "tekst",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pogingen": {
+          "name": "pogingen",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "volgende_poging_op": {
+          "name": "volgende_poging_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "laatste_fout": {
+          "name": "laatste_fout",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "uitgaande_mail_volgende": {
+          "name": "uitgaande_mail_volgende",
+          "columns": [
+            {
+              "expression": "volgende_poging_op",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "uitgaande_mail_club_id_club_id_fk": {
+          "name": "uitgaande_mail_club_id_club_id_fk",
+          "tableFrom": "uitgaande_mail",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "uitgaande_mail_soort": {
+          "name": "uitgaande_mail_soort",
+          "value": "\"uitgaande_mail\".\"soort\" in ('E01', 'E02', 'E03', 'E04', 'E05')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.vertrouwd_apparaat": {
+      "name": "vertrouwd_apparaat",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "verloopt_op": {
+          "name": "verloopt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ingetrokken_op": {
+          "name": "ingetrokken_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "vertrouwd_apparaat_account_id_account_id_fk": {
+          "name": "vertrouwd_apparaat_account_id_account_id_fk",
+          "tableFrom": "vertrouwd_apparaat",
+          "tableTo": "account",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "vertrouwd_apparaat_token_uniek": {
+          "name": "vertrouwd_apparaat_token_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token_hash"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.accommodatie": {
+      "name": "accommodatie",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "naam": {
+          "name": "naam",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "straat": {
+          "name": "straat",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "huisnummer": {
+          "name": "huisnummer",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "postcode": {
+          "name": "postcode",
+          "type": "varchar(7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plaats": {
+          "name": "plaats",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plattegrond_achtergrond": {
+          "name": "plattegrond_achtergrond",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'actief'"
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "accommodatie_club_id_club_id_fk": {
+          "name": "accommodatie_club_id_club_id_fk",
+          "tableFrom": "accommodatie",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "accommodatie_club_id_id_uniek": {
+          "name": "accommodatie_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "accommodatie_status": {
+          "name": "accommodatie_status",
+          "value": "\"accommodatie\".\"status\" in ('actief', 'gearchiveerd')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.lichting": {
+      "name": "lichting",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "naam": {
+          "name": "naam",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'actief'"
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "lichting_naam_uniek": {
+          "name": "lichting_naam_uniek",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"naam\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "lichting_club_id_club_id_fk": {
+          "name": "lichting_club_id_club_id_fk",
+          "tableFrom": "lichting",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "lichting_club_id_id_uniek": {
+          "name": "lichting_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "lichting_status": {
+          "name": "lichting_status",
+          "value": "\"lichting\".\"status\" in ('actief', 'gearchiveerd')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.lichting_categorie": {
+      "name": "lichting_categorie",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lichting_id": {
+          "name": "lichting_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categorie": {
+          "name": "categorie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "leeftijdsklasse": {
+          "name": "leeftijdsklasse",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "veteranencategorie_id": {
+          "name": "veteranencategorie_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "lichting_categorie_club_id_club_id_fk": {
+          "name": "lichting_categorie_club_id_club_id_fk",
+          "tableFrom": "lichting_categorie",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "lichting_categorie_lichting_fk": {
+          "name": "lichting_categorie_lichting_fk",
+          "tableFrom": "lichting_categorie",
+          "tableTo": "lichting",
+          "columnsFrom": [
+            "club_id",
+            "lichting_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "lichting_categorie_veteranencategorie_fk": {
+          "name": "lichting_categorie_veteranencategorie_fk",
+          "tableFrom": "lichting_categorie",
+          "tableTo": "veteranencategorie",
+          "columnsFrom": [
+            "club_id",
+            "veteranencategorie_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "lichting_categorie_club_id_id_uniek": {
+          "name": "lichting_categorie_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        },
+        "lichting_categorie_uniek": {
+          "name": "lichting_categorie_uniek",
+          "nullsNotDistinct": true,
+          "columns": [
+            "lichting_id",
+            "categorie",
+            "leeftijdsklasse",
+            "veteranencategorie_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "lichting_categorie_categorie": {
+          "name": "lichting_categorie_categorie",
+          "value": "\"lichting_categorie\".\"categorie\" in ('JO', 'MO', 'heren', 'vrouwen', 'G', 'veteranen')"
+        },
+        "lichting_categorie_leeftijdsklasse": {
+          "name": "lichting_categorie_leeftijdsklasse",
+          "value": "(\"lichting_categorie\".\"categorie\" in ('JO', 'MO')) = (\"lichting_categorie\".\"leeftijdsklasse\" is not null)"
+        },
+        "lichting_categorie_leeftijdsklasse_bereik": {
+          "name": "lichting_categorie_leeftijdsklasse_bereik",
+          "value": "\"lichting_categorie\".\"leeftijdsklasse\" between 7 and 19"
+        },
+        "lichting_categorie_veteranencategorie": {
+          "name": "lichting_categorie_veteranencategorie",
+          "value": "(\"lichting_categorie\".\"categorie\" = 'veteranen') = (\"lichting_categorie\".\"veteranencategorie_id\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.seizoen": {
+      "name": "seizoen",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "naam": {
+          "name": "naam",
+          "type": "varchar(9)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "startdatum": {
+          "name": "startdatum",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "einddatum": {
+          "name": "einddatum",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'in_voorbereiding'"
+        },
+        "knvb_standaard_id": {
+          "name": "knvb_standaard_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "seizoen_een_actief": {
+          "name": "seizoen_een_actief",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"seizoen\".\"status\" = 'actief'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "seizoen_een_in_voorbereiding": {
+          "name": "seizoen_een_in_voorbereiding",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"seizoen\".\"status\" = 'in_voorbereiding'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "seizoen_club_id_club_id_fk": {
+          "name": "seizoen_club_id_club_id_fk",
+          "tableFrom": "seizoen",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "seizoen_knvb_standaard_id_knvb_standaard_id_fk": {
+          "name": "seizoen_knvb_standaard_id_knvb_standaard_id_fk",
+          "tableFrom": "seizoen",
+          "tableTo": "knvb_standaard",
+          "columnsFrom": [
+            "knvb_standaard_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "seizoen_club_id_id_uniek": {
+          "name": "seizoen_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        },
+        "seizoen_naam_uniek": {
+          "name": "seizoen_naam_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "naam"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "seizoen_naam": {
+          "name": "seizoen_naam",
+          "value": "\"seizoen\".\"naam\" ~ '^[0-9]{4}-[0-9]{4}$'"
+        },
+        "seizoen_status": {
+          "name": "seizoen_status",
+          "value": "\"seizoen\".\"status\" in ('in_voorbereiding', 'actief', 'afgesloten')"
+        },
+        "seizoen_einde_na_start": {
+          "name": "seizoen_einde_na_start",
+          "value": "\"seizoen\".\"einddatum\" > \"seizoen\".\"startdatum\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.seizoen_concept": {
+      "name": "seizoen_concept",
+      "schema": "",
+      "columns": {
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "stap": {
+          "name": "stap",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "gegevens": {
+          "name": "gegevens",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "seizoen_concept_club_id_club_id_fk": {
+          "name": "seizoen_concept_club_id_club_id_fk",
+          "tableFrom": "seizoen_concept",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.spelvorm": {
+      "name": "spelvorm",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seizoen_id": {
+          "name": "seizoen_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categorie": {
+          "name": "categorie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "veteranencategorie_id": {
+          "name": "veteranencategorie_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spelvorm": {
+          "name": "spelvorm",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "periodes": {
+          "name": "periodes",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "minuten_per_periode": {
+          "name": "minuten_per_periode",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_out": {
+          "name": "time_out",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wisselregel": {
+          "name": "wisselregel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "max_wissels": {
+          "name": "max_wissels",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "veldafmeting": {
+          "name": "veldafmeting",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bron": {
+          "name": "bron",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'knvb'"
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "spelvorm_club_id_club_id_fk": {
+          "name": "spelvorm_club_id_club_id_fk",
+          "tableFrom": "spelvorm",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "spelvorm_seizoen_fk": {
+          "name": "spelvorm_seizoen_fk",
+          "tableFrom": "spelvorm",
+          "tableTo": "seizoen",
+          "columnsFrom": [
+            "club_id",
+            "seizoen_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "spelvorm_veteranencategorie_fk": {
+          "name": "spelvorm_veteranencategorie_fk",
+          "tableFrom": "spelvorm",
+          "tableTo": "veteranencategorie",
+          "columnsFrom": [
+            "club_id",
+            "veteranencategorie_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "spelvorm_club_id_id_uniek": {
+          "name": "spelvorm_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        },
+        "spelvorm_categorie_uniek": {
+          "name": "spelvorm_categorie_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "seizoen_id",
+            "categorie"
+          ]
+        },
+        "spelvorm_veteranencategorie_uniek": {
+          "name": "spelvorm_veteranencategorie_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "seizoen_id",
+            "veteranencategorie_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "spelvorm_categorie": {
+          "name": "spelvorm_categorie",
+          "value": "\"spelvorm\".\"categorie\" in ('O7', 'O8', 'O9', 'O10', 'O11', 'O12', 'O13', 'O14', 'O15', 'O16', 'O17', 'O18', 'O19', 'heren', 'vrouwen', 'G')"
+        },
+        "spelvorm_een_categorie": {
+          "name": "spelvorm_een_categorie",
+          "value": "(\"spelvorm\".\"categorie\" is null) <> (\"spelvorm\".\"veteranencategorie_id\" is null)"
+        },
+        "spelvorm_bron": {
+          "name": "spelvorm_bron",
+          "value": "\"spelvorm\".\"bron\" in ('knvb', 'aangepast')"
+        },
+        "spelvorm_spelvorm": {
+          "name": "spelvorm_spelvorm",
+          "value": "\"spelvorm\".\"spelvorm\" in (4, 6, 8, 9, 11)"
+        },
+        "spelvorm_periodes": {
+          "name": "spelvorm_periodes",
+          "value": "\"spelvorm\".\"periodes\" in (1, 2, 4)"
+        },
+        "spelvorm_minuten": {
+          "name": "spelvorm_minuten",
+          "value": "\"spelvorm\".\"minuten_per_periode\" between 5 and 45"
+        },
+        "spelvorm_wisselregel": {
+          "name": "spelvorm_wisselregel",
+          "value": "\"spelvorm\".\"wisselregel\" in ('doorlopend', 'maximaal')"
+        },
+        "spelvorm_max_wissels": {
+          "name": "spelvorm_max_wissels",
+          "value": "(\"spelvorm\".\"wisselregel\" = 'maximaal') = (\"spelvorm\".\"max_wissels\" is not null)"
+        },
+        "spelvorm_veldafmeting": {
+          "name": "spelvorm_veldafmeting",
+          "value": "\"spelvorm\".\"veldafmeting\" in ('kwart', 'half', 'heel')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.team": {
+      "name": "team",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seizoen_id": {
+          "name": "seizoen_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categorie": {
+          "name": "categorie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "leeftijdsklasse": {
+          "name": "leeftijdsklasse",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "veteranencategorie_id": {
+          "name": "veteranencategorie_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "volgnummer": {
+          "name": "volgnummer",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spelvorm": {
+          "name": "spelvorm",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "periodes": {
+          "name": "periodes",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "minuten_per_periode": {
+          "name": "minuten_per_periode",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "time_out": {
+          "name": "time_out",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wisselregel": {
+          "name": "wisselregel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "max_wissels": {
+          "name": "max_wissels",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "veldafmeting": {
+          "name": "veldafmeting",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spelvorm_afwijkend": {
+          "name": "spelvorm_afwijkend",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "niveau": {
+          "name": "niveau",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'actief'"
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "team_seizoen": {
+          "name": "team_seizoen",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "seizoen_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "team_club_id_club_id_fk": {
+          "name": "team_club_id_club_id_fk",
+          "tableFrom": "team",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "team_seizoen_fk": {
+          "name": "team_seizoen_fk",
+          "tableFrom": "team",
+          "tableTo": "seizoen",
+          "columnsFrom": [
+            "club_id",
+            "seizoen_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "team_veteranencategorie_fk": {
+          "name": "team_veteranencategorie_fk",
+          "tableFrom": "team",
+          "tableTo": "veteranencategorie",
+          "columnsFrom": [
+            "club_id",
+            "veteranencategorie_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "team_club_id_id_uniek": {
+          "name": "team_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        },
+        "team_club_id_id_seizoen_uniek": {
+          "name": "team_club_id_id_seizoen_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id",
+            "seizoen_id"
+          ]
+        },
+        "team_naam_uniek": {
+          "name": "team_naam_uniek",
+          "nullsNotDistinct": true,
+          "columns": [
+            "seizoen_id",
+            "categorie",
+            "leeftijdsklasse",
+            "veteranencategorie_id",
+            "volgnummer"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "team_volgnummer": {
+          "name": "team_volgnummer",
+          "value": "\"team\".\"volgnummer\" between 1 and 20"
+        },
+        "team_status": {
+          "name": "team_status",
+          "value": "\"team\".\"status\" in ('actief', 'gearchiveerd')"
+        },
+        "team_categorie": {
+          "name": "team_categorie",
+          "value": "\"team\".\"categorie\" in ('JO', 'MO', 'heren', 'vrouwen', 'G', 'veteranen')"
+        },
+        "team_leeftijdsklasse": {
+          "name": "team_leeftijdsklasse",
+          "value": "(\"team\".\"categorie\" in ('JO', 'MO')) = (\"team\".\"leeftijdsklasse\" is not null)"
+        },
+        "team_leeftijdsklasse_bereik": {
+          "name": "team_leeftijdsklasse_bereik",
+          "value": "\"team\".\"leeftijdsklasse\" between 7 and 19"
+        },
+        "team_veteranencategorie": {
+          "name": "team_veteranencategorie",
+          "value": "(\"team\".\"categorie\" = 'veteranen') = (\"team\".\"veteranencategorie_id\" is not null)"
+        },
+        "team_spelvorm": {
+          "name": "team_spelvorm",
+          "value": "\"team\".\"spelvorm\" in (4, 6, 8, 9, 11)"
+        },
+        "team_periodes": {
+          "name": "team_periodes",
+          "value": "\"team\".\"periodes\" in (1, 2, 4)"
+        },
+        "team_minuten": {
+          "name": "team_minuten",
+          "value": "\"team\".\"minuten_per_periode\" between 5 and 45"
+        },
+        "team_wisselregel": {
+          "name": "team_wisselregel",
+          "value": "\"team\".\"wisselregel\" in ('doorlopend', 'maximaal')"
+        },
+        "team_max_wissels": {
+          "name": "team_max_wissels",
+          "value": "(\"team\".\"wisselregel\" = 'maximaal') = (\"team\".\"max_wissels\" is not null)"
+        },
+        "team_veldafmeting": {
+          "name": "team_veldafmeting",
+          "value": "\"team\".\"veldafmeting\" in ('kwart', 'half', 'heel')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.vaste_training": {
+      "name": "vaste_training",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "team_id": {
+          "name": "team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dag": {
+          "name": "dag",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "begintijd": {
+          "name": "begintijd",
+          "type": "time",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eindtijd": {
+          "name": "eindtijd",
+          "type": "time",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "veld_id": {
+          "name": "veld_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deelveld": {
+          "name": "deelveld",
+          "type": "varchar(1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "vaste_training_club_id_club_id_fk": {
+          "name": "vaste_training_club_id_club_id_fk",
+          "tableFrom": "vaste_training",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "vaste_training_team_fk": {
+          "name": "vaste_training_team_fk",
+          "tableFrom": "vaste_training",
+          "tableTo": "team",
+          "columnsFrom": [
+            "club_id",
+            "team_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "vaste_training_veld_fk": {
+          "name": "vaste_training_veld_fk",
+          "tableFrom": "vaste_training",
+          "tableTo": "veld",
+          "columnsFrom": [
+            "club_id",
+            "veld_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "vaste_training_club_id_id_uniek": {
+          "name": "vaste_training_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "vaste_training_dag": {
+          "name": "vaste_training_dag",
+          "value": "\"vaste_training\".\"dag\" between 1 and 7"
+        },
+        "vaste_training_tijd": {
+          "name": "vaste_training_tijd",
+          "value": "\"vaste_training\".\"eindtijd\" > \"vaste_training\".\"begintijd\""
+        },
+        "vaste_training_deelveld": {
+          "name": "vaste_training_deelveld",
+          "value": "\"vaste_training\".\"deelveld\" in ('A', 'B', 'C', 'D')"
+        },
+        "vaste_training_deelveld_heeft_veld": {
+          "name": "vaste_training_deelveld_heeft_veld",
+          "value": "\"vaste_training\".\"deelveld\" is null or \"vaste_training\".\"veld_id\" is not null"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.veld": {
+      "name": "veld",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "accommodatie_id": {
+          "name": "accommodatie_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "naam": {
+          "name": "naam",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ondergrond": {
+          "name": "ondergrond",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "afmeting": {
+          "name": "afmeting",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "verlichting": {
+          "name": "verlichting",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opdeling": {
+          "name": "opdeling",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'niet'"
+        },
+        "positie_x": {
+          "name": "positie_x",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "positie_y": {
+          "name": "positie_y",
+          "type": "real",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "draaiing": {
+          "name": "draaiing",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "veld_naam_uniek": {
+          "name": "veld_naam_uniek",
+          "columns": [
+            {
+              "expression": "accommodatie_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"naam\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "veld_club_id_club_id_fk": {
+          "name": "veld_club_id_club_id_fk",
+          "tableFrom": "veld",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "veld_accommodatie_fk": {
+          "name": "veld_accommodatie_fk",
+          "tableFrom": "veld",
+          "tableTo": "accommodatie",
+          "columnsFrom": [
+            "club_id",
+            "accommodatie_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "veld_club_id_id_uniek": {
+          "name": "veld_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "veld_ondergrond": {
+          "name": "veld_ondergrond",
+          "value": "\"veld\".\"ondergrond\" in ('kunstgras', 'natuurgras')"
+        },
+        "veld_afmeting": {
+          "name": "veld_afmeting",
+          "value": "\"veld\".\"afmeting\" in ('kwart', 'half', 'heel')"
+        },
+        "veld_opdeling": {
+          "name": "veld_opdeling",
+          "value": "\"veld\".\"opdeling\" in ('niet', 'helften', 'kwarten')"
+        },
+        "veld_draaiing": {
+          "name": "veld_draaiing",
+          "value": "\"veld\".\"draaiing\" in (0, 90, 180, 270)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.veteranencategorie": {
+      "name": "veteranencategorie",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "naam": {
+          "name": "naam",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'actief'"
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "veteranencategorie_naam_uniek": {
+          "name": "veteranencategorie_naam_uniek",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "lower(\"naam\")",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "veteranencategorie_club_id_club_id_fk": {
+          "name": "veteranencategorie_club_id_club_id_fk",
+          "tableFrom": "veteranencategorie",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "veteranencategorie_club_id_id_uniek": {
+          "name": "veteranencategorie_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "veteranencategorie_status": {
+          "name": "veteranencategorie_status",
+          "value": "\"veteranencategorie\".\"status\" in ('actief', 'gearchiveerd')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.beschikbaarheid": {
+      "name": "beschikbaarheid",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "speler_id": {
+          "name": "speler_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "soort": {
+          "name": "soort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "van": {
+          "name": "van",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tot": {
+          "name": "tot",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "beschikbaarheid_club_id_club_id_fk": {
+          "name": "beschikbaarheid_club_id_club_id_fk",
+          "tableFrom": "beschikbaarheid",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "beschikbaarheid_speler_fk": {
+          "name": "beschikbaarheid_speler_fk",
+          "tableFrom": "beschikbaarheid",
+          "tableTo": "speler",
+          "columnsFrom": [
+            "club_id",
+            "speler_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "beschikbaarheid_club_id_id_uniek": {
+          "name": "beschikbaarheid_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "beschikbaarheid_soort": {
+          "name": "beschikbaarheid_soort",
+          "value": "\"beschikbaarheid\".\"soort\" in ('geblesseerd', 'geschorst', 'afwezig')"
+        },
+        "beschikbaarheid_periode": {
+          "name": "beschikbaarheid_periode",
+          "value": "\"beschikbaarheid\".\"tot\" is null or \"beschikbaarheid\".\"tot\" >= \"beschikbaarheid\".\"van\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.contactpersoon": {
+      "name": "contactpersoon",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "speler_id": {
+          "name": "speler_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "volgorde": {
+          "name": "volgorde",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "naam": {
+          "name": "naam",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "relatie": {
+          "name": "relatie",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telefoon": {
+          "name": "telefoon",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "contactpersoon_club_id_club_id_fk": {
+          "name": "contactpersoon_club_id_club_id_fk",
+          "tableFrom": "contactpersoon",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "contactpersoon_speler_fk": {
+          "name": "contactpersoon_speler_fk",
+          "tableFrom": "contactpersoon",
+          "tableTo": "speler",
+          "columnsFrom": [
+            "club_id",
+            "speler_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "contactpersoon_club_id_id_uniek": {
+          "name": "contactpersoon_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        },
+        "contactpersoon_volgorde_uniek": {
+          "name": "contactpersoon_volgorde_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "speler_id",
+            "volgorde"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "contactpersoon_volgorde": {
+          "name": "contactpersoon_volgorde",
+          "value": "\"contactpersoon\".\"volgorde\" between 1 and 2"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.speler": {
+      "name": "speler",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "voornaam": {
+          "name": "voornaam",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tussenvoegsel": {
+          "name": "tussenvoegsel",
+          "type": "varchar(15)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "achternaam": {
+          "name": "achternaam",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "geboortejaar": {
+          "name": "geboortejaar",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "geslacht": {
+          "name": "geslacht",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "knvb_relatienummer": {
+          "name": "knvb_relatienummer",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "voorkeursvoet": {
+          "name": "voorkeursvoet",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "voorkeursposities": {
+          "name": "voorkeursposities",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::text[]"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'actief'"
+        },
+        "vertrekdatum": {
+          "name": "vertrekdatum",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "geanonimiseerd_op": {
+          "name": "geanonimiseerd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "profielfoto": {
+          "name": "profielfoto",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "foto_toestemming": {
+          "name": "foto_toestemming",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "foto_toestemming_datum": {
+          "name": "foto_toestemming_datum",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "foto_toestemming_door": {
+          "name": "foto_toestemming_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "speler_knvb_relatienummer_uniek": {
+          "name": "speler_knvb_relatienummer_uniek",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "knvb_relatienummer",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"speler\".\"knvb_relatienummer\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "speler_naam": {
+          "name": "speler_naam",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "achternaam",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "voornaam",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "speler_club_id_club_id_fk": {
+          "name": "speler_club_id_club_id_fk",
+          "tableFrom": "speler",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "speler_club_id_id_uniek": {
+          "name": "speler_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "speler_geboortejaar": {
+          "name": "speler_geboortejaar",
+          "value": "\"speler\".\"geboortejaar\" >= 1940"
+        },
+        "speler_geslacht": {
+          "name": "speler_geslacht",
+          "value": "\"speler\".\"geslacht\" in ('jongen_man', 'meisje_vrouw', 'anders')"
+        },
+        "speler_voorkeursvoet": {
+          "name": "speler_voorkeursvoet",
+          "value": "\"speler\".\"voorkeursvoet\" in ('links', 'rechts', 'beide')"
+        },
+        "speler_voorkeursposities": {
+          "name": "speler_voorkeursposities",
+          "value": "\"speler\".\"voorkeursposities\" <@ array['keeper', 'verdediger', 'middenvelder', 'aanvaller']::text[]"
+        },
+        "speler_status": {
+          "name": "speler_status",
+          "value": "\"speler\".\"status\" in ('actief', 'vertrokken', 'geanonimiseerd')"
+        },
+        "speler_naam_verplicht": {
+          "name": "speler_naam_verplicht",
+          "value": "\"speler\".\"status\" = 'geanonimiseerd' or (\"speler\".\"voornaam\" is not null and \"speler\".\"achternaam\" is not null)"
+        },
+        "speler_geanonimiseerd_zonder_gegevens": {
+          "name": "speler_geanonimiseerd_zonder_gegevens",
+          "value": "\"speler\".\"status\" <> 'geanonimiseerd' or (\"speler\".\"voornaam\" is null and \"speler\".\"tussenvoegsel\" is null and \"speler\".\"achternaam\" is null and \"speler\".\"knvb_relatienummer\" is null and \"speler\".\"profielfoto\" is null and \"speler\".\"geanonimiseerd_op\" is not null)"
+        },
+        "speler_vertrekdatum": {
+          "name": "speler_vertrekdatum",
+          "value": "\"speler\".\"status\" = 'actief' or \"speler\".\"vertrekdatum\" is not null"
+        },
+        "speler_foto_alleen_met_toestemming": {
+          "name": "speler_foto_alleen_met_toestemming",
+          "value": "\"speler\".\"profielfoto\" is null or \"speler\".\"foto_toestemming\" = true"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.spelerimport": {
+      "name": "spelerimport",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "bestandsnaam": {
+          "name": "bestandsnaam",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'concept'"
+        },
+        "bestand": {
+          "name": "bestand",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seizoen_id": {
+          "name": "seizoen_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "door_staflid_id": {
+          "name": "door_staflid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aantal_regels": {
+          "name": "aantal_regels",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "keuzes": {
+          "name": "keuzes",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verwerkt": {
+          "name": "verwerkt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "geclaimd_tot": {
+          "name": "geclaimd_tot",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aantal_nieuw": {
+          "name": "aantal_nieuw",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "aantal_bijgewerkt": {
+          "name": "aantal_bijgewerkt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "aantal_fout": {
+          "name": "aantal_fout",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "aantal_ongewijzigd": {
+          "name": "aantal_ongewijzigd",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "fouten": {
+          "name": "fouten",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "afgerond_op": {
+          "name": "afgerond_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ongedaan_gemaakt_op": {
+          "name": "ongedaan_gemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "spelerimport_een_tegelijk": {
+          "name": "spelerimport_een_tegelijk",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"spelerimport\".\"status\" = 'bezig'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "spelerimport_club_id_club_id_fk": {
+          "name": "spelerimport_club_id_club_id_fk",
+          "tableFrom": "spelerimport",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "spelerimport_club_id_id_uniek": {
+          "name": "spelerimport_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "spelerimport_status": {
+          "name": "spelerimport_status",
+          "value": "\"spelerimport\".\"status\" in ('concept', 'bezig', 'afgerond', 'mislukt', 'ongedaan_gemaakt')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.spelerimport_regel": {
+      "name": "spelerimport_regel",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "import_id": {
+          "name": "import_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "speler_id": {
+          "name": "speler_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "soort": {
+          "name": "soort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "oude_waarden": {
+          "name": "oude_waarden",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nieuwe_waarden": {
+          "name": "nieuwe_waarden",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "spelerimport_regel_club_id_club_id_fk": {
+          "name": "spelerimport_regel_club_id_club_id_fk",
+          "tableFrom": "spelerimport_regel",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "spelerimport_regel_import_fk": {
+          "name": "spelerimport_regel_import_fk",
+          "tableFrom": "spelerimport_regel",
+          "tableTo": "spelerimport",
+          "columnsFrom": [
+            "club_id",
+            "import_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "spelerimport_regel_club_id_id_uniek": {
+          "name": "spelerimport_regel_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "spelerimport_regel_soort": {
+          "name": "spelerimport_regel_soort",
+          "value": "\"spelerimport_regel\".\"soort\" in ('nieuw', 'bijgewerkt')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.teamlidmaatschap": {
+      "name": "teamlidmaatschap",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "team_id": {
+          "name": "team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seizoen_id": {
+          "name": "seizoen_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "speler_id": {
+          "name": "speler_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'vast'"
+        },
+        "rugnummer": {
+          "name": "rugnummer",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "begonnen_op": {
+          "name": "begonnen_op",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "current_date"
+        },
+        "beeindigd_op": {
+          "name": "beeindigd_op",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "einde_reden": {
+          "name": "einde_reden",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "teamlidmaatschap_een_vaste_selectie": {
+          "name": "teamlidmaatschap_een_vaste_selectie",
+          "columns": [
+            {
+              "expression": "speler_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "seizoen_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"teamlidmaatschap\".\"type\" = 'vast' and \"teamlidmaatschap\".\"beeindigd_op\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "teamlidmaatschap_een_keer_in_team": {
+          "name": "teamlidmaatschap_een_keer_in_team",
+          "columns": [
+            {
+              "expression": "team_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "speler_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"teamlidmaatschap\".\"beeindigd_op\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "teamlidmaatschap_rugnummer_uniek": {
+          "name": "teamlidmaatschap_rugnummer_uniek",
+          "columns": [
+            {
+              "expression": "team_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "rugnummer",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"teamlidmaatschap\".\"beeindigd_op\" is null and \"teamlidmaatschap\".\"rugnummer\" is not null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "teamlidmaatschap_speler": {
+          "name": "teamlidmaatschap_speler",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "speler_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "teamlidmaatschap_club_id_club_id_fk": {
+          "name": "teamlidmaatschap_club_id_club_id_fk",
+          "tableFrom": "teamlidmaatschap",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "teamlidmaatschap_team_fk": {
+          "name": "teamlidmaatschap_team_fk",
+          "tableFrom": "teamlidmaatschap",
+          "tableTo": "team",
+          "columnsFrom": [
+            "club_id",
+            "team_id",
+            "seizoen_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id",
+            "seizoen_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "teamlidmaatschap_speler_fk": {
+          "name": "teamlidmaatschap_speler_fk",
+          "tableFrom": "teamlidmaatschap",
+          "tableTo": "speler",
+          "columnsFrom": [
+            "club_id",
+            "speler_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "teamlidmaatschap_club_id_id_uniek": {
+          "name": "teamlidmaatschap_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "teamlidmaatschap_type": {
+          "name": "teamlidmaatschap_type",
+          "value": "\"teamlidmaatschap\".\"type\" in ('vast', 'invaller')"
+        },
+        "teamlidmaatschap_rugnummer": {
+          "name": "teamlidmaatschap_rugnummer",
+          "value": "\"teamlidmaatschap\".\"rugnummer\" between 1 and 99"
+        },
+        "teamlidmaatschap_einde_reden": {
+          "name": "teamlidmaatschap_einde_reden",
+          "value": "\"teamlidmaatschap\".\"einde_reden\" in ('uit_team_gehaald', 'verplaatst', 'team_gearchiveerd', 'vertrokken', 'ingetrokken')"
+        },
+        "teamlidmaatschap_einde_compleet": {
+          "name": "teamlidmaatschap_einde_compleet",
+          "value": "(\"teamlidmaatschap\".\"beeindigd_op\" is null) = (\"teamlidmaatschap\".\"einde_reden\" is null)"
+        },
+        "teamlidmaatschap_einde_na_begin": {
+          "name": "teamlidmaatschap_einde_na_begin",
+          "value": "\"teamlidmaatschap\".\"beeindigd_op\" is null or \"teamlidmaatschap\".\"beeindigd_op\" >= \"teamlidmaatschap\".\"begonnen_op\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.staflid": {
+      "name": "staflid",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "clubrol": {
+          "name": "clubrol",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'geen'"
+        },
+        "tc_hele_club": {
+          "name": "tc_hele_club",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'actief'"
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "staflid_club_id_club_id_fk": {
+          "name": "staflid_club_id_club_id_fk",
+          "tableFrom": "staflid",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "staflid_account_id_account_id_fk": {
+          "name": "staflid_account_id_account_id_fk",
+          "tableFrom": "staflid",
+          "tableTo": "account",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "staflid_club_id_id_uniek": {
+          "name": "staflid_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        },
+        "staflid_account_uniek": {
+          "name": "staflid_account_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "account_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "staflid_clubrol": {
+          "name": "staflid_clubrol",
+          "value": "\"staflid\".\"clubrol\" in ('geen', 'clubbeheerder', 'technisch_coordinator')"
+        },
+        "staflid_status": {
+          "name": "staflid_status",
+          "value": "\"staflid\".\"status\" in ('actief', 'voormalig')"
+        },
+        "staflid_actief_heeft_account": {
+          "name": "staflid_actief_heeft_account",
+          "value": "(\"staflid\".\"status\" = 'actief') = (\"staflid\".\"account_id\" is not null)"
+        },
+        "staflid_bereik_alleen_tc": {
+          "name": "staflid_bereik_alleen_tc",
+          "value": "not \"staflid\".\"tc_hele_club\" or \"staflid\".\"clubrol\" = 'technisch_coordinator'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.staflid_lichting": {
+      "name": "staflid_lichting",
+      "schema": "",
+      "columns": {
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "staflid_id": {
+          "name": "staflid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "lichting_id": {
+          "name": "lichting_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "staflid_lichting_club_id_club_id_fk": {
+          "name": "staflid_lichting_club_id_club_id_fk",
+          "tableFrom": "staflid_lichting",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "staflid_lichting_staflid_fk": {
+          "name": "staflid_lichting_staflid_fk",
+          "tableFrom": "staflid_lichting",
+          "tableTo": "staflid",
+          "columnsFrom": [
+            "club_id",
+            "staflid_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "staflid_lichting_lichting_fk": {
+          "name": "staflid_lichting_lichting_fk",
+          "tableFrom": "staflid_lichting",
+          "tableTo": "lichting",
+          "columnsFrom": [
+            "club_id",
+            "lichting_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "staflid_lichting_pk": {
+          "name": "staflid_lichting_pk",
+          "columns": [
+            "staflid_id",
+            "lichting_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.stafrol": {
+      "name": "stafrol",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "staflid_id": {
+          "name": "staflid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "team_id": {
+          "name": "team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rol": {
+          "name": "rol",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "begonnen_op": {
+          "name": "begonnen_op",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "current_date"
+        },
+        "beeindigd_op": {
+          "name": "beeindigd_op",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "einde_reden": {
+          "name": "einde_reden",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "stafrol_uniek": {
+          "name": "stafrol_uniek",
+          "columns": [
+            {
+              "expression": "team_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "staflid_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "rol",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"stafrol\".\"beeindigd_op\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "stafrol_club_id_club_id_fk": {
+          "name": "stafrol_club_id_club_id_fk",
+          "tableFrom": "stafrol",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "stafrol_staflid_fk": {
+          "name": "stafrol_staflid_fk",
+          "tableFrom": "stafrol",
+          "tableTo": "staflid",
+          "columnsFrom": [
+            "club_id",
+            "staflid_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "stafrol_team_fk": {
+          "name": "stafrol_team_fk",
+          "tableFrom": "stafrol",
+          "tableTo": "team",
+          "columnsFrom": [
+            "club_id",
+            "team_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "stafrol_club_id_id_uniek": {
+          "name": "stafrol_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "stafrol_rol": {
+          "name": "stafrol_rol",
+          "value": "\"stafrol\".\"rol\" in ('coach', 'trainer', 'assistent', 'teammanager')"
+        },
+        "stafrol_einde_reden": {
+          "name": "stafrol_einde_reden",
+          "value": "\"stafrol\".\"einde_reden\" in ('uit_team_gehaald', 'verplaatst', 'team_gearchiveerd', 'vertrokken', 'ingetrokken')"
+        },
+        "stafrol_einde_compleet": {
+          "name": "stafrol_einde_compleet",
+          "value": "(\"stafrol\".\"beeindigd_op\" is null) = (\"stafrol\".\"einde_reden\" is null)"
+        },
+        "stafrol_einde_na_begin": {
+          "name": "stafrol_einde_na_begin",
+          "value": "\"stafrol\".\"beeindigd_op\" is null or \"stafrol\".\"beeindigd_op\" >= \"stafrol\".\"begonnen_op\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.uitnodiging": {
+      "name": "uitnodiging",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "staflid_id": {
+          "name": "staflid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "soort": {
+          "name": "soort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'activatie'"
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(254)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seizoen_id": {
+          "name": "seizoen_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verstuurd_op": {
+          "name": "verstuurd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verstuurd_door": {
+          "name": "verstuurd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verloopt_op": {
+          "name": "verloopt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "persoonlijke_boodschap": {
+          "name": "persoonlijke_boodschap",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "nieuwe_aanvraag_op": {
+          "name": "nieuwe_aanvraag_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "uitnodiging_club_id_club_id_fk": {
+          "name": "uitnodiging_club_id_club_id_fk",
+          "tableFrom": "uitnodiging",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "uitnodiging_staflid_fk": {
+          "name": "uitnodiging_staflid_fk",
+          "tableFrom": "uitnodiging",
+          "tableTo": "staflid",
+          "columnsFrom": [
+            "club_id",
+            "staflid_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "uitnodiging_seizoen_fk": {
+          "name": "uitnodiging_seizoen_fk",
+          "tableFrom": "uitnodiging",
+          "tableTo": "seizoen",
+          "columnsFrom": [
+            "club_id",
+            "seizoen_id"
+          ],
+          "columnsTo": [
+            "club_id",
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uitnodiging_token_uniek": {
+          "name": "uitnodiging_token_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "token_hash"
+          ]
+        },
+        "uitnodiging_club_id_id_uniek": {
+          "name": "uitnodiging_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "uitnodiging_soort": {
+          "name": "uitnodiging_soort",
+          "value": "\"uitnodiging\".\"soort\" in ('activatie', 'melding')"
+        },
+        "uitnodiging_status": {
+          "name": "uitnodiging_status",
+          "value": "\"uitnodiging\".\"status\" in ('gepland', 'verstuurd', 'geaccepteerd', 'verlopen', 'ingetrokken')"
+        },
+        "uitnodiging_gepland_heeft_seizoen": {
+          "name": "uitnodiging_gepland_heeft_seizoen",
+          "value": "\"uitnodiging\".\"status\" <> 'gepland' or \"uitnodiging\".\"seizoen_id\" is not null"
+        },
+        "uitnodiging_verstuurd_compleet": {
+          "name": "uitnodiging_verstuurd_compleet",
+          "value": "\"uitnodiging\".\"status\" = 'gepland' or \"uitnodiging\".\"verstuurd_op\" is not null"
+        },
+        "uitnodiging_activatie_heeft_token": {
+          "name": "uitnodiging_activatie_heeft_token",
+          "value": "\"uitnodiging\".\"soort\" <> 'activatie' or \"uitnodiging\".\"status\" = 'gepland' or (\"uitnodiging\".\"token_hash\" is not null and \"uitnodiging\".\"verloopt_op\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.idempotentie": {
+      "name": "idempotentie",
+      "schema": "",
+      "columns": {
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "staflid_id": {
+          "name": "staflid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sleutel": {
+          "name": "sleutel",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "route": {
+          "name": "route",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "antwoord": {
+          "name": "antwoord",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idempotentie_aangemaakt": {
+          "name": "idempotentie_aangemaakt",
+          "columns": [
+            {
+              "expression": "aangemaakt_op",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "idempotentie_club_id_club_id_fk": {
+          "name": "idempotentie_club_id_club_id_fk",
+          "tableFrom": "idempotentie",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "idempotentie_pk": {
+          "name": "idempotentie_pk",
+          "columns": [
+            "club_id",
+            "staflid_id",
+            "sleutel"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.logboek": {
+      "name": "logboek",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tijd": {
+          "name": "tijd",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actor_staflid_id": {
+          "name": "actor_staflid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "kanaal": {
+          "name": "kanaal",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actie": {
+          "name": "actie",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "objecttype": {
+          "name": "objecttype",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "object_id": {
+          "name": "object_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "objectnaam": {
+          "name": "objectnaam",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "speler_id": {
+          "name": "speler_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "staflid_id": {
+          "name": "staflid_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "wijzigingen": {
+          "name": "wijzigingen",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "referentie": {
+          "name": "referentie",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "import_id": {
+          "name": "import_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "logboek_tijd": {
+          "name": "logboek_tijd",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "tijd",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "logboek_speler": {
+          "name": "logboek_speler",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "speler_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "logboek_staflid": {
+          "name": "logboek_staflid",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "staflid_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "logboek_object": {
+          "name": "logboek_object",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "objecttype",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "object_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "logboek_club_id_club_id_fk": {
+          "name": "logboek_club_id_club_id_fk",
+          "tableFrom": "logboek",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "logboek_kanaal": {
+          "name": "logboek_kanaal",
+          "value": "\"logboek\".\"kanaal\" in ('beheermodule', 'coach_app', 'import', 'systeem', 'support')"
+        },
+        "logboek_actie": {
+          "name": "logboek_actie",
+          "value": "\"logboek\".\"actie\" in ('aangemaakt', 'gewijzigd', 'gearchiveerd', 'hersteld', 'verwijderd', 'ingezien', 'geimporteerd', 'import_ongedaan_gemaakt', 'geexporteerd', 'rol_toegekend', 'rol_ingetrokken', 'ingelogd', 'inloggen_mislukt', 'privacyverzoek', 'geanonimiseerd', 'persoonsgegevens_gewist', 'mail_niet_bezorgd')"
+        },
+        "logboek_objecttype": {
+          "name": "logboek_objecttype",
+          "value": "\"logboek\".\"objecttype\" in ('club', 'clubinstellingen', 'abonnement', 'seizoen', 'spelvorm', 'veteranencategorie', 'lichting', 'accommodatie', 'veld', 'team', 'vaste_training', 'speler', 'teamlidmaatschap', 'beschikbaarheid', 'contactpersoon', 'staflid', 'stafrol', 'uitnodiging', 'import', 'privacyverzoek')"
+        },
+        "logboek_wijzigingen_lijst": {
+          "name": "logboek_wijzigingen_lijst",
+          "value": "\"logboek\".\"wijzigingen\" is null or jsonb_typeof(\"logboek\".\"wijzigingen\") = 'array'"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.privacyverzoek": {
+      "name": "privacyverzoek",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "uuid_v7()"
+        },
+        "club_id": {
+          "name": "club_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "persoonsoort": {
+          "name": "persoonsoort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "persoon_id": {
+          "name": "persoon_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "soort": {
+          "name": "soort",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ingediend_door": {
+          "name": "ingediend_door",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ontvangen_op": {
+          "name": "ontvangen_op",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uiterste_datum": {
+          "name": "uiterste_datum",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true,
+          "generated": {
+            "as": "(ontvangen_op + interval '1 month')::date",
+            "type": "stored"
+          }
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'open'"
+        },
+        "afgehandeld_op": {
+          "name": "afgehandeld_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "uitgevoerd_door": {
+          "name": "uitgevoerd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "uitkomst": {
+          "name": "uitkomst",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "aangemaakt_op": {
+          "name": "aangemaakt_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "aangemaakt_door": {
+          "name": "aangemaakt_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gewijzigd_op": {
+          "name": "gewijzigd_op",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "gewijzigd_door": {
+          "name": "gewijzigd_door",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "privacyverzoek_status": {
+          "name": "privacyverzoek_status",
+          "columns": [
+            {
+              "expression": "club_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ontvangen_op",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "privacyverzoek_club_id_club_id_fk": {
+          "name": "privacyverzoek_club_id_club_id_fk",
+          "tableFrom": "privacyverzoek",
+          "tableTo": "club",
+          "columnsFrom": [
+            "club_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "privacyverzoek_club_id_id_uniek": {
+          "name": "privacyverzoek_club_id_id_uniek",
+          "nullsNotDistinct": false,
+          "columns": [
+            "club_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "privacyverzoek_persoonsoort": {
+          "name": "privacyverzoek_persoonsoort",
+          "value": "\"privacyverzoek\".\"persoonsoort\" in ('speler', 'staflid')"
+        },
+        "privacyverzoek_soort": {
+          "name": "privacyverzoek_soort",
+          "value": "\"privacyverzoek\".\"soort\" in ('inzage', 'export', 'correctie', 'anonimiseren', 'verwijderen')"
+        },
+        "privacyverzoek_ingediend_door": {
+          "name": "privacyverzoek_ingediend_door",
+          "value": "\"privacyverzoek\".\"ingediend_door\" in ('persoon', 'ouder_verzorger', 'anders')"
+        },
+        "privacyverzoek_status": {
+          "name": "privacyverzoek_status",
+          "value": "\"privacyverzoek\".\"status\" in ('open', 'afgehandeld')"
+        },
+        "privacyverzoek_afgehandeld_compleet": {
+          "name": "privacyverzoek_afgehandeld_compleet",
+          "value": "(\"privacyverzoek\".\"status\" = 'afgehandeld') = (\"privacyverzoek\".\"afgehandeld_op\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

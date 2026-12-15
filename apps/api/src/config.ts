@@ -32,6 +32,15 @@ const schema = z
     SMTP_URL: z.string().optional(),
     MAIL_AFZENDER: z.string().default("langshetveld.nl <noreply@langshetveld.nl>"),
     MAIL_MAX_PER_UUR: z.coerce.number().int().positive().default(100),
+    /**
+     * T5, B6: de privé bucket. Bij Scaleway endpoint https://s3.nl-ams.scw.cloud en regio nl-ams;
+     * lokaal MinIO uit docker-compose. Zonder S3_BUCKET bewaart de API lokaal alles in het geheugen.
+     */
+    S3_BUCKET: z.string().optional(),
+    S3_REGIO: z.string().default("nl-ams"),
+    S3_ENDPOINT: z.string().url().default("https://s3.nl-ams.scw.cloud"),
+    S3_TOEGANGSSLEUTEL: z.string().optional(),
+    S3_GEHEIM: z.string().optional(),
   })
   .transform((c, ctx) => {
     const lokaal = c.OMGEVING === "lokaal";
@@ -41,6 +50,9 @@ const schema = z
     if (!lokaal && !c.HERSTELCODE_SLEUTEL) ontbreekt("HERSTELCODE_SLEUTEL");
     // A7: zonder SMTP start de productie niet; in de testomgeving blijven mails in de wachtrij.
     if (c.OMGEVING === "prod" && !c.SMTP_URL) ontbreekt("SMTP_URL");
+    if (!lokaal && !c.S3_BUCKET) ontbreekt("S3_BUCKET");
+    if (c.S3_BUCKET && !c.S3_TOEGANGSSLEUTEL) ontbreekt("S3_TOEGANGSSLEUTEL");
+    if (c.S3_BUCKET && !c.S3_GEHEIM) ontbreekt("S3_GEHEIM");
     return {
       ...c,
       COOKIE_SECURE: c.COOKIE_SECURE ?? !lokaal,

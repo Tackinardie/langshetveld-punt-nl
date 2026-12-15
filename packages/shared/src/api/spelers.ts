@@ -109,7 +109,8 @@ export const spelerDetail = spelerRij.extend({
   toestemming: z
     .object({ foto: z.boolean().nullable(), datum: datum().nullable(), door: z.string().nullable() })
     .nullable(),
-  profielfoto: z.boolean(),
+  /** Tijdelijke link (B6e); alleen als de club foto's toestaat en de toestemming is vastgelegd. */
+  profielfoto: z.string().nullable(),
   /** Teamhistorie, nieuwste seizoen bovenaan. */
   teamhistorie: z.array(
     spelerTeam.extend({

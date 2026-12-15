@@ -121,6 +121,13 @@ export function registreerFoutafhandeling(app: FastifyInstance): void {
     }
     const vertaald = vertaalPgFout(fout);
     if (vertaald) return reply.code(vertaald.status).send(vertaald.antwoord());
+    // B6: een te groot of niet ondersteund bestand krijgt een eigen melding ("er is niets opgeslagen").
+    if (fout.code === "FST_ERR_CTP_BODY_TOO_LARGE") {
+      return reply.code(413).send({ fout: "bestand_te_groot", melding: FOUTMELDING.bestand_te_groot });
+    }
+    if (fout.code === "FST_ERR_CTP_INVALID_MEDIA_TYPE") {
+      return reply.code(415).send({ fout: "ongeldig_bestandstype", melding: FOUTMELDING.ongeldig_bestandstype });
+    }
     if (fout.statusCode && fout.statusCode >= 400 && fout.statusCode < 500) {
       // Fouten van Fastify zelf: ongeldige JSON, te groot verzoek, onbekend type inhoud.
       return reply.code(fout.statusCode).send({ fout: "ongeldig", melding: FOUTMELDING.ongeldig });

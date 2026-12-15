@@ -3,6 +3,7 @@
  */
 import type pg from "pg";
 import type { Config } from "../config.js";
+import type { Opslag } from "../opslag/opslag.js";
 import { leesSleutelring, type Sleutelring } from "./geheimen.js";
 
 export type AuthOmgeving = {
@@ -13,9 +14,13 @@ export type AuthOmgeving = {
   appUrl: string;
   /** Na elke klaargezette mail: de verzender direct laten kijken (in tests leeg). */
   naMail?: () => void;
+  /** De privé bucket (T5, B6). */
+  opslag: Opslag;
+  /** Na het starten van een import: de achtergrondtaak direct laten kijken (B7; in tests leeg). */
+  naImport?: () => void;
 };
 
-export function maakAuthOmgeving(pool: pg.Pool, config: Config, naMail?: () => void): AuthOmgeving {
+export function maakAuthOmgeving(pool: pg.Pool, config: Config, opslag: Opslag, naMail?: () => void): AuthOmgeving {
   const herstelSleutel = Buffer.from(config.HERSTELCODE_SLEUTEL, "base64");
   if (herstelSleutel.length < 32) throw new Error("HERSTELCODE_SLEUTEL: verwacht minimaal 32 bytes in base64");
   return {
@@ -24,5 +29,6 @@ export function maakAuthOmgeving(pool: pg.Pool, config: Config, naMail?: () => v
     herstelSleutel,
     appUrl: config.APP_URL.replace(/\/$/, ""),
     naMail,
+    opslag,
   };
 }

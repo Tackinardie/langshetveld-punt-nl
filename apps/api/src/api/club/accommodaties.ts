@@ -7,6 +7,7 @@ import {
   deelveldletters,
   deelveldnaam,
   lijst,
+  MAX_BESTAND,
   plattegrondOpslaan,
   seizoenQuery,
   veld,
@@ -14,9 +15,8 @@ import {
   veldWijzigen,
 } from "@langshetveld/shared";
 import { sql } from "drizzle-orm";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import type pg from "pg";
 import { z } from "zod";
 import type { Database } from "../../db/verbinding.js";
 import { inClub } from "../beheer.js";
@@ -26,6 +26,10 @@ import { kiesSeizoen, seizoenKort } from "../seizoen.js";
 import { naamVan, teamnaamKolommen, type Teamnaamrij } from "../teamnaam.js";
 import { alleenGewijzigd, controleerVersie, verschillen } from "../versie.js";
 import { lijstParam } from "../sqlhulp.js";
+import type { AuthOmgeving } from "../../auth/omgeving.js";
+import { verwerkPlattegrond } from "../../opslag/beeld.js";
+import { linkOfNull, type Opslag } from "../../opslag/opslag.js";
+import { bestandssleutel, ruweInhoud, vervangBestand } from "../../opslag/upload.js";
 import { clubParams } from "./params.js";
 
 type Opdeling = "niet" | "helften" | "kwarten";
@@ -77,19 +81,20 @@ async function leesAccommodaties(db: Database, filter = sql`true`, voorWijzigen 
   return r.rows;
 }
 
-async function metVelden(db: Database, filter = sql`true`) {
+async function metVelden(opslag: Opslag, db: Database, filter = sql`true`) {
   const accommodaties = await leesAccommodaties(db, filter);
   const velden = await leesVelden(db);
-  return accommodaties.map((a) => ({
-    ...a,
-    // Het achtergrondbestand komt via een tijdelijke link (B6); die volgt met de bestandsmodule.
-    plattegrondAchtergrond: null,
-    velden: velden.filter((v) => v.accommodatieId === a.id).map(veldVan),
-  }));
+  return Promise.all(
+    accommodaties.map(async (a) => ({
+      ...a,
+      plattegrondAchtergrond: await linkOfNull(opslag, a.plattegrondAchtergrond),
+      velden: velden.filter((v) => v.accommodatieId === a.id).map(veldVan),
+    })),
+  );
 }
 
-async function eenAccommodatie(db: Database, id: string) {
-  const [a] = await metVelden(db, sql`id = ${id}::uuid`);
+async function eenAccommodatie(opslag: Opslag, db: Database, id: string) {
+  const [a] = await metVelden(opslag, db, sql`id = ${id}::uuid`);
   if (!a) throw nietGevonden();
   return a;
 }
@@ -121,7 +126,8 @@ function inGebruik(teams: string[], wat: string): ApiFout {
 const accParams = clubParams.extend({ accommodatieId: z.uuid() });
 const veldParams = accParams.extend({ veldId: z.uuid() });
 
-export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
+export async function accommodatieroutes(app: FastifyInstance, omg: AuthOmgeving) {
+  const { pool, opslag } = omg;
   const r = app.withTypeProvider<ZodTypeProvider>();
   const tags = ["Accommodaties"];
   const inzien = { actie: "accommodatie.inzien" } as const;
@@ -130,7 +136,7 @@ export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
   r.get(
     "/accommodaties",
     { config: inzien, schema: { tags, summary: "Accommodaties met velden (S08)", params: clubParams, response: { 200: lijst(accommodatie) } } },
-    async (req) => inClub(pool, req, async (db) => ({ items: await metVelden(db) })),
+    async (req) => inClub(pool, req, async (db) => ({ items: await metVelden(opslag, db) })),
   );
 
   r.post(
@@ -149,7 +155,7 @@ export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
         const id = n.rows[0]!.id;
         await log(db, { actie: "aangemaakt", objecttype: "accommodatie", objectId: id, objectnaam: b.naam });
         void reply.code(201);
-        return await eenAccommodatie(db, id);
+        return await eenAccommodatie(opslag, db, id);
       }),
   );
 
@@ -165,7 +171,7 @@ export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
         const { versie, ...nieuw } = req.body;
         const [huidig] = await leesAccommodaties(db, sql`id = ${id}::uuid`, true);
         if (!huidig) throw nietGevonden();
-        controleerVersie(huidig, versie, await eenAccommodatie(db, id));
+        controleerVersie(huidig, versie, await eenAccommodatie(opslag, db, id));
         const w = alleenGewijzigd(huidig, nieuw);
         if (Object.keys(w).length) {
           await db.execute(sql`
@@ -176,7 +182,7 @@ export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
             where id = ${id}::uuid`);
           await log(db, { actie: "gewijzigd", objecttype: "accommodatie", objectId: id, objectnaam: w.naam ?? huidig.naam, wijzigingen: verschillen(huidig, nieuw) });
         }
-        return eenAccommodatie(db, id);
+        return eenAccommodatie(opslag, db, id);
       }),
   );
 
@@ -210,7 +216,7 @@ export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
           }
           await db.execute(sql`update accommodatie set status = ${status} where id = ${id}::uuid`);
           await log(db, { actie, objecttype: "accommodatie", objectId: id, objectnaam: a.naam });
-          return eenAccommodatie(db, id);
+          return eenAccommodatie(opslag, db, id);
         }),
     );
   }
@@ -313,8 +319,55 @@ export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
             update veld set positie_x = ${v.positieX}, positie_y = ${v.positieY}, draaiing = ${v.draaiing}
             where id = ${v.id}::uuid`);
         }
-        return eenAccommodatie(db, id);
+        return eenAccommodatie(opslag, db, id);
       }),
+  );
+
+  // --- Achtergrond van de plattegrond (S08, B6): PNG of JPG tot 5 MB, max. 2.400 px breed ----------
+  const achtergrond = async (req: FastifyRequest<{ Params: { clubId: string; accommodatieId: string } }>, sleutel: string | null) =>
+    inClub(pool, req, async (db) => {
+      const id = req.params.accommodatieId;
+      const [a] = await leesAccommodaties(db, sql`id = ${id}::uuid`, true);
+      if (!a) throw nietGevonden();
+      if (a.plattegrondAchtergrond !== sleutel) {
+        await db.execute(sql`update accommodatie set plattegrond_achtergrond = ${sleutel} where id = ${id}::uuid`);
+        await log(db, {
+          actie: "gewijzigd",
+          objecttype: "accommodatie",
+          objectId: id,
+          objectnaam: a.naam,
+          wijzigingen: [{ veld: "plattegrondAchtergrond", oud: a.plattegrondAchtergrond ? "afbeelding" : null, nieuw: sleutel ? "nieuwe afbeelding" : null }],
+        });
+      }
+      return { antwoord: await eenAccommodatie(opslag, db, id), oud: a.plattegrondAchtergrond };
+    });
+
+  r.put(
+    "/accommodaties/:accommodatieId/plattegrond/achtergrond",
+    {
+      config: beheren,
+      bodyLimit: MAX_BESTAND.plattegrond,
+      schema: {
+        tags,
+        summary: "Achtergrond van de plattegrond uploaden (S08): ruwe inhoud als image/png of image/jpeg",
+        params: accParams,
+        response: { 200: accommodatie },
+      },
+    },
+    async (req) => {
+      const beeld = await verwerkPlattegrond(ruweInhoud(req));
+      const sleutel = bestandssleutel(req.params.clubId, `plattegronden/${req.params.accommodatieId}`, beeld.extensie);
+      return vervangBestand(opslag, req, { sleutel, beeld }, () => achtergrond(req, sleutel));
+    },
+  );
+
+  r.delete(
+    "/accommodaties/:accommodatieId/plattegrond/achtergrond",
+    {
+      config: beheren,
+      schema: { tags, summary: "Achtergrond van de plattegrond verwijderen (S08)", params: accParams, response: { 200: accommodatie } },
+    },
+    async (req) => vervangBestand(opslag, req, null, () => achtergrond(req, null)),
   );
 
   // --- Bezetting --------------------------------------------------------------------------------

@@ -27,6 +27,15 @@ export const FOUTMELDING = {
   mogelijk_dubbel: "Deze speler staat er misschien al in",
   geanonimiseerd: "Deze speler is geanonimiseerd en kan niet meer worden gewijzigd.",
   speler_niet_actief: "Deze speler is niet actief.",
+  bestand_te_groot: "Dit bestand is te groot. Er is niets opgeslagen.",
+  ongeldig_bestandstype: "Dit type bestand wordt niet ondersteund. Er is niets opgeslagen.",
+  fotos_uit: "Profielfoto's van spelers staan uit voor deze club (Club › Instellingen).",
+  geen_toestemming: "Leg eerst de toestemming voor een foto vast (Speler bewerken).",
+  bestand_onleesbaar: "Dit bestand kan niet worden gelezen. Er is niets ingelezen.",
+  te_veel_regels: "Dit bestand heeft te veel regels. Er is niets ingelezen.",
+  import_bezig: "Er loopt al een import voor deze club. Wacht tot die klaar is.",
+  import_gestart: "Deze import is al gestart of afgerond.",
+  ongedaan_maken_niet_mogelijk: "Deze import kan niet (meer) ongedaan worden gemaakt; dat kan tot 24 uur na afronden.",
   // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.
   onjuist: "Dit klopt niet",
   geblokkeerd: "Te veel mislukte pogingen. Wacht even en probeer het opnieuw.",
@@ -58,6 +67,8 @@ export const VELDFOUTMELDING = {
   onbekend: "Dit bestaat niet (meer)",
   overlap: "Deze periode overlapt met een ander seizoen",
   buiten_bereik: "Dit valt buiten je bereik",
+  ongeldig_bestand: "Dit bestand kan niet worden gelezen",
+  buiten_afbeelding: "Het uitsnedevak valt buiten de afbeelding",
 } as const;
 export type Veldfoutcode = keyof typeof VELDFOUTMELDING;
 

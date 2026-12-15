@@ -18,6 +18,7 @@ import {
   leeftijdscategorie,
   meerdereSpelers,
   meerdereSpelersAntwoord,
+  MAX_BESTAND,
   spelerAanmaken,
   spelerDetail,
   spelerExport,
@@ -27,6 +28,7 @@ import {
   spelerWijzigen,
   teamkeuze,
   terugzetten,
+  uitsnedeQuery,
   veldfout,
   veldfoutenUitZod,
   vertrekGevolgen,
@@ -48,9 +50,8 @@ import {
   type VOORKEURSVOET,
 } from "@langshetveld/shared";
 import { sql, type SQL } from "drizzle-orm";
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import type pg from "pg";
 import { z } from "zod";
 import type { Database } from "../../db/verbinding.js";
 import { inClub, spelerBinnenBereik, type Beheercontext } from "../beheer.js";
@@ -60,6 +61,10 @@ import { kiesSeizoen, seizoenKort, type Seizoen } from "../seizoen.js";
 import { lijstParam, metSavepoint } from "../sqlhulp.js";
 import { naamVan, type Teamnaamrij } from "../teamnaam.js";
 import { controleerVersie, verschillen, versieVan, type Wijziging } from "../versie.js";
+import type { AuthOmgeving } from "../../auth/omgeving.js";
+import { verwerkProfielfoto } from "../../opslag/beeld.js";
+import { linkOfNull, verwijderStil, type Opslag } from "../../opslag/opslag.js";
+import { bestandssleutel, ruweInhoud, vervangBestand } from "../../opslag/upload.js";
 import { clubParams } from "./params.js";
 import { voegSpelersToe } from "./selectie.js";
 import { teamVoorWijzigen } from "./teamdetail.js";
@@ -161,20 +166,20 @@ async function eenSpeler(db: Database, b: B, seizoen: Seizoen, id: string, voorW
 /** Het seizoen voor spelers: het gekozen, anders het actieve (of het laatste). */
 const seizoenVoorSpelers = (db: Database, id?: string) => kiesSeizoen(db, id);
 
-async function detailVan(db: Database, b: Pick<Beheercontext, "heleClub" | "rol">, seizoen: Seizoen, s: Spelerrij): Promise<SpelerDetail> {
+async function detailVan(opslag: Opslag, db: Database, b: Pick<Beheercontext, "heleClub" | "rol">, seizoen: Seizoen, s: Spelerrij): Promise<SpelerDetail> {
   const club = await db.execute<{ profielfotos_spelers: boolean; bewaartermijn_seizoenen: number }>(sql`
     select profielfotos_spelers, bewaartermijn_seizoenen from club where id = huidige_club()`);
   const extra = await db.execute<{
     foto_toestemming: boolean | null;
     foto_toestemming_datum: string | null;
     door: string | null;
-    profielfoto: boolean;
+    profielfoto: string | null;
     bewaartermijn_tot: string | null;
   }>(sql`
     select sp.foto_toestemming, sp.foto_toestemming_datum::text as foto_toestemming_datum,
       (select trim(a.voornaam || ' ' || a.achternaam) from staflid st join account a on a.id = st.account_id
         where st.id = sp.foto_toestemming_door) as door,
-      sp.profielfoto is not null as profielfoto,
+      sp.profielfoto,
       case when sp.status = 'vertrokken' then
         (sp.vertrekdatum + make_interval(months => ${club.rows[0]!.bewaartermijn_seizoenen * 12}))::date::text end as bewaartermijn_tot
     from speler sp where sp.id = ${s.id}::uuid`);
@@ -227,7 +232,10 @@ async function detailVan(db: Database, b: Pick<Beheercontext, "heleClub" | "rol"
     toestemming: club.rows[0]!.profielfotos_spelers
       ? { foto: e.foto_toestemming, datum: e.foto_toestemming_datum, door: e.door }
       : null,
-    profielfoto: Boolean(e.profielfoto),
+    // Alleen tonen als de club foto's toestaat en de toestemming is vastgelegd (4.6); na uitzetten blijft
+    // het bestand nog 30 dagen bewaard (S31), maar is het niet meer te zien.
+    profielfoto:
+      club.rows[0]!.profielfotos_spelers && e.foto_toestemming === true ? await linkOfNull(opslag, e.profielfoto) : null,
     teamhistorie: historie.rows.map((h) => ({
       teamId: h.teamId,
       naam: naamVan(h),
@@ -244,8 +252,8 @@ async function detailVan(db: Database, b: Pick<Beheercontext, "heleClub" | "rol"
   };
 }
 
-async function actueelDetail(db: Database, b: Pick<Beheercontext, "heleClub" | "rol">, seizoen: Seizoen, id: string) {
-  return detailVan(db, b, seizoen, await eenSpeler(db, b, seizoen, id));
+async function actueelDetail(opslag: Opslag, db: Database, b: Pick<Beheercontext, "heleClub" | "rol">, seizoen: Seizoen, id: string) {
+  return detailVan(opslag, db, b, seizoen, await eenSpeler(db, b, seizoen, id));
 }
 
 /** Mogelijk dubbele spelers voor naam en geboortejaar; een coördinator ziet alleen namen binnen zijn bereik. */
@@ -439,7 +447,8 @@ function csvVan(rijen: ReturnType<typeof rijVan>[]): string {
   return `﻿${[kop.join(";"), ...regels].join("\r\n")}\r\n`;
 }
 
-export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
+export async function spelerroutes(app: FastifyInstance, omg: AuthOmgeving) {
+  const { pool, opslag } = omg;
   const r = app.withTypeProvider<ZodTypeProvider>();
 
   r.get(
@@ -519,7 +528,7 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
           );
         }
         await vereisBinnenBereik(db, b, seizoen, id);
-        return actueelDetail(db, b, seizoen, id);
+        return actueelDetail(opslag, db, b, seizoen, id);
       });
       void reply.code(201);
       return detail;
@@ -641,7 +650,7 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
       schema: { tags, summary: "Spelerdetail met teams, contacten, beschikbaarheid en historie (S15)", params: spelerParams, querystring: z.object({ seizoen: z.uuid().optional() }), response: { 200: spelerDetail } },
     },
     async (req) =>
-      inClub(pool, req, async (db) => actueelDetail(db, req.beheer!, await seizoenVoorSpelers(db, req.query.seizoen), req.params.spelerId)),
+      inClub(pool, req, async (db) => actueelDetail(opslag, db, req.beheer!, await seizoenVoorSpelers(db, req.query.seizoen), req.params.spelerId)),
   );
 
   r.patch(
@@ -650,15 +659,19 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
       config: { actie: "speler.wijzigen" },
       schema: { tags, summary: "Spelergegevens wijzigen (S16 bewerken)", params: spelerParams, body: spelerWijzigen, response: { 200: spelerDetail } },
     },
-    async (req) =>
-      inClub(pool, req, async (db) => {
+    async (req) => {
+      // Toestemming ingetrokken: de foto gaat na het opslaan ook uit de bucket (B6f).
+      let fotoWeg: string | null = null;
+      const detail = await inClub(pool, req, async (db) => {
         const b = req.beheer!;
         const seizoen = await seizoenVoorSpelers(db);
         const s = await eenSpeler(db, b, seizoen, req.params.spelerId, true);
         if (s.status === "geanonimiseerd") throw new ApiFout(409, "geanonimiseerd");
-        controleerVersie(s, req.body.versie, await detailVan(db, b, seizoen, s));
+        controleerVersie(s, req.body.versie, await detailVan(opslag, db, b, seizoen, s));
         const { versie: _, contacten, fotoToestemming, ...velden } = req.body;
-        const huidig = await db.execute<{ foto_toestemming: boolean | null }>(sql`select foto_toestemming from speler where id = ${s.id}::uuid`);
+        const huidig = await db.execute<{ foto_toestemming: boolean | null; profielfoto: string | null }>(
+          sql`select foto_toestemming, profielfoto from speler where id = ${s.id}::uuid`,
+        );
         const oud = {
           voornaam: s.voornaam,
           tussenvoegsel: s.tussenvoegsel,
@@ -685,6 +698,7 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
                 foto_toestemming_door = ${n.fotoToestemming === null ? null : sql`huidig_staflid()`}` : sql``}
               ${foto && n.fotoToestemming !== true ? sql`, profielfoto = null` : sql``}
             where id = ${s.id}::uuid`);
+          if (foto && n.fotoToestemming !== true) fotoWeg = huidig.rows[0]!.profielfoto;
         }
         if (contacten !== undefined) {
           const oudeContacten = await db.execute<Contact>(sql`
@@ -698,8 +712,70 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
         }
         await log(db, { actie: "gewijzigd", objecttype: "speler", objectId: s.id, spelerId: s.id, wijzigingen });
         await vereisBinnenBereik(db, b, seizoen, s.id);
-        return actueelDetail(db, b, seizoen, s.id);
-      }),
+        return actueelDetail(opslag, db, b, seizoen, s.id);
+      });
+      await verwijderStil(opslag, fotoWeg, (f) => req.log.warn({ err: f }, "Profielfoto niet verwijderd"));
+      return detail;
+    },
+  );
+
+  // --- Profielfoto (B6): PNG of JPG tot 2 MB; 400 × 400 px in zwart-wit ----------------------------
+  const zetProfielfoto = (req: FastifyRequest<{ Params: { clubId: string; spelerId: string } }>, sleutel: string | null) =>
+    inClub(pool, req, async (db) => {
+      const b = req.beheer!;
+      const seizoen = await seizoenVoorSpelers(db);
+      const s = await eenSpeler(db, b, seizoen, req.params.spelerId, true);
+      const huidig = await db.execute<{ foto_toestemming: boolean | null; profielfoto: string | null }>(
+        sql`select foto_toestemming, profielfoto from speler where id = ${s.id}::uuid`,
+      );
+      const { foto_toestemming, profielfoto: oud } = huidig.rows[0]!;
+      if (sleutel) {
+        // 4.6: alleen als de club foto's toestaat en de toestemming is vastgelegd.
+        if (s.status !== "actief") throw new ApiFout(409, "speler_niet_actief");
+        if (!(await fotosToegestaan(db))) throw new ApiFout(409, "fotos_uit");
+        if (foto_toestemming !== true) throw new ApiFout(409, "geen_toestemming");
+      }
+      if (oud !== sleutel) {
+        await db.execute(sql`update speler set profielfoto = ${sleutel} where id = ${s.id}::uuid`);
+        await log(db, {
+          actie: "gewijzigd",
+          objecttype: "speler",
+          objectId: s.id,
+          spelerId: s.id,
+          wijzigingen: [{ veld: "profielfoto", oud: oud ? "foto" : null, nieuw: sleutel ? "nieuwe foto" : null }],
+        });
+      }
+      return { antwoord: await actueelDetail(opslag, db, b, seizoen, s.id), oud };
+    });
+
+  r.put(
+    "/spelers/:spelerId/profielfoto",
+    {
+      config: { actie: "speler.wijzigen" },
+      bodyLimit: MAX_BESTAND.profielfoto,
+      schema: {
+        tags,
+        summary: "Profielfoto uploaden (S16): ruwe inhoud als image/png of image/jpeg, met het uitsnedevak in de query",
+        params: spelerParams,
+        querystring: uitsnedeQuery,
+        response: { 200: spelerDetail },
+      },
+    },
+    async (req) => {
+      const { x, y, grootte } = req.query;
+      const beeld = await verwerkProfielfoto(ruweInhoud(req), grootte === undefined ? undefined : { x: x!, y: y!, grootte });
+      const sleutel = bestandssleutel(req.params.clubId, `spelers/${req.params.spelerId}`, beeld.extensie);
+      return vervangBestand(opslag, req, { sleutel, beeld }, () => zetProfielfoto(req, sleutel));
+    },
+  );
+
+  r.delete(
+    "/spelers/:spelerId/profielfoto",
+    {
+      config: { actie: "speler.wijzigen" },
+      schema: { tags, summary: "Profielfoto verwijderen; het bestand gaat direct weg (B6f)", params: spelerParams, response: { 200: spelerDetail } },
+    },
+    async (req) => vervangBestand(opslag, req, null, () => zetProfielfoto(req, null)),
   );
 
   r.post(
@@ -715,7 +791,7 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
         const s = await eenSpeler(db, b, seizoen, req.params.spelerId, true);
         if (s.status !== "actief") throw new ApiFout(409, "speler_niet_actief");
         await zetBeschikbaarheid(db, s.id, req.body);
-        return actueelDetail(db, b, seizoen, s.id);
+        return actueelDetail(opslag, db, b, seizoen, s.id);
       }),
   );
 
@@ -736,7 +812,7 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
             throw herschrijfVeld(f, "spelers.0.", "");
           },
         );
-        return actueelDetail(db, b, doel.seizoen, s.id);
+        return actueelDetail(opslag, db, b, doel.seizoen, s.id);
       }),
   );
 
@@ -787,9 +863,9 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
         const b = req.beheer!;
         const seizoen = await seizoenVoorSpelers(db);
         const s = await eenSpeler(db, b, seizoen, req.params.spelerId, true);
-        controleerVersie(s, req.body.versie, await detailVan(db, b, seizoen, s));
+        controleerVersie(s, req.body.versie, await detailVan(opslag, db, b, seizoen, s));
         await vertrek(db, s, req.body.vertrekdatum);
-        return actueelDetail(db, b, seizoen, s.id);
+        return actueelDetail(opslag, db, b, seizoen, s.id);
       }),
   );
 
@@ -804,7 +880,7 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
         const b = req.beheer!;
         const seizoen = await seizoenVoorSpelers(db);
         const s = await eenSpeler(db, b, seizoen, req.params.spelerId, true);
-        controleerVersie(s, req.body.versie, await detailVan(db, b, seizoen, s));
+        controleerVersie(s, req.body.versie, await detailVan(opslag, db, b, seizoen, s));
         if (s.status !== "vertrokken") throw new ApiFout(409, "niet_vertrokken", { melding: "Deze speler is niet vertrokken" });
         await db.execute(sql`update speler set status = 'actief', vertrekdatum = null where id = ${s.id}::uuid`);
         await log(db, {
@@ -817,7 +893,7 @@ export async function spelerroutes(app: FastifyInstance, pool: pg.Pool) {
             { veld: "vertrekdatum", oud: s.vertrekdatum, nieuw: null },
           ],
         });
-        return actueelDetail(db, b, seizoen, s.id);
+        return actueelDetail(opslag, db, b, seizoen, s.id);
       }),
   );
 

@@ -201,10 +201,26 @@ export const spelerimport = pgTable(
     id: id(),
     clubId: clubId().references(() => club.id),
     bestandsnaam: varchar("bestandsnaam", { length: 200 }).notNull(),
-    status: text("status").notNull().default("bezig"),
+    status: text("status").notNull().default("concept"),
+    /** Het bestand in de bucket (B7); leeg zodra het is verwijderd (na uitvoeren, of na 24 uur). */
+    bestand: text("bestand"),
+    /** Het seizoen voor de teams (stap 04). */
+    seizoenId: uuid("seizoen_id"),
+    /** Wie de import startte; de achtergrondtaak werkt namens dit staflid (logboek). */
+    doorStaflidId: uuid("door_staflid_id"),
+    aantalRegels: integer("aantal_regels").notNull().default(0),
+    /** Keuzes uit de wizard bij "importeren": kolommen, teams en over te slaan regels. */
+    keuzes: jsonb("keuzes"),
+    /** Voortgang: het aantal verwerkte regels van het bestand. */
+    verwerkt: integer("verwerkt").notNull().default(0),
+    /** De achtergrondtaak die de import verwerkt, houdt hem tot dit tijdstip vast. */
+    geclaimdTot: timestamp("geclaimd_tot", { withTimezone: true }),
     aantalNieuw: integer("aantal_nieuw").notNull().default(0),
     aantalBijgewerkt: integer("aantal_bijgewerkt").notNull().default(0),
     aantalFout: integer("aantal_fout").notNull().default(0),
+    aantalOngewijzigd: integer("aantal_ongewijzigd").notNull().default(0),
+    /** Foutregels voor de samenvatting: [{ regel, reden }]; verdwijnt met de import na 24 uur. */
+    fouten: jsonb("fouten"),
     afgerondOp: timestamp("afgerond_op", { withTimezone: true }),
     ongedaanGemaaktOp: timestamp("ongedaan_gemaakt_op", { withTimezone: true }),
     ...technisch(),

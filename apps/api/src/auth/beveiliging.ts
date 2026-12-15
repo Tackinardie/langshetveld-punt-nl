@@ -3,6 +3,7 @@
  * e-mailadres wijzigen (E04) en overal uitloggen. Plus het eigen account en de contextkeuze (S05).
  */
 import { sql } from "drizzle-orm";
+import { linkOfNull } from "../opslag/opslag.js";
 import { alsAuth, zetAccount, type Database } from "../db/verbinding.js";
 import { e04EmailBevestigen, e05Beveiligingsmelding, type Beveiligingswijziging } from "../mail/sjablonen.js";
 import { zetInWachtrij } from "../mail/wachtrij.js";
@@ -91,7 +92,10 @@ export async function ik(omg: AuthOmgeving, accountId: string): Promise<Ik> {
       tweestap: { actief: !!a.tweestap_geheim, verplicht, herstelcodesOver: codes.rows[0]?.n ?? 0 },
       tweestapInstellenVereist: verplicht && !a.tweestap_geheim,
       emailInBehandeling: email.rows[0]?.nieuw_email ?? null,
-      contexten: ctx,
+      // Het logo als tijdelijke link (B6e), niet de sleutel in de bucket.
+      contexten: await Promise.all(
+        ctx.map(async (c) => ({ ...c, club: { ...c.club, logo: await linkOfNull(omg.opslag, c.club.logo) } })),
+      ),
       laatsteKeuze,
     };
   });
