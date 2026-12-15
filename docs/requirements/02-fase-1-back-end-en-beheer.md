@@ -478,11 +478,11 @@ Fase 1 telt 38 schermen. Elk scherm heeft dezelfde opbouw: rol, doel, inhoud, ac
 | Inhoud | Welkomsttekst met clubnaam en rol(len); e-mailadres (vast); voornaam en achternaam (voorgevuld, wijzigbaar); wachtwoord met sterkte-indicator; profielfoto (optioneel, kan ook later via Mijn profiel); akkoord met gebruiksvoorwaarden en privacyverklaring |
 | Acties | Account activeren |
 | States | Link verlopen (met knop "Vraag een nieuwe uitnodiging aan" die bij de clubbeheerder het signaal "Uitnodiging verlopen" op Overzicht zet); link al gebruikt (naar S01), met bovenaan de melding "Deze uitnodiging is al gebruikt". Na "Vraag een nieuwe uitnodiging aan" volgt de bevestiging "Aanvraag verstuurd"; een tweede aanvraag binnen 24 uur geeft geen nieuw signaal |
-| Acceptatie | Wachtwoord minimaal 10 tekens; clubbeheerders gaan na activeren verplicht naar S04 |
+| Acceptatie | Wachtwoord minimaal 10 tekens, geen veelgebruikt wachtwoord en niet het eigen e-mailadres (besluit A8, authenticatie); clubbeheerders gaan na activeren verplicht naar S04 |
 
 #### S03 Wachtwoord vergeten
 
-Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-mail"; de link is 1 uur geldig), nieuw wachtwoord kiezen (minimaal 10 tekens, met sterktemeter; na opslaan direct ingelogd en op alle andere apparaten uitgelogd; met tweestapsverificatie volgt S34) en link verlopen of al gebruikt (met "Nieuwe link sturen").
+Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-mail"; de link is 1 uur geldig), nieuw wachtwoord kiezen (minimaal 10 tekens, geen veelgebruikt wachtwoord en niet het eigen e-mailadres (besluit A8, authenticatie), met sterktemeter; na opslaan direct ingelogd en op alle andere apparaten uitgelogd; met tweestapsverificatie volgt S34) en link verlopen of al gebruikt (met "Nieuwe link sturen").
 
 | Onderdeel | Specificatie |
 | --- | --- |
@@ -529,7 +529,7 @@ Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-
 | --- | --- |
 | Rol | Iedereen |
 | Doel | Eigen gegevens en beveiliging beheren |
-| Inhoud | Profielfoto (uploaden, bijsnijden, verwijderen), naam, e-mailadres, telefoon, diploma's; overzicht van eigen rollen per club en team (alleen-lezen), per rol met het label van de werkplek: Beheer of Coach-app (zoals bij de clubkeuze na inloggen); wachtwoord wijzigen (paneel: huidig, nieuw met sterktemeter, herhalen; minimaal 10 tekens, net als bij S02); tweestapsverificatie aan/uit, met het aantal resterende herstelcodes en de knop "Nieuwe herstelcodes maken" (voor clubbeheerders vast aan, met slot); actieve sessies met "overal uitloggen" |
+| Inhoud | Profielfoto (uploaden, bijsnijden, verwijderen), naam, e-mailadres, telefoon, diploma's; overzicht van eigen rollen per club en team (alleen-lezen), per rol met het label van de werkplek: Beheer of Coach-app (zoals bij de clubkeuze na inloggen); wachtwoord wijzigen (paneel: huidig, nieuw met sterktemeter, herhalen; minimaal 10 tekens, geen veelgebruikt wachtwoord en niet het eigen e-mailadres (besluit A8, authenticatie), net als bij S02); tweestapsverificatie aan/uit, met het aantal resterende herstelcodes en de knop "Nieuwe herstelcodes maken" (voor clubbeheerders vast aan, met slot); actieve sessies met "overal uitloggen" |
 | Acceptatie | E-mailadres wijzigen vereist bevestiging via het nieuwe adres; tot die bevestiging logt de gebruiker in met het oude adres en toont het profiel de melding "Bevestig je nieuwe e-mailadres" met "Opnieuw versturen" en "Wijziging annuleren". Na een nieuw wachtwoord blijft de huidige sessie actief en worden alle andere sessies uitgelogd. Rollen kan alleen de clubbeheerder wijzigen |
 
 #### S33 Wachtscherm staf
