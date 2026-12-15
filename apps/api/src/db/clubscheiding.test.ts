@@ -39,6 +39,12 @@ const CLUBTABELLEN = [
   "logboek",
 ] as const;
 
+/**
+ * Tabellen met club_id die geen clubtabel zijn: de mailwachtrij (besluit A7) hoort bij de
+ * inlogmodule; de api-rol mag er alleen mails voor de eigen club in zetten, niet lezen.
+ */
+const OVERIGE_TABELLEN_MET_CLUB_ID = ["uitgaande_mail"] as const;
+
 /** Tabellen zonder persoons- of clubgegevens; die hebben geen row-level security. */
 const OPEN_TABELLEN = ["functie", "knvb_standaard", "knvb_standaard_regel"];
 
@@ -107,7 +113,7 @@ describe.skipIf(!TEST_DATABASE_URL)("clubscheiding", () => {
       where n.nspname = 'public' and c.relkind = 'r'
         and exists (select 1 from pg_attribute a where a.attrelid = c.oid and a.attname = 'club_id' and not a.attisdropped)
       order by 1`);
-    expect(r.rows.map((x) => x.tabel).sort()).toEqual([...CLUBTABELLEN].sort());
+    expect(r.rows.map((x) => x.tabel).sort()).toEqual([...CLUBTABELLEN, ...OVERIGE_TABELLEN_MET_CLUB_ID].sort());
     for (const rij of r.rows) {
       expect(rij, rij.tabel).toMatchObject({ rls: true, force: true });
     }
@@ -178,7 +184,7 @@ describe.skipIf(!TEST_DATABASE_URL)("clubscheiding", () => {
           .insert(s.seizoen)
           .values({ clubId: waterkant.clubId, naam: "2027-2028", startdatum: "2027-07-01", einddatum: "2028-06-30" })
           .returning();
-        await db.update(s.teamlidmaatschap).set({ beeindigdOp: "2026-12-14", eindeReden: "verplaatst" });
+        await db.update(s.teamlidmaatschap).set({ beeindigdOp: sql`current_date`, eindeReden: "verplaatst" });
         await db.insert(s.teamlidmaatschap).values({
           clubId: waterkant.clubId,
           teamId: waterkant.teamId,

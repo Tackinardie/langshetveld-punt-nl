@@ -8,6 +8,7 @@ import {
   check,
   date,
   inet,
+  integer,
   pgTable,
   primaryKey,
   smallint,
@@ -26,7 +27,10 @@ import {
   BEWAARTERMIJN_SEIZOENEN,
   BEWAARTERMIJN_STANDAARD,
   CLUB_STATUS,
+  INLOGPOGING_SOORT,
   KNVB_STANDAARD_STATUS,
+  MAIL_SOORT,
+  SESSIE_FASE,
   SPELVORMCATEGORIE,
   UITZONDERING_STAND,
   VERSIE,
@@ -187,8 +191,20 @@ export const account = pgTable(
     wachtwoordGewijzigdOp: timestamp("wachtwoord_gewijzigd_op", { withTimezone: true }),
     tweestapGeheim: text("tweestap_geheim"),
     tweestapActiefSinds: timestamp("tweestap_actief_sinds", { withTimezone: true }),
+    /** S04: het nieuwe geheim tijdens het instellen, tot de eerste code is bevestigd. */
+    tweestapNieuwGeheim: text("tweestap_nieuw_geheim"),
+    /** A8c: het tijdvak (30 seconden) van de laatst gebruikte code; een code werkt maar één keer. */
+    tweestapLaatsteTijdvak: integer("tweestap_laatste_tijdvak"),
     isPlatformbeheerder: boolean("is_platformbeheerder").notNull().default(false),
     laatstIngelogdOp: timestamp("laatst_ingelogd_op", { withTimezone: true }),
+    /** S02: akkoord met gebruiksvoorwaarden en privacyverklaring bij activeren. */
+    voorwaardenAkkoordOp: timestamp("voorwaarden_akkoord_op", { withTimezone: true }),
+    /**
+     * S05 en besluit A8g: de laatst gekozen context, onthouden voor de volgende keer. Een staflid,
+     * of leeg met laatsteKeuzePlatform voor de kaart Platformbeheer.
+     */
+    laatsteStaflidId: uuid("laatste_staflid_id"),
+    laatsteKeuzePlatform: boolean("laatste_keuze_platform").notNull().default(false),
     ...technisch(),
   },
   (t) => [
@@ -198,20 +214,29 @@ export const account = pgTable(
   ],
 );
 
-/** Sessies (T2, S21 actieve sessies en overal uitloggen). Het token zelf wordt nooit opgeslagen. */
-export const sessie = pgTable("sessie", {
-  id: id(),
-  accountId: uuid("account_id")
-    .notNull()
-    .references(() => account.id, { onDelete: "cascade" }),
-  tokenHash: text("token_hash").notNull().unique("sessie_token_uniek"),
-  apparaat: varchar("apparaat", { length: 200 }),
-  ipAdres: inet("ip_adres"),
-  aangemaaktOp: timestamp("aangemaakt_op", { withTimezone: true }).notNull().defaultNow(),
-  laatstGebruiktOp: timestamp("laatst_gebruikt_op", { withTimezone: true }).notNull().defaultNow(),
-  verlooptOp: timestamp("verloopt_op", { withTimezone: true }).notNull(),
-  ingetrokkenOp: timestamp("ingetrokken_op", { withTimezone: true }),
-});
+/**
+ * Sessies (T2, besluiten A2 en A3; S21 actieve sessies en overal uitloggen).
+ * De sessiesleutel zelf wordt nooit opgeslagen, alleen de hash.
+ */
+export const sessie = pgTable(
+  "sessie",
+  {
+    id: id(),
+    accountId: uuid("account_id")
+      .notNull()
+      .references(() => account.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique("sessie_token_uniek"),
+    fase: text("fase").notNull().default("actief"),
+    /** Apparaat en browser, bijv. "Chrome op Windows" (besluit A6). */
+    apparaat: varchar("apparaat", { length: 200 }),
+    ipAdres: inet("ip_adres"),
+    aangemaaktOp: timestamp("aangemaakt_op", { withTimezone: true }).notNull().defaultNow(),
+    laatstGebruiktOp: timestamp("laatst_gebruikt_op", { withTimezone: true }).notNull().defaultNow(),
+    verlooptOp: timestamp("verloopt_op", { withTimezone: true }).notNull(),
+    ingetrokkenOp: timestamp("ingetrokken_op", { withTimezone: true }),
+  },
+  (t) => [index("sessie_account").on(t.accountId), check("sessie_fase", inLijst(t.fase, SESSIE_FASE))],
+);
 
 /** S34: dit apparaat 30 dagen onthouden. */
 export const vertrouwdApparaat = pgTable("vertrouwd_apparaat", {
@@ -269,9 +294,50 @@ export const inlogpoging = pgTable(
   {
     id: id(),
     email: varchar("email", { length: 254 }).notNull(),
+    soort: text("soort").notNull().default("wachtwoord"),
     gelukt: boolean("gelukt").notNull(),
     ipAdres: inet("ip_adres"),
     tijd: timestamp("tijd", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("inlogpoging_email_tijd").on(sql`lower(${t.email})`, t.tijd)],
+  (t) => [
+    index("inlogpoging_email_tijd").on(sql`lower(${t.email})`, t.tijd),
+    index("inlogpoging_ip_tijd").on(t.ipAdres, t.tijd),
+    check("inlogpoging_soort", inLijst(t.soort, INLOGPOGING_SOORT)),
+  ],
 );
+
+/**
+ * Besluit A7: wachtrij voor uitgaande e-mail. Een mail wordt in dezelfde transactie als de handeling
+ * klaargezet en na versturen direct verwijderd, omdat hij een eenmalige link kan bevatten.
+ */
+export const uitgaandeMail = pgTable(
+  "uitgaande_mail",
+  {
+    id: id(),
+    soort: text("soort").notNull(),
+    /** Bij E01 en E02: de club, voor de logboekregel als de mail niet kan worden bezorgd. */
+    clubId: uuid("club_id").references(() => club.id, { onDelete: "cascade" }),
+    /** Bij E01 en E02: de uitnodiging. */
+    uitnodigingId: uuid("uitnodiging_id"),
+    /** Bijv. "v.v. De Waterkant via langshetveld.nl" (ontwerp Mail-E01). */
+    afzenderNaam: varchar("afzender_naam", { length: 120 }).notNull(),
+    ontvanger: varchar("ontvanger", { length: 254 }).notNull(),
+    onderwerp: varchar("onderwerp", { length: 200 }).notNull(),
+    html: text("html").notNull(),
+    tekst: text("tekst").notNull(),
+    pogingen: integer("pogingen").notNull().default(0),
+    volgendePogingOp: timestamp("volgende_poging_op", { withTimezone: true }).notNull().defaultNow(),
+    laatsteFout: text("laatste_fout"),
+    aangemaaktOp: timestamp("aangemaakt_op", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("uitgaande_mail_volgende").on(t.volgendePogingOp),
+    check("uitgaande_mail_soort", inLijst(t.soort, MAIL_SOORT)),
+  ],
+);
+
+/** Besluit A7: aantal verstuurde mails per uur, voor het maximum van het mailpakket. */
+export const mailteller = pgTable("mailteller", {
+  uur: timestamp("uur", { withTimezone: true }).primaryKey(),
+  aantal: integer("aantal").notNull().default(0),
+});

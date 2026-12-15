@@ -1,8 +1,43 @@
 import { bouwApp } from "./app.js";
 import { leesConfig } from "./config.js";
+import { maakPool } from "./db/verbinding.js";
+import { smtpVerzender } from "./mail/verzender.js";
+import { verstuurWachtrij } from "./mail/wachtrij.js";
 
 const config = leesConfig();
-const app = bouwApp(config);
+const pool = config.DATABASE_URL ? maakPool(config.DATABASE_URL) : undefined;
+const verzender = config.SMTP_URL ? smtpVerzender(config.SMTP_URL, config.MAIL_AFZENDER) : undefined;
+
+/** Besluit A7: de verzender kijkt elke 10 seconden en direct nadat een mail is klaargezet. */
+let bezig = false;
+let nogEens = false;
+async function verstuur(): Promise<void> {
+  if (!pool || !verzender) return;
+  if (bezig) {
+    nogEens = true;
+    return;
+  }
+  bezig = true;
+  try {
+    do {
+      nogEens = false;
+      await verstuurWachtrij(pool, verzender, {
+        maxPerUur: config.MAIL_MAX_PER_UUR,
+        log: (bericht, gegevens) => app.log.warn(gegevens ?? {}, bericht),
+      });
+    } while (nogEens);
+  } catch (fout) {
+    app.log.error(fout, "Mailwachtrij");
+  } finally {
+    bezig = false;
+  }
+}
+
+const app = bouwApp(config, { pool, naMail: () => void verstuur() });
+
+if (pool && !verzender) app.log.warn("Geen SMTP_URL: e-mails blijven in de wachtrij staan");
+const timer = setInterval(() => void verstuur(), 10_000);
+timer.unref();
 
 app.listen({ port: config.PORT, host: "0.0.0.0" }).catch((err) => {
   app.log.error(err);

@@ -510,7 +510,7 @@ Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-
 | Weergave | Zelfde opmaak als Inloggen (S01). Keuze "Dit apparaat 30 dagen onthouden" (standaard aan): op dat apparaat vragen we 30 dagen geen code; wachtwoord wijzigen, uitloggen op alle apparaten (S21) of tweestapsverificatie opnieuw instellen maakt dat ongedaan. Na 5 foute codes terug naar Inloggen |
 | Inhoud | Uitleg "Voer de code uit je authenticator-app in"; zes losse invoervakjes die automatisch doorspringen (plakken van de hele code werkt ook); vinkje "Dit apparaat 30 dagen onthouden"; link "Gebruik een herstelcode", die wisselt naar één invoerveld voor een herstelcode |
 | Acties | Bevestigen (gebeurt automatisch na het zesde cijfer); Terug naar inloggen |
-| States | Onjuiste code: vakjes worden leeggemaakt met de melding "Deze code klopt niet"; na 5 onjuiste codes 15 minuten geblokkeerd; na gebruik van een herstelcode: "Je hebt nog \[aantal\] herstelcodes. Maak nieuwe aan in Mijn profiel." |
+| States | Onjuiste code: vakjes worden leeggemaakt met de melding "Deze code klopt niet"; na 5 onjuiste codes geblokkeerd met de oplopende wachttijd van S01, omdat foute codes in dezelfde teller tellen (besluit A4, authenticatie); na gebruik van een herstelcode: "Je hebt nog \[aantal\] herstelcodes. Maak nieuwe aan in Mijn profiel." |
 | Acceptatie | Een herstelcode werkt één keer; "Dit apparaat onthouden" vervalt na 30 dagen of na wijzigen van het wachtwoord |
 
 #### S05 Contextkeuze

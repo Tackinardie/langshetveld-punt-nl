@@ -1,0 +1,28 @@
+/**
+ * Wat de inlogmodule nodig heeft: databaseverbinding, sleutels en het adres van de front-end.
+ */
+import type pg from "pg";
+import type { Config } from "../config.js";
+import { leesSleutelring, type Sleutelring } from "./geheimen.js";
+
+export type AuthOmgeving = {
+  pool: pg.Pool;
+  ring: Sleutelring;
+  herstelSleutel: Buffer;
+  /** Adres van de front-end, voor links in e-mails. */
+  appUrl: string;
+  /** Na elke klaargezette mail: de verzender direct laten kijken (in tests leeg). */
+  naMail?: () => void;
+};
+
+export function maakAuthOmgeving(pool: pg.Pool, config: Config, naMail?: () => void): AuthOmgeving {
+  const herstelSleutel = Buffer.from(config.HERSTELCODE_SLEUTEL, "base64");
+  if (herstelSleutel.length < 32) throw new Error("HERSTELCODE_SLEUTEL: verwacht minimaal 32 bytes in base64");
+  return {
+    pool,
+    ring: leesSleutelring(config.TWEESTAP_SLEUTELS),
+    herstelSleutel,
+    appUrl: config.APP_URL.replace(/\/$/, ""),
+    naMail,
+  };
+}

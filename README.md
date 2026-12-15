@@ -56,9 +56,10 @@ Zonder `TEST_DATABASE_URL` slaan de databasetests zich over; in CI zijn ze verpl
 | eigenaar (de gebruiker die de migraties uitvoert) | alleen migraties |
 | `langshetveld_api` | elk verzoek binnen een club; ziet alleen de club uit de context |
 | `langshetveld_platform` | platformbeheer: clubs, abonnementen, KNVB-standaarden; geen clubgegevens (D7) |
+| `langshetveld_auth` | alleen de inlogmodule (`apps/api/src/auth`): leest wachtwoord-hash en tweestapsgeheim, beheert sessies, inlogpogingen en de mailwachtrij; ziet van clubs alleen wat bij het eigen account hoort (A8e) |
 | `langshetveld_functies` | eigenaar van de vaste databasefuncties; logt nooit in |
 
-De API logt in met een gebruiker die lid is van `langshetveld_api` en `langshetveld_platform`, en kiest per transactie de rol en de club (`apps/api/src/db/verbinding.ts`).
+De API logt in met een gebruiker die lid is van `langshetveld_api`, `langshetveld_platform` en `langshetveld_auth`, en kiest per transactie de rol en de club (`apps/api/src/db/verbinding.ts`).
 
 **Support (D7).** Platformbeheer kan geen clubgegevens inzien. Vraagt een club om hulp waarvoor dat wel nodig is (logboek inzien, een afgesloten seizoen heropenen), dan:
 
@@ -66,6 +67,45 @@ De API logt in met een gebruiker die lid is van `langshetveld_api` en `langshetv
 2. Voert een aangewezen beheerder de handeling uit met een apart databaseaccount, alleen voor die club en alleen voor die handeling.
 3. Komt de handeling in het logboek van de club met kanaal `support` en in `referentie` een verwijzing naar het verzoek.
 4. Krijgt de clubbeheerder per e-mail bericht wat er is gedaan.
+
+## Inloggen en e-mail
+
+Eigen authenticatie in de API (T2), volgens de besluiten A1–A8 in [docs/requirements/05-authenticatie.md](docs/requirements/05-authenticatie.md). De code staat in `apps/api/src/auth` en `apps/api/src/mail`; de schermen volgen in stap 5.
+
+- **Sessie** in een cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, `__Host-`); de database bewaart alleen de hash. Verloopt na 14 dagen zonder gebruik, uiterlijk na 30 dagen.
+- **Wijzigende verzoeken** moeten een `Origin` van `APP_URL` hebben en JSON zijn. Eenmalige sleutels (uitnodiging, herstellink, bevestigingslink) gaan in de body, niet in de URL.
+- **Club** in het pad: `/v1/clubs/{clubId}/…` controleert het staflid en zet de context; zonder toegang 404.
+
+| Route | Scherm | Wat |
+|---|---|---|
+| `POST /v1/auth/inloggen` | S01 | e-mailadres en wachtwoord; antwoord `stap: klaar` of `stap: tweestap`; 401 onjuist (vanaf de derde fout met `resterend`), 429 geblokkeerd met `Retry-After` |
+| `POST /v1/auth/tweestap` | S34 | `code` of `herstelcode`, `onthouden` (30 dagen) |
+| `POST /v1/auth/uitloggen`, `/overal-uitloggen` | S21 | |
+| `GET /v1/auth/ik` | S05, S21 | account, tweestap, contexten per club met rollen, laatste keuze; `tweestapInstellenVereist` |
+| `PUT /v1/auth/keuze` | S05 | `{ staflidId }` of `{ platform: true }` onthouden |
+| `GET /v1/auth/sessies` | S21 | actieve sessies met apparaat en browser |
+| `POST /v1/auth/uitnodiging`, `/uitnodiging/activeren`, `/uitnodiging/aanvragen` | S02 | bekijken, activeren, nieuwe uitnodiging aanvragen bij een verlopen link |
+| `POST /v1/auth/wachtwoord-vergeten`, `/wachtwoord-herstel`, `/wachtwoord-herstel/instellen` | S03 | E03; link 1 uur geldig, hoogstens 3 per uur |
+| `POST /v1/auth/wachtwoord` | S21 | wachtwoord wijzigen; andere sessies uitgelogd |
+| `POST /v1/auth/tweestap/instellen`, `/tweestap/bevestigen`, `/tweestap/uitzetten`, `/herstelcodes` | S04, S21 | QR-adres, 10 herstelcodes |
+| `POST /v1/auth/email`, `DELETE /v1/auth/email`, `POST /v1/auth/email/bevestigen` | S21 | E04 naar het nieuwe adres, E05 naar het oude |
+| `GET /v1/clubs/{clubId}/context` | | staflid en clubrol in die club |
+
+**Zolang tweestapsverificatie verplicht is maar nog niet ingesteld** (A5) antwoorden alle routes behalve `ik`, `uitloggen` en het instellen met 403 `tweestap_instellen_vereist`.
+
+**E-mail (A7).** Mails gaan via een wachtrij in de database (`uitgaande_mail`) en worden na versturen verwijderd. De API verstuurt elke 10 seconden en direct na het klaarzetten, met hoogstens `MAIL_MAX_PER_UUR` per uur. Lokaal vangt [Mailpit](http://localhost:8025) alles op (`docker compose up -d`). Sjablonen E01–E05: `apps/api/src/mail/sjablonen.ts`.
+
+**Instellingen.** Lokaal is niets nodig. Buiten lokaal (geheime omgevingsvariabelen van de container, aangemaakt door Terraform):
+
+| Variabele | Inhoud |
+|---|---|
+| `TWEESTAP_SLEUTELS` | `nummer:sleutel` (32 bytes, base64), meerdere gescheiden door komma's; de eerste versleutelt. Vervangen: nieuwe sleutel vooraan, oude laten staan |
+| `HERSTELCODE_SLEUTEL` | 32 bytes, base64; geheime sleutel voor de hash van herstelcodes |
+| `SMTP_URL` | `smtp://gebruiker:wachtwoord@host:587`; verplicht in productie, in de testomgeving blijven mails zonder SMTP in de wachtrij |
+| `APP_URL` | adres van de front-end, voor links in mails en de `Origin`-controle |
+| `MAIL_AFZENDER`, `MAIL_MAX_PER_UUR` | standaard `langshetveld.nl <noreply@langshetveld.nl>` en 100 |
+
+**Support: tweestapsverificatie resetten (A5).** Toestel kwijt en geen herstelcodes meer: alleen via de supportprocedure hierboven. Na controle van de identiteit zet de beheerder `tweestap_geheim` op leeg en verwijdert de herstelcodes en onthouden apparaten van het account; daarna volgt bij inloggen S04, de gebruiker krijgt E05 en de handeling komt in het logboek met kanaal `support`.
 
 ## Omgevingen en uitrol
 

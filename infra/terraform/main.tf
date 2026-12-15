@@ -58,6 +58,17 @@ resource "scaleway_object_bucket_website_configuration" "web" {
   }
 }
 
+# Sleutels voor de inlogmodule (besluit A8). Ze staan alleen in de Terraform-state en als geheime
+# omgevingsvariabelen van de container. Vervangen: een nieuwe sleutel met een hoger nummer vooraan
+# in TWEESTAP_SLEUTELS zetten en de oude laten staan, zodat bestaande geheimen leesbaar blijven.
+resource "random_bytes" "tweestap" {
+  length = 32
+}
+
+resource "random_bytes" "herstelcode" {
+  length = 32
+}
+
 # API: Serverless Containers.
 resource "scaleway_container_namespace" "main" {
   name        = local.naam
@@ -82,6 +93,10 @@ resource "scaleway_container" "api" {
   }
 
   secret_environment_variables = {
-    DATABASE_URL = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.endpoint_ip}:${scaleway_rdb_instance.main.endpoint_port}/${scaleway_rdb_database.main.name}?sslmode=require"
+    # Besluit A8c en A8d: sleutel voor het versleutelen van tweestapsgeheimen (met sleutelnummer 1)
+    # en de geheime sleutel voor de hash van herstelcodes.
+    TWEESTAP_SLEUTELS   = "1:${random_bytes.tweestap.base64}"
+    HERSTELCODE_SLEUTEL = random_bytes.herstelcode.base64
+    DATABASE_URL        = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.endpoint_ip}:${scaleway_rdb_instance.main.endpoint_port}/${scaleway_rdb_database.main.name}?sslmode=require"
   }
 }
