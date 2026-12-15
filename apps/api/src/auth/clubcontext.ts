@@ -6,6 +6,7 @@
  * Daarna toetst de rechtencontrole (src/api/beheer.ts, besluit B2) de actie van de route.
  */
 import { clubcontextAntwoord, rechtenVoor, type Beheerrol } from "@langshetveld/shared";
+import { linkOfNull } from "../opslag/opslag.js";
 import { sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyPluginAsync } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -91,8 +92,7 @@ export function registreerClubroutes(
               club: {
                 naam: k.naam,
                 korteNaam: k.korte_naam,
-                // Het logo komt via een tijdelijke link (B6); die volgt met de bestandsmodule.
-                logo: null,
+                logo: await linkOfNull(omg.opslag, k.logo),
                 kleur1: k.kleur_1,
                 kleur2: k.kleur_2,
                 kleur3: k.kleur_3,

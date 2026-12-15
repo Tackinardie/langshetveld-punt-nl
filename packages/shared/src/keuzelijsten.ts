@@ -123,10 +123,15 @@ export const PRIVACYVERZOEK_INGEDIEND_DOOR = ["persoon", "ouder_verzorger", "and
 export const PRIVACYVERZOEK_STATUS = ["open", "afgehandeld"] as const;
 export const PERSOONSOORT = ["speler", "staflid"] as const;
 
-/** S17 */
-export const IMPORT_STATUS = ["bezig", "afgerond", "mislukt", "ongedaan_gemaakt"] as const;
+/**
+ * S17. concept: bestand geüpload, de wizard loopt nog (stap 01–04); bezig: na "importeren" tot het klaar is
+ * (één tegelijk per club); afgerond of mislukt; ongedaan_gemaakt binnen 24 uur.
+ */
+export const IMPORT_STATUS = ["concept", "bezig", "afgerond", "mislukt", "ongedaan_gemaakt"] as const;
 export const IMPORT_REGEL_SOORT = ["nieuw", "bijgewerkt"] as const;
 export const IMPORT_MAX_REGELS = 2000;
+/** Grootste importbestand: ruim genoeg voor 2.000 regels met alle kolommen van een ledenadministratie. */
+export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 
 /** S22, met besluit D7 (kanaal support). */
 export const LOGBOEK_KANAAL = ["beheermodule", "coach_app", "import", "systeem", "support"] as const;

@@ -10,13 +10,30 @@ import { registreerClubroutes } from "./auth/clubcontext.js";
 import { maakAuthOmgeving, type AuthOmgeving } from "./auth/omgeving.js";
 import { registreerAuthRoutes } from "./auth/routes.js";
 import type { Config } from "./config.js";
+import { geheugenOpslag, s3Opslag, type Opslag } from "./opslag/opslag.js";
 
 export type Afhankelijkheden = {
   /** Databaseverbinding; zonder verbinding draait alleen /health (bijv. in de rooktest). */
   pool?: pg.Pool;
   /** Wordt aangeroepen nadat een mail in de wachtrij is gezet (de verzender kijkt dan direct). */
   naMail?: () => void;
+  /** Wordt aangeroepen nadat een import is gestart (de achtergrondtaak kijkt dan direct, B7). */
+  naImport?: () => void;
+  /** De privé bucket; zonder opgave volgens de configuratie (in tests: in het geheugen). */
+  opslag?: Opslag;
 };
+
+/** T5, B6: Object Storage van Scaleway (lokaal MinIO), of in het geheugen zonder S3_BUCKET (alleen lokaal). */
+export function maakOpslag(config: Config): Opslag {
+  if (!config.S3_BUCKET) return geheugenOpslag();
+  return s3Opslag({
+    bucket: config.S3_BUCKET,
+    regio: config.S3_REGIO,
+    endpoint: config.S3_ENDPOINT,
+    toegangssleutel: config.S3_TOEGANGSSLEUTEL!,
+    geheim: config.S3_GEHEIM!,
+  });
+}
 
 const VEILIGE_METHODES = new Set(["GET", "HEAD", "OPTIONS"]);
 
@@ -65,7 +82,7 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
 
   let omg: AuthOmgeving | undefined;
   if (afh.pool) {
-    omg = maakAuthOmgeving(afh.pool, config, afh.naMail);
+    omg = { ...maakAuthOmgeving(afh.pool, config, afh.opslag ?? maakOpslag(config), afh.naMail), naImport: afh.naImport };
     registreerAuthRoutes(app, omg, config);
     registreerClubroutes(app, omg, clubroutes(omg));
   }

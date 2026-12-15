@@ -57,6 +57,20 @@
       "when": 1797323094715,
       "tag": "0007_api_fundament_beveiliging",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797345197754,
+      "tag": "0008_spelerimport_uitvoeren",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797345209191,
+      "tag": "0009_spelerimport_beveiliging",
+      "breakpoints": true
     }
   ]
 }

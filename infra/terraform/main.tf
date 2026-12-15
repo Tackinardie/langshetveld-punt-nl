@@ -90,6 +90,10 @@ resource "scaleway_container" "api" {
 
   environment_variables = {
     OMGEVING = var.omgeving
+    # T5, B6: de privé bucket voor bestanden.
+    S3_BUCKET   = scaleway_object_bucket.bestanden.name
+    S3_REGIO    = var.regio
+    S3_ENDPOINT = "https://s3.${var.regio}.scw.cloud"
   }
 
   secret_environment_variables = {
@@ -98,6 +102,9 @@ resource "scaleway_container" "api" {
     # Het openbare adres van de database staat sinds provider 2.95 in load_balancer (endpoint_ip is vervallen).
     TWEESTAP_SLEUTELS   = "1:${random_bytes.tweestap.base64}"
     HERSTELCODE_SLEUTEL = random_bytes.herstelcode.base64
-    DATABASE_URL        = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.load_balancer[0].ip}:${scaleway_rdb_instance.main.load_balancer[0].port}/${scaleway_rdb_database.main.name}?sslmode=require"
+    # B10: sleutel met alleen rechten op objecten in Object Storage van dit project.
+    S3_TOEGANGSSLEUTEL = var.s3_toegangssleutel
+    S3_GEHEIM          = var.s3_geheim
+    DATABASE_URL       = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.load_balancer[0].ip}:${scaleway_rdb_instance.main.load_balancer[0].port}/${scaleway_rdb_database.main.name}?sslmode=require"
   }
 }

@@ -17,6 +17,8 @@ export type Logregel = {
   spelerId?: string | null;
   staflidId?: string | null;
   wijzigingen?: Wijziging[] | null;
+  /** S17: regels die bij een import horen. */
+  importId?: string | null;
 };
 
 /** Schrijft een regel met het staflid uit de context als actor, via de beheermodule. */
@@ -33,5 +35,6 @@ export async function log(db: Database, r: Logregel): Promise<void> {
     spelerId: r.spelerId ?? null,
     staflidId: r.staflidId ?? null,
     wijzigingen: r.wijzigingen ?? null,
+    importId: r.importId ?? null,
   });
 }

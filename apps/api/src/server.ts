@@ -1,4 +1,5 @@
-import { bouwApp } from "./app.js";
+import { bouwApp, maakOpslag } from "./app.js";
+import { verwerkImporten } from "./import/verwerking.js";
 import { leesConfig } from "./config.js";
 import { maakPool } from "./db/verbinding.js";
 import { smtpVerzender } from "./mail/verzender.js";
@@ -33,10 +34,37 @@ async function verstuur(): Promise<void> {
   }
 }
 
-const app = bouwApp(config, { pool, naMail: () => void verstuur() });
+/** Besluit B7: imports op de achtergrond, net als de mail: elke 10 seconden en direct na het starten. */
+const opslag = maakOpslag(config);
+let importBezig = false;
+let importNogEens = false;
+async function importeer(): Promise<void> {
+  if (!pool) return;
+  if (importBezig) {
+    importNogEens = true;
+    return;
+  }
+  importBezig = true;
+  try {
+    do {
+      importNogEens = false;
+      await verwerkImporten(pool, opslag, (fout) => app.log.error(fout, "Import"));
+    } while (importNogEens);
+  } catch (fout) {
+    app.log.error(fout, "Imports");
+  } finally {
+    importBezig = false;
+  }
+}
+
+const app = bouwApp(config, { pool, opslag, naMail: () => void verstuur(), naImport: () => void importeer() });
+if (!config.S3_BUCKET) app.log.warn("Geen S3_BUCKET: bestanden staan alleen in het geheugen (lokaal)");
 
 if (pool && !verzender) app.log.warn("Geen SMTP_URL: e-mails blijven in de wachtrij staan");
-const timer = setInterval(() => void verstuur(), 10_000);
+const timer = setInterval(() => {
+  void verstuur();
+  void importeer();
+}, 10_000);
 timer.unref();
 
 app.listen({ port: config.PORT, host: "0.0.0.0" }).catch((err) => {

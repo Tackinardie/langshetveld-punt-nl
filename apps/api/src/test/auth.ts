@@ -10,13 +10,14 @@ import { leesConfig } from "../config.js";
 import * as s from "../db/schema/index.js";
 import type { Database } from "../db/verbinding.js";
 import type pg from "pg";
+import type { Opslag } from "../opslag/opslag.js";
 
 export const APP_URL = "http://localhost:5173";
 export const UA_WINDOWS =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
-export function maakTestapp(pool: pg.Pool): FastifyInstance {
-  return bouwApp(leesConfig({ NODE_ENV: "test", OMGEVING: "lokaal", APP_URL }), { pool });
+export function maakTestapp(pool: pg.Pool, opslag?: Opslag): FastifyInstance {
+  return bouwApp(leesConfig({ NODE_ENV: "test", OMGEVING: "lokaal", APP_URL }), { pool, ...(opslag ? { opslag } : {}) });
 }
 
 /** Een browser: houdt cookies bij en stuurt Origin en user-agent mee. */
@@ -43,7 +44,7 @@ export class Browser {
         "user-agent": UA_WINDOWS,
         ...(this.cookies.size ? { cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; ") } : {}),
       },
-      ...(body !== undefined ? { payload: body as object } : {}),
+      ...(body !== undefined ? { payload: Buffer.isBuffer(body) ? body : (body as object) } : {}),
     });
     for (const c of res.cookies as { name: string; value: string; maxAge?: number; expires?: Date }[]) {
       const weg = c.value === "" || c.maxAge === 0 || (c.expires && c.expires.getTime() < Date.now());
@@ -67,6 +68,10 @@ export class Browser {
   }
   delete(url: string) {
     return this.verzoek("DELETE", url);
+  }
+  /** Een bestand als ruwe inhoud, zoals de front-end het uploadt. */
+  upload(url: string, inhoud: Buffer, type: string, method: "PUT" | "POST" = "PUT") {
+    return this.verzoek(method, url, inhoud, { "content-type": type });
   }
 }
 
