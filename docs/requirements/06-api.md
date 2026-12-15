@@ -62,3 +62,19 @@ Kleine keuzes die bij het bouwen zijn genomen, per pull request. Geen ervan wijk
 - Herstellen zet de door het archiveren beëindigde spelers en rollen terug als nieuwe lidmaatschappen (de historie blijft), met hun rugnummer; spelers die intussen elders vast spelen of niet meer actief zijn, komen niet terug en staan in `nietTerug`. De vaste trainingen komen niet terug.
 - Beschikbaarheid wijzigen (S12) komt met de pull request Spelers; de acties op het tabblad Staf (rol wijzigen, intrekken, opnieuw uitnodigen) met de pull request Staf. Het teamdetail toont beide al.
 - De status van een staflid in het team is "actief" bij een geactiveerd account, anders de status van zijn laatste uitnodiging.
+
+**Spelers**
+
+- Spelers is gesplitst in twee pull requests: eerst S14, S15, S16 en S24 met beschikbaarheid, vertrekken en exporteren; daarna de bestandsmodule (profielfoto's, clublogo, plattegrond) met Spelers importeren (S17).
+- De spelerslijst (S14) komt per tabblad in één keer; zoeken, filteren en sorteren doet de front-end, zodat dat binnen 300 ms blijft bij 1.000 spelers. Een technisch coördinator ziet alleen spelers binnen zijn bereik (B8), ook in de tellers.
+- Signalen: "Geen team" bij een actieve speler zonder vaste selectie in het gekozen seizoen; "Past niet in leeftijdsklasse" als de speler niet past bij zijn vaste team volgens dezelfde regel als het standaardfilter van S25; "Mogelijk dubbel" bij een andere speler met dezelfde voornaam, achternaam en geboortejaar (hoofdletters en spaties tellen niet mee).
+- Leeftijdscategorie: O7 t/m O19 volgens de leeftijdsklasse in het gekozen seizoen, daarna Senioren.
+- Speler toevoegen met een mogelijk dubbele speler geeft 409 `mogelijk_dubbel` met de gevonden spelers; met `dubbelBevestigd` ("Toch toevoegen") gaat het door. Een technisch coördinator krijgt alleen namen binnen zijn bereik te zien.
+- Een technisch coördinator kan geen speler toevoegen of wijzigen zodat die buiten zijn bereik valt (422 `buiten_bereik` bij het geboortejaar); met een team binnen zijn bereik kan het wel. Dit volgt uit B8.
+- Meerdere spelers toevoegen (S24) controleert elke rij apart; goede rijen worden opgeslagen, rijen met fouten komen terug met hun veldfouten. Een mogelijk dubbele speler houdt een rij niet tegen; de front-end markeert die vooraf met `POST /spelers/dubbel`.
+- Contactgegevens komen niet in het logboek; daar staat alleen dat de contacten zijn gewijzigd (aantal voor en na).
+- Foto-toestemming kan alleen als de club profielfoto's van spelers toestaat. Toestemming intrekken wist de verwijzing naar de foto; het bestand zelf verwijdert de bestandsmodule.
+- Beschikbaarheid: een nieuwe periode kort overlappende perioden in of splitst ze, zodat perioden nooit overlappen (D4). "Beschikbaar" maakt de periode leeg.
+- Op vertrokken zetten beëindigt de lopende lidmaatschappen in het actieve seizoen én in een seizoen in voorbereiding (reden `vertrokken`). De bewaartermijn loopt tot de vertrekdatum plus het aantal seizoenen × 12 maanden, zoals bij S31. Terugzetten zet de speler op actief, zonder team (D3).
+- Exporteren (S14) geeft een CSV met puntkomma's (voor Excel in het Nederlands) en de kolommen van de lijst, zonder contactgegevens; elke geëxporteerde speler krijgt een regel in het logboek. Velden die met =, +, - of @ beginnen krijgen een apostrof, zodat een spreadsheet ze niet als formule uitvoert.
+- Historie in het spelerdetail: de laatste 5 regels uit het logboek met deze speler, alleen voor de clubbeheerder.
