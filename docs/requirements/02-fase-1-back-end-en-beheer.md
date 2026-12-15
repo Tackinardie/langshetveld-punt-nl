@@ -467,7 +467,7 @@ Fase 1 telt 38 schermen. Elk scherm heeft dezelfde opbouw: rol, doel, inhoud, ac
 | Inhoud | Logo langshetveld.nl; velden e-mailadres en wachtwoord; link "Wachtwoord vergeten?"; knop "Inloggen" |
 | Acties | Inloggen; naar S03 |
 | States | Onjuiste gegevens (geen onderscheid tussen onbekend e-mailadres en fout wachtwoord); na 5 mislukte pogingen 15 minuten geblokkeerd |
-| Acceptatie | Na inloggen met tweestapsverificatie volgt het codescherm (S34); bij één club en één rol direct naar het startscherm van die rol; anders naar S05. Na 5 mislukte pogingen voor hetzelfde e-mailadres binnen 15 minuten is inloggen met dat adres tijdelijk geblokkeerd, met een oplopende wachttijd: 1 minuut, bij een volgende reeks van 5 fouten 5 minuten, daarna 15 en ten slotte 60 minuten; een geslaagde inlog zet de teller terug; vanaf de derde mislukte poging noemt de foutmelding het aantal resterende pogingen. De melding zegt nooit of het e-mailadres bestaat. Een mislukte poging op het account van een clubbeheerder komt in het logboek van zijn club(s) (S22); alle pogingen tellen mee voor de blokkade (besluit D6, datamodel) |
+| Acceptatie | Na inloggen met tweestapsverificatie volgt het codescherm (S34); bij één club en één rol direct naar het startscherm van die rol; anders naar S05. Na 5 mislukte pogingen voor hetzelfde e-mailadres binnen 15 minuten is inloggen met dat adres tijdelijk geblokkeerd, met een oplopende wachttijd: 1 minuut, bij een volgende reeks van 5 fouten 5 minuten, daarna 15 en ten slotte 60 minuten; een geslaagde inlog zet de teller terug; vanaf de derde mislukte poging noemt de foutmelding het aantal resterende pogingen. De melding zegt nooit of het e-mailadres bestaat. Een mislukte poging op het account van een clubbeheerder komt in het logboek van zijn club(s) (S22); alle pogingen tellen mee voor de blokkade (besluit D6, datamodel). Foute tweestapscodes en herstelcodes tellen mee; daarnaast geldt een limiet per IP-adres (besluit A4, authenticatie) |
 
 #### S02 Account activeren
 
@@ -478,11 +478,11 @@ Fase 1 telt 38 schermen. Elk scherm heeft dezelfde opbouw: rol, doel, inhoud, ac
 | Inhoud | Welkomsttekst met clubnaam en rol(len); e-mailadres (vast); voornaam en achternaam (voorgevuld, wijzigbaar); wachtwoord met sterkte-indicator; profielfoto (optioneel, kan ook later via Mijn profiel); akkoord met gebruiksvoorwaarden en privacyverklaring |
 | Acties | Account activeren |
 | States | Link verlopen (met knop "Vraag een nieuwe uitnodiging aan" die bij de clubbeheerder het signaal "Uitnodiging verlopen" op Overzicht zet); link al gebruikt (naar S01), met bovenaan de melding "Deze uitnodiging is al gebruikt". Na "Vraag een nieuwe uitnodiging aan" volgt de bevestiging "Aanvraag verstuurd"; een tweede aanvraag binnen 24 uur geeft geen nieuw signaal |
-| Acceptatie | Wachtwoord minimaal 10 tekens; clubbeheerders gaan na activeren verplicht naar S04 |
+| Acceptatie | Wachtwoord minimaal 10 tekens, geen veelgebruikt wachtwoord en niet het eigen e-mailadres (besluit A8, authenticatie); clubbeheerders gaan na activeren verplicht naar S04 |
 
 #### S03 Wachtwoord vergeten
 
-Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-mail"; de link is 1 uur geldig), nieuw wachtwoord kiezen (minimaal 10 tekens, met sterktemeter; na opslaan direct ingelogd en op alle andere apparaten uitgelogd; met tweestapsverificatie volgt S34) en link verlopen of al gebruikt (met "Nieuwe link sturen").
+Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-mail"; de link is 1 uur geldig), nieuw wachtwoord kiezen (minimaal 10 tekens, geen veelgebruikt wachtwoord en niet het eigen e-mailadres (besluit A8, authenticatie), met sterktemeter; na opslaan direct ingelogd en op alle andere apparaten uitgelogd; met tweestapsverificatie volgt S34) en link verlopen of al gebruikt (met "Nieuwe link sturen").
 
 | Onderdeel | Specificatie |
 | --- | --- |
@@ -496,7 +496,7 @@ Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-
 
 | Onderdeel | Specificatie |
 | --- | --- |
-| Rol | Clubbeheerder (verplicht), overige staf (optioneel of verplicht via clubinstelling) |
+| Rol | Clubbeheerder en platformbeheerder (verplicht), overige staf (optioneel of verplicht via clubinstelling); verplicht voor het account zodra één club het vereist (besluit A5, authenticatie) |
 | Doel | Account extra beveiligen met een authenticator-app |
 | Inhoud | Uitleg in twee zinnen; QR-code en handmatige sleutel; invoerveld voor de 6-cijferige code; na bevestigen 10 herstelcodes met knop kopiëren/downloaden |
 | Acceptatie | Zonder geldige code kan de stap niet worden afgerond; herstelcodes worden maar één keer getoond |
@@ -510,7 +510,7 @@ Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-
 | Weergave | Zelfde opmaak als Inloggen (S01). Keuze "Dit apparaat 30 dagen onthouden" (standaard aan): op dat apparaat vragen we 30 dagen geen code; wachtwoord wijzigen, uitloggen op alle apparaten (S21) of tweestapsverificatie opnieuw instellen maakt dat ongedaan. Na 5 foute codes terug naar Inloggen |
 | Inhoud | Uitleg "Voer de code uit je authenticator-app in"; zes losse invoervakjes die automatisch doorspringen (plakken van de hele code werkt ook); vinkje "Dit apparaat 30 dagen onthouden"; link "Gebruik een herstelcode", die wisselt naar één invoerveld voor een herstelcode |
 | Acties | Bevestigen (gebeurt automatisch na het zesde cijfer); Terug naar inloggen |
-| States | Onjuiste code: vakjes worden leeggemaakt met de melding "Deze code klopt niet"; na 5 onjuiste codes 15 minuten geblokkeerd; na gebruik van een herstelcode: "Je hebt nog \[aantal\] herstelcodes. Maak nieuwe aan in Mijn profiel." |
+| States | Onjuiste code: vakjes worden leeggemaakt met de melding "Deze code klopt niet"; na 5 onjuiste codes geblokkeerd met de oplopende wachttijd van S01, omdat foute codes in dezelfde teller tellen (besluit A4, authenticatie); na gebruik van een herstelcode: "Je hebt nog \[aantal\] herstelcodes. Maak nieuwe aan in Mijn profiel." |
 | Acceptatie | Een herstelcode werkt één keer; "Dit apparaat onthouden" vervalt na 30 dagen of na wijzigen van het wachtwoord |
 
 #### S05 Contextkeuze
@@ -529,7 +529,7 @@ Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-
 | --- | --- |
 | Rol | Iedereen |
 | Doel | Eigen gegevens en beveiliging beheren |
-| Inhoud | Profielfoto (uploaden, bijsnijden, verwijderen), naam, e-mailadres, telefoon, diploma's; overzicht van eigen rollen per club en team (alleen-lezen), per rol met het label van de werkplek: Beheer of Coach-app (zoals bij de clubkeuze na inloggen); wachtwoord wijzigen (paneel: huidig, nieuw met sterktemeter, herhalen; minimaal 10 tekens, net als bij S02); tweestapsverificatie aan/uit, met het aantal resterende herstelcodes en de knop "Nieuwe herstelcodes maken" (voor clubbeheerders vast aan, met slot); actieve sessies met "overal uitloggen" |
+| Inhoud | Profielfoto (uploaden, bijsnijden, verwijderen), naam, e-mailadres, telefoon, diploma's; overzicht van eigen rollen per club en team (alleen-lezen), per rol met het label van de werkplek: Beheer of Coach-app (zoals bij de clubkeuze na inloggen); wachtwoord wijzigen (paneel: huidig, nieuw met sterktemeter, herhalen; minimaal 10 tekens, geen veelgebruikt wachtwoord en niet het eigen e-mailadres (besluit A8, authenticatie), net als bij S02); tweestapsverificatie aan/uit, met het aantal resterende herstelcodes en de knop "Nieuwe herstelcodes maken" (voor clubbeheerders vast aan, met slot); actieve sessies met "overal uitloggen" |
 | Acceptatie | E-mailadres wijzigen vereist bevestiging via het nieuwe adres; tot die bevestiging logt de gebruiker in met het oude adres en toont het profiel de melding "Bevestig je nieuwe e-mailadres" met "Opnieuw versturen" en "Wijziging annuleren". Na een nieuw wachtwoord blijft de huidige sessie actief en worden alle andere sessies uitgelogd. Rollen kan alleen de clubbeheerder wijzigen |
 
 #### S33 Wachtscherm staf
@@ -699,7 +699,7 @@ Overzicht is het startscherm van de beheermodule: in één oogopslag ziet de clu
 | Groep Toegang | Tweestapsverificatie verplicht voor alle staf (aan of uit; voor clubbeheerders altijd verplicht) |
 | Groep Coach-app | Evaluaties zichtbaar voor (rollen); werkt vanaf fase 2 |
 | Uitleg | Elke instelling heeft een korte zin over wat hij doet |
-| Gevolgen | Bewaartermijn verkorten: bevestiging met het aantal spelers dat daardoor eerder wordt geanonimiseerd, met een link naar die spelers; het anonimiseren gebeurt in de nacht na opslaan en is daarna niet terug te draaien (statistieken blijven anoniem bestaan). Profielfoto's uitzetten: bestaande foto's worden direct verborgen en na 30 dagen verwijderd. Tweestapsverificatie verplicht aanzetten: staf zonder tweestapsverificatie stelt die in bij de volgende keer inloggen (S04) |
+| Gevolgen | Bewaartermijn verkorten: bevestiging met het aantal spelers dat daardoor eerder wordt geanonimiseerd, met een link naar die spelers; het anonimiseren gebeurt in de nacht na opslaan en is daarna niet terug te draaien (statistieken blijven anoniem bestaan). Profielfoto's uitzetten: bestaande foto's worden direct verborgen en na 30 dagen verwijderd. Tweestapsverificatie verplicht aanzetten: staf zonder tweestapsverificatie stelt die direct in, ook in een lopende sessie (S04; besluit A5, authenticatie) |
 | Acceptatie | Elke wijziging staat in het logboek met oude en nieuwe waarde |
 
 #### S08 Accommodaties en velden
@@ -1113,7 +1113,7 @@ Het platform verstuurt in fase 1 vijf e-mails, allemaal over uitnodigingen, inlo
 | E02 | Nieuwe rol | Bestaand account krijgt een of meer rollen | Je hebt een nieuwe rol bij \[clubnaam\] | De nieuwe rollen en wie ze heeft toegekend; de rollen die de persoon al had blijven genoemd | Naar langshetveld.nl | n.v.t. |
 | E03 | Wachtwoord herstellen | Aangevraagd via S03 | Stel een nieuw wachtwoord in | Uitleg en de zin "Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren." | Nieuw wachtwoord instellen | 1 uur |
 | E04 | E-mailadres bevestigen | Nieuw e-mailadres in S21; naar het nieuwe adres | Bevestig je nieuwe e-mailadres | Uitleg dat het adres pas na bevestigen wordt gebruikt | E-mailadres bevestigen | 24 uur |
-| E05 | Beveiligingsmelding | Wachtwoord gewijzigd, e-mailadres gewijzigd (naar het oude adres), tweestapsverificatie aan- of uitgezet | Er is iets gewijzigd aan je account | Wat er is gewijzigd en wanneer, met het apparaat en de plaats; "Was jij dit niet? Neem direct contact op met je clubbeheerder." | Geen | n.v.t. |
+| E05 | Beveiligingsmelding | Wachtwoord gewijzigd, e-mailadres gewijzigd (naar het oude adres), tweestapsverificatie aan- of uitgezet | Er is iets gewijzigd aan je account | Wat er is gewijzigd en wanneer, met apparaat en browser (geen plaats; besluit A6, authenticatie); "Was jij dit niet? Neem direct contact op met je clubbeheerder." | Geen | n.v.t. |
 
 **Voor Claude Design.** Ontwerp E01 volledig in de kleuren van De Waterkant en in de stijl van langshetveld.nl; de andere e-mails volgen hetzelfde sjabloon.
 
@@ -1123,7 +1123,7 @@ De API is in fase 1 compleet voor alle beheerobjecten en bevat al de opslag voor
 
 | Resource | Bewerkingen | Opmerkingen |
 | --- | --- | --- |
-| Sessie en account | Inloggen (alleen met wachtwoord), uitloggen, wachtwoord herstellen, tweestapsverificatie, profiel | Tokens met korte levensduur en vernieuwing; sessies intrekbaar |
+| Sessie en account | Inloggen (alleen met wachtwoord), uitloggen, wachtwoord herstellen, tweestapsverificatie, profiel | Sessiesleutel in een beveiligde cookie, alleen in hash bewaard; verloopt bij geen gebruik en wordt vernieuwd bij inloggen; sessies direct intrekbaar (besluit A2, authenticatie) |
 | Clubs | Lijst (platformbeheer), ophalen, wijzigen, archiveren | Aanmaken alleen door platformbeheerder |
 | Clubinstellingen | Ophalen, wijzigen |  |
 | Accommodaties en velden | CRUD | Verwijderen geblokkeerd bij gebruik |

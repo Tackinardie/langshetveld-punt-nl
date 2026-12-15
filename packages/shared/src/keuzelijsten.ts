@@ -147,6 +147,8 @@ export const LOGBOEK_ACTIE = [
   "privacyverzoek",
   "geanonimiseerd",
   "persoonsgegevens_gewist",
+  /** Besluit A7: een e-mail kon na 24 uur nog niet worden verstuurd. */
+  "mail_niet_bezorgd",
 ] as const;
 export type LogboekActie = (typeof LOGBOEK_ACTIE)[number];
 export const LOGBOEK_OBJECT = [
@@ -177,3 +179,21 @@ export const LOGBOEK_BEWAREN_JAREN = 2;
 
 /** Account-tokens (wachtwoord herstellen E03, e-mailadres bevestigen E04). */
 export const ACCOUNT_TOKEN_SOORT = ["wachtwoord_herstel", "email_bevestigen"] as const;
+
+/**
+ * Besluit A2: een sessie is eerst in de fase tweestap (wachtwoord goed, code nog nodig) en daarna actief.
+ * Een sessie in de fase tweestap geeft alleen toegang tot het invoeren van de code.
+ */
+export const SESSIE_FASE = ["tweestap", "actief"] as const;
+export type SessieFase = (typeof SESSIE_FASE)[number];
+
+/**
+ * S01 en besluit A4: soorten inlogpogingen. Alle mislukte pogingen tellen mee voor de blokkade;
+ * een geslaagde poging (ook een nieuw wachtwoord via de herstellink) zet de teller terug.
+ */
+export const INLOGPOGING_SOORT = ["wachtwoord", "tweestap", "herstelcode", "wachtwoord_herstel"] as const;
+export type InlogpogingSoort = (typeof INLOGPOGING_SOORT)[number];
+
+/** E01–E05 (fase 1, 7.4). */
+export const MAIL_SOORT = ["E01", "E02", "E03", "E04", "E05"] as const;
+export type MailSoort = (typeof MAIL_SOORT)[number];

@@ -1,6 +1,6 @@
 # Overdracht naar Claude Code
 
-Stand van zaken op 14 december 2026. Tot nu toe is langshetveld.nl uitgewerkt in claude.ai: requirements, design system, schermontwerpen en de technische keuzes. Vanaf hier gaat het bouwen verder in Claude Code, in deze repo.
+Stand van zaken op 15 december 2026. Tot nu toe is langshetveld.nl uitgewerkt in claude.ai: requirements, design system, schermontwerpen en de technische keuzes. Vanaf hier gaat het bouwen verder in Claude Code, in deze repo.
 
 ## Wat er ligt
 
@@ -34,11 +34,14 @@ Let op: bij het exporteren van de requirements naar markdown zijn ingebedde diag
 Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, in deze volgorde:
 
 1. **Datamodel.** ✓ Klaar (14 december 2026): besluiten D1–D10 in `docs/requirements/04-datamodel.md`; schema in `apps/api/src/db/schema`, migraties in `apps/api/drizzle`, row-level security per club (T9) met tests tegen PostgreSQL 16, voorbeelddata van De Waterkant. Wat nog openstaat en bij een volgende stap hoort:
-   - *Authenticatie (stap 2):* de rechten op `sessie`, `vertrouwd_apparaat`, `herstelcode`, `account_token` en `inlogpoging` (nu voor niemand toegankelijk behalve de eigenaar) en databasefuncties voor inloggen, wachtwoord wijzigen en de contextkeuze (S05), omdat de api-rol het wachtwoord niet kan lezen.
    - *API (stap 3):* de regels die de database niet afdwingt: rechtenmatrix per rol en bereik, minimaal één clubbeheerder (BE-CLB-04), een deelveld dat past bij de opdeling van het veld (A–B bij helften, A–D bij kwarten), het geboortejaar niet na het huidige jaar, de KNVB-standaard 2026-2027 als eerste gepubliceerde versie (P03), club aanmaken door platformbeheer inclusief eerste clubbeheerder (P02).
    - *Nachtelijke taken:* anonimiseren na de bewaartermijn (API-04), afgelopen beschikbaarheid opruimen (D4), importregels na 24 uur opruimen, logboek na 2 jaar (`logboek_opschonen`), uitnodigingen op verlopen zetten.
-   - *Uitrol:* een aparte databasegebruiker voor de API (lid van `langshetveld_api` en `langshetveld_platform`) in Terraform, in plaats van de beheerder in `DATABASE_URL`; migraties uitvoeren in de uitrolworkflow met de eigenaarsrol.
-2. **Authenticatie** (T2 en de regels in fase 1, S01–S05 en S33–S35): uitnodigen en activeren, inloggen, oplopende wachttijd, tweestapsverificatie met herstelcodes, apparaat 30 dagen onthouden, wachtwoord vergeten, overal uitloggen, logboek.
+   - *Uitrol:* een aparte databasegebruiker voor de API (lid van `langshetveld_api`, `langshetveld_platform` en `langshetveld_auth`) in Terraform, in plaats van de beheerder in `DATABASE_URL`; migraties uitvoeren in de uitrolworkflow met de eigenaarsrol.
+2. **Authenticatie.** ✓ Klaar (15 december 2026): besluiten A1–A8 in `docs/requirements/05-authenticatie.md`; inlogmodule in `apps/api/src/auth` (activeren, inloggen met blokkade, tweestap met herstelcodes, apparaat onthouden, contextkeuze, wachtwoord vergeten en wijzigen, e-mailadres wijzigen, overal uitloggen, logboek), mailwachtrij en sjablonen E01–E05 in `apps/api/src/mail`, rol `langshetveld_auth`, tests tegen PostgreSQL 16. Wat nog openstaat:
+   - *API (stap 3):* E01 en E02 klaarzetten bij uitnodigen (S20, S29, P02) met de sjablonen; routes voor platformbeheer achter `is_platformbeheerder`; de werkplek bij een rol (Beheer of coach-app) en S33 bepaalt de front-end met `GET /v1/auth/ik`.
+   - *Nachtelijke taken:* `ruimInloggegevensOp` (A8h) toevoegen aan de nachtelijke taak.
+   - *Uitrol:* `APP_URL` en `SMTP_URL` in Terraform zodra domein en mailpakket bekend zijn; de API-databasegebruiker ook lid maken van `langshetveld_auth`.
+   - *Voor de pilot:* beveiligingstest van het inlogdeel (T2, A8j).
 3. **API per onderdeel** in de volgorde van het menu: Overzicht, Spelers, Teams, Seizoenen, Staf, Club, Privacy en logboek, Analyse, Platformbeheer.
 4. **Wedstrijden, trainingen en gebeurtenissen** (datalaag en API zonder schermen, BE-EVT-01 t/m 06): eerst een kort ontwerp ter besluit, op basis van de eisen uit fase 2 en 3 (besluit D9 in `docs/requirements/04-datamodel.md`).
 5. **Beheermodule** in React, scherm voor scherm volgens `docs/ontwerp/`, met de componenten uit `docs/design-system/`.

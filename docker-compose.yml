@@ -1,6 +1,8 @@
-# Lokale PostgreSQL 16 voor ontwikkeling en tests (zelfde versie als bij Scaleway, besluit D10k).
+# Lokale PostgreSQL 16 voor ontwikkeling en tests (zelfde versie als bij Scaleway, besluit D10k)
+# en Mailpit, een testmailbox die alle mail van de API opvangt (besluit A7).
 # Starten: docker compose up -d
 # Tests:   TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres pnpm test
+# Mail:    http://localhost:8025
 services:
   postgres:
     image: postgres:16
@@ -10,5 +12,10 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
 volumes:
   pgdata:

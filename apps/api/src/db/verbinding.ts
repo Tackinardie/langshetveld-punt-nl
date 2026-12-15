@@ -5,6 +5,7 @@
  * het staflid als instellingen van die transactie. Row-level security leest die instellingen;
  * zonder club ziet de api-rol niets. Na de transactie zijn rol en instellingen weer weg.
  */
+import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema/index.js";
@@ -17,7 +18,7 @@ export type Context = {
   staflidId?: string | null;
 };
 
-export type Rol = "langshetveld_api" | "langshetveld_platform";
+export type Rol = "langshetveld_api" | "langshetveld_platform" | "langshetveld_auth";
 
 export function maakPool(databaseUrl: string): pg.Pool {
   return new pg.Pool({ connectionString: databaseUrl });
@@ -60,4 +61,26 @@ export function alsPlatform<T>(
   werk: (db: Database) => Promise<T>,
 ): Promise<T> {
   return inTransactie(pool, "langshetveld_platform", { accountId: context.accountId }, werk);
+}
+
+/**
+ * Werk als de inlogmodule (besluit A8e): leest wachtwoord-hash en tweestapsgeheim en beheert de
+ * inlogtabellen. Alleen te gebruiken in src/auth; een test bewaakt dat.
+ */
+export function alsAuth<T>(
+  pool: pg.Pool,
+  accountId: string | null,
+  werk: (db: Database) => Promise<T>,
+): Promise<T> {
+  return inTransactie(pool, "langshetveld_auth", { accountId }, werk);
+}
+
+/** Zet binnen een lopende transactie een ander account in de context (bijv. na het vinden via e-mailadres). */
+export async function zetAccount(db: Database, accountId: string | null): Promise<void> {
+  await db.execute(sql`select set_config('app.account_id', ${accountId ?? ""}, true)`);
+}
+
+/** De verzender van de mailwachtrij (besluit A7) draait onder de rol van de inlogmodule, zonder account. */
+export function alsAuthVoorMail<T>(pool: pg.Pool, werk: (db: Database) => Promise<T>): Promise<T> {
+  return inTransactie(pool, "langshetveld_auth", {}, werk);
 }
