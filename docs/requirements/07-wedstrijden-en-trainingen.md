@@ -1,6 +1,6 @@
 # Wedstrijden, trainingen en gebeurtenissen (stap 4)
 
-Concept-ontwerp volgens besluit D9 (`04-datamodel.md`): de datalaag en de API voor wedstrijden, opstellingen, periodes, gebeurtenissen, trainingen en aanwezigheid, zonder schermen. Gebaseerd op BE-EVT-01 t/m 07, TECH-03 en TECH-04 en de eisen voor tablet (6.2 t/m 6.5) en telefoon (7.1 t/m 7.4) uit het algemene document. Besluiten W1–W6 staan onderaan en worden eerst voorgelegd.
+Ontwerp volgens besluit D9 (`04-datamodel.md`): de datalaag en de API voor wedstrijden, opstellingen, periodes, gebeurtenissen, trainingen en aanwezigheid, zonder schermen. Gebaseerd op BE-EVT-01 t/m 07, TECH-03 en TECH-04 en de eisen voor tablet (6.2 t/m 6.5) en telefoon (7.1 t/m 7.4) uit het algemene document. Besluiten W1–W6 staan onderaan.
 
 ## Uitgangspunten
 
@@ -47,7 +47,7 @@ Onder `/v1/clubs/{clubId}`:
 
 Alles volgens B2 t/m B7 (fouten, versies, `Idempotency-Key`, logboek, OpenAPI). Gebeurtenissen komen niet één voor één in het logboek; aanmaken, wijzigen en verwijderen van wedstrijden en trainingen wel, en correcties na afloop ook.
 
-## Besluiten ter voorlegging
+## Besluiten
 
 | # | Onderwerp | Voorstel | Waarom |
 | --- | --- | --- | --- |
@@ -57,3 +57,5 @@ Alles volgens B2 t/m B7 (fouten, versies, `Idempotency-Key`, logboek, OpenAPI). 
 | W4 | Volledig verwijderen van een speler | Aanwezigheid, selecties, kaarten, notities en zijn naam bij gebeurtenissen verdwijnen; een doelpunt blijft bestaan zonder scorer ("onbekend"), zodat de uitslag van de wedstrijd blijft kloppen. Anonimiseren laat alles staan onder "Geanonimiseerde speler" | Fase 1 zegt bij verwijderen "ook diens bijdrage aan team- en wedstrijdcijfers"; letterlijk zou dan de uitslag veranderen. Een doelpunt zonder naam is geen persoonsgegeven meer. Dit is een kleine afwijking van de tekst |
 | W5 | Samen registreren: dubbel vastgelegd | Registreren twee toestellen hetzelfde (doelpunt van dezelfde kant binnen 20 seconden; dezelfde wissel of kaart voor dezelfde speler binnen 60 seconden), dan telt het één keer en heet het "samengevoegd". Na afloop kan de coach dat ongedaan maken. Al het andere telt gewoon mee. Bij Aftrap (zonder `live.samen-registreren`) registreert alleen het eerste toestel; een tweede kan meekijken | TEL-SYN-01 vraagt om samenvoegen; twee echte doelpunten binnen 20 seconden komen in de praktijk niet voor, twee mensen die hetzelfde doelpunt tikken wel |
 | W6 | Trainingen uit vaste trainingen | Bij activeren van een seizoen, en bij het wijzigen van een vaste training, maakt het systeem de trainingen tot het einde van het seizoen aan. Een wijziging van de vaste training past alleen toekomstige trainingen aan die nog niet zelf zijn gewijzigd of afgelast. Losse trainingen kunnen erbij | Zo staat het hele programma in de kalender (TAB-TRN-01), werkt aanwezigheid per datum en kan één training worden afgelast zonder de reeks te breken |
+
+Vastgesteld op 15 december 2026.
