@@ -56,6 +56,7 @@ import { z } from "zod";
 import type { Database } from "../../db/verbinding.js";
 import { inClub, spelerBinnenBereik, type Beheercontext } from "../beheer.js";
 import { ApiFout, nietGevonden, veldFout, vertaalPgFout } from "../fout.js";
+import { anonimiseerDatum } from "../bewaartermijn.js";
 import { log } from "../logboek.js";
 import { kiesSeizoen, seizoenKort, type Seizoen } from "../seizoen.js";
 import { lijstParam, metSavepoint } from "../sqlhulp.js";
@@ -181,7 +182,7 @@ async function detailVan(opslag: Opslag, db: Database, b: Pick<Beheercontext, "h
         where st.id = sp.foto_toestemming_door) as door,
       sp.profielfoto,
       case when sp.status = 'vertrokken' then
-        (sp.vertrekdatum + make_interval(months => ${club.rows[0]!.bewaartermijn_seizoenen * 12}))::date::text end as bewaartermijn_tot
+        ${anonimiseerDatum("sp", club.rows[0]!.bewaartermijn_seizoenen)}::text end as bewaartermijn_tot
     from speler sp where sp.id = ${s.id}::uuid`);
   const e = extra.rows[0]!;
   const contacten = await db.execute<{ id: string; naam: string; relatie: string | null; email: string | null; telefoon: string | null }>(sql`
@@ -400,7 +401,7 @@ async function vertrek(db: Database, s: Spelerrij, vertrekdatum: string) {
       wijzigingen: [{ veld: "eindeReden", oud: null, nieuw: "vertrokken" }],
     });
   }
-  await db.execute(sql`update speler set status = 'vertrokken', vertrekdatum = ${vertrekdatum}::date where id = ${s.id}::uuid`);
+  await db.execute(sql`update speler set status = 'vertrokken', vertrekdatum = ${vertrekdatum}::date, vertrokken_op = now() where id = ${s.id}::uuid`);
   await log(db, {
     actie: "gewijzigd",
     objecttype: "speler",
@@ -882,7 +883,7 @@ export async function spelerroutes(app: FastifyInstance, omg: AuthOmgeving) {
         const s = await eenSpeler(db, b, seizoen, req.params.spelerId, true);
         controleerVersie(s, req.body.versie, await detailVan(opslag, db, b, seizoen, s));
         if (s.status !== "vertrokken") throw new ApiFout(409, "niet_vertrokken", { melding: "Deze speler is niet vertrokken" });
-        await db.execute(sql`update speler set status = 'actief', vertrekdatum = null where id = ${s.id}::uuid`);
+        await db.execute(sql`update speler set status = 'actief', vertrekdatum = null, vertrokken_op = null where id = ${s.id}::uuid`);
         await log(db, {
           actie: "gewijzigd",
           objecttype: "speler",

@@ -1,0 +1,1 @@
+ALTER TABLE "speler" ADD COLUMN "vertrokken_op" timestamp with time zone;

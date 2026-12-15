@@ -25,6 +25,7 @@ import { verwerkLogo } from "../../opslag/beeld.js";
 import { linkOfNull, type Opslag } from "../../opslag/opslag.js";
 import { bestandssleutel, ruweInhoud, vervangBestand } from "../../opslag/upload.js";
 import { clubParams } from "./params.js";
+import { anonimiseerDatum } from "../bewaartermijn.js";
 
 type Clubrij = {
   id: string;
@@ -126,13 +127,13 @@ async function wijzigClub(db: Database, w: Record<string, unknown>, extra = sql`
   await db.execute(sql`update club set ${sql.join(delen, sql`, `)} ${extra} where id = huidige_club()`);
 }
 
-/** De datum van anonimiseren is vertrekdatum plus de termijn, één seizoen = 12 maanden (S32). */
+/** S31: hoeveel spelers door een kortere termijn eerder worden geanonimiseerd (rekenregel in bewaartermijn.ts). */
 export async function gevolgenBewaartermijn(db: Database, nieuw: number, huidig: number) {
   if (nieuw >= huidig) return { bewaartermijnSeizoenen: nieuw, eerder: 0, binnen30Dagen: 0 };
   const r = await db.execute<{ eerder: number; binnen30: number }>(sql`
     select count(*)::int as eerder,
-      count(*) filter (where vertrekdatum + make_interval(months => ${nieuw * 12}) <= current_date + 30)::int as binnen30
-    from speler where status = 'vertrokken'`);
+      count(*) filter (where ${anonimiseerDatum("sp", nieuw)} <= current_date + 30)::int as binnen30
+    from speler sp where sp.status = 'vertrokken' and ${anonimiseerDatum("sp", nieuw)} < ${anonimiseerDatum("sp", huidig)}`);
   return { bewaartermijnSeizoenen: nieuw, eerder: r.rows[0]!.eerder, binnen30Dagen: r.rows[0]!.binnen30 };
 }
 
