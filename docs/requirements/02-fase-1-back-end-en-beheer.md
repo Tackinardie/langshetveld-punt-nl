@@ -1113,7 +1113,7 @@ Het platform verstuurt in fase 1 vijf e-mails, allemaal over uitnodigingen, inlo
 | E02 | Nieuwe rol | Bestaand account krijgt een of meer rollen | Je hebt een nieuwe rol bij \[clubnaam\] | De nieuwe rollen en wie ze heeft toegekend; de rollen die de persoon al had blijven genoemd | Naar langshetveld.nl | n.v.t. |
 | E03 | Wachtwoord herstellen | Aangevraagd via S03 | Stel een nieuw wachtwoord in | Uitleg en de zin "Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren." | Nieuw wachtwoord instellen | 1 uur |
 | E04 | E-mailadres bevestigen | Nieuw e-mailadres in S21; naar het nieuwe adres | Bevestig je nieuwe e-mailadres | Uitleg dat het adres pas na bevestigen wordt gebruikt | E-mailadres bevestigen | 24 uur |
-| E05 | Beveiligingsmelding | Wachtwoord gewijzigd, e-mailadres gewijzigd (naar het oude adres), tweestapsverificatie aan- of uitgezet | Er is iets gewijzigd aan je account | Wat er is gewijzigd en wanneer, met het apparaat en de plaats; "Was jij dit niet? Neem direct contact op met je clubbeheerder." | Geen | n.v.t. |
+| E05 | Beveiligingsmelding | Wachtwoord gewijzigd, e-mailadres gewijzigd (naar het oude adres), tweestapsverificatie aan- of uitgezet | Er is iets gewijzigd aan je account | Wat er is gewijzigd en wanneer, met apparaat en browser (geen plaats; besluit A6, authenticatie); "Was jij dit niet? Neem direct contact op met je clubbeheerder." | Geen | n.v.t. |
 
 **Voor Claude Design.** Ontwerp E01 volledig in de kleuren van De Waterkant en in de stijl van langshetveld.nl; de andere e-mails volgen hetzelfde sjabloon.
 
