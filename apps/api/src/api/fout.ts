@@ -56,6 +56,8 @@ const UNIEKE_VELDEN: Record<string, { veld: string; melding: string }> = {
   lichting_categorie_uniek: { veld: "categorieen", melding: "Een categorie staat er twee keer in" },
   speler_knvb_relatienummer_uniek: { veld: "knvbRelatienummer", melding: "Dit KNVB-relatienummer hoort al bij een andere speler" },
   team_naam_uniek: { veld: "volgnummer", melding: "Er is al een team met deze naam in dit seizoen" },
+  knvb_standaard_seizoen_uniek: { veld: "seizoen", melding: "Er is al een KNVB-standaard voor dit seizoen" },
+  knvb_standaard_regel_categorie_uniek: { veld: "categorie", melding: "Deze categorie staat al in de standaard" },
   teamlidmaatschap_rugnummer_uniek: { veld: "rugnummer", melding: "Dit rugnummer is al vergeven in dit team" },
 };
 

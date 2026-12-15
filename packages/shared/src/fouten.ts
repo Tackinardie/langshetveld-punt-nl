@@ -42,6 +42,11 @@ export const FOUTMELDING = {
   verkeerde_soort: "Dit hoort niet bij dit soort privacyverzoek.",
   niet_vertrokken: "Deze speler staat niet (meer) op vertrokken.",
   export_te_groot: "Deze export is te groot. Kies een kortere periode of meer filters.",
+  club_gearchiveerd: "Deze club is gearchiveerd. Heractiveer de club eerst.",
+  club_niet_gearchiveerd: "Deze club is niet gearchiveerd.",
+  geen_uitnodiging: "Alle clubbeheerders van deze club hebben hun account al geactiveerd.",
+  standaard_gepubliceerd: "Deze KNVB-standaard is gepubliceerd en kan niet meer worden gewijzigd.",
+  standaard_leeg: "Voeg eerst minstens één regel toe.",
   ongedaan_maken_niet_mogelijk: "Deze import kan niet (meer) ongedaan worden gemaakt; dat kan tot 24 uur na afronden.",
   // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.
   onjuist: "Dit klopt niet",

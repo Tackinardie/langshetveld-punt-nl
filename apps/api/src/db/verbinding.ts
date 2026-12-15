@@ -64,6 +64,18 @@ export function alsPlatform<T>(
 }
 
 /**
+ * Besluit B12: club aanmaken (P02) en de uitnodiging van de clubbeheerder opnieuw versturen (P01) werken
+ * binnen een platformtransactie verder als de api-rol in de context van die ene club, zodat ze dezelfde
+ * code gebruiken als Seizoenen en Staf. Daarna geldt de clubscheiding van de database. Alleen te gebruiken
+ * in src/api/platform; een test bewaakt dat.
+ */
+export async function wisselNaarClub(db: Database, clubId: string): Promise<void> {
+  await db.execute(sql`set local role langshetveld_api`);
+  await db.execute(sql`select set_config('app.club_id', ${clubId}, true), set_config('app.staflid_id', '', true),
+    set_config('app.kanaal', 'platformbeheer', true)`);
+}
+
+/**
  * Werk als de inlogmodule (besluit A8e): leest wachtwoord-hash en tweestapsgeheim en beheert de
  * inlogtabellen. Alleen te gebruiken in src/auth; een test bewaakt dat.
  */

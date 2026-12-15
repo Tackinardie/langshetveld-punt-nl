@@ -26,12 +26,12 @@ async function afzenderclub(db: Database): Promise<Afzenderclub> {
   return { naam: c.naam, korteNaam: c.korte_naam, kleur1: c.kleur_1, kleur2: c.kleur_2, kleur3: c.kleur_3 };
 }
 
-/** De naam van wie verstuurt (het staflid uit de context). */
+/** De naam van wie verstuurt (het staflid uit de context); zonder staflid is dat platformbeheer (P02, B12). */
 async function afzendernaam(db: Database): Promise<string> {
   const r = await db.execute<{ naam: string }>(sql`
     select trim(a.voornaam || ' ' || a.achternaam) as naam
     from staflid s join account a on a.id = s.account_id where s.id = huidig_staflid()`);
-  return r.rows[0]?.naam ?? "De club";
+  return r.rows[0]?.naam ?? "langshetveld.nl";
 }
 
 /** De clubrol van een staflid als regel voor E01 en E02, met het bereik van een technisch coördinator. */

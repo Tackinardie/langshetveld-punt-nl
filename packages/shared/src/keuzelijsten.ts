@@ -138,8 +138,8 @@ export const IMPORT_MAX_REGELS = 2000;
 /** Grootste importbestand: ruim genoeg voor 2.000 regels met alle kolommen van een ledenadministratie. */
 export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 
-/** S22, met besluit D7 (kanaal support). */
-export const LOGBOEK_KANAAL = ["beheermodule", "coach_app", "import", "systeem", "support"] as const;
+/** S22, met besluit D7 (kanaal support) en B12 (kanaal platformbeheer). */
+export const LOGBOEK_KANAAL = ["beheermodule", "coach_app", "import", "systeem", "support", "platformbeheer"] as const;
 export type LogboekKanaal = (typeof LOGBOEK_KANAAL)[number];
 export const LOGBOEK_ACTIE = [
   "aangemaakt",

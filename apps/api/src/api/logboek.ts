@@ -19,7 +19,10 @@ export type Logregel = {
   wijzigingen?: Wijziging[] | null;
   /** S17: regels die bij een import horen. */
   importId?: string | null;
-  /** Standaard de beheermodule; de nachtelijke taak schrijft als systeem (D7). */
+  /**
+   * Standaard het kanaal uit de transactie (app.kanaal, gezet bij platformbeheer, B12), anders de
+   * beheermodule; de nachtelijke taak schrijft als systeem (D7).
+   */
   kanaal?: "beheermodule" | "systeem";
 };
 
@@ -29,7 +32,7 @@ export async function log(db: Database, r: Logregel): Promise<void> {
   await db.insert(s.logboek).values({
     clubId: sql`huidige_club()`,
     actorStaflidId: sql`huidig_staflid()`,
-    kanaal: r.kanaal ?? "beheermodule",
+    kanaal: r.kanaal ?? sql`coalesce(nullif(current_setting('app.kanaal', true), ''), 'beheermodule')`,
     actie: r.actie,
     objecttype: r.objecttype,
     objectId: r.objectId ?? null,
