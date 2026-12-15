@@ -294,25 +294,30 @@ export const spelvormen = z.object({
   }),
 });
 
-const spelvormKeuze = z
+export const spelvormKeuze = z
   .number()
   .int()
   .refine((n) => (SPELVORM as readonly number[]).includes(n), "Kies 4, 6, 8, 9 of 11 spelers");
-const periodesKeuze = z
+export const periodesKeuze = z
   .number()
   .int()
   .refine((n) => (PERIODES as readonly number[]).includes(n), "Kies 1, 2 of 4 periodes");
 
+/** Invoer van spelvormwaarden, ook gebruikt bij teams (S13). */
+export const spelvormInvoer = {
+  spelvorm: spelvormKeuze.optional(),
+  periodes: periodesKeuze.optional(),
+  minutenPerPeriode: z.number().int().min(MINUTEN_PER_PERIODE_MIN).max(MINUTEN_PER_PERIODE_MAX).optional(),
+  timeOut: z.boolean().optional(),
+  wisselregel: z.enum(WISSELREGEL).optional(),
+  maxWissels: z.number().int().min(1).max(20).nullable().optional(),
+  veldafmeting: z.enum(VELDAFMETING).optional(),
+};
+
 export const spelvormWijzigen = z
   .object({
     versie: versie(),
-    spelvorm: spelvormKeuze.optional(),
-    periodes: periodesKeuze.optional(),
-    minutenPerPeriode: z.number().int().min(MINUTEN_PER_PERIODE_MIN).max(MINUTEN_PER_PERIODE_MAX).optional(),
-    timeOut: z.boolean().optional(),
-    wisselregel: z.enum(WISSELREGEL).optional(),
-    maxWissels: z.number().int().min(1).max(20).nullable().optional(),
-    veldafmeting: z.enum(VELDAFMETING).optional(),
+    ...spelvormInvoer,
     /** S26: "Ook toepassen op de bestaande teams in deze categorie?" Teams met Afwijkend nooit. */
     ookBestaandeTeams: z.boolean().default(false),
   })

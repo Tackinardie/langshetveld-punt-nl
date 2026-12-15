@@ -5,7 +5,9 @@ import { accommodatieroutes } from "./accommodaties.js";
 import { gegevensroutes } from "./gegevens.js";
 import { lichtingroutes } from "./lichtingen.js";
 import { seizoenroutes } from "./seizoenen.js";
+import { selectieroutes } from "./selectie.js";
 import { spelvormroutes } from "./spelvormen.js";
+import { teamroutes } from "./teams.js";
 
 export function clubroutes(omg: AuthOmgeving): FastifyPluginAsync {
   const pool = omg.pool;
@@ -15,5 +17,7 @@ export function clubroutes(omg: AuthOmgeving): FastifyPluginAsync {
     await spelvormroutes(app, pool);
     await lichtingroutes(app, pool);
     await seizoenroutes(app, omg);
+    await teamroutes(app, omg);
+    await selectieroutes(app, pool);
   };
 }

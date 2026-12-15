@@ -47,7 +47,7 @@ export type Spelvormwaarden = {
 const WAARDEN = ["spelvorm", "periodes", "minutenPerPeriode", "timeOut", "wisselregel", "maxWissels", "veldafmeting"] as const;
 
 /** Standaardwaarden als er niets is om van over te nemen (11-tegen-11, 2 × 45 minuten). */
-const ELFTAL: Spelvormwaarden = {
+export const ELFTAL: Spelvormwaarden = {
   spelvorm: 11,
   periodes: 2,
   minutenPerPeriode: 45,
@@ -67,7 +67,7 @@ type Regelrij = Spelvormwaarden & {
   versie: string;
 };
 
-const waardenKolommen = (alias: string) => {
+export const waardenKolommen = (alias: string) => {
   const a = sql.raw(alias);
   return sql`${a}.spelvorm, ${a}.periodes, ${a}.minuten_per_periode as "minutenPerPeriode", ${a}.time_out as "timeOut",
     ${a}.wisselregel, ${a}.max_wissels as "maxWissels", ${a}.veldafmeting`;
@@ -197,7 +197,7 @@ async function zetWaarden(db: Database, seizoen: Seizoen, regel: Regelrij, w: Sp
 }
 
 /** Controleert de samenhang van de waarden: bij maximaal wisselen een aantal, anders geen. */
-function samenhangend(w: Spelvormwaarden): Spelvormwaarden {
+export function samenhangend(w: Spelvormwaarden): Spelvormwaarden {
   if (w.wisselregel === "doorlopend") return { ...w, maxWissels: null };
   if (w.maxWissels === null) throw veldFout("maxWissels", "verplicht", "Vul het maximale aantal wissels in");
   return w;

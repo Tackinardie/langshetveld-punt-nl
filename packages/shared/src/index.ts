@@ -11,3 +11,4 @@ export * from "./categorie.js";
 export * from "./api/algemeen.js";
 export * from "./api/club.js";
 export * from "./api/seizoenen.js";
+export * from "./api/teams.js";
