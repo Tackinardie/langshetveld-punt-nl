@@ -105,6 +105,7 @@ Elk scherm wordt ontworpen in deze toestanden, voor zover van toepassing:
 5. **Geen rechten**: het scherm of de knop is niet zichtbaar; bij een directe link verschijnt Geen toegang (S35). Variant Niet in deze versie: de functie zit niet in de versie van de club (4.12). In fase 1 komt dit niet voor, omdat alle clubs Topklasse hebben, maar ontwerp het wel één keer als component: een vergrendeld menu-item of een kaart met een slot-icoon, de naam van de versie waarin de functie wel zit en de tekst "Vraag je clubbeheerder" (voor de clubbeheerder: "Neem contact op met langshetveld.nl"). Het vergrendelde menu-item blijft zichtbaar; een tik opent het scherm met de slotkaart en de knop "Neem contact op met langshetveld.nl", nooit Geen toegang (S35).
 6. **Bevestiging**: toast na opslaan ("Team opgeslagen"), verdwijnt na 4 seconden.
 7. **Onopgeslagen wijzigingen**: waarschuwing bij weggaan uit een gewijzigd formulier.
+8. **Gewijzigd door een ander**: bij opslaan blijkt dat iemand anders het object intussen heeft gewijzigd; melding "Iemand anders heeft dit intussen gewijzigd" met de actuele gegevens, de eigen invoer blijft staan en kan opnieuw worden opgeslagen (besluit B5, API).
 
 ### 2.5 Tekst en terminologie
 
