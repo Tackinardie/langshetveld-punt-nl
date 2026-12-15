@@ -391,7 +391,8 @@ export async function spelvormroutes(app: FastifyInstance, pool: pg.Pool) {
         await spelvormVoorVeteranen(db, id);
         await log(db, { actie: "aangemaakt", objecttype: "veteranencategorie", objectId: id, objectnaam: req.body.naam });
         const seizoen = await kiesSeizoen(db);
-        return reply.code(201).send(await eenVeteranencategorie(db, seizoen.id, id));
+        void reply.code(201);
+        return await eenVeteranencategorie(db, seizoen.id, id);
       }),
   );
 

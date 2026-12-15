@@ -148,7 +148,8 @@ export async function lichtingroutes(app: FastifyInstance, pool: pg.Pool) {
     async (req, reply) =>
       inClub(pool, req, async (db) => {
         const id = await maakLichting(db, req.body.naam, req.body.categorieen);
-        return reply.code(201).send(await eenLichting(db, req.beheer!, (await kiesSeizoen(db)).id, id));
+        void reply.code(201);
+        return await eenLichting(db, req.beheer!, (await kiesSeizoen(db)).id, id);
       }),
   );
 
@@ -179,7 +180,8 @@ export async function lichtingroutes(app: FastifyInstance, pool: pg.Pool) {
           ...vets.rows.map((v) => ({ categorie: "veteranen" as const, veteranencategorieId: v.id })),
         ]);
         const seizoen = await kiesSeizoen(db);
-        return reply.code(201).send({ items: await leesLichtingen(db, req.beheer!, seizoen.id) });
+        void reply.code(201);
+        return { items: await leesLichtingen(db, req.beheer!, seizoen.id) };
       }),
   );
 

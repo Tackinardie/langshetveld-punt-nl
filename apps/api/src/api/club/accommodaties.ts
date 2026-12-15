@@ -148,7 +148,8 @@ export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
           returning id`);
         const id = n.rows[0]!.id;
         await log(db, { actie: "aangemaakt", objecttype: "accommodatie", objectId: id, objectnaam: b.naam });
-        return reply.code(201).send(await eenAccommodatie(db, id));
+        void reply.code(201);
+        return await eenAccommodatie(db, id);
       }),
   );
 
@@ -233,7 +234,8 @@ export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
         const id = n.rows[0]!.id;
         await log(db, { actie: "aangemaakt", objecttype: "veld", objectId: id, objectnaam: `${a.naam} · ${b.naam}` });
         const [v] = await leesVelden(db, sql`id = ${id}::uuid`);
-        return reply.code(201).send(veldVan(v!));
+        void reply.code(201);
+        return veldVan(v!);
       }),
   );
 
@@ -282,7 +284,8 @@ export async function accommodatieroutes(app: FastifyInstance, pool: pg.Pool) {
         // Trainingen in afgesloten seizoenen houden de verwijzing; de database weigert dan (409 in_gebruik).
         await db.execute(sql`delete from veld where id = ${veldId}::uuid`);
         await log(db, { actie: "verwijderd", objecttype: "veld", objectId: veldId, objectnaam: v.naam });
-        return reply.code(204).send();
+        void reply.code(204);
+        return null;
       }),
   );
 

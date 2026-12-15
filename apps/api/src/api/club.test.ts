@@ -289,10 +289,10 @@ describe.skipIf(!TEST_DATABASE_URL)("API fundament en menu Club", () => {
   describe("accommodaties en velden (S08)", () => {
     it("maakt een accommodatie met velden en deelvelden", async () => {
       const a = await cb.post(`${basis}/accommodaties`, { naam: "Sportpark De Kade", straat: "Kadeweg", huisnummer: "12", plaats: "Riverdam" });
-      expect(a.statusCode).toBe(201);
+      expect(a.statusCode, a.body).toBe(201);
       const id = a.json().id;
       const v = await cb.post(`${basis}/accommodaties/${id}/velden`, { naam: "Veld 3", ondergrond: "natuurgras", afmeting: "heel", verlichting: false, opdeling: "kwarten" });
-      expect(v.statusCode).toBe(201);
+      expect(v.statusCode, v.body).toBe(201);
       expect(v.json()).toMatchObject({ positieX: 0, positieY: 0, deelvelden: [{ naam: "3A" }, { naam: "3B" }, { naam: "3C" }, { naam: "3D" }] });
       const dubbel = await cb.post(`${basis}/accommodaties/${id}/velden`, { naam: "veld 3", ondergrond: "kunstgras", afmeting: "half", verlichting: true });
       expect(dubbel.json().velden).toEqual([{ veld: "naam", code: "bestaat_al", melding: "Deze accommodatie heeft al een veld met deze naam" }]);
@@ -384,7 +384,7 @@ describe.skipIf(!TEST_DATABASE_URL)("API fundament en menu Club", () => {
 
     it("een veteranencategorie krijgt de spelvorm van Heren en is niet te archiveren met actieve teams", async () => {
       const v = await cb.post(`${basis}/veteranencategorieen`, { naam: "Heren 45+" });
-      expect(v.statusCode).toBe(201);
+      expect(v.statusCode, v.body).toBe(201);
       expect((await cb.post(`${basis}/veteranencategorieen`, { naam: "heren 45+" })).json().velden[0].code).toBe("bestaat_al");
       const items = (await cb.get(`${basis}/spelvormen`)).json().items;
       expect(items.find((x: { naam: string }) => x.naam === "Heren 45+")).toMatchObject({ spelvorm: 11, veteranencategorieId: v.json().id });
