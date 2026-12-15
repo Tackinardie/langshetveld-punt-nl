@@ -42,7 +42,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Nachtelijke taken:* `ruimInloggegevensOp` (A8h) toevoegen aan de nachtelijke taak.
    - *Uitrol:* `APP_URL` en `SMTP_URL` in Terraform zodra domein en mailpakket bekend zijn; de API-databasegebruiker ook lid maken van `langshetveld_auth`.
    - *Voor de pilot:* beveiligingstest van het inlogdeel (T2, A8j).
-3. **API per onderdeel.** Besluiten B1–B9 in `docs/requirements/06-api.md`; volgorde volgens B1: fundament en Club, Seizoenen, Teams, Spelers, Staf, Privacy en logboek, Analyse, Overzicht, Platformbeheer.
+3. **API per onderdeel.** Besluiten B1–B10 in `docs/requirements/06-api.md`; volgorde volgens B1: fundament en Club, Seizoenen, Teams, Spelers, Staf, Privacy en logboek, Analyse, Overzicht, Platformbeheer.
    - *Fundament en Club:* ✓ gebouwd (pull request van 15 december 2026): rechtenmatrix in `packages/shared/src/rechten.ts`, foutstructuur, versiecontrole, `Idempotency-Key`, logboek, seizoenkeuze, OpenAPI op `GET /v1/openapi.json`; routes in `apps/api/src/api/club` voor S07, S08, S26, S27, S30 (zonder logo), S31.
    - *Seizoenen:* ✓ gebouwd: S09 (lijst met aantallen, einddatum, activeren met E01/E02 voor geplande uitnodigingen, verwijderen) en S10 (wizard met concept, voorstellen per stap en aanmaken).
    - *Teams:* ✓ gebouwd: S11 (lijst per groep met signalen), S12 (detail met selectie, staf en trainingen met conflictwaarschuwing; archiveren en herstellen), S13 (voorstel, aanmaken met staf en spelers, bewerken met Afwijkend) en S25 (kandidaten met standaardfilter, toevoegen, vast/invaller, rugnummer, verplaatsen, uit team halen). Bereik voor spelers volgens besluit B8.

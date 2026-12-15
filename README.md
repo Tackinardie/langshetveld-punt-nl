@@ -129,15 +129,17 @@ De workflow `Uitrol` doet niets zolang de repo-variabele `UITROL_AAN` niet op `t
 
 1. **State-bucket.** Maak in Scaleway (regio Amsterdam) een bucket `langshetveld-tfstate` voor de Terraform-state, met versiebeheer aan. Eén bucket voor beide omgevingen is genoeg; de state staat per omgeving onder een eigen pad.
 2. **API-sleutels.** Maak in Scaleway IAM per project een applicatie (`github-uitrol-test`, `github-uitrol-prod`) met een beleid dat alleen rechten geeft op dat project, plus lees- en schrijfrechten op de state-bucket. Maak voor elke applicatie een API-sleutel.
-3. **GitHub-omgevingen.** Maak onder Settings › Environments de omgevingen `test` en `prod`. Zet per omgeving de secrets `SCW_ACCESS_KEY` en `SCW_SECRET_KEY` en de variabele `SCW_PROJECT_ID`. Geef `prod` een verplichte goedkeuring.
-4. **Aanzetten.** Zet onder Settings › Variables de repo-variabele `UITROL_AAN` op `true`.
+3. **Sleutel voor de bestanden (besluit B10).** De API heeft een eigen sleutel voor de privé bucket met logo's, foto's en importbestanden. Maak in Scaleway IAM per project een applicatie (`langshetveld-api-test`, `langshetveld-api-prod`) met een beleid op alleen dat project en alleen de rechtensets `ObjectStorageObjectsRead`, `ObjectStorageObjectsWrite` en `ObjectStorageObjectsDelete`. Maak voor elke applicatie een API-sleutel, met dat project als standaardproject.
+4. **GitHub-omgevingen.** Maak onder Settings › Environments de omgevingen `test` en `prod`. Zet per omgeving de secrets `SCW_ACCESS_KEY` en `SCW_SECRET_KEY` (stap 2), `S3_TOEGANGSSLEUTEL` en `S3_GEHEIM` (stap 3) en de variabele `SCW_PROJECT_ID`. Geef `prod` een verplichte goedkeuring.
+5. **Aanzetten.** Zet onder Settings › Variables de repo-variabele `UITROL_AAN` op `true`.
 
 Handmatig plannen of uitrollen kan ook:
 
 ```bash
 cd infra/terraform
 terraform init -backend-config=omgevingen/test.backend.hcl
-terraform plan -var-file=omgevingen/test.tfvars -var project_id=<id van langshetveld-test>
+TF_VAR_s3_toegangssleutel=<…> TF_VAR_s3_geheim=<…> \
+  terraform plan -var-file=omgevingen/test.tfvars -var project_id=<id van langshetveld-test>
 ```
 
 ## Werkafspraken

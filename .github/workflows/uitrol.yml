@@ -3,6 +3,7 @@ name: Uitrol
 # Merge naar main → testomgeving. Een release-tag (v1.2.3) → productie.
 # Werkt pas als in GitHub per omgeving (Settings > Environments: test en prod) staan:
 #   secrets: SCW_ACCESS_KEY, SCW_SECRET_KEY   (API-sleutel met rechten op alleen dat project)
+#            S3_TOEGANGSSLEUTEL, S3_GEHEIM    (sleutel van de API voor de bestanden, besluit B10)
 #   variabele: SCW_PROJECT_ID
 # en de repo-variabele UITROL_AAN = true.
 
@@ -32,6 +33,8 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.SCW_ACCESS_KEY }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_SECRET_KEY }}
       IMAGE_TAG: ${{ github.sha }}
+      TF_VAR_s3_toegangssleutel: ${{ secrets.S3_TOEGANGSSLEUTEL }}
+      TF_VAR_s3_geheim: ${{ secrets.S3_GEHEIM }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

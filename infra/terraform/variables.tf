@@ -34,3 +34,18 @@ variable "api_image_tag" {
   type        = string
   default     = "latest"
 }
+
+# Besluit B10: de sleutel van de API voor de bestandenbucket wordt per omgeving met de hand gemaakt in
+# Scaleway IAM (alleen objecten lezen, schrijven en verwijderen in dit project) en staat in GitHub Secrets.
+# Zo heeft de uitrolsleutel geen rechten nodig om sleutels aan te maken.
+variable "s3_toegangssleutel" {
+  description = "Access key van de IAM-applicatie langshetveld-api-<omgeving> (alleen Object Storage)"
+  type        = string
+  sensitive   = true
+}
+
+variable "s3_geheim" {
+  description = "Secret key van de IAM-applicatie langshetveld-api-<omgeving>"
+  type        = string
+  sensitive   = true
+}
