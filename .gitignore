@@ -10,3 +10,4 @@ coverage/
 *.tfstate
 *.tfstate.*
 .terraform.lock.hcl.bak
+*.tsbuildinfo

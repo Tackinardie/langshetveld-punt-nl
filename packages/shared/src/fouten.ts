@@ -35,6 +35,9 @@ export const FOUTMELDING = {
   te_veel_regels: "Dit bestand heeft te veel regels. Er is niets ingelezen.",
   import_bezig: "Er loopt al een import voor deze club. Wacht tot die klaar is.",
   import_gestart: "Deze import is al gestart of afgerond.",
+  laatste_clubbeheerder: "De club heeft altijd minstens één clubbeheerder. Maak eerst iemand anders clubbeheerder.",
+  eigen_clubrol: "Je kunt je eigen clubrol niet zelf wijzigen of intrekken. Vraag een andere clubbeheerder.",
+  uitnodiging_niet_open: "Deze uitnodiging staat niet (meer) open.",
   ongedaan_maken_niet_mogelijk: "Deze import kan niet (meer) ongedaan worden gemaakt; dat kan tot 24 uur na afronden.",
   // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.
   onjuist: "Dit klopt niet",

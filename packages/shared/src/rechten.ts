@@ -68,6 +68,7 @@ export const RECHTEN = {
   // Staf (S18–S20, S29)
   "staf.inzien": beiden("bereik", "Staflijst bekijken"),
   "staf.beheren": cb("Staf uitnodigen en rollen toekennen"),
+  "staf.exporteren": beiden("bereik", "Exporteren (S18)", "export"),
   // Analyse (S28)
   "analyse.inzien": beiden("bereik", "Analyse en ranglijsten", "analyse"),
   // Privacy en logboek (S22, S23, S32)
