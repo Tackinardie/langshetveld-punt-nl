@@ -1031,7 +1031,7 @@ Privacy en logboek is alleen voor de clubbeheerder. Hier legt de club verantwoor
 | Bereikbaar | Privacy en logboek › Logboek; ook via "Alles in het logboek" op Overzicht en het blok Historie in het spelerdetail |
 | Weergave | Chronologische lijst, nieuwste bovenaan, gegroepeerd per dag. Per regel: tijd, wie (profielfoto en naam, of "Systeem" bij automatische acties), actie, object als link en een korte samenvatting ("Rugnummer 7 → 9") |
 | Detail | Tik op een regel: paneel met alle gewijzigde velden (oude en nieuwe waarde) en het kanaal (beheermodule, coach-app, import, systeem, support; besluit D7, datamodel) |
-| Wat wordt vastgelegd | Aanmaken, wijzigen, archiveren en verwijderen; inzien van spelergegevens; importeren en exporteren; rollen toekennen en intrekken; inloggen en mislukte inlogpogingen van clubbeheerders; privacyverzoeken; anonimiseren |
+| Wat wordt vastgelegd | Aanmaken, wijzigen, archiveren en verwijderen; inzien van spelergegevens (spelerdetail en export; besluit B4, API); importeren en exporteren; rollen toekennen en intrekken; inloggen en mislukte inlogpogingen van clubbeheerders; privacyverzoeken; anonimiseren |
 | Zoeken en filters | Periode, persoon, soort object (speler, team, staf, seizoen, club), actie en kanaal; zoeken op naam van het object |
 | Acties | Exporteren als CSV (met de actieve filters); import ongedaan maken vanaf de importregel (binnen 24 uur) |
 | Privacy | Na anonimiseren van een speler of staflid toont het logboek "Geanonimiseerde speler" of "Voormalig staflid" in plaats van de naam; persoonsgegevens in de oude en nieuwe waarden worden dan gewist (besluit D6, datamodel) |
@@ -1141,7 +1141,7 @@ De API is in fase 1 compleet voor alle beheerobjecten en bevat al de opslag voor
 **Overige back-end-eisen.**
 
 - **API-01** Elk verzoek wordt gecontroleerd op club en rol volgens de rechtenmatrix (hoofdstuk 5).
-- **API-02** Elke wijziging en elke inzage van spelergegevens wordt in het logboek geschreven.
+- **API-02** Elke wijziging van spelergegevens wordt in het logboek geschreven, en elke inzage van de gegevens van één speler: het openen van het spelerdetail (S15, één regel per persoon per speler per uur) en elke export. Lijsten, zoekresultaten, Overzicht en Analyse worden niet gelogd (besluit B4, API).
 - **API-03** E-mails (E01 t/m E05, zie 7.9) worden in het Nederlands verstuurd vanuit een vast afzenderadres, in de stijl van de club.
 - **API-04** Een dagelijkse taak anonimiseert spelers na afloop van de bewaartermijn en toont 30 dagen vooraf een signaal op Overzicht (geen e-mail).
 - **API-05** Fouten geven een vaste structuur terug (code, melding in het Nederlands, veld), zodat de interface ze bij het juiste veld kan tonen.
