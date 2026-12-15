@@ -6,6 +6,7 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fast
 import type pg from "pg";
 import { clubroutes } from "./api/club/index.js";
 import { registreerFoutafhandeling } from "./api/fout.js";
+import { registreerPlatformroutes } from "./api/platform/index.js";
 import { registreerClubroutes } from "./auth/clubcontext.js";
 import { maakAuthOmgeving, type AuthOmgeving } from "./auth/omgeving.js";
 import { registreerAuthRoutes } from "./auth/routes.js";
@@ -85,6 +86,7 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
     omg = { ...maakAuthOmgeving(afh.pool, config, afh.opslag ?? maakOpslag(config), afh.naMail), naImport: afh.naImport };
     registreerAuthRoutes(app, omg, config);
     registreerClubroutes(app, omg, clubroutes(omg));
+    registreerPlatformroutes(app, omg);
   }
 
   return app;

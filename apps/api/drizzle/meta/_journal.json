@@ -92,6 +92,20 @@
       "when": 1797350927256,
       "tag": "0012_privacy_beveiliging",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797357736578,
+      "tag": "0013_logboek_kanaal_platformbeheer",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797357737714,
+      "tag": "0014_platform_beveiliging",
+      "breakpoints": true
     }
   ]
 }

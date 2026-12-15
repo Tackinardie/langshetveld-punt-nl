@@ -18,3 +18,4 @@ export * from "./api/importen.js";
 export * from "./importregels.js";
 export * from "./api/staf.js";
 export * from "./api/privacy.js";
+export * from "./api/platform.js";

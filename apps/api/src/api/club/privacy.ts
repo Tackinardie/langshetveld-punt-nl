@@ -101,7 +101,7 @@ function logboekWaar(f: Logboekfilters): SQL {
 function leesLogboek(db: Database, waar: SQL, limiet: number) {
   return db.execute<Logboekrijdb>(sql`
     select l.id, to_char(l.tijd at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as tijd, l.actor_staflid_id,
-      case when l.actor_staflid_id is not null then ${staflidnaam("ast", "aa")} when l.kanaal = 'support' then 'Support' else 'Systeem' end as wie,
+      case when l.actor_staflid_id is not null then ${staflidnaam("ast", "aa")} when l.kanaal = 'support' then 'Support' when l.kanaal = 'platformbeheer' then 'Platformbeheer' else 'Systeem' end as wie,
       aa.profielfoto as actor_foto, l.actie, l.objecttype, l.object_id, ${objectnaam} as objectnaam,
       l.speler_id, l.staflid_id, ${persoonnaam} as persoonnaam, l.kanaal, l.wijzigingen, l.referentie, l.import_id
     from logboek l

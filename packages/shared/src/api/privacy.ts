@@ -4,6 +4,7 @@
 import { z } from "zod";
 import {
   LOGBOEK_ACTIE,
+  LOGBOEK_KANAAL,
   LOGBOEK_OBJECT,
   PERSOONSOORT,
   PRIVACYVERZOEK_INGEDIEND_DOOR,
@@ -29,7 +30,7 @@ export const LOGBOEK_SOORT: Record<"speler" | "team" | "staf" | "seizoen" | "clu
   club: ["club", "clubinstellingen", "abonnement", "accommodatie", "veld", "lichting", "veteranencategorie"],
 };
 export const LOGBOEK_SOORTEN = ["speler", "team", "staf", "seizoen", "club"] as const;
-export const LOGBOEK_KANALEN = ["beheermodule", "coach_app", "import", "systeem", "support"] as const;
+export const LOGBOEK_KANALEN = LOGBOEK_KANAAL;
 
 export const logboekFilters = z.object({
   van: datum().optional(),

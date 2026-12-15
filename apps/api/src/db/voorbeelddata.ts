@@ -307,8 +307,25 @@ export async function laadVoorbeelddata(databaseUrl: string) {
       db.select({ id: s.club.id }).from(s.club).where(sql`lower(${s.club.naam}) = 'v.v. de waterkant'`),
     );
     if (bestaat.length > 0) return { bestondAl: true as const };
+    // P03: de KNVB-standaard 2026-2027 (voorstel uit 4.10), gepubliceerd, zodat ook P02 lokaal werkt.
+    const standaardId = await alsPlatform(pool, {}, async (db) => {
+      const [k] = await db
+        .insert(s.knvbStandaard)
+        .values({ seizoen: "2026-2027", status: "gepubliceerd", gepubliceerdOp: new Date() })
+        .onConflictDoNothing()
+        .returning();
+      if (!k) return null;
+      for (const [categorie, v] of Object.entries(SPELVORMEN)) {
+        if (categorie !== "veteranen") await db.insert(s.knvbStandaardRegel).values({ knvbStandaardId: k.id, categorie, ...spelvormVelden(v) });
+      }
+      return k.id;
+    });
     const clubId = await alsPlatform(pool, {}, maakClub);
-    const aantallen = await alsClub(pool, { clubId }, (db) => vulClub(db, clubId));
+    const aantallen = await alsClub(pool, { clubId }, async (db) => {
+      const a = await vulClub(db, clubId);
+      if (standaardId) await db.execute(sql`update seizoen set knvb_standaard_id = ${standaardId}::uuid where club_id = ${clubId}::uuid`);
+      return a;
+    });
     return { bestondAl: false as const, clubId, ...aantallen };
   } finally {
     await pool.end();

@@ -1,0 +1,2 @@
+ALTER TABLE "logboek" DROP CONSTRAINT "logboek_kanaal";--> statement-breakpoint
+ALTER TABLE "logboek" ADD CONSTRAINT "logboek_kanaal" CHECK ("logboek"."kanaal" in ('beheermodule', 'coach_app', 'import', 'systeem', 'support', 'platformbeheer'));
