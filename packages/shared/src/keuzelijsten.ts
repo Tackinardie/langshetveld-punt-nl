@@ -111,6 +111,11 @@ export const UITNODIGING_SOORT = ["activatie", "melding"] as const;
 export const UITNODIGING_GELDIG_DAGEN = 14;
 export const PERSOONLIJKE_BOODSCHAP_MAX = 500;
 
+/** S19 Blok Kwalificaties: trainersdiploma's (meerkeuze), daarnaast vrije tekst. */
+export const DIPLOMA = ["pupillentrainer", "juniorentrainer", "uefa_c", "uefa_b", "uefa_a", "uefa_pro", "keeperstrainer"] as const;
+export type Diploma = (typeof DIPLOMA)[number];
+export const DIPLOMA_TOELICHTING_MAX = 200;
+
 /** 4.12 */
 export const VERSIE = ["aftrap", "selectie", "topklasse"] as const;
 export type Versie = (typeof VERSIE)[number];

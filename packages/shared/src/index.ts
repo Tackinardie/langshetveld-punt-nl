@@ -16,3 +16,4 @@ export * from "./api/spelers.js";
 export * from "./api/bestanden.js";
 export * from "./api/importen.js";
 export * from "./importregels.js";
+export * from "./api/staf.js";

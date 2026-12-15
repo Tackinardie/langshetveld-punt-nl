@@ -71,6 +71,13 @@
       "when": 1797345209191,
       "tag": "0009_spelerimport_beveiliging",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797348966480,
+      "tag": "0010_staf_beveiliging",
+      "breakpoints": true
     }
   ]
 }
