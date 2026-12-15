@@ -67,7 +67,7 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
   if (afh.pool) {
     omg = maakAuthOmgeving(afh.pool, config, afh.naMail);
     registreerAuthRoutes(app, omg, config);
-    registreerClubroutes(app, omg, clubroutes(afh.pool));
+    registreerClubroutes(app, omg, clubroutes(omg));
   }
 
   return app;
