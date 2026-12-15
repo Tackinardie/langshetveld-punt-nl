@@ -50,7 +50,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
 ## Werkafspraken
 
 - Schrijf in het Nederlands, direct en zonder omhaal.
-- Leg beslispunten één voor één voor, zodat per punt een besluit kan worden genomen.
+- Leg alleen substantiële beslispunten voor, één voor één; technische keuzes met beperkte impact worden zelf genomen en vastgelegd (zie `docs/requirements/06-api.md`).
 - Wijk niet af van de specificatie zonder het te melden; nieuwe keuzes eerst voorleggen en daarna vastleggen in de requirements.
 - Geef na elke iteratie de link naar de laatste versie (pull request, document of scherm).
 - Voorbeeldgetallen in ontwerpen en testdata komen van de fictieve club v.v. De Waterkant (320 spelers, 18 teams, 45 staf).
