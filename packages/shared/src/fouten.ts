@@ -23,6 +23,7 @@ export const FOUTMELDING = {
   te_veel: "Te veel verzoeken. Probeer het later opnieuw.",
   intern: "Er ging iets mis. Probeer het opnieuw.",
   buiten_bereik: "Dit valt buiten je bereik. Vraag de clubbeheerder om dit te doen.",
+  geen_bereik: "Er is nog geen lichting aan je gekoppeld. Vraag de clubbeheerder om je bereik in te stellen.",
   team_gearchiveerd: "Dit team is gearchiveerd. Herstel het team eerst.",
   mogelijk_dubbel: "Deze speler staat er misschien al in",
   geanonimiseerd: "Deze speler is geanonimiseerd en kan niet meer worden gewijzigd.",

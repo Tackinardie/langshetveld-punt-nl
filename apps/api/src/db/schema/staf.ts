@@ -4,6 +4,7 @@ import {
   boolean,
   check,
   date,
+  jsonb,
   foreignKey,
   pgTable,
   primaryKey,
@@ -162,5 +163,24 @@ export const uitnodiging = pgTable(
       "uitnodiging_activatie_heeft_token",
       sql`${t.soort} <> 'activatie' or ${t.status} = 'gepland' or (${t.tokenHash} is not null and ${t.verlooptOp} is not null)`,
     ),
+  ],
+);
+
+/** S28: de laatst gekozen filters van Analyse, per staflid onthouden. Gaat weg met het staflid. */
+export const analysefilter = pgTable(
+  "analysefilter",
+  {
+    clubId: clubId().references(() => club.id),
+    staflidId: uuid("staflid_id").notNull(),
+    filters: jsonb("filters").notNull(),
+    ...technisch(),
+  },
+  (t) => [
+    primaryKey({ name: "analysefilter_pk", columns: [t.clubId, t.staflidId] }),
+    foreignKey({
+      name: "analysefilter_staflid_fk",
+      columns: [t.clubId, t.staflidId],
+      foreignColumns: [staflid.clubId, staflid.id],
+    }).onDelete("cascade"),
   ],
 );
