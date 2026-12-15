@@ -1,14 +1,15 @@
 terraform {
   required_version = ">= 1.6"
 
+  # De gekozen versies staan vast in .terraform.lock.hcl; bijwerken met terraform init -upgrade.
   required_providers {
     scaleway = {
       source  = "scaleway/scaleway"
-      version = "~> 2.0"
+      version = "~> 2.95"
     }
     random = {
       source  = "hashicorp/random"
-      version = "~> 3.6"
+      version = "~> 3.9"
     }
   }
 

@@ -95,8 +95,9 @@ resource "scaleway_container" "api" {
   secret_environment_variables = {
     # Besluit A8c en A8d: sleutel voor het versleutelen van tweestapsgeheimen (met sleutelnummer 1)
     # en de geheime sleutel voor de hash van herstelcodes.
+    # Het openbare adres van de database staat sinds provider 2.95 in load_balancer (endpoint_ip is vervallen).
     TWEESTAP_SLEUTELS   = "1:${random_bytes.tweestap.base64}"
     HERSTELCODE_SLEUTEL = random_bytes.herstelcode.base64
-    DATABASE_URL        = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.endpoint_ip}:${scaleway_rdb_instance.main.endpoint_port}/${scaleway_rdb_database.main.name}?sslmode=require"
+    DATABASE_URL        = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.load_balancer[0].ip}:${scaleway_rdb_instance.main.load_balancer[0].port}/${scaleway_rdb_database.main.name}?sslmode=require"
   }
 }
