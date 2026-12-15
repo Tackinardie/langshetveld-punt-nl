@@ -27,3 +27,9 @@ export function isVolwassen(geboortejaar: number, seizoen: string): boolean {
   const startjaar = Number(seizoen.slice(0, 4));
   return startjaar - geboortejaar >= 18;
 }
+
+/** S14 en S15: de leeftijdscategorie van een speler in een seizoen: O7 t/m O19, daarna Senioren. */
+export function leeftijdscategorie(geboortejaar: number, seizoen: string): string {
+  const lk = leeftijdsklasse(geboortejaar, seizoen);
+  return lk > 19 ? "Senioren" : `O${lk}`;
+}

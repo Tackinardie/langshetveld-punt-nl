@@ -24,6 +24,9 @@ export const FOUTMELDING = {
   intern: "Er ging iets mis. Probeer het opnieuw.",
   buiten_bereik: "Dit valt buiten je bereik. Vraag de clubbeheerder om dit te doen.",
   team_gearchiveerd: "Dit team is gearchiveerd. Herstel het team eerst.",
+  mogelijk_dubbel: "Deze speler staat er misschien al in",
+  geanonimiseerd: "Deze speler is geanonimiseerd en kan niet meer worden gewijzigd.",
+  speler_niet_actief: "Deze speler is niet actief.",
   // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.
   onjuist: "Dit klopt niet",
   geblokkeerd: "Te veel mislukte pogingen. Wacht even en probeer het opnieuw.",
@@ -54,6 +57,7 @@ export const VELDFOUTMELDING = {
   onbekend_veld: "Dit veld bestaat niet",
   onbekend: "Dit bestaat niet (meer)",
   overlap: "Deze periode overlapt met een ander seizoen",
+  buiten_bereik: "Dit valt buiten je bereik",
 } as const;
 export type Veldfoutcode = keyof typeof VELDFOUTMELDING;
 
