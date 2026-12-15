@@ -13,7 +13,7 @@ import { Browser } from "./auth.js";
 export type Testrol =
   | { clubrol: "clubbeheerder" }
   | { clubrol: "technisch_coordinator"; heleClub?: boolean; lichtingIds?: string[] }
-  | { clubrol: "geen"; teamId?: string };
+  | { clubrol: "geen"; teamId?: string; teamrol?: "coach" | "trainer" | "assistent" | "teammanager" };
 
 /**
  * Een staflid met een actief account, tweestapsverificatie aan en een geldige sessie in de browser.
@@ -54,7 +54,7 @@ export async function ingelogdStaflid(
     }
   }
   if (rol.clubrol === "geen" && rol.teamId) {
-    await db.insert(s.stafrol).values({ clubId, staflidId: staflid!.id, teamId: rol.teamId, rol: "coach" });
+    await db.insert(s.stafrol).values({ clubId, staflidId: staflid!.id, teamId: rol.teamId, rol: rol.teamrol ?? "coach" });
   }
   const sleutel = `test-${randomUUID()}-${randomUUID()}`;
   await db.execute(sql`

@@ -58,6 +58,8 @@ const UNIEKE_VELDEN: Record<string, { veld: string; melding: string }> = {
   team_naam_uniek: { veld: "volgnummer", melding: "Er is al een team met deze naam in dit seizoen" },
   knvb_standaard_seizoen_uniek: { veld: "seizoen", melding: "Er is al een KNVB-standaard voor dit seizoen" },
   knvb_standaard_regel_categorie_uniek: { veld: "categorie", melding: "Deze categorie staat al in de standaard" },
+  wedstrijdspeler_vak_uniek: { veld: "spelers", melding: "Dit vak is al bezet" },
+  gebeurtenissoort_naam_uniek: { veld: "naam", melding: "Deze soort bestaat al" },
   teamlidmaatschap_rugnummer_uniek: { veld: "rugnummer", melding: "Dit rugnummer is al vergeven in dit team" },
 };
 

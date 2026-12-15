@@ -1,0 +1,334 @@
+/**
+ * Wedstrijden, selectie, synchroniseren, verslag en speeltijd (stap 4), met de rechten per teamrol (W2)
+ * en de regels voor samen registreren (W5). Tegen een echte PostgreSQL 16 met de fictieve club
+ * v.v. De Waterkant: team JO11-2 (8-tegen-8, 2 × 30 minuten).
+ */
+import { randomUUID } from "node:crypto";
+import { sql } from "drizzle-orm";
+import type { FastifyInstance } from "fastify";
+import type pg from "pg";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import * as s from "../db/schema/index.js";
+import { maakPool } from "../db/verbinding.js";
+import type { Browser } from "../test/auth.js";
+import { maakTestapp } from "../test/auth.js";
+import { ingelogdStaflid } from "../test/beheer.js";
+import { maakTestclub, type Testclub } from "../test/clubs.js";
+import { maakTestdatabase, TEST_DATABASE_URL, type Testdatabase } from "../test/database.js";
+
+const AANVANG = "2027-03-13T09:00:00.000Z";
+const t = (seconden: number, periode = 1) =>
+  new Date(Date.parse(AANVANG) + (periode - 1) * 35 * 60_000 + seconden * 1000).toISOString();
+
+type Gebeurtenis = Record<string, unknown> & { id: string; soort: string };
+const g = (soort: string, periode: number | null, seconde: number | null, extra: Record<string, unknown> = {}): Gebeurtenis => ({
+  id: randomUUID(),
+  soort,
+  periode,
+  seconde,
+  tijdstip: t(seconde ?? 0, periode ?? 1),
+  ...extra,
+});
+
+describe.skipIf(!TEST_DATABASE_URL)("Wedstrijden (stap 4)", () => {
+  let tdb: Testdatabase;
+  let pool: pg.Pool;
+  let app: FastifyInstance;
+  let waterkant: Testclub;
+  let basis: string;
+  const b: Record<string, Browser> = {};
+  const sp: Record<string, string> = {};
+  let anderTeamId: string;
+  const db = () => tdb.beheerDb;
+
+  const nieuweWedstrijd = async (browser = b.coach!, extra: Record<string, unknown> = {}) => {
+    const r = await browser.post(`${basis}/teams/${waterkant.teamId}/wedstrijden`, {
+      aanvang: AANVANG,
+      tegenstander: "SV Oostkade JO11-1",
+      thuisUit: "thuis",
+      soort: "competitie",
+      veldId: waterkant.veldId,
+      ...extra,
+    });
+    expect(r.statusCode, r.body).toBe(201);
+    return r.json() as { id: string; versie: string; status: string; spelvorm: number; periodes: number; minutenPerPeriode: number };
+  };
+  const sync = (browser: Browser, wedstrijdId: string, toestel: string, gebeurtenissen: Gebeurtenis[], sinds = 0) =>
+    browser.post(`${basis}/wedstrijden/${wedstrijdId}/gebeurtenissen`, { toestel, sinds, gebeurtenissen });
+
+  beforeAll(async () => {
+    tdb = await maakTestdatabase();
+    waterkant = await maakTestclub(db(), "v.v. De Waterkant", "Riverdam", "Waterkant");
+    pool = maakPool(tdb.url);
+    app = maakTestapp(pool);
+    await app.ready();
+    basis = `/v1/clubs/${waterkant.clubId}`;
+    const c = waterkant.clubId;
+    sp.daan = waterkant.spelerId;
+    for (const [sleutel, voornaam, achternaam] of [
+      ["noor", "Noor", "Jansen"],
+      ["sem", "Sem", "Visser"],
+      ["lars", "Lars", "de Boer"],
+      ["fenna", "Fenna", "Smit"],
+    ] as const) {
+      const [x] = await db().insert(s.speler).values({ clubId: c, voornaam, achternaam, geboortejaar: 2016 }).returning();
+      sp[sleutel] = x!.id;
+      await db().insert(s.teamlidmaatschap).values({ clubId: c, teamId: waterkant.teamId, seizoenId: waterkant.seizoenId, spelerId: x!.id });
+    }
+    // Lars is geblesseerd op de dag van de wedstrijd.
+    await db().insert(s.beschikbaarheid).values({ clubId: c, spelerId: sp.lars!, soort: "geblesseerd", van: "2027-03-01", tot: "2027-03-20" });
+    const [ander] = await db()
+      .insert(s.team)
+      .values({
+        clubId: c,
+        seizoenId: waterkant.seizoenId,
+        categorie: "JO",
+        leeftijdsklasse: 9,
+        volgnummer: 1,
+        spelvorm: 6,
+        periodes: 2,
+        minutenPerPeriode: 25,
+        timeOut: true,
+        wisselregel: "doorlopend",
+        veldafmeting: "kwart",
+      })
+      .returning();
+    anderTeamId = ander!.id;
+    const team = waterkant.teamId;
+    b.cb = (await ingelogdStaflid(app, db(), c, { clubrol: "clubbeheerder" })).browser;
+    b.tc = (await ingelogdStaflid(app, db(), c, { clubrol: "technisch_coordinator", lichtingIds: [waterkant.lichtingId] })).browser;
+    b.coach = (await ingelogdStaflid(app, db(), c, { clubrol: "geen", teamId: team, teamrol: "coach" })).browser;
+    b.assistent = (await ingelogdStaflid(app, db(), c, { clubrol: "geen", teamId: team, teamrol: "assistent" })).browser;
+    b.trainer = (await ingelogdStaflid(app, db(), c, { clubrol: "geen", teamId: team, teamrol: "trainer" })).browser;
+    b.teammanager = (await ingelogdStaflid(app, db(), c, { clubrol: "geen", teamId: team, teamrol: "teammanager" })).browser;
+    b.andereCoach = (await ingelogdStaflid(app, db(), c, { clubrol: "geen", teamId: anderTeamId, teamrol: "coach" })).browser;
+  }, 60_000);
+
+  afterAll(async () => {
+    await app?.close();
+    await pool?.end();
+    await tdb?.opruimen();
+  });
+
+  describe("rechten per teamrol (W2)", () => {
+    it("wedstrijdprogramma: coach, teammanager en clubbeheerder; de rest niet", async () => {
+      await nieuweWedstrijd(b.teammanager);
+      await nieuweWedstrijd(b.cb);
+      const body = { aanvang: AANVANG, tegenstander: "VV Rietlanden", thuisUit: "uit", soort: "oefen" };
+      const pad = `${basis}/teams/${waterkant.teamId}/wedstrijden`;
+      expect([(await b.trainer!.post(pad, body)).statusCode, (await b.assistent!.post(pad, body)).statusCode]).toEqual([403, 403]);
+      expect((await b.tc!.post(pad, body)).json().fout).toBe("geen_recht");
+      // Een coach van een ander team ziet dit team niet.
+      expect((await b.andereCoach!.post(pad, body)).statusCode).toBe(404);
+      expect((await b.andereCoach!.get(pad)).statusCode).toBe(404);
+      for (const x of ["coach", "assistent", "trainer", "teammanager", "tc", "cb"]) {
+        expect((await b[x]!.get(pad)).statusCode, x).toBe(200);
+      }
+    });
+
+    it("selectie alleen door de coach; registreren door coach, assistent en teammanager", async () => {
+      const w = await nieuweWedstrijd();
+      const sel = (await b.coach!.get(`${basis}/wedstrijden/${w.id}/selectie`)).json();
+      const body = { versie: sel.versie, spelers: [{ spelerId: sp.noor, basis: true, vak: 1, rugnummer: 1 }] };
+      expect((await b.assistent!.put(`${basis}/wedstrijden/${w.id}/selectie`, body)).statusCode).toBe(403);
+      expect((await b.teammanager!.put(`${basis}/wedstrijden/${w.id}/selectie`, body)).statusCode).toBe(403);
+      expect((await b.coach!.put(`${basis}/wedstrijden/${w.id}/selectie`, body)).statusCode).toBe(200);
+      expect((await sync(b.trainer!, w.id, "T", [g("periode_begonnen", 1, 0)])).statusCode).toBe(403);
+      expect((await sync(b.tc!, w.id, "T", [g("periode_begonnen", 1, 0)])).statusCode).toBe(403);
+      expect((await sync(b.assistent!, w.id, "A", [g("periode_begonnen", 1, 0)])).statusCode).toBe(200);
+      expect((await b.tc!.get(`${basis}/wedstrijden/${w.id}/verslag`)).statusCode).toBe(200);
+    });
+
+    it("wijzigingen via een teamrol komen in het logboek met kanaal coach-app", async () => {
+      const w = await nieuweWedstrijd();
+      const r = await db().execute<{ kanaal: string }>(sql`select kanaal from logboek where object_id = ${w.id}::uuid`);
+      expect(r.rows.map((x) => x.kanaal)).toEqual(["coach_app"]);
+      const w2 = await nieuweWedstrijd(b.cb);
+      const r2 = await db().execute<{ kanaal: string }>(sql`select kanaal from logboek where object_id = ${w2.id}::uuid`);
+      expect(r2.rows.map((x) => x.kanaal)).toEqual(["beheermodule"]);
+    });
+  });
+
+  describe("wedstrijden (BE-EVT-01)", () => {
+    it("neemt de wedstrijdduur van het team over; een eigen sleutel geeft geen dubbeling", async () => {
+      const id = randomUUID();
+      const w = await nieuweWedstrijd(b.coach, { id });
+      expect(w).toMatchObject({ id, spelvorm: 8, periodes: 2, minutenPerPeriode: 30, status: "gepland" });
+      const nogmaals = await b.coach!.post(`${basis}/teams/${waterkant.teamId}/wedstrijden`, {
+        id,
+        aanvang: AANVANG,
+        tegenstander: "SV Oostkade JO11-1",
+        thuisUit: "thuis",
+        soort: "competitie",
+      });
+      expect([nogmaals.statusCode, nogmaals.json().id]).toEqual([200, id]);
+    });
+
+    it("controleert de datum, wijzigt met versie, afgelasten en verwijderen", async () => {
+      const pad = `${basis}/teams/${waterkant.teamId}/wedstrijden`;
+      const buiten = await b.coach!.post(pad, { aanvang: "2027-08-01T09:00:00Z", tegenstander: "X", thuisUit: "uit", soort: "oefen" });
+      expect([buiten.statusCode, buiten.json().velden?.[0]?.veld]).toEqual([422, "aanvang"]);
+      const w = await nieuweWedstrijd();
+      const p = await b.coach!.patch(`${basis}/wedstrijden/${w.id}`, { versie: w.versie, periodes: 4, minutenPerPeriode: 15 });
+      expect(p.json()).toMatchObject({ periodes: 4, minutenPerPeriode: 15 });
+      const oud = await b.coach!.patch(`${basis}/wedstrijden/${w.id}`, { versie: w.versie, status: "afgelast" });
+      expect([oud.statusCode, oud.json().fout]).toEqual([409, "gewijzigd_door_ander"]);
+      const af = await b.coach!.patch(`${basis}/wedstrijden/${w.id}`, { versie: p.json().versie, status: "afgelast" });
+      expect(af.json().status).toBe("afgelast");
+      expect((await b.coach!.delete(`${basis}/wedstrijden/${w.id}`)).statusCode).toBe(204);
+      const metGebeurtenis = await nieuweWedstrijd();
+      await sync(b.coach!, metGebeurtenis.id, "A", [g("periode_begonnen", 1, 0)]);
+      const d = await b.coach!.delete(`${basis}/wedstrijden/${metGebeurtenis.id}`);
+      expect([d.statusCode, d.json().fout]).toEqual([409, "wedstrijd_heeft_gebeurtenissen"]);
+    });
+  });
+
+  describe("selectie en opstelling (TAB-WVB-02, 03)", () => {
+    it("toont de spelers van het team met beschikbaarheid en bewaakt de opstelling", async () => {
+      const w = await nieuweWedstrijd();
+      const pad = `${basis}/wedstrijden/${w.id}/selectie`;
+      const sel = (await b.coach!.get(pad)).json();
+      expect(sel.kandidaten).toHaveLength(5);
+      expect(sel.kandidaten.find((k: { spelerId: string }) => k.spelerId === sp.lars).onbeschikbaar).toBe("geblesseerd");
+      const negen = Array.from({ length: 9 }, () => ({ spelerId: randomUUID(), basis: true, vak: null, rugnummer: null }));
+      expect((await b.coach!.put(pad, { versie: sel.versie, spelers: negen })).json().velden[0].code).toBe("te_groot");
+      const dubbelVak = [
+        { spelerId: sp.noor, basis: true, vak: 1, rugnummer: null },
+        { spelerId: sp.sem, basis: true, vak: 1, rugnummer: null },
+      ];
+      expect((await b.coach!.put(pad, { versie: sel.versie, spelers: dubbelVak })).statusCode).toBe(422);
+      const goed = await b.coach!.put(pad, {
+        versie: sel.versie,
+        formatie: "1-3-3-1",
+        spelers: [
+          { spelerId: sp.noor, basis: true, vak: 1, rugnummer: 1 },
+          { spelerId: sp.daan, basis: true, vak: 2, rugnummer: 7 },
+          { spelerId: sp.sem, basis: false, vak: null, rugnummer: 12 },
+        ],
+      });
+      expect(goed.statusCode, goed.body).toBe(200);
+      expect(goed.json()).toMatchObject({ formatie: "1-3-3-1" });
+      expect(goed.json().spelers.map((x: { spelerId: string }) => x.spelerId)).toEqual([sp.noor, sp.daan, sp.sem]);
+      expect(goed.json().spelers[0].naam).toBe("Noor Jansen");
+      const oud = await b.coach!.put(pad, { versie: sel.versie, spelers: [] });
+      expect(oud.json().fout).toBe("gewijzigd_door_ander");
+    });
+  });
+
+  describe("synchroniseren, verslag en speeltijd", () => {
+    it("twee toestellen, samengevoegd doelpunt, intrekken, opnieuw versturen en verslag", async () => {
+      const w = await nieuweWedstrijd();
+      const sel = (await b.coach!.get(`${basis}/wedstrijden/${w.id}/selectie`)).json();
+      await b.coach!.put(`${basis}/wedstrijden/${w.id}/selectie`, {
+        versie: sel.versie,
+        spelers: [
+          { spelerId: sp.noor, basis: true, vak: 1, rugnummer: null },
+          { spelerId: sp.daan, basis: true, vak: 2, rugnummer: null },
+          { spelerId: sp.sem, basis: false, vak: null, rugnummer: null },
+        ],
+      });
+      const start = g("periode_begonnen", 1, 0);
+      const doelA = g("doelpunt_voor", 1, 300, { spelerId: sp.noor, tweedeSpelerId: sp.daan });
+      const geel = g("gele_kaart", 1, 400, { spelerId: sp.daan });
+      const a1 = await sync(b.coach!, w.id, "toestel-A", [start, doelA, geel]);
+      expect(a1.statusCode, a1.body).toBe(200);
+      expect(a1.json()).toMatchObject({ status: "bezig", stand: { voor: 1, tegen: 0 } });
+      // Toestel B legt hetzelfde doelpunt vast, zonder scorer: telt één keer (W5).
+      const doelB = g("doelpunt_voor", 1, 312);
+      const b1 = await sync(b.assistent!, w.id, "toestel-B", [doelB]);
+      expect(b1.json().stand).toEqual({ voor: 1, tegen: 0 });
+      // B krijgt alles wat A al had, plus zijn eigen gebeurtenis.
+      expect(b1.json().gebeurtenissen).toHaveLength(4);
+      // Opnieuw versturen geeft geen dubbeling.
+      const herhaal = await sync(b.coach!, w.id, "toestel-A", [start, doelA, geel], a1.json().tot);
+      expect(herhaal.json().gebeurtenissen).toEqual([expect.objectContaining({ id: doelB.id })]);
+      // De gele kaart was een vergissing: intrekken.
+      const eind1 = g("periode_beeindigd", 1, 1800);
+      const tweede = [
+        g("ingetrokken", 1, 410, { verwijstNaar: geel.id }),
+        eind1,
+        g("periode_begonnen", 2, 0),
+        g("wissel", 2, 600, { spelerId: sp.daan, tweedeSpelerId: sp.sem }),
+        g("doelpunt_tegen", 2, 900),
+        g("periode_beeindigd", 2, 1800),
+      ];
+      const a2 = await sync(b.coach!, w.id, "toestel-A", tweede, herhaal.json().tot);
+      expect(a2.json()).toMatchObject({ status: "gespeeld", stand: { voor: 1, tegen: 1 } });
+
+      const verslag = (await b.coach!.get(`${basis}/wedstrijden/${w.id}/verslag`)).json();
+      expect(verslag.stand.perPeriode).toEqual([
+        { periode: 1, voor: 1, tegen: 0 },
+        { periode: 2, voor: 0, tegen: 1 },
+      ]);
+      const doel = verslag.tijdlijn.find((x: { soort: string }) => x.soort === "doelpunt_voor");
+      expect(doel).toMatchObject({ speler: { id: sp.noor }, tweedeSpeler: { id: sp.daan }, samengevoegd: [doelB.id] });
+      expect(verslag.tijdlijn.some((x: { soort: string }) => x.soort === "gele_kaart")).toBe(false);
+      const per = Object.fromEntries(verslag.spelers.map((x: { spelerId: string; seconden: number }) => [x.spelerId, x.seconden]));
+      expect(per).toEqual({ [sp.noor!]: 3600, [sp.daan!]: 2400, [sp.sem!]: 1200 });
+      expect(verslag.spelers.find((x: { spelerId: string }) => x.spelerId === sp.noor)).toMatchObject({ doelpunten: 1, basis: true });
+
+      // Speeltijd over het seizoen, met de spelers die nog niet speelden (TAB-WVB-05).
+      const sz = (await b.trainer!.get(`${basis}/teams/${waterkant.teamId}/speeltijd`)).json();
+      expect(sz.wedstrijden).toBe(1);
+      expect(sz.spelers.find((x: { spelerId: string }) => x.spelerId === sp.fenna)).toMatchObject({ seconden: 0, inSelectie: 0 });
+      expect(sz.spelers.find((x: { spelerId: string }) => x.spelerId === sp.daan)).toMatchObject({ seconden: 2400, basisplaatsen: 1, assists: 1 });
+
+      // W4: volledig verwijderen van de scorer laat het doelpunt staan, zonder naam.
+      await db().execute(sql`delete from wedstrijdspeler where speler_id = ${sp.noor}::uuid`);
+      await db().execute(sql`delete from teamlidmaatschap where speler_id = ${sp.noor}::uuid`);
+      await db().execute(sql`delete from beschikbaarheid where speler_id = ${sp.noor}::uuid`);
+      await db().execute(sql`delete from speler where id = ${sp.noor}::uuid`);
+      const na = (await b.coach!.get(`${basis}/wedstrijden/${w.id}/verslag`)).json();
+      expect(na.stand).toMatchObject({ voor: 1, tegen: 1 });
+      expect(na.tijdlijn.find((x: { soort: string }) => x.soort === "doelpunt_voor").speler).toBeNull();
+    });
+
+    it("controleert de invoer: verplichte speler, geen omschrijving bij een blessure (W3), onbekende verwijzing", async () => {
+      const w = await nieuweWedstrijd();
+      const fout = async (x: Gebeurtenis) => (await sync(b.coach!, w.id, "A", [x])).json().velden?.[0]?.veld;
+      expect(await fout(g("gele_kaart", 1, 10))).toBe("gebeurtenissen.0.spelerId");
+      expect(await fout(g("blessure", 1, 10, { spelerId: sp.sem, toelichting: "enkel" }))).toBe("gebeurtenissen.0.toelichting");
+      expect(await fout(g("ingetrokken", 1, 10, { verwijstNaar: randomUUID() }))).toBe("gebeurtenissen");
+      expect(await fout(g("doelpunt_voor", 3, 10))).toBe("gebeurtenissen.0.periode");
+      const ok = await sync(b.coach!, w.id, "A", [g("blessure", 1, 10, { spelerId: sp.sem })]);
+      expect(ok.statusCode).toBe(200);
+    });
+
+    it("Aftrap: zonder samen registreren registreert alleen het eerste toestel (W5)", async () => {
+      await db().execute(sql`update abonnement set versie = 'aftrap', status = 'actief' where club_id = ${waterkant.clubId}::uuid`);
+      try {
+        const w = await nieuweWedstrijd();
+        expect((await sync(b.coach!, w.id, "A", [g("periode_begonnen", 1, 0)])).statusCode).toBe(200);
+        const tweede = await sync(b.assistent!, w.id, "B", [g("doelpunt_voor", 1, 60)]);
+        expect([tweede.statusCode, tweede.json().fout]).toEqual([409, "ander_toestel"]);
+        // Meekijken kan wel.
+        expect((await sync(b.assistent!, w.id, "B", [])).json().gebeurtenissen).toHaveLength(1);
+        // Eigen soorten zitten niet in Aftrap.
+        const soort = await b.cb!.post(`${basis}/gebeurtenissoorten`, { naam: "Balverovering" });
+        expect(soort.json().fout).toBe("functie_niet_in_versie");
+      } finally {
+        await db().execute(sql`update abonnement set versie = 'topklasse', status = 'pilot' where club_id = ${waterkant.clubId}::uuid`);
+      }
+    });
+  });
+
+  describe("eigen soorten gebeurtenis (BE-EVT-06)", () => {
+    it("de clubbeheerder beheert ze, iedereen ziet ze en registreert ermee", async () => {
+      const n = await b.cb!.post(`${basis}/gebeurtenissoorten`, { naam: "Druk vooruit" });
+      expect(n.statusCode, n.body).toBe(201);
+      expect((await b.cb!.post(`${basis}/gebeurtenissoorten`, { naam: "druk vooruit" })).statusCode).toBe(422);
+      expect((await b.coach!.post(`${basis}/gebeurtenissoorten`, { naam: "Iets" })).json().fout).toBe("geen_toegang_beheer");
+      const lijst = (await b.coach!.get(`${basis}/gebeurtenissoorten`)).json();
+      expect(lijst.items.map((x: { naam: string }) => x.naam)).toContain("Druk vooruit");
+      const w = await nieuweWedstrijd();
+      const r = await sync(b.coach!, w.id, "A", [g("eigen", 1, 30, { gebeurtenissoortId: n.json().id })]);
+      expect(r.statusCode, r.body).toBe(200);
+      const verslag = (await b.coach!.get(`${basis}/wedstrijden/${w.id}/verslag`)).json();
+      expect(verslag.tijdlijn[0]).toMatchObject({ soort: "eigen", soortnaam: "Druk vooruit" });
+      const archief = await b.cb!.patch(`${basis}/gebeurtenissoorten/${n.json().id}`, { versie: n.json().versie, status: "gearchiveerd" });
+      expect(archief.json().status).toBe("gearchiveerd");
+      const na = await sync(b.coach!, w.id, "A", [g("eigen", 1, 40, { gebeurtenissoortId: n.json().id })]);
+      expect(na.statusCode).toBe(422);
+    });
+  });
+});

@@ -3,3 +3,4 @@ export * from "./club.js";
 export * from "./spelers.js";
 export * from "./staf.js";
 export * from "./privacy.js";
+export * from "./wedstrijden.js";

@@ -120,6 +120,20 @@
       "when": 1797360118319,
       "tag": "0016_analyse_beveiliging",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797363563073,
+      "tag": "0017_wedstrijden",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797363564067,
+      "tag": "0018_wedstrijden_beveiliging",
+      "breakpoints": true
     }
   ]
 }

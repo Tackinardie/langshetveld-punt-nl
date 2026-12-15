@@ -183,6 +183,10 @@ export const LOGBOEK_OBJECT = [
   "uitnodiging",
   "import",
   "privacyverzoek",
+  "wedstrijd",
+  "wedstrijdselectie",
+  "gebeurtenis",
+  "gebeurtenissoort",
 ] as const;
 export type LogboekObject = (typeof LOGBOEK_OBJECT)[number];
 /** S22: het logboek wordt 2 jaar bewaard. */
@@ -208,3 +212,53 @@ export type InlogpogingSoort = (typeof INLOGPOGING_SOORT)[number];
 /** E01–E05 (fase 1, 7.4). */
 export const MAIL_SOORT = ["E01", "E02", "E03", "E04", "E05"] as const;
 export type MailSoort = (typeof MAIL_SOORT)[number];
+
+/** BE-EVT-01: wedstrijden (stap 4, `docs/requirements/07-wedstrijden-en-trainingen.md`). */
+export const WEDSTRIJD_SOORT = ["competitie", "beker", "oefen"] as const;
+export type WedstrijdSoort = (typeof WEDSTRIJD_SOORT)[number];
+export const THUIS_UIT = ["thuis", "uit"] as const;
+export type ThuisUit = (typeof THUIS_UIT)[number];
+/** Bezig en gespeeld zet de synchronisatie van gebeurtenissen; afgelast zet de coach of teammanager. */
+export const WEDSTRIJD_STATUS = ["gepland", "bezig", "gespeeld", "afgelast"] as const;
+export type WedstrijdStatus = (typeof WEDSTRIJD_STATUS)[number];
+export const TEGENSTANDER_MAX = 80;
+export const LOCATIE_MAX = 120;
+export const FORMATIE_MAX = 20;
+
+/**
+ * BE-EVT-03, TEL-LIVE-01 t/m 09: de vaste soorten gebeurtenis. "eigen" is een soort van de club
+ * (BE-EVT-06). Een doelpunt tegen met een speler is een eigen doelpunt van die speler.
+ * Ingetrokken en niet_samenvoegen zijn technisch: ze verwijzen naar een eerdere gebeurtenis
+ * (ongedaan maken, corrigeren, en W5: samenvoegen terugdraaien).
+ */
+export const GEBEURTENIS_SOORT = [
+  "periode_begonnen",
+  "periode_beeindigd",
+  "doelpunt_voor",
+  "doelpunt_tegen",
+  "wissel",
+  "gele_kaart",
+  "rode_kaart",
+  "tijdstraf",
+  "blessure",
+  "schot",
+  "kans",
+  "corner",
+  "balverovering",
+  "notitie",
+  "eigen",
+  "ingetrokken",
+  "niet_samenvoegen",
+] as const;
+export type GebeurtenisSoort = (typeof GEBEURTENIS_SOORT)[number];
+/** Soorten die naar een eerdere gebeurtenis verwijzen. */
+export const GEBEURTENIS_VERWIJZEND = ["ingetrokken", "niet_samenvoegen"] as const;
+/** Soorten met een verplichte speler. Bij een wissel is de speler eruit en de tweede speler erin. */
+export const GEBEURTENIS_MET_SPELER = ["wissel", "gele_kaart", "rode_kaart", "tijdstraf", "blessure"] as const;
+/** W3: bij een blessure nooit een toelichting (geen gezondheidsgegevens). */
+export const GEBEURTENIS_ZONDER_TOELICHTING = ["blessure"] as const;
+export const GEBEURTENIS_TOELICHTING_MAX = 200;
+/** Ten hoogste zoveel gebeurtenissen in één synchronisatie. */
+export const SYNC_MAX_GEBEURTENISSEN = 500;
+export const GEBEURTENISSOORT_STATUS = ["actief", "gearchiveerd"] as const;
+export const GEBEURTENISSOORT_NAAM_MAX = 40;

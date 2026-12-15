@@ -14,7 +14,12 @@ import {
   LEEFTIJDSKLASSE_MAX,
   rechtMetVersie,
   RECHTEN,
+  TEAMRECHTEN,
+  teamregel,
+  teamrolMag,
   type Actie,
+  type Teamactie,
+  type Teamrol,
   type Beheerrol,
   type Recht,
   type Versie,
@@ -25,18 +30,33 @@ import type pg from "pg";
 import { alsClub, type Database } from "../db/verbinding.js";
 import { ApiFout } from "./fout.js";
 
-/** Actie van een route: een actie uit de matrix, of "context" voor de clubcontext (iedereen in de club). */
-export type Routeactie = Actie | "context";
+/**
+ * Actie van een route: een actie uit de matrix, "context" voor de clubcontext (iedereen in de club),
+ * of "team" voor een route van een team (W2): dan noemt teamactie het recht uit TEAMRECHTEN en
+ * controleert de route het team zelf met teamToegang.
+ */
+export type Routeactie = Actie | "context" | "team";
 
 declare module "fastify" {
   interface FastifyContextConfig {
     actie?: Routeactie;
+    teamactie?: Teamactie;
   }
   interface FastifyRequest {
     /** Gezet voor elke route onder /v1/clubs/:clubId met een actie uit de matrix. */
     beheer?: Beheercontext;
+    /** Gezet voor elke route met actie "team". */
+    teamverzoek?: Teamverzoek;
   }
 }
+
+export type Teamverzoek = {
+  actie: Teamactie;
+  clubrol: string;
+  /** Voor een technisch coördinator: bereik is de hele club. */
+  heleClub: boolean;
+  functies: Set<string>;
+};
 
 export type Beheercontext = {
   clubId: string;
@@ -72,6 +92,22 @@ export async function controleerBeheer(pool: pg.Pool, req: FastifyRequest, reply
   const actie = req.routeOptions.config.actie;
   if (!actie) throw new Error(`Route ${req.routeOptions.url} heeft geen actie uit de rechtenmatrix`);
   if (actie === "context") return;
+  if (actie === "team") {
+    const teamactie = req.routeOptions.config.teamactie;
+    if (!teamactie || !(teamactie in TEAMRECHTEN)) throw new Error(`Route ${req.routeOptions.url} heeft geen teamactie`);
+    const club = req.club!;
+    const { functies, heleClub } = await alsClub(pool, club, async (db) => {
+      const functies = await laadFuncties(db);
+      const s = await db.execute<{ tc_hele_club: boolean }>(
+        sql`select tc_hele_club from staflid where id = huidig_staflid()`,
+      );
+      return { functies, heleClub: club.clubrol === "clubbeheerder" || s.rows[0]?.tc_hele_club === true };
+    });
+    const f = teamregel(teamactie).functie;
+    if (f && !functies.has(f)) throw new ApiFout(403, "functie_niet_in_versie");
+    req.teamverzoek = { actie: teamactie, clubrol: club.clubrol, heleClub, functies };
+    return;
+  }
   if (!(actie in RECHTEN)) throw new Error(`Onbekende actie ${actie}`);
   const club = req.club!;
   if (club.clubrol !== "clubbeheerder" && club.clubrol !== "technisch_coordinator") {
@@ -150,4 +186,39 @@ export function spelerBinnenBereik(
           or (${lk} > ${LEEFTIJDSKLASSE_MAX} and (
             (lc.categorie = 'heren' and ${p}.geslacht is distinct from 'meisje_vrouw')
             or (lc.categorie = 'vrouwen' and ${p}.geslacht is distinct from 'jongen_man')))))))`;
+}
+
+export type Teamtoegang = {
+  /** Via een lopende teamrol (coach-app) of via een clubrol (beheermodule). */
+  via: "teamrol" | "clubbeheerder" | "technisch_coordinator";
+  rollen: Teamrol[];
+};
+
+/**
+ * W2: mag het staflid de actie van de route doen voor dit team? Volgorde: een lopende teamrol in het
+ * team, dan de clubbeheerder (alles), dan de technisch coördinator (alleen inzien, binnen bereik).
+ * Zonder enige band met het team: 404, alsof het team niet bestaat. Met een band maar zonder recht: 403.
+ * Bij toegang via een teamrol komt een wijziging in het logboek met kanaal coach-app.
+ */
+export async function teamToegang(db: Database, req: FastifyRequest, teamId: string): Promise<Teamtoegang> {
+  const v = req.teamverzoek!;
+  const regel = teamregel(v.actie);
+  const r = await db.execute<{ rol: Teamrol }>(sql`
+    select rol from stafrol where team_id = ${teamId}::uuid and staflid_id = huidig_staflid() and beeindigd_op is null`);
+  const rollen = r.rows.map((x) => x.rol);
+  if (rollen.length && teamrolMag(v.actie, rollen)) {
+    await db.execute(sql`select set_config('app.kanaal', 'coach_app', true)`);
+    return { via: "teamrol", rollen };
+  }
+  if (v.clubrol === "clubbeheerder") return { via: "clubbeheerder", rollen };
+  if (v.clubrol === "technisch_coordinator") {
+    const b = await db.execute<{ ja: boolean }>(sql`
+      select ${teamBinnenBereik({ heleClub: v.heleClub }, "t")} as ja from team t where t.id = ${teamId}::uuid`);
+    if (b.rows[0]?.ja) {
+      if ("inzien" in regel && regel.inzien) return { via: "technisch_coordinator", rollen };
+      throw new ApiFout(403, "geen_recht");
+    }
+  }
+  if (rollen.length) throw new ApiFout(403, "geen_recht");
+  throw new ApiFout(404, "niet_gevonden");
 }
