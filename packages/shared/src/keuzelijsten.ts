@@ -187,6 +187,10 @@ export const LOGBOEK_OBJECT = [
   "wedstrijdselectie",
   "gebeurtenis",
   "gebeurtenissoort",
+  "training",
+  "trainingsonderdeel",
+  "oefening",
+  "aanwezigheid",
 ] as const;
 export type LogboekObject = (typeof LOGBOEK_OBJECT)[number];
 /** S22: het logboek wordt 2 jaar bewaard. */
@@ -262,3 +266,19 @@ export const GEBEURTENIS_TOELICHTING_MAX = 200;
 export const SYNC_MAX_GEBEURTENISSEN = 500;
 export const GEBEURTENISSOORT_STATUS = ["actief", "gearchiveerd"] as const;
 export const GEBEURTENISSOORT_NAAM_MAX = 40;
+
+/** BE-EVT-02, TAB-TRN-01, W6: trainingen. Een gehouden training is een training in het verleden die niet is afgelast. */
+export const TRAINING_STATUS = ["gepland", "afgelast"] as const;
+export type TrainingStatus = (typeof TRAINING_STATUS)[number];
+export const THEMA_MAX = 80;
+export const ONDERDEEL_TITEL_MAX = 80;
+export const BESCHRIJVING_MAX = 2000;
+export const ONDERDEEL_DUUR_MAX = 180;
+export const MAX_ONDERDELEN = 20;
+export const OEFENING_NAAM_MAX = 80;
+export const OEFENING_STATUS = ["actief", "gearchiveerd"] as const;
+
+/** TAB-TRN-02: aanwezigheid bij een training of wedstrijd. W3: bij geblesseerd nooit een reden. */
+export const AANWEZIGHEID = ["aanwezig", "afgemeld", "afwezig_zonder_bericht", "geblesseerd"] as const;
+export type Aanwezigheid = (typeof AANWEZIGHEID)[number];
+export const AANWEZIGHEID_REDEN_MAX = 120;

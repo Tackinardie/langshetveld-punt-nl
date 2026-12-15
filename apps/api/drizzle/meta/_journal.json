@@ -134,6 +134,20 @@
       "when": 1797363564067,
       "tag": "0018_wedstrijden_beveiliging",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797365496194,
+      "tag": "0019_trainingen",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797365497347,
+      "tag": "0020_trainingen_beveiliging",
+      "breakpoints": true
     }
   ]
 }

@@ -24,3 +24,4 @@ export * from "./api/overzicht.js";
 export * from "./teamrechten.js";
 export * from "./wedstrijdregels.js";
 export * from "./api/wedstrijden.js";
+export * from "./api/trainingen.js";

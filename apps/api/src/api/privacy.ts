@@ -99,6 +99,9 @@ export async function verwijderSpeler(db: Database, spelerId: string): Promise<s
     select profielfoto from speler where id = ${spelerId}::uuid for update`);
   if (!r.rows[0]) throw nietGevonden();
   await db.execute(sql`delete from spelerimport_regel where speler_id = ${spelerId}::uuid`);
+  // W4: kaarten, blessures en notities gaan weg; doelpunten en wissels blijven zonder naam. Selecties
+  // en aanwezigheid gaan mee met de speler (cascade).
+  await db.execute(sql`select gebeurtenissen_wis_speler(${spelerId}::uuid)`);
   await db.execute(sql`delete from speler where id = ${spelerId}::uuid`);
   await db.execute(sql`select logboek_wis_persoon('speler', ${spelerId}::uuid)`);
   await log(db, { actie: "verwijderd", objecttype: "speler", objectId: spelerId, spelerId });

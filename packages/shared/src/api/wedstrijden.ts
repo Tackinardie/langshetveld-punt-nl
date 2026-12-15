@@ -211,6 +211,8 @@ export const seizoenSpeeltijd = z.object({
   seizoen: seizoenKort,
   /** Gespeelde wedstrijden van het team in het seizoen. */
   wedstrijden: z.number().int(),
+  /** Gehouden trainingen: tot en met vandaag en niet afgelast (TAB-ANA-01). */
+  trainingen: z.number().int(),
   spelers: z.array(
     z.object({
       spelerId: uuid(),
@@ -222,6 +224,8 @@ export const seizoenSpeeltijd = z.object({
       assists: z.number().int(),
       geleKaarten: z.number().int(),
       rodeKaarten: z.number().int(),
+      /** Gehouden trainingen waarbij de speler aanwezig was. */
+      aanwezigTrainingen: z.number().int(),
     }),
   ),
 });

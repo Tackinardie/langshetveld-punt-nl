@@ -55,7 +55,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Nog open:* bestanden in de bucket zonder verwijzing opruimen; het logo inline in e-mails (B6e); de inlogroutes hebben nog geen OpenAPI-schema's. Volgende stap: 4.
 4. **Wedstrijden, trainingen en gebeurtenissen** (datalaag en API zonder schermen, BE-EVT-01 t/m 06): eerst een kort ontwerp ter besluit, op basis van de eisen uit fase 2 en 3 (besluit D9 in `docs/requirements/04-datamodel.md`). Ontwerp en besluiten W1–W6 vastgesteld in `docs/requirements/07-wedstrijden-en-trainingen.md`.
    - *Deel 1:* ✓ gebouwd: rechten per teamrol (W2), datamodel met row-level security, rekenregels in `packages/shared` (stand, speeltijd, samenvoegen W5), wedstrijden, selectie en opstelling, synchroniseren van gebeurtenissen, verslag, speeltijd over het seizoen en eigen soorten gebeurtenis.
-   - *Deel 2 (volgende):* trainingen uit vaste trainingen (W6), onderdelen en oefeningenbibliotheek, aanwezigheid, en W3/W4 in anonimiseren en volledig verwijderen.
+   - *Deel 2:* ✓ gebouwd: trainingen uit de vaste trainingen (W6) en losse trainingen, afgelasten, onderdelen en oefeningenbibliotheek, aanwezigheid bij trainingen en wedstrijden (W3), speeltijd met trainingen, en W4 bij volledig verwijderen. Daarmee is stap 4 klaar. Volgende stap: 5.
 5. **Beheermodule** in React, scherm voor scherm volgens `docs/ontwerp/`, met de componenten uit `docs/design-system/`.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
 
