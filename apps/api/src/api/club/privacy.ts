@@ -29,7 +29,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { AuthOmgeving } from "../../auth/omgeving.js";
 import type { Database } from "../../db/verbinding.js";
-import { linkOfNull, verwijderStil } from "../../opslag/opslag.js";
+import { linkOfNull, verwijderStil, type Opslag } from "../../opslag/opslag.js";
 import { anonimiseerDatum } from "../bewaartermijn.js";
 import { inClub } from "../beheer.js";
 import { ApiFout, nietGevonden, veldFout } from "../fout.js";
@@ -53,7 +53,7 @@ const spelerParams = clubParams.extend({ spelerId: z.uuid() });
 
 // --- S22 Logboek ---------------------------------------------------------------------------------
 
-type Logboekrijdb = {
+export type Logboekrijdb = {
   id: string;
   tijd: string;
   actor_staflid_id: string | null;
@@ -98,7 +98,29 @@ function logboekWaar(f: Logboekfilters): SQL {
   return sql.join(delen, sql` and `);
 }
 
-function leesLogboek(db: Database, waar: SQL, limiet: number) {
+/** Een regel van het logboek zoals S22 en Overzicht (S06) hem tonen. */
+export async function logboekrijVan(opslag: Opslag, x: Logboekrijdb) {
+  return {
+    id: x.id,
+    tijd: x.tijd,
+    wie: { staflidId: x.actor_staflid_id, naam: x.wie, profielfoto: await linkOfNull(opslag, x.actor_foto) },
+    actie: x.actie,
+    objecttype: x.objecttype,
+    objectId: x.object_id,
+    objectnaam: x.objectnaam,
+    persoon: x.speler_id
+      ? { soort: "speler" as const, id: x.speler_id, naam: x.persoonnaam! }
+      : x.staflid_id
+        ? { soort: "staflid" as const, id: x.staflid_id, naam: x.persoonnaam! }
+        : null,
+    kanaal: x.kanaal,
+    wijzigingen: x.wijzigingen,
+    referentie: x.referentie,
+    importId: x.import_id,
+  };
+}
+
+export function leesLogboek(db: Database, waar: SQL, limiet: number) {
   return db.execute<Logboekrijdb>(sql`
     select l.id, to_char(l.tijd at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as tijd, l.actor_staflid_id,
       case when l.actor_staflid_id is not null then ${staflidnaam("ast", "aa")} when l.kanaal = 'support' then 'Support' when l.kanaal = 'platformbeheer' then 'Platformbeheer' else 'Systeem' end as wie,
@@ -227,26 +249,7 @@ export async function privacyroutes(app: FastifyInstance, omg: AuthOmgeving) {
         const rijen = (await leesLogboek(db, waar, LOGBOEK_PER_KEER + 1)).rows;
         const meer = rijen.length > LOGBOEK_PER_KEER;
         const pagina = rijen.slice(0, LOGBOEK_PER_KEER);
-        const items = await Promise.all(
-          pagina.map(async (x) => ({
-            id: x.id,
-            tijd: x.tijd,
-            wie: { staflidId: x.actor_staflid_id, naam: x.wie, profielfoto: await linkOfNull(opslag, x.actor_foto) },
-            actie: x.actie,
-            objecttype: x.objecttype,
-            objectId: x.object_id,
-            objectnaam: x.objectnaam,
-            persoon: x.speler_id
-              ? { soort: "speler" as const, id: x.speler_id, naam: x.persoonnaam! }
-              : x.staflid_id
-                ? { soort: "staflid" as const, id: x.staflid_id, naam: x.persoonnaam! }
-                : null,
-            kanaal: x.kanaal,
-            wijzigingen: x.wijzigingen,
-            referentie: x.referentie,
-            importId: x.import_id,
-          })),
-        );
+        const items = await Promise.all(pagina.map((x) => logboekrijVan(opslag, x)));
         return { items, volgende: meer ? maakCursor(pagina.at(-1)!) : null };
       }),
   );

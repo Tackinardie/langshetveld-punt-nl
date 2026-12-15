@@ -101,7 +101,7 @@ const zelfdeSpeler = (a: string, b: string) => sql`
   and lower(trim(${sql.raw(a)}.achternaam)) = lower(trim(${sql.raw(b)}.achternaam))
   and ${sql.raw(a)}.geboortejaar = ${sql.raw(b)}.geboortejaar`;
 
-async function leesSpelers(db: Database, b: B, seizoen: Seizoen, filter: SQL, voorWijzigen = false): Promise<Spelerrij[]> {
+export async function leesSpelers(db: Database, b: B, seizoen: Seizoen, filter: SQL, voorWijzigen = false): Promise<Spelerrij[]> {
   const r = await db.execute<Spelerrij>(sql`
     select sp.id, sp.voornaam, sp.tussenvoegsel, sp.achternaam, sp.geboortejaar, sp.geslacht,
       sp.knvb_relatienummer as "knvbRelatienummer", sp.voorkeursvoet, sp.voorkeursposities, sp.status,
@@ -126,7 +126,7 @@ async function leesSpelers(db: Database, b: B, seizoen: Seizoen, filter: SQL, vo
   return r.rows;
 }
 
-function rijVan(s: Spelerrij, seizoen: Seizoen) {
+export function rijVan(s: Spelerrij, seizoen: Seizoen) {
   const teams = s.teams.map((t) => ({ teamId: t.teamId, naam: naamVan(t), type: t.type, rugnummer: t.rugnummer }));
   const vast = s.teams.find((t) => t.type === "vast");
   const signalen: Spelersignaal[] = [];
@@ -153,7 +153,7 @@ function rijVan(s: Spelerrij, seizoen: Seizoen) {
   };
 }
 
-const zonderVast = (seizoenId: string) => sql`not exists (
+export const zonderVast = (seizoenId: string) => sql`not exists (
   select 1 from teamlidmaatschap x where x.speler_id = sp.id and x.seizoen_id = ${seizoenId}::uuid
     and x.type = 'vast' and x.beeindigd_op is null)`;
 

@@ -3,6 +3,7 @@ import type { FastifyPluginAsync } from "fastify";
 import type { AuthOmgeving } from "../../auth/omgeving.js";
 import { registreerUploadtypen } from "../../opslag/upload.js";
 import { analyseroutes } from "./analyse.js";
+import { overzichtroutes } from "./overzicht.js";
 import { accommodatieroutes } from "./accommodaties.js";
 import { gegevensroutes } from "./gegevens.js";
 import { importroutes } from "./importen.js";
@@ -32,5 +33,6 @@ export function clubroutes(omg: AuthOmgeving): FastifyPluginAsync {
     await stafroutes(app, omg);
     await privacyroutes(app, omg);
     await analyseroutes(app, pool);
+    await overzichtroutes(app, omg);
   };
 }

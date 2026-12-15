@@ -6,6 +6,7 @@ import { LEEFTIJDSKLASSE_MAX, LEEFTIJDSKLASSE_MIN, SEIZOEN_STATUS, SPELVORMCATEG
 import { seizoenNaamSchema } from "../seizoen.js";
 import { datum, tijdstip, uuid, versie } from "./algemeen.js";
 import { seizoenKort, spelvormWaarden } from "./club.js";
+import { signaal } from "./overzicht.js";
 
 // --- S09 Seizoenen ------------------------------------------------------------------------------
 
@@ -34,6 +35,8 @@ export const activerenGevolgen = z.object({
   uitnodigingen: z.number().int(),
   /** Dagen tot de startdatum; 0 of minder als de startdatum is bereikt. */
   dagenTotStart: z.number().int(),
+  /** De openstaande signalen van het nieuwe seizoen (S06); ook na activeren op te lossen. */
+  signalen: z.array(signaal),
 });
 
 export const seizoenActiveren = z.strictObject({

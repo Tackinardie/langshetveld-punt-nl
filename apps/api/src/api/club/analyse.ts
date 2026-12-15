@@ -141,7 +141,7 @@ const vastTeam = (p: SQL, s: Peil) => sql`(
 
 // --- De groep uit de filters -------------------------------------------------------------------------
 
-async function leesLichtingkeuzes(db: Database, filter: SQL): Promise<Lichtingkeuze[]> {
+export async function leesLichtingkeuzes(db: Database, filter: SQL): Promise<Lichtingkeuze[]> {
   const l = await db.execute<{ id: string; naam: string }>(sql`select l.id, l.naam from lichting l where ${filter} order by l.naam`);
   if (l.rows.length === 0) return [];
   const c = await db.execute<Categorierij & { lichting_id: string }>(sql`
@@ -160,7 +160,7 @@ async function leesLichtingkeuzes(db: Database, filter: SQL): Promise<Lichtingke
 }
 
 /** De lichtingen die de gebruiker mag kiezen: alle (hele club) of de eigen actieve lichtingen. */
-const eigenLichtingen = (b: B) =>
+export const eigenLichtingen = (b: B) =>
   b.heleClub
     ? sql`true`
     : sql`l.status = 'actief' and exists (select 1 from staflid_lichting sl where sl.lichting_id = l.id and sl.staflid_id = huidig_staflid())`;
