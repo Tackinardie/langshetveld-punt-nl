@@ -38,6 +38,10 @@ export const FOUTMELDING = {
   laatste_clubbeheerder: "De club heeft altijd minstens één clubbeheerder. Maak eerst iemand anders clubbeheerder.",
   eigen_clubrol: "Je kunt je eigen clubrol niet zelf wijzigen of intrekken. Vraag een andere clubbeheerder.",
   uitnodiging_niet_open: "Deze uitnodiging staat niet (meer) open.",
+  verzoek_afgehandeld: "Dit privacyverzoek is al afgehandeld.",
+  verkeerde_soort: "Dit hoort niet bij dit soort privacyverzoek.",
+  niet_vertrokken: "Deze speler staat niet (meer) op vertrokken.",
+  export_te_groot: "Deze export is te groot. Kies een kortere periode of meer filters.",
   ongedaan_maken_niet_mogelijk: "Deze import kan niet (meer) ongedaan worden gemaakt; dat kan tot 24 uur na afronden.",
   // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.
   onjuist: "Dit klopt niet",

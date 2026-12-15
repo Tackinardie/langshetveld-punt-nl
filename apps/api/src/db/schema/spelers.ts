@@ -56,6 +56,8 @@ export const speler = pgTable(
     voorkeursposities: text("voorkeursposities").array().notNull().default(sql`'{}'::text[]`),
     status: text("status").notNull().default("actief"),
     vertrekdatum: date("vertrekdatum"),
+    /** S32: wanneer de speler op vertrokken is gezet; automatisch anonimiseren nooit binnen 30 dagen daarna. */
+    vertrokkenOp: timestamp("vertrokken_op", { withTimezone: true }),
     geanonimiseerdOp: timestamp("geanonimiseerd_op", { withTimezone: true }),
     /** In Object Storage (D10m); alleen met toestemming en als de club foto's toestaat. */
     profielfoto: text("profielfoto"),

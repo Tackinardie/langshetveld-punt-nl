@@ -108,3 +108,60 @@ resource "scaleway_container" "api" {
     DATABASE_URL       = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.load_balancer[0].ip}:${scaleway_rdb_instance.main.load_balancer[0].port}/${scaleway_rdb_database.main.name}?sslmode=require"
   }
 }
+
+# Nachtelijke taak (API-04, techniek 03): Serverless Job met hetzelfde image, elke nacht om 03:00.
+# Anonimiseert spelers na de bewaartermijn en ruimt logboek, foto's, imports en inloggegevens op.
+# De geheimen staan in Secret Manager en komen als omgevingsvariabelen in de job.
+locals {
+  job_geheimen = {
+    DATABASE_URL       = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.load_balancer[0].ip}:${scaleway_rdb_instance.main.load_balancer[0].port}/${scaleway_rdb_database.main.name}?sslmode=require"
+    S3_TOEGANGSSLEUTEL = var.s3_toegangssleutel
+    S3_GEHEIM          = var.s3_geheim
+  }
+}
+
+resource "scaleway_secret" "nachtelijk" {
+  for_each    = toset(["DATABASE_URL", "S3_TOEGANGSSLEUTEL", "S3_GEHEIM"])
+  name        = "${local.naam}-nachtelijk-${lower(replace(each.key, "_", "-"))}"
+  description = "${each.key} voor de nachtelijke taak (${var.omgeving})"
+  tags        = ["langshetveld", var.omgeving]
+}
+
+resource "scaleway_secret_version" "nachtelijk" {
+  for_each  = scaleway_secret.nachtelijk
+  secret_id = each.value.id
+  data      = local.job_geheimen[each.key]
+}
+
+resource "scaleway_job_definition" "nachtelijk" {
+  name            = "${local.naam}-nachtelijk"
+  description     = "Nachtelijke taak van langshetveld.nl (${var.omgeving})"
+  image_uri       = "${scaleway_registry_namespace.main.endpoint}/api:${var.api_image_tag}"
+  startup_command = ["node", "dist/nachtelijk.js"]
+  cpu_limit       = 280
+  memory_limit    = 512
+  # In MiB; de taak schrijft niets naar schijf.
+  local_storage_capacity = 1000
+  timeout                = "30m"
+
+  cron {
+    schedule = "0 3 * * *"
+    timezone = "Europe/Amsterdam"
+  }
+
+  env = {
+    OMGEVING    = var.omgeving
+    S3_BUCKET   = scaleway_object_bucket.bestanden.name
+    S3_REGIO    = var.regio
+    S3_ENDPOINT = "https://s3.${var.regio}.scw.cloud"
+  }
+
+  dynamic "secret_reference" {
+    for_each = scaleway_secret.nachtelijk
+    content {
+      secret_id      = secret_reference.value.id
+      secret_version = scaleway_secret_version.nachtelijk[secret_reference.key].revision
+      environment    = secret_reference.key
+    }
+  }
+}

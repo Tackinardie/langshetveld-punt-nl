@@ -19,6 +19,8 @@ export type Logregel = {
   wijzigingen?: Wijziging[] | null;
   /** S17: regels die bij een import horen. */
   importId?: string | null;
+  /** Standaard de beheermodule; de nachtelijke taak schrijft als systeem (D7). */
+  kanaal?: "beheermodule" | "systeem";
 };
 
 /** Schrijft een regel met het staflid uit de context als actor, via de beheermodule. */
@@ -27,7 +29,7 @@ export async function log(db: Database, r: Logregel): Promise<void> {
   await db.insert(s.logboek).values({
     clubId: sql`huidige_club()`,
     actorStaflidId: sql`huidig_staflid()`,
-    kanaal: "beheermodule",
+    kanaal: r.kanaal ?? "beheermodule",
     actie: r.actie,
     objecttype: r.objecttype,
     objectId: r.objectId ?? null,

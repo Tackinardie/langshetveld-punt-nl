@@ -6,6 +6,7 @@ import { accommodatieroutes } from "./accommodaties.js";
 import { gegevensroutes } from "./gegevens.js";
 import { importroutes } from "./importen.js";
 import { lichtingroutes } from "./lichtingen.js";
+import { privacyroutes } from "./privacy.js";
 import { seizoenroutes } from "./seizoenen.js";
 import { selectieroutes } from "./selectie.js";
 import { spelerroutes } from "./spelers.js";
@@ -28,5 +29,6 @@ export function clubroutes(omg: AuthOmgeving): FastifyPluginAsync {
     await spelerroutes(app, omg);
     await importroutes(app, omg);
     await stafroutes(app, omg);
+    await privacyroutes(app, omg);
   };
 }
