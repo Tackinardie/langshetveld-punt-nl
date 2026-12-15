@@ -120,7 +120,7 @@ describe.skipIf(!TEST_DATABASE_URL)("inlogmodule (stap 2)", () => {
         wachtwoord: WACHTWOORD,
         akkoord: false,
       });
-      expect(geenAkkoord.json()).toEqual({ fout: "geen_akkoord" });
+      expect(geenAkkoord.json()).toMatchObject({ fout: "geen_akkoord" });
     });
 
     it("activeert, logt in en stuurt een clubbeheerder naar tweestap instellen", async () => {
@@ -149,7 +149,7 @@ describe.skipIf(!TEST_DATABASE_URL)("inlogmodule (stap 2)", () => {
       const ik = await b.get("/v1/auth/ik");
       expect(ik.statusCode).toBe(200);
       expect(ik.json()).toMatchObject({ tweestapInstellenVereist: true, tweestap: { actief: false, verplicht: true } });
-      expect((await b.get(`/v1/clubs/${waterkant.clubId}/context`)).json()).toEqual({ fout: "tweestap_instellen_vereist" });
+      expect((await b.get(`/v1/clubs/${waterkant.clubId}/context`)).json()).toMatchObject({ fout: "tweestap_instellen_vereist" });
 
       // S04: instellen en bevestigen met een geldige code.
       const start = await b.post("/v1/auth/tweestap/instellen");
@@ -303,7 +303,7 @@ describe.skipIf(!TEST_DATABASE_URL)("inlogmodule (stap 2)", () => {
       expect((await b.get(`/v1/clubs/${oostkade.clubId}/context`)).statusCode).toBe(200);
       await tdb.beheer.query("update club set tweestap_verplicht_staf = true where id = $1", [oostkade.clubId]);
       try {
-        expect((await b.get(`/v1/clubs/${oostkade.clubId}/context`)).json()).toEqual({ fout: "tweestap_instellen_vereist" });
+        expect((await b.get(`/v1/clubs/${oostkade.clubId}/context`)).json()).toMatchObject({ fout: "tweestap_instellen_vereist" });
         expect((await b.get("/v1/auth/ik")).json().tweestapInstellenVereist).toBe(true);
       } finally {
         await tdb.beheer.query("update club set tweestap_verplicht_staf = false where id = $1", [oostkade.clubId]);
@@ -393,7 +393,7 @@ describe.skipIf(!TEST_DATABASE_URL)("inlogmodule (stap 2)", () => {
       const b = browser();
       await b.post("/v1/auth/inloggen", { email, wachtwoord: "Lange-nieuwe-zin-op-zondag" });
       const nieuw = "profiel.nieuw@voorbeeld.nl";
-      expect((await b.post("/v1/auth/email", { nieuwEmail: SANNE, wachtwoord: "Lange-nieuwe-zin-op-zondag" })).json()).toEqual({
+      expect((await b.post("/v1/auth/email", { nieuwEmail: SANNE, wachtwoord: "Lange-nieuwe-zin-op-zondag" })).json()).toMatchObject({
         fout: "in_gebruik",
       });
       expect((await b.post("/v1/auth/email", { nieuwEmail: nieuw, wachtwoord: "Lange-nieuwe-zin-op-zondag" })).statusCode).toBe(202);
@@ -416,7 +416,7 @@ describe.skipIf(!TEST_DATABASE_URL)("inlogmodule (stap 2)", () => {
       if ((await b.get("/v1/auth/ik")).statusCode === 401) {
         await b.post("/v1/auth/tweestap", { herstelcode: herstelcodes[1] });
       }
-      expect((await b.post("/v1/auth/tweestap/uitzetten", { wachtwoord: WACHTWOORD })).json()).toEqual({ fout: "verplicht" });
+      expect((await b.post("/v1/auth/tweestap/uitzetten", { wachtwoord: WACHTWOORD })).json()).toMatchObject({ fout: "verplicht" });
       const nieuwe = await b.post("/v1/auth/herstelcodes", { wachtwoord: WACHTWOORD });
       expect(nieuwe.json().herstelcodes).toHaveLength(10);
       expect((await b.get("/v1/auth/ik")).json().tweestap.herstelcodesOver).toBe(10);

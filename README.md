@@ -107,6 +107,17 @@ Eigen authenticatie in de API (T2), volgens de besluiten A1–A8 in [docs/requir
 
 **Support: tweestapsverificatie resetten (A5).** Toestel kwijt en geen herstelcodes meer: alleen via de supportprocedure hierboven. Na controle van de identiteit zet de beheerder `tweestap_geheim` op leeg en verwijdert de herstelcodes en onthouden apparaten van het account; daarna volgt bij inloggen S04, de gebruiker krijgt E05 en de handeling komt in het logboek met kanaal `support`.
 
+## API-afspraken
+
+Besluiten B1–B7 in [docs/requirements/06-api.md](docs/requirements/06-api.md). De code staat in `apps/api/src/api`, de schema's en de rechtenmatrix in `packages/shared`.
+
+- **Documentatie:** de OpenAPI-specificatie staat op `GET /v1/openapi.json` en ontstaat uit de zod-schema's.
+- **Rechten:** elke route noemt in `config.actie` een actie uit `RECHTEN` (`packages/shared/src/rechten.ts`). Geen recht geeft 403 `geen_recht`, een functie buiten het abonnement 403 `functie_niet_in_versie`, buiten het bereik van een technisch coördinator 404. Een nieuwe route zonder actie laat de matrixtest in `apps/api/src/api/club.test.ts` falen.
+- **Fouten:** altijd `{ fout, melding, velden: [{ veld, code, melding }] }`; 400 ongeldige invoer, 403, 404, 409 conflict met de toestand, 422 bedrijfsregel.
+- **Versie:** elk object heeft een `versie`; een PATCH stuurt die mee. Is het object intussen gewijzigd, dan volgt 409 `gewijzigd_door_ander` met de actuele gegevens in `actueel`.
+- **Dubbel aanmaken voorkomen:** een POST mag `Idempotency-Key` meesturen (8–100 tekens); hetzelfde verzoek met dezelfde sleutel geeft binnen 24 uur het eerste antwoord terug.
+- **Seizoen:** `?seizoen={id}`, standaard het actieve seizoen; wijzigen in een afgesloten seizoen geeft 409 `seizoen_afgesloten`.
+
 ## Omgevingen en uitrol
 
 | Omgeving | Scaleway-project | Wanneer |

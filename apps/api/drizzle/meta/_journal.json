@@ -43,6 +43,20 @@
       "when": 1797316527196,
       "tag": "0005_authenticatie_beveiliging",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797323083248,
+      "tag": "0006_api_fundament",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797323094715,
+      "tag": "0007_api_fundament_beveiliging",
+      "breakpoints": true
     }
   ]
 }

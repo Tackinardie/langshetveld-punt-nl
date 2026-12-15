@@ -61,6 +61,8 @@ export const club = pgTable(
       .notNull()
       .default(sql`array['coach', 'technisch_coordinator']::text[]`),
     profielfotosSpelers: boolean("profielfotos_spelers").notNull().default(false),
+    /** S31: sinds wanneer profielfoto's van spelers uit staan; de nachtelijke taak verwijdert ze na 30 dagen. */
+    profielfotosUitSinds: timestamp("profielfotos_uit_sinds", { withTimezone: true }),
     tweestapVerplichtStaf: boolean("tweestap_verplicht_staf").notNull().default(false),
     /** Flow 6.1: de welkomstchecklist is verborgen door de clubbeheerder. */
     welkomstchecklistVerborgen: boolean("welkomstchecklist_verborgen").notNull().default(false),

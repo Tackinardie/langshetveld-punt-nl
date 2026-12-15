@@ -48,7 +48,7 @@ import {
   spelvormKolommen,
   technisch,
 } from "./hulp.js";
-import { club } from "./platform.js";
+import { club, knvbStandaard } from "./platform.js";
 
 /** Teamcategorie met leeftijdsklasse (JO en MO) of veteranencategorie (4.5, 4.11). */
 const categorieChecks = (
@@ -83,6 +83,8 @@ export const seizoen = pgTable(
     startdatum: date("startdatum").notNull(),
     einddatum: date("einddatum").notNull(),
     status: text("status").notNull().default("in_voorbereiding"),
+    /** S26: de KNVB-standaard waarop de spelvormen van dit seizoen zijn gebaseerd (herstellen, nieuwere standaard). */
+    knvbStandaardId: uuid("knvb_standaard_id").references(() => knvbStandaard.id),
     ...technisch(),
   },
   (t) => [

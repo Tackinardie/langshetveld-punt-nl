@@ -100,6 +100,7 @@ export async function maakTestclub(db: Database, naam: string, plaats: string, k
     verstuurdOp: new Date(),
     verlooptOp: new Date(Date.now() + 14 * 86_400_000),
   });
+  await db.insert(s.idempotentie).values({ clubId, staflidId: staflid!.id, sleutel: `sleutel-${kort}`, route: "POST /test" });
   await db.insert(s.privacyverzoek).values({
     clubId,
     persoonsoort: "speler",
@@ -124,6 +125,7 @@ export async function maakTestclub(db: Database, naam: string, plaats: string, k
     seizoenId: seizoen!.id,
     veteranencategorieId: veteranen!.id,
     lichtingId: lichting!.id,
+    accommodatieId: accommodatie!.id,
     veldId: veld!.id,
     teamId: team!.id,
     spelerId: speler!.id,

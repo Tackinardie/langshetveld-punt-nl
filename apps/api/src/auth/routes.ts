@@ -6,7 +6,7 @@
  *   zodat ze niet in logbestanden terechtkomen.
  * - Foutmeldingen zijn algemeen (A8i); de melding zegt nooit of een e-mailadres bestaat.
  */
-import { WACHTWOORD_FOUTMELDING, type WachtwoordFout } from "@langshetveld/shared";
+import { FOUTMELDING, veldfoutenUitZod, WACHTWOORD_FOUTMELDING, type WachtwoordFout } from "@langshetveld/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { Config } from "../config.js";
@@ -64,7 +64,7 @@ function verzoek(req: FastifyRequest): Verzoekgegevens {
 function lees<T extends z.ZodTypeAny>(schema: T, req: FastifyRequest, reply: FastifyReply): z.infer<T> | undefined {
   const r = schema.safeParse(req.body ?? {});
   if (!r.success) {
-    void reply.code(400).send({ fout: "ongeldig", velden: r.error.issues.map((i) => i.path.join(".")) });
+    void reply.code(400).send({ fout: "ongeldig", melding: FOUTMELDING.ongeldig, velden: veldfoutenUitZod(r.error.issues) });
     return undefined;
   }
   return r.data;
@@ -73,8 +73,9 @@ function lees<T extends z.ZodTypeAny>(schema: T, req: FastifyRequest, reply: Fas
 function wachtwoordFouten(reply: FastifyReply, fouten: WachtwoordFout[]) {
   return reply.code(422).send({
     fout: "wachtwoord_ongeldig",
+    melding: FOUTMELDING.wachtwoord_ongeldig,
+    velden: fouten.map((f) => ({ veld: "wachtwoord", code: f, melding: WACHTWOORD_FOUTMELDING[f] })),
     regels: fouten,
-    meldingen: fouten.map((f) => WACHTWOORD_FOUTMELDING[f]),
   });
 }
 
@@ -319,7 +320,10 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     if (!b) return;
     const r = await emailWijzigen(omg, { accountId: req.sessie!.accountId, ...b, ...verzoek(req) });
     if (r.soort === "verstuurd") return reply.code(202).send({ status: "verstuurd" });
-    if (r.soort === "zelfde" || r.soort === "in_gebruik") return reply.code(409).send({ fout: r.soort });
+    if (r.soort === "zelfde" || r.soort === "in_gebruik") {
+      const melding = r.soort === "zelfde" ? "Dit is al je e-mailadres" : "Dit e-mailadres is al in gebruik";
+      return reply.code(409).send({ fout: r.soort, melding, velden: [{ veld: "nieuwEmail", code: r.soort, melding }] });
+    }
     return huidigeFout(reply, r);
   });
 
@@ -333,7 +337,9 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     if (!b) return;
     const r = await emailBevestigen(omg, b.sleutel);
     if (r === "bevestigd") return { status: r };
-    return reply.code(r === "in_gebruik" ? 409 : 410).send({ fout: r });
+    return reply
+      .code(r === "in_gebruik" ? 409 : 410)
+      .send(r === "in_gebruik" ? { fout: r, melding: "Dit e-mailadres is al in gebruik" } : { fout: r });
   });
 }
 

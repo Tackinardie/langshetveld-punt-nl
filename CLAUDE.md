@@ -12,7 +12,7 @@ Lees bij de start van een sessie eerst `docs/overdracht.md`: stand van zaken, op
 ## Werkwijze
 
 - Taal: code (namen, commentaar), documentatie en communicatie in het Nederlands, behalve vaste technische termen.
-- Leg beslispunten één voor één voor, zodat Martijn per punt kan besluiten; leg het besluit daarna vast in `docs/requirements/`.
+- Leg alleen substantiële beslispunten voor (specificatie, privacy of beveiliging, kosten, werking voor gebruikers), één voor één, zodat Martijn per punt kan besluiten; leg het besluit daarna vast in `docs/requirements/`. Technische keuzes met beperkte impact neem je zelf en vermeld je in de requirements of de pull request. Martijn is geen programmeur, wel technisch onderlegd.
 - Geef na elke iteratie de link naar de laatste versie (pull request of bestand).
 - Werk op een branch en via een pull request; `main` alleen via een pull request met geslaagde CI.
 
