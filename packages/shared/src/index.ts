@@ -20,3 +20,4 @@ export * from "./api/staf.js";
 export * from "./api/privacy.js";
 export * from "./api/platform.js";
 export * from "./api/analyse.js";
+export * from "./api/overzicht.js";

@@ -27,6 +27,8 @@ import { ApiFout, nietGevonden, veldFout } from "../fout.js";
 import { log } from "../logboek.js";
 import { ruimUitgenodigdeStafledenOp, verstuurGeplandeUitnodigingen } from "../uitnodigingen.js";
 import { controleerVersie, versieVan } from "../versie.js";
+import { kiesSeizoen } from "../seizoen.js";
+import { kernVan } from "./overzicht.js";
 import { clubParams } from "./params.js";
 import { bereken, controleerKeuzes, leesConcept, maakSeizoenAan, vereisActiefSeizoen, type Opgeslagen } from "./seizoenconcept.js";
 
@@ -149,6 +151,7 @@ export async function seizoenroutes(app: FastifyInstance, omg: AuthOmgeving) {
           aantallen: (await aantallen(db, s.id)).get(s.id)!,
           uitnodigingen: u.rows[0]!.n,
           dagenTotStart: u.rows[0]!.dagen,
+          signalen: (await kernVan(db, req.beheer!, await kiesSeizoen(db, s.id))).signalen,
         };
       }),
   );

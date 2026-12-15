@@ -160,3 +160,17 @@ Kleine keuzes die bij het bouwen zijn genomen, per pull request. Geen ervan wijk
 - Doorklikken (`GET /spelers?geboortejaar=…&doorstroom=…`): naam, geboortejaar, status en vast team (bij vertrokken en naar andere lichting dat van vorig seizoen). Geanonimiseerde spelers heten "Geanonimiseerde speler". Een lijst is geen inzage van één speler (B4) en wordt dus niet gelogd.
 - Exporteren: het tabblad als CSV (puntkomma, UTF-8 met BOM) of als PDF-rapport (A4, met staafdiagram bij Bezetting), alleen aantallen, geen namen. Elke export komt in het logboek (actie geëxporteerd, "Analyse bezetting" of "Analyse doorstroom"), zoals de andere exports.
 - Filters onthouden: per staflid in de nieuwe tabel `analysefilter` (row-level security: alleen de eigen rij). De rij verdwijnt met het staflid; na anonimiseren blijft hij staan, maar hij bevat alleen keuzes (id's), geen persoonsgegevens.
+
+**Overzicht**
+
+- Routes onder `/v1/clubs/{clubId}`: `GET /overzicht?seizoen=…` (actie `overzicht.inzien`; clubbeheerder en technisch coördinator) en `PUT /overzicht/checklist` (actie `club.wijzigen`, alleen clubbeheerder) om de welkomstchecklist te verbergen (`club.welkomstchecklist_verborgen`).
+- Kerncijfers gebruiken dezelfde berekeningen als S11, S14 en S18, zodat de getallen overeenkomen met die schermen: spelers met team (subregel: zonder team), actieve teams (subregel: zonder coach), stafleden zoals in S18 (subregel: zonder rol in het team in dit seizoen) en uitnodigingen open plus verlopen (subregel: verlopen).
+- Signalen, eerst "aandacht" en dan "info", binnen een ernst de grootste aantallen eerst; per signaal ten hoogste 50 regels met naam en toelichting (het aantal telt alles):
+  - aandacht: team zonder coach ("nog geen coach" of "coach gestopt op 2 december"), team zonder vaste spelers, team met te weinig vaste spelers ("6 van 8 spelers voor 8-tegen-8"), speler zonder team, speler past niet ("O13 in JO11-2"), uitnodiging verlopen (of "vraagt om een nieuwe uitnodiging"), privacyverzoek met uiterste datum binnen 7 dagen;
+  - info: mogelijk dubbele speler, uitnodiging verloopt binnen 3 dagen, bewaartermijn verloopt binnen 30 dagen (vertrokken spelers die de nachtelijke taak dan anonimiseert), volgend seizoen nog niet voorbereid (alleen bij het actieve seizoen, binnen 60 dagen voor de einddatum en zonder seizoen in voorbereiding), clubprofiel onvolledig (logo of clubkleur ontbreekt; alleen als de huisstijlfuncties in de versie zitten).
+- Privacyverzoeken, bewaartermijn, volgend seizoen en clubprofiel ziet alleen de clubbeheerder. De technisch coördinator ziet de overige signalen binnen zijn bereik (B8, B11) en in plaats van recente activiteit een blok met zijn lichtingen en teams.
+- Een afgesloten seizoen toont kerncijfers maar geen signalen. Bij een seizoen in voorbereiding geeft `kanWordenGeactiveerd` aan dat de startdatum is bereikt.
+- Recente activiteit (clubbeheerder): de laatste 10 regels uit het logboek, zonder inzage, export en inloggen, met een leesbare zin (`logboekzin` in `packages/shared`, bijv. "Team JO9-1 aangemaakt").
+- Welkomstchecklist (clubbeheerder): huisstijl (logo en clubkleur), teams (een team in het seizoen), spelers (een speler) en staf (een uitnodiging verstuurd). Hij verdwijnt als alles klaar is of als hij is verborgen.
+- Het bevestigingsvenster bij activeren van een seizoen (S09, `GET /seizoenen/{id}/activeren`) geeft nu ook de signalen van dat seizoen terug (`signalen`).
+- Snelheid (S06): met 1.000 spelers en 60 teams kwam de route in een test binnen 0,5 seconde terug (eis: 2 seconden).
