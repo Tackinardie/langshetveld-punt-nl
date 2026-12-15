@@ -23,6 +23,8 @@ export const seizoenenAntwoord = z.object({
   /** S09: "Verder met voorbereiden" als er een concept van de wizard is. */
   concept: z.object({ stap: z.number().int(), bijgewerktOp: tijdstip() }).nullable(),
 });
+export type SeizoenOverzicht = z.infer<typeof seizoenOverzicht>;
+export type SeizoenenAntwoord = z.infer<typeof seizoenenAntwoord>;
 
 export const seizoenWijzigen = z.strictObject({ versie: versie(), einddatum: datum() });
 

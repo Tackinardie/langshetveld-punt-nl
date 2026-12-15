@@ -148,6 +148,13 @@
       "when": 1797365497347,
       "tag": "0020_trainingen_beveiliging",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797371890059,
+      "tag": "0021_eigen_gegevens",
+      "breakpoints": true
     }
   ]
 }

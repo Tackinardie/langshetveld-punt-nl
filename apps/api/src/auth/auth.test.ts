@@ -389,6 +389,26 @@ describe.skipIf(!TEST_DATABASE_URL)("inlogmodule (stap 2)", () => {
       expect(sessies[0]).toMatchObject({ apparaat: "Chrome op Windows", huidig: true });
     });
 
+    it("eigen gegevens wijzigen en één andere sessie uitloggen", async () => {
+      const ander = "gegevens@voorbeeld.nl";
+      await maakActiefAccount(tdb.beheerDb, { email: ander, wachtwoord: WACHTWOORD, clubId: waterkant.clubId });
+      const hier = browser();
+      const daar = browser();
+      await hier.post("/v1/auth/inloggen", { email: ander, wachtwoord: WACHTWOORD });
+      await daar.post("/v1/auth/inloggen", { email: ander, wachtwoord: WACHTWOORD });
+      const r = await hier.patch("/v1/auth/ik", { telefoon: "06 21 43 65 87", diplomas: ["uefa_c"], voornaam: "Ilse" });
+      expect(r.statusCode, r.body).toBe(200);
+      expect(r.json().account).toMatchObject({ voornaam: "Ilse", telefoon: "06 21 43 65 87", diplomas: ["uefa_c"], diplomaToelichting: null });
+      expect((await hier.patch("/v1/auth/ik", { diplomas: ["onbekend"] })).statusCode).toBe(400);
+      const sessies = (await hier.get("/v1/auth/sessies")).json() as { id: string; huidig: boolean }[];
+      const eigen = sessies.find((s) => s.huidig)!;
+      const andere = sessies.find((s) => !s.huidig)!;
+      expect((await hier.delete(`/v1/auth/sessies/${eigen.id}`)).statusCode).toBe(404);
+      expect((await hier.delete(`/v1/auth/sessies/${andere.id}`)).statusCode).toBe(204);
+      expect((await daar.get("/v1/auth/ik")).statusCode).toBe(401);
+      expect((await hier.get("/v1/auth/ik")).statusCode).toBe(200);
+    });
+
     it("e-mailadres wijzigen via bevestiging (E04) met melding aan het oude adres (E05)", async () => {
       const b = browser();
       await b.post("/v1/auth/inloggen", { email, wachtwoord: "Lange-nieuwe-zin-op-zondag" });

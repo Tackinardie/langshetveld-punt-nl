@@ -2,6 +2,7 @@
  * Mijn profiel, beveiliging (S04, S21): tweestapsverificatie instellen en uitzetten, herstelcodes,
  * e-mailadres wijzigen (E04) en overal uitloggen. Plus het eigen account en de contextkeuze (S05).
  */
+import type { Diploma, EigenGegevensWijzigen } from "@langshetveld/shared";
 import { sql } from "drizzle-orm";
 import { linkOfNull } from "../opslag/opslag.js";
 import { alsAuth, zetAccount, type Database } from "../db/verbinding.js";
@@ -53,6 +54,12 @@ export type Ik = {
     email: string;
     voornaam: string;
     achternaam: string;
+    telefoon: string | null;
+    diplomas: Diploma[];
+    diplomaToelichting: string | null;
+    /** Tijdelijke link (B6e). */
+    profielfoto: string | null;
+    wachtwoordGewijzigdOp: string | null;
     isPlatformbeheerder: boolean;
   };
   tweestap: { actief: boolean; verplicht: boolean; herstelcodesOver: number };
@@ -75,6 +82,16 @@ export async function ik(omg: AuthOmgeving, accountId: string): Promise<Ik> {
       where account_id = ${accountId} and soort = 'email_bevestigen' and gebruikt_op is null and verloopt_op > now()
       order by aangemaakt_op desc limit 1`);
     const ctx = await contexten(db);
+    const extra = (
+      await db.execute<{
+        telefoon: string | null;
+        diplomas: Diploma[];
+        diploma_toelichting: string | null;
+        profielfoto: string | null;
+        wachtwoord_gewijzigd_op: Date | null;
+      }>(sql`
+        select telefoon, diplomas, diploma_toelichting, profielfoto, wachtwoord_gewijzigd_op from account where id = ${accountId}`)
+    ).rows[0]!;
     const laatsteKeuze =
       a.laatste_keuze_platform && a.is_platformbeheerder
         ? ({ platform: true } as const)
@@ -87,6 +104,11 @@ export async function ik(omg: AuthOmgeving, accountId: string): Promise<Ik> {
         email: a.email,
         voornaam: a.voornaam,
         achternaam: a.achternaam,
+        telefoon: extra.telefoon,
+        diplomas: extra.diplomas,
+        diplomaToelichting: extra.diploma_toelichting,
+        profielfoto: await linkOfNull(omg.opslag, extra.profielfoto),
+        wachtwoordGewijzigdOp: extra.wachtwoord_gewijzigd_op ? new Date(extra.wachtwoord_gewijzigd_op).toISOString() : null,
         isPlatformbeheerder: a.is_platformbeheerder,
       },
       tweestap: { actief: !!a.tweestap_geheim, verplicht, herstelcodesOver: codes.rows[0]?.n ?? 0 },
@@ -98,6 +120,30 @@ export async function ik(omg: AuthOmgeving, accountId: string): Promise<Ik> {
       ),
       laatsteKeuze,
     };
+  });
+}
+
+/** S21 Mijn gegevens: naam, telefoon en diploma's van het eigen account. */
+export async function eigenGegevensWijzigen(omg: AuthOmgeving, accountId: string, w: EigenGegevensWijzigen): Promise<void> {
+  await alsAuth(omg.pool, accountId, async (db) => {
+    const a = (await accountBijId(db, accountId))!;
+    await db.execute(sql`
+      update account set
+        voornaam = ${w.voornaam ?? a.voornaam},
+        achternaam = ${w.achternaam ?? a.achternaam},
+        telefoon = case when ${w.telefoon !== undefined} then ${w.telefoon ?? null} else telefoon end,
+        diplomas = case when ${w.diplomas !== undefined} then array(select jsonb_array_elements_text(${JSON.stringify(w.diplomas ?? [])}::jsonb)) else diplomas end,
+        diploma_toelichting = case when ${w.diplomaToelichting !== undefined} then ${w.diplomaToelichting ?? null} else diploma_toelichting end
+      where id = ${accountId}`);
+  });
+}
+
+/** S21: één andere sessie van het eigen account uitloggen. */
+export async function sessieUitloggen(omg: AuthOmgeving, accountId: string, huidig: string, id: string): Promise<boolean> {
+  return alsAuth(omg.pool, accountId, async (db) => {
+    const r = await db.execute(sql`
+      delete from sessie where id = ${id} and account_id = ${accountId} and id <> ${huidig} returning id`);
+    return r.rows.length > 0;
   });
 }
 

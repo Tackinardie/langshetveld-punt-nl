@@ -14,7 +14,7 @@ Ontwerp voor het bouwen van de schermen van fase 1 (`02-fase-1-back-end-en-behee
 
 | Onderdeel | Keuze |
 | --- | --- |
-| Adressen | `/inloggen`, `/activeren/…`, `/wachtwoord/…` (toegang), `/beheer/…` (club), `/platform/…` (platformbeheer), `/wachten` (S33) |
+| Adressen | `/inloggen`, `/uitnodiging/…`, `/wachtwoord/…`, `/bevestigen/…` (toegang, zoals de links in de e-mails), `/tweestap-instellen`, `/kiezen` (S05), `/wachten` (S33), `/profiel` (S21), `/beheer/…` (club), `/platform/…` (platformbeheer) |
 | Opmaak | De CSS van de ontwerpen (`docs/ontwerp/css/`, klassen `lhv-…`) wordt de stylesheet van de app; React-componenten gebruiken dezelfde klassen |
 | Iconen | Tabler Icons (MIT) als React-componenten, lijndikte 1,5 |
 | Lettertypes | Barlow, Barlow Condensed en IBM Plex Mono als bestanden in de app (`docs/design-system/fonts`) |
@@ -32,3 +32,32 @@ Ontwerp voor het bouwen van de schermen van fase 1 (`02-fase-1-back-end-en-behee
 | V3 | Geen externe diensten in de browser | Lettertypes, iconen en scripts komen allemaal van app.langshetveld.nl: geen Google Fonts, geen CDN, geen analytics of foutmeldingsdienst van derden. Fouten in de browser gaan naar het eigen logboek van de API zonder persoonsgegevens | Geen IP-adressen of gebruik naar derden (AVG); past bij T5 (alles bij één aanbieder in Amsterdam) |
 | V4 | Club in het adres | Het adres bevat geen club: `/beheer/spelers`. De gekozen club geldt per tabblad (bewaard in het tabblad, bij openen de laatste keuze van het account, A8g). Wie meer clubs heeft, kan in twee tabbladen twee clubs openen; een directe link opent in de club van dat tabblad. Platformbeheer heeft eigen adressen onder `/platform/` | Korte, leesbare adressen (BEH-ID-07); platformbeheer en een club zijn nooit tegelijk open in hetzelfde tabblad (BEH-ID-11). Een link naar een speler van een andere club geeft Niet gevonden (S35) |
 | V5 | Seizoen in het adres | Het gekozen seizoen staat in het adres (`?seizoen=2025-2026`) zodra het niet het actieve seizoen is; zonder parameter het actieve seizoen. Een afgesloten seizoen toont de banner alleen-lezen | Een link naar een afgesloten seizoen opent dat seizoen; standaard altijd het actieve, zoals in de ontwerpen van de seizoenkiezer |
+
+Vastgesteld op 15 december 2026.
+
+## Keuzes bij de bouw
+
+### Deel 1: fundament en toegang
+
+**Gebouwd.** App-opbouw met router, verbinding met de API, meldingen (toast), laden (skelet), formuliervelden, paneel van rechts en keuzemenu; beheerband, menubalk per recht (met slotje bij een functie buiten de versie), bovenbalk met clublogo, contextwisselaar en seizoenkiezer, banner bij een ander seizoen dan het actieve; S01 Inloggen, S34 Tweestapscode, S03 Wachtwoord vergeten en nieuw wachtwoord, S02 Account activeren (met verlopen link en nieuwe uitnodiging aanvragen), S04 Tweestap instellen met herstelcodes, S05 Contextkeuze, S33 Wachtscherm, S35 Geen toegang, Niet gevonden en Telefoon, S21 Mijn profiel en het bevestigen van een nieuw e-mailadres. De overige hoofdmenu's tonen "Volgt in deel N".
+
+**Technische keuzes.**
+
+- De gekozen club, met de werkplek van de gekozen rol (Beheer of Coach-app), staat per tabblad in `sessionStorage` (V4). "Onthoud mijn keuze" bewaart de club bij het account (`PUT /v1/auth/keuze`); de werkplek niet, die is bij een volgende keer Beheer als je daar een rol hebt.
+- Een clubkleur met te weinig contrast (geen 4,5:1 met donkere of lichte tekst) valt in de app terug op de standaardkleur van die plek. De tekstkleur op een clubkleur kiest het systeem (`packages/shared/src/kleur.ts`).
+- Het clublogo zonder afbeelding toont twee letters uit de naam ("WK" voor v.v. De Waterkant).
+- De QR-code voor tweestapsverificatie wordt in de browser gemaakt (pakket `qrcode`); het geheim gaat nergens anders heen (V3).
+- De zes codevakken versturen de code zodra het zesde cijfer er staat; plakken werkt ook. Daarom geen aparte knop "Bevestigen" in S04.
+- Mijn profiel staat in de omgeving waar je werkt: in beheer met menubalk, in platformbeheer met die van het platform, en anders (staf zonder beheerrol, telefoon) als losse pagina met een terugknop.
+- Nieuw in de API voor S21: `PATCH /v1/auth/ik` (naam, telefoon, diploma's) en `DELETE /v1/auth/sessies/:id` (één andere sessie uitloggen); migratie 0021 geeft de inlogmodule schrijfrecht op die kolommen.
+- `pnpm --filter @langshetveld/api db:demo` maakt na de voorbeelddata inlogaccounts voor De Waterkant (clubbeheerder, technisch coördinator die ook coach is, trainer, platformbeheerder) en een afgesloten seizoen 2025-2026; alleen lokaal. `apps/web/scripts/schermafdrukken.cjs` maakt daarmee de schermafdrukken (V2).
+
+**Afwijkingen van ontwerp of specificatie.**
+
+- S02 verlopen link: zonder datum van verlopen en naam van de clubbeheerder, want de API geeft alleen de toestand van de link. De tekst noemt "de clubbeheerder".
+- S02 en S21: een profielfoto uploaden kan nog niet; daar is nog geen API voor. S02 zegt dat het later via Mijn profiel kan; S21 toont de initialen.
+- S05 en de bovenbalk tonen bij een technisch coördinator het bereik alleen als "Hele club", niet de lichting (zoals "Onderbouw"): dat staat nog niet in de context van de API.
+- S33 toont het seizoen alleen bij de eerst gekozen club.
+- S35 Telefoon: zonder de knop "Link naar mijn e-mail sturen" (daar is geen API voor).
+- Gebruiksvoorwaarden en privacyverklaring zijn nog lege pagina's met "volgt vóór de livegang".
+- Tellers in de menubalk (Could) komen met Overzicht en Staf in deel 2 en 6.
