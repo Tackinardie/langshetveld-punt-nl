@@ -34,3 +34,16 @@ Kleine keuzes die bij het bouwen zijn genomen, per pull request. Geen ervan wijk
 - De laatste actieve lichting die het bereik van een technisch coördinator vormt, kan niet worden gearchiveerd (422 `enige_bereik`).
 - Spelersaantallen per lichting (S27) tellen voor een technisch coördinator alleen teams binnen het eigen bereik.
 - Spelersfoto's uitzetten (S31) legt het moment vast (`club.profielfotos_uit_sinds`); de nachtelijke taak verwijdert de foto's 30 dagen later. Weer aanzetten binnen die 30 dagen wist het moment.
+
+**Seizoenen**
+
+- Het concept van de wizard (S10) bewaart alleen de keuzes van de clubbeheerder. De voorstellen (welke teams doorschuiven, welke spelers meegaan) worden bij elke opvraging berekend uit het actieve seizoen. Zo blijft het concept kloppen als er in het actieve seizoen nog iets verandert.
+- Een team gaat mee met zijn niveau en vaste trainingen. Een speler houdt zijn rugnummer als hij in de opvolger van zijn eigen team komt. Een behouden team met een afwijkende spelvorm houdt die; elk ander team krijgt de spelvorm van zijn (nieuwe) categorie.
+- Een naamconflict mag in het concept blijven staan; aanmaken kan pas zonder conflicten (422 `naamconflict`).
+- Kiest de clubbeheerder de nieuwere KNVB-standaard, dan houden de veteranencategorieën hun waarden: de standaard kent geen veteranen.
+- Staf die dezelfde rol houdt in de opvolger van het eigen team krijgt geen mail. Een bestaand account dat een rol krijgt in een ander team, krijgt E02 bij activeren (D2).
+- Iemand nieuw uitnodigen vanuit stap 04 komt met de pull request Staf; de wizard kiest nu uit bestaande stafleden.
+- Activeren vóór de startdatum zonder bevestiging geeft 422 `voor_startdatum` met de startdatum en het aantal dagen. De openstaande signalen in het bevestigingsvenster komen met de pull request Overzicht.
+- Verwijderen van een seizoen in voorbereiding verwijdert ook de teams, de indeling en de geplande uitnodigingen. Stafleden die alleen voor dat seizoen waren uitgenodigd en nooit hebben geactiveerd, gaan mee weg (D2).
+- Een technisch coördinator zonder de hele club als bereik ziet in de seizoenslijst geen aantallen.
+- De link in E01 is `{APP_URL}/uitnodiging/{sleutel}`.

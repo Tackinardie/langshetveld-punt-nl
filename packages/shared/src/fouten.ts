@@ -50,6 +50,8 @@ export const VELDFOUTMELDING = {
   ongeldige_keuze: "Kies een van de mogelijkheden",
   bestaat_al: "Deze naam bestaat al",
   onbekend_veld: "Dit veld bestaat niet",
+  onbekend: "Dit bestaat niet (meer)",
+  overlap: "Deze periode overlapt met een ander seizoen",
 } as const;
 export type Veldfoutcode = keyof typeof VELDFOUTMELDING;
 
