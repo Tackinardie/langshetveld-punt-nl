@@ -143,3 +143,58 @@ export async function ruimUitgenodigdeStafledenOp(db: Database, stafleden: { sta
     if (weg.rows.length) await db.execute(sql`select account_verwijder_indien_ongebruikt(${s.accountId}::uuid)`);
   }
 }
+
+/**
+ * D2: een bestaand, geactiveerd account dat een nieuwe teamrol krijgt, hoort dat met E02. In een actief
+ * seizoen gaat de melding direct; in een seizoen in voorbereiding wordt hij gepland tot het activeren.
+ * Geen melding aan wie de rol zelf toekent, en geen melding aan een account dat nog niet is geactiveerd
+ * (dat krijgt de activatielink al). Geeft het aantal direct verstuurde meldingen; roep daarna `naMail` aan.
+ */
+export async function meldNieuweRollen(
+  db: Database,
+  p: { appUrl: string; clubId: string; seizoen: { id: string; status: string }; teamId: string; staflidIds: string[] },
+): Promise<number> {
+  const ontvangers = await db.execute<{ staflid_id: string; email: string; voornaam: string }>(sql`
+    select s.id as staflid_id, a.email, a.voornaam
+    from staflid s join account a on a.id = s.account_id
+    where s.id = any(${sql.param([...new Set(p.staflidIds)])}::uuid[]) and s.status = 'actief' and a.status = 'actief'
+      and s.id <> huidig_staflid()`);
+  if (ontvangers.rows.length === 0) return 0;
+  if (p.seizoen.status !== "actief") {
+    for (const o of ontvangers.rows) {
+      await db.execute(sql`
+        insert into uitnodiging (club_id, staflid_id, soort, email, status, seizoen_id)
+        select huidige_club(), ${o.staflid_id}::uuid, 'melding', ${o.email}, 'gepland', ${p.seizoen.id}::uuid
+        where not exists (
+          select 1 from uitnodiging u where u.staflid_id = ${o.staflid_id}::uuid and u.status = 'gepland'
+            and u.seizoen_id = ${p.seizoen.id}::uuid)`);
+    }
+    return 0;
+  }
+  const club = await afzenderclub(db);
+  const afzender = await afzendernaam(db);
+  for (const o of ontvangers.rows) {
+    const { clubrollen, teamrollen } = await rollenVoorMail(db, o.staflid_id, p.seizoen.id);
+    const nieuw = await db.execute<Teamnaamrij & { rol: Teamrol }>(sql`
+      select r.rol, ${teamnaamKolommen}
+      from stafrol r join team t on t.id = r.team_id left join veteranencategorie v on v.id = t.veteranencategorie_id
+      where r.staflid_id = ${o.staflid_id}::uuid and r.team_id = ${p.teamId}::uuid and r.beeindigd_op is null`);
+    const nieuweRollen: Mailrol[] = nieuw.rows.map((r) => ({ rol: TEAMROL_LABEL[r.rol], bij: naamVan(r) }));
+    const sleutels = new Set(nieuweRollen.map((r) => `${r.rol}|${r.bij}`));
+    const u = await db.execute<{ id: string }>(sql`
+      insert into uitnodiging (club_id, staflid_id, soort, email, status, verstuurd_op, verstuurd_door)
+      values (huidige_club(), ${o.staflid_id}::uuid, 'melding', ${o.email}, 'verstuurd', now(), huidig_staflid())
+      returning id`);
+    const mail = e02NieuweRol({
+      club,
+      toekenner: afzender,
+      voornaam: o.voornaam,
+      nieuweRollen,
+      bestaandeRollen: [...clubrollen, ...teamrollen.filter((r) => !sleutels.has(`${r.rol}|${r.bij}`))],
+      url: p.appUrl,
+    });
+    await zetInWachtrij(db, mail, o.email, { clubId: p.clubId, uitnodigingId: u.rows[0]!.id });
+    await log(db, { actie: "aangemaakt", objecttype: "uitnodiging", objectId: u.rows[0]!.id, staflidId: o.staflid_id });
+  }
+  return ontvangers.rows.length;
+}

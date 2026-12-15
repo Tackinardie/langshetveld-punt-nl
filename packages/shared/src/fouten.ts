@@ -22,6 +22,8 @@ export const FOUTMELDING = {
   origin: "Dit verzoek komt niet van langshetveld.nl.",
   te_veel: "Te veel verzoeken. Probeer het later opnieuw.",
   intern: "Er ging iets mis. Probeer het opnieuw.",
+  buiten_bereik: "Dit valt buiten je bereik. Vraag de clubbeheerder om dit te doen.",
+  team_gearchiveerd: "Dit team is gearchiveerd. Herstel het team eerst.",
   // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.
   onjuist: "Dit klopt niet",
   geblokkeerd: "Te veel mislukte pogingen. Wacht even en probeer het opnieuw.",

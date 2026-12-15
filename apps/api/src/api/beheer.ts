@@ -11,6 +11,7 @@
  */
 import {
   beschikbareFuncties,
+  LEEFTIJDSKLASSE_MAX,
   rechtMetVersie,
   RECHTEN,
   type Actie,
@@ -113,4 +114,40 @@ export function teamBinnenBereik(b: Pick<Beheercontext, "heleClub">, alias = "t"
       and lc.categorie = ${t}.categorie
       and lc.leeftijdsklasse is not distinct from ${t}.leeftijdsklasse
       and lc.veteranencategorie_id is not distinct from ${t}.veteranencategorie_id)`;
+}
+
+/**
+ * Besluit B8: het bereik van een technisch coördinator voor spelers (alias) in een seizoen. Een speler
+ * valt binnen het bereik als hij in dat seizoen in een team binnen het bereik zit (vast of invaller), of
+ * als hij geen vaste selectie heeft en zijn leeftijdsklasse in een lichting van de coördinator valt:
+ * JO of MO met die leeftijdsklasse; voor volwassenen Heren of Vrouwen volgens het geslacht (bij anders
+ * of onbekend beide).
+ */
+export function spelerBinnenBereik(
+  b: Pick<Beheercontext, "heleClub">,
+  seizoen: { id: string; naam: string },
+  alias = "sp",
+): SQL {
+  if (b.heleClub) return sql`true`;
+  const p = sql.raw(alias);
+  const lk = sql`(${Number(seizoen.naam.slice(5, 9))}::int - ${p}.geboortejaar)`;
+  return sql`(
+    exists (
+      select 1 from teamlidmaatschap btl
+      join team t on t.club_id = btl.club_id and t.id = btl.team_id
+      where btl.speler_id = ${p}.id and btl.seizoen_id = ${seizoen.id}::uuid and btl.beeindigd_op is null
+        and ${teamBinnenBereik(b, "t")})
+    or (
+      not exists (
+        select 1 from teamlidmaatschap btl
+        where btl.speler_id = ${p}.id and btl.seizoen_id = ${seizoen.id}::uuid and btl.type = 'vast' and btl.beeindigd_op is null)
+      and exists (
+        select 1 from staflid_lichting sl
+        join lichting l on l.club_id = sl.club_id and l.id = sl.lichting_id and l.status = 'actief'
+        join lichting_categorie lc on lc.club_id = l.club_id and lc.lichting_id = l.id
+        where sl.staflid_id = huidig_staflid() and (
+          (lc.categorie in ('JO', 'MO') and lc.leeftijdsklasse = ${lk})
+          or (${lk} > ${LEEFTIJDSKLASSE_MAX} and (
+            (lc.categorie = 'heren' and ${p}.geslacht is distinct from 'meisje_vrouw')
+            or (lc.categorie = 'vrouwen' and ${p}.geslacht is distinct from 'jongen_man')))))))`;
 }

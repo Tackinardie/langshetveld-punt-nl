@@ -67,6 +67,7 @@ export const MAX_VASTE_TRAININGEN = 5;
 
 /** 4.6 */
 export const GESLACHT = ["jongen_man", "meisje_vrouw", "anders"] as const;
+export type Geslacht = (typeof GESLACHT)[number];
 export const VOORKEURSVOET = ["links", "rechts", "beide"] as const;
 export const POSITIE = ["keeper", "verdediger", "middenvelder", "aanvaller"] as const;
 export const SPELER_STATUS = ["actief", "vertrokken", "geanonimiseerd"] as const;
