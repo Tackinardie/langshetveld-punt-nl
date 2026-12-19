@@ -252,3 +252,101 @@ input.lhv-rugcel { text-align: center; padding: 0; }
 }
 .lhv-zoekveld input { flex: 1; min-width: 0; height: 100%; min-height: 40px; padding: 0; font: inherit; color: var(--inkt); background: transparent; border: 0; outline: 0; }
 .lhv-zoekveld:focus-within { border-color: var(--inkt); outline: 2px solid var(--focus, var(--kleur-1)); outline-offset: 1px; }
+
+/* --- Deel 5: Spelers (S14–S17, S24) ----------------------------------------------------------- */
+.lhv-zoekbalk .lhv-filters { width: 100%; }
+.lhv-actiebalk { flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+.lhv-actiebalk .lhv-knop--icoon { border: 0; padding: 0 8px; }
+.lhv-sorteer { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; white-space: nowrap; }
+.lhv-tabelvink { width: 18px; height: 18px; margin: 0; accent-color: var(--kleur-1); cursor: pointer; vertical-align: middle; }
+.lhv-spelertabel .lhv-rij--gekozen td { background: var(--vlak-hoog); }
+.lhv-spelernaam { color: inherit; font-weight: 500; text-decoration: none; }
+.lhv-spelernaam:hover { text-decoration: underline; text-underline-offset: 3px; }
+.lhv-geenteam { color: var(--inkt-zacht); white-space: nowrap; }
+
+/* lijst en detail naast elkaar (landschap) */
+.lhv-inhoud:has(> .lhv-split) { overflow: hidden; padding-bottom: 0; }
+.lhv-inhoud > .lhv-split { margin: 0 calc(-1 * var(--ruimte-6)); flex: 1; min-height: 0; }
+.lhv-split__zoek { padding: var(--ruimte-3) var(--ruimte-4) var(--ruimte-3) var(--ruimte-6); border-bottom: 1px solid var(--lijn); }
+.lhv-split__zoek .lhv-zoekveld { min-height: 40px; }
+.lhv-split__items { flex: 1; min-height: 0; overflow-y: auto; }
+.lhv-split .lhv-detail { overflow-y: auto; }
+.lhv-lijstitem .lhv-avatar { flex: none; }
+.lhv-lijstitem__naam, .lhv-lijstitem__meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* spelerdetail (S15) */
+.lhv-spelerdetail { display: flex; flex-direction: column; }
+.lhv-spelerdetail--vol { gap: 0; }
+.lhv-spelerdetail--vol .lhv-detailkop, .lhv-spelerdetail--vol .lhv-spelerbanner { margin: 0 calc(-1 * var(--ruimte-6)); }
+.lhv-spelerdetail--vol .lhv-detailacties, .lhv-spelerdetail--vol .lhv-detailblokken { padding-left: 0; padding-right: 0; }
+.lhv-terug { align-self: flex-start; margin-bottom: var(--ruimte-3); text-decoration: none; }
+.lhv-detailkop { overflow: hidden; }
+.lhv-detailkop--grijs { background: var(--vlak-laag); color: var(--inkt); }
+.lhv-detailkop--grijs .lhv-detailkop__nummer { color: var(--lijn-sterk); }
+.lhv-detailkop__foto { overflow: hidden; }
+.lhv-detailkop__foto img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1); }
+.lhv-detailkop__nummer { z-index: 0; }
+.lhv-detailacties { flex-wrap: wrap; }
+.lhv-detailblok__titel .lhv-link { font-family: var(--font-labels); font-weight: 400; text-transform: uppercase; letter-spacing: .06em; }
+.lhv-gegeven a { display: inline-flex; align-items: center; gap: 4px; }
+.lhv-spelerbanner { display: flex; align-items: center; gap: var(--ruimte-3); flex-wrap: wrap; padding: var(--ruimte-3) var(--ruimte-6); border-bottom: 1px solid var(--lijn); }
+.lhv-fotovoorbeeld { width: 64px; height: 64px; font-size: 22px; color: var(--inkt); }
+
+/* formulier in tabbladen (S16) */
+.lhv-formtabs--paneel { margin: calc(-1 * var(--ruimte-5)) calc(-1 * var(--ruimte-5)) 0; overflow-x: auto; flex-shrink: 0; }
+.lhv-formtabs button.lhv-formtab { background: none; border: 0; border-bottom: 2px solid transparent; font: inherit; text-align: left; cursor: pointer; color: var(--inkt-zacht); }
+.lhv-formtabs button.lhv-formtab[aria-selected="true"] { color: var(--inkt); border-bottom-color: var(--kleur-1); }
+.lhv-formtab__naam .lhv-mono { font-size: 12px; color: var(--inkt-zacht); }
+
+/* invoertabel (S24) */
+.lhv-meerdere { gap: var(--ruimte-4); }
+.lhv-meerdere__boven { display: flex; align-items: flex-end; gap: var(--ruimte-6); flex-wrap: wrap; }
+.lhv-celinvoer { width: 100%; min-width: 0; box-sizing: border-box; font: inherit; color: var(--inkt); }
+.lhv-celinvoer:focus { outline: 2px solid var(--focus, var(--kleur-1)); outline-offset: 1px; }
+.lhv-invoertabel td.lhv-invoer--tussenvoegsel { width: 96px; }
+.lhv-invoertabel td.lhv-invoer--geboortejaar { width: 92px; }
+.lhv-invoertabel td.lhv-invoer--geslacht { width: 140px; }
+.lhv-invoertabel td.lhv-invoer--knvbRelatienummer { width: 120px; }
+.lhv-invoertabel td.lhv-invoer--teamId { width: 150px; }
+
+/* import (S17) */
+.lhv-import { display: flex; flex-direction: column; gap: var(--ruimte-5); flex: 1; }
+.lhv-import .lhv-wizardbalk { margin: auto calc(-1 * var(--ruimte-6)) calc(-1 * var(--ruimte-6)); }
+.lhv-dropzone--erboven { border-color: var(--kleur-1); background: var(--vlak-basis); }
+.lhv-kolomstatus { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.lhv-kolomstatus--ok { color: var(--succes-tekst); }
+.lhv-kolomstatus--let { color: var(--aandacht-tekst); }
+.lhv-kolomstatus--uit { color: var(--inkt-zacht); }
+.lhv-importregels { list-style: none; margin: 0; padding: 0; }
+.lhv-importregels li { display: flex; align-items: center; gap: var(--ruimte-5); min-height: 52px; border-bottom: 1px solid var(--lijn); }
+.lhv-importregels .lhv-mono { width: 88px; flex: none; color: var(--inkt-zacht); }
+.lhv-importklaar { display: flex; flex-direction: column; gap: var(--ruimte-4); max-width: 720px; padding-top: var(--ruimte-4); }
+
+@media (max-width: 1099px) {
+  .lhv-spelertabel .lhv-breed { display: none; }
+  .lhv-detailkop__naam { font-size: 36px; line-height: 36px; }
+  .lhv-detailkop__nummer { font-size: 88px; line-height: 88px; }
+}
+@media (max-width: 699px) {
+  .lhv-detailblokken { grid-template-columns: minmax(0, 1fr); }
+  .lhv-zoekbalk .lhv-zoekveld { width: 100%; }
+}
+/* Het brede paneel (formulier.css) verloor van de breedte in spelers.css; in landschap 600px. */
+@media (min-width: 1100px) { .lhv-app .lhv-paneel--breed { width: 600px; } }
+.lhv-paneel .lhv-rij3 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr); }
+.lhv-paneel .lhv-rij2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Een gekozen tag houdt de tekstkleur op de clubkleur (button.lhv-tag erft anders). */
+button.lhv-tag--aan { color: var(--op-kleur-1); }
+/* Vijf tabbladen passen in het paneel van 600px. */
+.lhv-formtabs--paneel .lhv-formtab { margin-right: var(--ruimte-3); padding-right: var(--ruimte-2); }
+.lhv-formtabs--paneel .lhv-formtab__naam { font-size: 14px; gap: 4px; }
+/* S24 in portret: smallere opvulling, zodat de keuzes in de cellen leesbaar blijven. */
+@media (max-width: 1099px) {
+  .lhv-invoertabel .lhv-celinvoer { padding-left: var(--ruimte-2); padding-right: var(--ruimte-1); }
+  .lhv-invoertabel td.lhv-invoer--tussenvoegsel { width: 64px; }
+  .lhv-invoertabel td.lhv-invoer--geboortejaar { width: 72px; }
+  .lhv-invoertabel td.lhv-invoer--geslacht { width: 124px; }
+  .lhv-invoertabel select.lhv-celinvoer { font-size: 14px; }
+  .lhv-invoertabel td.lhv-invoer--knvbRelatienummer { width: 80px; }
+  .lhv-invoertabel td.lhv-invoer--teamId { width: 104px; }
+}

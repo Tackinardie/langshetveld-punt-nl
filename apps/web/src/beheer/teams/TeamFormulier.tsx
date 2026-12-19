@@ -529,7 +529,7 @@ export function TeamNieuw() {
   );
 }
 
-function Formulierkop({ kicker, titel, terug }: { kicker: string; titel: string; terug: string }) {
+export function Formulierkop({ kicker, titel, terug }: { kicker: string; titel: string; terug: string }) {
   const link = useBeheerLink();
   return (
     <div className="lhv-wizardkop" style={{ padding: 0 }}>
