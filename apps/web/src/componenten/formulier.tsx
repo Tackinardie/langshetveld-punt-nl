@@ -223,3 +223,47 @@ export function MeldingOk({ titel, children }: { titel: ReactNode; children?: Re
     </div>
   );
 }
+
+/** Keuzelijst in de opmaak van een formulierveld. */
+export function KeuzeVeld<T extends string | number>({
+  label,
+  waarde,
+  opties,
+  bijWijzigen,
+  hulp,
+  fout,
+  disabled,
+}: {
+  label: string;
+  waarde: T;
+  opties: readonly { waarde: T; label: string }[];
+  bijWijzigen: (w: T) => void;
+  hulp?: ReactNode;
+  fout?: string | undefined;
+  disabled?: boolean;
+}) {
+  return (
+    <Veld label={label} hulp={hulp} fout={fout}>
+      {(id, beschrijving) => (
+        <span className="lhv-veld__invoer" aria-disabled={disabled || undefined}>
+          <select
+            id={id}
+            value={String(waarde)}
+            disabled={disabled}
+            aria-describedby={beschrijving}
+            onChange={(e) => {
+              const o = opties.find((x) => String(x.waarde) === e.target.value);
+              if (o) bijWijzigen(o.waarde);
+            }}
+          >
+            {opties.map((o) => (
+              <option key={String(o.waarde)} value={String(o.waarde)}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </span>
+      )}
+    </Veld>
+  );
+}

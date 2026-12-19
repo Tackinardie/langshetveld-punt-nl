@@ -41,7 +41,14 @@ export function gekozenSeizoen(seizoenen: SeizoenOverzicht[], naam: string | nul
 export function useBeheerLink() {
   const [zoek] = useSearchParams();
   const seizoen = zoek.get("seizoen");
-  return (pad: string): To => ({ pathname: pad, search: seizoen ? `?seizoen=${encodeURIComponent(seizoen)}` : "" });
+  return (pad: string): To => {
+    // Een pad mag zelf een query hebben, bijv. "/beheer/spelers?filter=zonder_team".
+    const [pathname, query = ""] = pad.split("?");
+    const z = new URLSearchParams(query);
+    if (seizoen) z.set("seizoen", seizoen);
+    const search = z.toString();
+    return { pathname, search: search ? `?${search}` : "" };
+  };
 }
 
 export const SEIZOEN_STATUS_LABEL = { in_voorbereiding: "In voorbereiding", actief: "Actief", afgesloten: "Afgesloten" } as const;

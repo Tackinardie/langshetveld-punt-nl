@@ -19,6 +19,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
 import { api, ApiFout } from "../api/client";
+import { menustippen, useOverzicht } from "./overzicht/Overzicht";
 import logoLicht from "../beeld/logo-licht.svg";
 import { clubkleuren, Clublogo } from "../componenten/club";
 import { ICOON, MeldingFout } from "../componenten/formulier";
@@ -167,6 +168,9 @@ function BeheerShell({ children }: { children: ReactNode }) {
   const { ik, club, context, mag } = useBeheer();
   const link = useBeheerLink();
   const navigate = useNavigate();
+  // Signalen van Overzicht als stip in de menubalk (Could, deel 2); dezelfde gegevens als Overzicht.
+  const overzicht = useOverzicht(false);
+  const stippen = menustippen(overzicht.data?.signalen ?? []);
   const rol = context.clubrol === "geen" ? "" : CLUBROL_LABEL[context.clubrol];
   const naarCoachApp = () => {
     zetKeuze({ staflidId: club.staflidId, werkplek: "coach_app" });
@@ -197,6 +201,7 @@ function BeheerShell({ children }: { children: ReactNode }) {
               >
                 <Icoon {...MENU_ICOON} />
                 <span>{item.label}</span>
+                {stand === "open" && stippen.has(item.pad) && <span className="lhv-stip" role="img" aria-label="Aandacht nodig" />}
                 {stand === "slot" && <IconLock className="lhv-menubalk__slot" size={14} stroke={2} aria-hidden />}
               </NavLink>
             );

@@ -92,3 +92,55 @@ a.lhv-knop:not(.lhv-knop--tekst) { text-decoration: none; }
 .lhv svg.lhv-ico--48 { width: 48px; height: 48px; }
 button.lhv-menubalk__item { border: 0; background: none; font-family: var(--font-labels); font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 button.lhv-menu__item { padding-top: 6px; padding-bottom: 6px; }
+
+/* --- Deel 2: Overzicht en Club --------------------------------------------------------------------- */
+/* Segment en filter als echte knoppen */
+.lhv-segment button { display: inline-flex; align-items: center; min-height: 46px; padding: 0 var(--ruimte-4); font: inherit; font-weight: 500; color: inherit; border: 0; border-right: 1px solid var(--lijn-sterk); background: var(--vlak-hoog); cursor: pointer; }
+.lhv-segment button:last-child { border-right: 0; }
+.lhv-segment--klein button { min-height: 34px; padding: 0 var(--ruimte-3); font-size: 14px; }
+.lhv-segment button:disabled { cursor: not-allowed; }
+button.lhv-filter { font: inherit; font-size: 14px; cursor: pointer; }
+/* Bevestigingsvenster midden in beeld, boven een paneel */
+.lhv-app .lhv-overlay--venster { position: fixed; z-index: 30; }
+.lhv-app .lhv-venster { position: fixed; z-index: 31; max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; }
+/* Lege staat met een icoon in een cirkel */
+.lhv-leeg__icoon { display: inline-flex; width: 72px; height: 72px; align-items: center; justify-content: center; border-radius: 50%; background: var(--vlak-hoog); color: var(--inkt-zacht); }
+/* Tabbladen als links */
+a.lhv-tabblad:hover { color: var(--inkt); }
+/* Tegels, signalen en checklist als links of knoppen */
+a.lhv-tegel, a.lhv-checkstap, a.lhv-signaal, a.lhv-signaal__sub { text-decoration: none; }
+button.lhv-signaal { width: 100%; font: inherit; color: inherit; text-align: left; background: none; border-left: 0; border-right: 0; border-top: 0; cursor: pointer; }
+/* Overzicht en de vaste opslaanbalk onder een tabblad */
+.lhv-opslaanbalk { display: flex; align-items: center; gap: var(--ruimte-3); margin-top: var(--ruimte-5); padding-top: var(--ruimte-4); border-top: 1px solid var(--inkt); }
+.lhv-opslaanbalk__ruimte { flex: 1; }
+@media (max-width: 1099px) {
+  .lhv-duo { grid-template-columns: minmax(0, 1fr); }
+  .lhv-tweeblok { grid-template-columns: 1fr !important; }
+  .lhv-tabbladen { overflow-x: auto; flex-shrink: 0; gap: var(--ruimte-4); }
+  .lhv-accommodatie { grid-template-columns: 1fr !important; }
+}
+/* Plattegrond: velden verslepen met vinger of muis */
+.lhv-plattegrond svg { touch-action: none; user-select: none; }
+.lhv-plattegrond__veld--bewerk { cursor: grab; }
+.lhv-plattegrond__veld--bewerk:active { cursor: grabbing; }
+.lhv-plattegrond__veld--gekozen > rect:first-child { stroke: var(--focus); stroke-width: 4; }
+/* Kleurkiezer met hex-invoer */
+.lhv-kleurregel input[type="color"] { width: 48px; height: 48px; padding: 0; border: 1px solid var(--inkt); border-radius: var(--hoek-1); background: none; cursor: pointer; }
+.lhv-kleurregel .lhv-veld__invoer { width: 130px; }
+/* Logo bijsnijden */
+.lhv-uitsnede { position: relative; display: inline-block; max-width: 100%; touch-action: none; user-select: none; }
+.lhv-uitsnede img { display: block; max-width: 100%; max-height: 360px; }
+.lhv-uitsnede__vak { position: absolute; border: 2px solid var(--focus); box-shadow: 0 0 0 9999px rgba(22, 22, 24, .55); cursor: move; }
+/* Lichtingen: vinkjes in het raster als knoppen */
+button.lhv-vink { padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.lhv-catraster button.lhv-vink { justify-self: center; }
+.lhv-tabblad[aria-current="page"] { color: var(--inkt); border-bottom-color: var(--kleur-1); }
+/* Inhoud van een tabblad van Club: blokken onder elkaar met vaste ruimte */
+.lhv-clubtab { display: flex; flex-direction: column; gap: var(--ruimte-4); margin-top: var(--ruimte-5); }
+.lhv-clubtab > form { display: flex; flex-direction: column; gap: var(--ruimte-4); }
+/* Overzicht: ruimte tussen de blokken */
+.lhv-overzicht { display: flex; flex-direction: column; gap: var(--ruimte-5); margin-top: var(--ruimte-5); }
+/* Bezetting: tekst in smalle (overlappende) blokken afkappen in plaats van afbreken */
+.lhv-blokje b, .lhv-blokje span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Lichtingen: op smallere schermen horizontaal scrollen in plaats van de kolommen te pletten */
+.lhv-lichting { min-width: 840px; }

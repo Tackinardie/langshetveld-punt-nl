@@ -8,6 +8,14 @@ import { ApiFout } from "./api/client";
 import { BeheerOmgeving, PlatformOmgeving } from "./beheer/Shell";
 import { HOOFDMENU } from "./beheer/menu";
 import { Voorlopig, Paginakop } from "./beheer/Voorlopig";
+import { Overzicht } from "./beheer/overzicht/Overzicht";
+import { Club, ClubStart, Tabwacht } from "./beheer/club/Club";
+import { Gegevens } from "./beheer/club/Gegevens";
+import { HuisstijlTab } from "./beheer/club/Huisstijl";
+import { InstellingenTab } from "./beheer/club/Instellingen";
+import { AccommodatiesTab } from "./beheer/club/Accommodaties";
+import { SpelvormenTab } from "./beheer/club/Spelvormen";
+import { LichtingenTab } from "./beheer/club/Lichtingen";
 import { ToastBron } from "./componenten/toast";
 import { SkeletBlok } from "./componenten/skelet";
 import { ProfielPagina } from "./schermen/profiel/ProfielPagina";
@@ -68,7 +76,31 @@ const router = createBrowserRouter([
     path: "/beheer",
     element: <BeheerOmgeving />,
     children: [
-      ...HOOFDMENU.map((item) => (item.pad === "/beheer" ? { index: true, element: <Voorlopig item={item} /> } : { path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
+      // Deel 2: Overzicht (S06) en Club (S07, S30, S31, S08, S26, S27).
+      {
+        index: true,
+        element: (
+          <Tabwacht actie="overzicht.inzien">
+            <Overzicht />
+          </Tabwacht>
+        ),
+      },
+      {
+        path: "club",
+        element: <Club />,
+        children: [
+          { index: true, element: <ClubStart /> },
+          { path: "gegevens", element: <Tabwacht actie="club.inzien"><Gegevens /></Tabwacht> },
+          { path: "huisstijl", element: <Tabwacht actie="club.inzien"><HuisstijlTab /></Tabwacht> },
+          { path: "instellingen", element: <Tabwacht actie="club.inzien"><InstellingenTab /></Tabwacht> },
+          { path: "accommodaties", element: <Tabwacht actie="accommodatie.inzien"><AccommodatiesTab /></Tabwacht> },
+          { path: "spelvormen", element: <Tabwacht actie="spelvorm.inzien"><SpelvormenTab /></Tabwacht> },
+          { path: "lichtingen", element: <Tabwacht actie="lichting.inzien"><LichtingenTab /></Tabwacht> },
+          { path: "*", element: <NietGevonden /> },
+        ],
+      },
+      // Volgende delen (besluit V1).
+      ...HOOFDMENU.filter((item) => item.deel > 2).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
       { path: "*", element: <NietGevonden /> },
     ],
   },

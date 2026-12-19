@@ -26,7 +26,8 @@ export type Afhankelijkheden = {
 
 /** T5, B6: Object Storage van Scaleway (lokaal MinIO), of in het geheugen zonder S3_BUCKET (alleen lokaal). */
 export function maakOpslag(config: Config): Opslag {
-  if (!config.S3_BUCKET) return geheugenOpslag();
+  // Zonder bucket (lokaal en in tests zonder MinIO) alles in het geheugen, met data-links voor de browser.
+  if (!config.S3_BUCKET) return geheugenOpslag({ dataLinks: true });
   return s3Opslag({
     bucket: config.S3_BUCKET,
     regio: config.S3_REGIO,

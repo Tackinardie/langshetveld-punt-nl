@@ -34,3 +34,32 @@ export function tekstOpKleur(hex: string): { tekst: string; contrast: number; vo
   const c = Math.max(donker, licht);
   return { tekst, contrast: c, voldoende: c >= CONTRAST_MINIMUM };
 }
+
+/** Statuskleuren van het design system (fout, aandacht, succes); een clubkleur mag er niet op lijken (S30). */
+export const STATUSKLEUREN = { fout: "#E5392E", aandacht: "#F29D38", succes: "#1DB954" } as const;
+
+function hsl(hex: string): { h: number; s: number; l: number } {
+  const h = hex.replace("#", "");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const d = max - min;
+  if (d === 0) return { h: 0, s: 0, l };
+  const s = d / (1 - Math.abs(2 * l - 1));
+  const tint = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: (tint * 60 + 360) % 360, s, l };
+}
+
+/**
+ * S30: "Lijkt op de kleur voor meldingen". Een verzadigde, middelhelle kleur met bijna dezelfde tint
+ * (hoogstens 20°) als rood, oranje of groen van de meldingen. Donker of grijs telt niet.
+ */
+export function lijktOpStatuskleur(hex: string): boolean {
+  const k = hsl(hex);
+  if (k.s < 0.45 || k.l < 0.35 || k.l > 0.75) return false;
+  return Object.values(STATUSKLEUREN).some((st) => {
+    const verschil = Math.abs(hsl(st).h - k.h);
+    return Math.min(verschil, 360 - verschil) <= 20;
+  });
+}

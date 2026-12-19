@@ -58,7 +58,8 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Deel 2:* ✓ gebouwd: trainingen uit de vaste trainingen (W6) en losse trainingen, afgelasten, onderdelen en oefeningenbibliotheek, aanwezigheid bij trainingen en wedstrijden (W3), speeltijd met trainingen, en W4 bij volledig verwijderen. Daarmee is stap 4 klaar. Volgende stap: 5.
 5. **Beheermodule** in React, scherm voor scherm volgens `docs/ontwerp/`, met de componenten uit `docs/design-system/`. Ontwerp en besluiten V1–V5 vastgesteld in `docs/requirements/08-beheermodule.md`.
    - *Deel 1:* ✓ gebouwd: app-opbouw (beheerband, menubalk per recht, bovenbalk met contextwisselaar en seizoenkiezer, seizoenbanner), vaste componenten, S01–S05, S33–S35 en S21 Mijn profiel; platformbeheer heeft al een eigen band en menubalk. Lokaal bekijken: `db:voorbeeld` en daarna `db:demo` (inlogaccounts, zie README). Afwijkingen staan in `08-beheermodule.md` onder Keuzes bij de bouw.
-   - *Volgende:* deel 2, Overzicht en Club (S06, S07, S30, S31, S08, S26, S27).
+   - *Deel 2:* ✓ gebouwd: S06 Overzicht met stippen in de menubalk, en Club met S07, S30, S31, S08, S26 en S27.
+   - *Volgende:* deel 3, Seizoenen (S09, S10).
    - *Nog open:* profielfoto uploaden voor het eigen account (S02, S21) heeft nog geen API; teksten van gebruiksvoorwaarden en privacyverklaring.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
 

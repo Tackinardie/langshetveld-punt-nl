@@ -27,15 +27,27 @@ export const MELDING_GEEN_VERBINDING = "Er ging iets mis bij het verbinden. Cont
 
 type Methode = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-export async function api<T>(pad: string, opties: { methode?: Methode; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
-  const methode = opties.methode ?? (opties.body === undefined ? "GET" : "POST");
+/**
+ * `bestand`: een upload als ruwe inhoud (logo, achtergrond van de plattegrond), met het bestandstype als
+ * content-type; de API leest het type uit de inhoud zelf (B6).
+ */
+export async function api<T>(
+  pad: string,
+  opties: { methode?: Methode; body?: unknown; bestand?: Blob; signal?: AbortSignal } = {},
+): Promise<T> {
+  const heeftInhoud = opties.body !== undefined || opties.bestand !== undefined;
+  const methode = opties.methode ?? (heeftInhoud ? "POST" : "GET");
   let r: Response;
   try {
     r = await fetch(`${API_BASIS}${pad}`, {
       method: methode,
       credentials: "include",
-      headers: opties.body === undefined ? {} : { "content-type": "application/json" },
-      body: opties.body === undefined ? undefined : JSON.stringify(opties.body),
+      headers: opties.bestand
+        ? { "content-type": opties.bestand.type || "application/octet-stream" }
+        : opties.body === undefined
+          ? {}
+          : { "content-type": "application/json" },
+      body: opties.bestand ?? (opties.body === undefined ? undefined : JSON.stringify(opties.body)),
       signal: opties.signal,
     });
   } catch (e) {
