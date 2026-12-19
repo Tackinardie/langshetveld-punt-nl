@@ -61,7 +61,8 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Deel 2:* ✓ gebouwd: S06 Overzicht met stippen in de menubalk, en Club met S07, S30, S31, S08, S26 en S27.
    - *Deel 3:* ✓ gebouwd: S09 Seizoenen (tijdlijn, einddatum wijzigen, activeren, verwijderen) en S10 de wizard Nieuw seizoen in vijf stappen.
    - *Deel 4:* ✓ gebouwd: S11 Teams (met archief), S12 Teamdetail (selectie, staf, trainingen, archiveren en herstellen), S13 Team toevoegen en bewerken, en S25 Spelers aan team toevoegen.
-   - *Volgende:* deel 5, Spelers (S14–S17, S24).
+   - *Deel 5:* ✓ gebouwd: S14 Spelers (zoeken, filters, sorteren, actiebalk), S15 Spelerdetail, S16 Speler toevoegen en bewerken, S24 Meerdere spelers en S17 Importeren.
+   - *Volgende:* deel 6, Staf (S18–S20, S29).
    - *Nog open:* profielfoto uploaden voor het eigen account (S02, S21) heeft nog geen API; teksten van gebruiksvoorwaarden en privacyverklaring.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
 

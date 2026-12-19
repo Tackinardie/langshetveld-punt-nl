@@ -85,7 +85,7 @@ export function signaaldoel(soort: OverzichtSignaal, id: string | null): { pad: 
       return { pad: id ? `/beheer/spelers/${id}` : "/beheer/spelers?filter=zonder_team", actie: "Team kiezen" };
     case "speler_past_niet":
     case "mogelijk_dubbel":
-      return { pad: id ? `/beheer/spelers/${id}` : "/beheer/spelers", actie: "Speler openen" };
+      return { pad: id ? `/beheer/spelers/${id}` : `/beheer/spelers?filter=${soort === "mogelijk_dubbel" ? soort : "past_niet"}`, actie: "Speler openen" };
     case "uitnodiging_verlopen":
     case "uitnodiging_verloopt_binnenkort":
       return { pad: "/beheer/staf/uitnodigingen", actie: "Uitnodigingen" };

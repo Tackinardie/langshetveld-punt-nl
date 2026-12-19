@@ -123,6 +123,11 @@ const GESLACHT_WAARDEN: Record<string, Geslacht> = {
   onbekend: "anders",
 };
 
+/** Geslacht uit vrije tekst (M, V, X, jongen, meisje …), zoals bij importeren en plakken in S24; anders null. */
+export function geslachtUitTekst(tekst: string): Geslacht | null {
+  return GESLACHT_WAARDEN[normaliseerKolomnaam(tekst)] ?? null;
+}
+
 const VOET_WAARDEN: Record<string, (typeof VOORKEURSVOET)[number]> = {
   l: "links",
   links: "links",
@@ -188,7 +193,7 @@ export function leesImportregel(cellen: Partial<Record<Importveld, string | null
   let geslacht: Geslacht | null = null;
   const g = w("geslacht");
   if (g) {
-    geslacht = GESLACHT_WAARDEN[normaliseerKolomnaam(g)] ?? null;
+    geslacht = geslachtUitTekst(g);
     if (!geslacht) return fout(`Geslacht "${g}" is niet herkend (gebruik M, V of X)`);
   }
   let voorkeursvoet: Importwaarden["voorkeursvoet"] = null;

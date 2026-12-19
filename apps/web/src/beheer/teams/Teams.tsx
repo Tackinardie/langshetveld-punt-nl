@@ -259,7 +259,7 @@ export function Teams({ status }: { status: "actief" | "gearchiveerd" }) {
 }
 
 /** Een filterknop met een keuzemenu: "Categorie" of, als er iets gekozen is, "Categorie: JO". */
-function Filtermenu<T extends string>({
+export function Filtermenu<T extends string>({
   label,
   waarde,
   opties,

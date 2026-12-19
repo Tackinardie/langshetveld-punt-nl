@@ -21,6 +21,11 @@ import { Wizard } from "./beheer/seizoenen/Wizard";
 import { Teams } from "./beheer/teams/Teams";
 import { Team } from "./beheer/teams/Team";
 import { TeamBewerken, TeamNieuw } from "./beheer/teams/TeamFormulier";
+import { Spelers } from "./beheer/spelers/Spelers";
+import { SpelerPagina } from "./beheer/spelers/Speler";
+import { SpelerNieuw } from "./beheer/spelers/SpelerFormulier";
+import { Meerdere } from "./beheer/spelers/Meerdere";
+import { Importeren } from "./beheer/spelers/Import";
 import { ToastBron } from "./componenten/toast";
 import { SkeletBlok } from "./componenten/skelet";
 import { ProfielPagina } from "./schermen/profiel/ProfielPagina";
@@ -113,8 +118,17 @@ const router = createBrowserRouter([
       { path: "teams/:teamId", element: <Tabwacht actie="team.inzien"><Team /></Tabwacht> },
       { path: "teams/:teamId/bewerken", element: <Tabwacht actie="team.beheren"><TeamBewerken /></Tabwacht> },
       { path: "teams/:teamId/:tab", element: <Tabwacht actie="team.inzien"><Team /></Tabwacht> },
+      // Deel 5: Spelers (S14, S15, S16, S17, S24).
+      { path: "spelers", element: <Tabwacht actie="speler.inzien"><Spelers key="actief" tabblad="actief" /></Tabwacht> },
+      { path: "spelers/zonder-team", element: <Tabwacht actie="speler.inzien"><Spelers key="zonder_team" tabblad="zonder_team" /></Tabwacht> },
+      { path: "spelers/vertrokken", element: <Tabwacht actie="speler.inzien"><Spelers key="vertrokken" tabblad="vertrokken" /></Tabwacht> },
+      { path: "spelers/importeren", element: <Tabwacht actie="speler.importeren"><Importeren /></Tabwacht> },
+      { path: "spelers/nieuw", element: <Tabwacht actie="speler.aanmaken"><Spelers key="actief" tabblad="actief" /><SpelerNieuw /></Tabwacht> },
+      { path: "spelers/meerdere", element: <Tabwacht actie="speler.aanmaken"><Meerdere /></Tabwacht> },
+      { path: "spelers/:spelerId", element: <Tabwacht actie="speler.inzien"><SpelerPagina /></Tabwacht> },
+      { path: "spelers/:spelerId/bewerken", element: <Tabwacht actie="speler.wijzigen"><SpelerPagina bewerken /></Tabwacht> },
       // Volgende delen (besluit V1).
-      ...HOOFDMENU.filter((item) => item.deel > 4).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
+      ...HOOFDMENU.filter((item) => item.deel > 5).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
       { path: "*", element: <NietGevonden /> },
     ],
   },

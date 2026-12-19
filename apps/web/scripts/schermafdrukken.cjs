@@ -2,10 +2,11 @@
  * Schermafdrukken van de web-app tegen de echte API met voorbeelddata (besluit V2).
  *
  * Vooraf: database met db:migreer, db:voorbeeld en db:demo; API op :8080 en `pnpm dev:web` op :5173.
- * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3|deel4]
+ * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3|deel4|deel5]
  * Deel 2 opent panelen en vensters maar slaat niets op, zodat de voorbeelddata gelijk blijft.
  * Deel 3 doorloopt de wizard (het concept blijft bewaard), maakt het seizoen aan en verwijdert het weer.
  * Deel 4 opent vensters en panelen zonder op te slaan; alleen een nieuw leeg team wordt aangemaakt en gearchiveerd.
+ * Deel 5 opent panelen en vensters zonder op te slaan; de import wordt gecontroleerd maar niet uitgevoerd.
  * De clubkleuren wisselen we in de database (psql met DATABASE_URL), zodat beide paletten getoond worden.
  */
 const { chromium } = require("playwright");
@@ -124,6 +125,7 @@ async function main() {
     if (doe("deel2")) await deel2(soort);
     if (doe("deel3")) await deel3(soort);
     if (doe("deel4")) await deel4(soort);
+    if (doe("deel5")) await deel5(soort);
     if (!doe("deel1")) continue;
     // S02 activeren in de kleuren van de club die uitnodigt.
     {
@@ -498,6 +500,125 @@ async function main() {
       await f("S12-trainingen-tc");
       await context.close();
     }
+  }
+  /** Deel 5: Spelers (S14–S17, S24). Slaat niets op. */
+  async function deel5(soort) {
+    const rijen = (page) => page.locator(".lhv-spelertabel tbody tr");
+    const importbestand = path.join(require("node:os").tmpdir(), "lhv-import-voorbeeld.csv");
+    require("node:fs").writeFileSync(importbestand, [
+      "Roepnaam;Tussenvoegsel;Achternaam;Geboortedatum;Geslacht;Relatiecode;Team",
+      "Mila;;Hendriks;14-03-2016;V;;JO11-1",
+      "Jesse;van;Leeuwen;02-11-2015;M;;Onbekend team",
+      "Bram;;;;M;;",
+      "Esra;;Yildiz;1925;V;;",
+      "",
+    ].join("\n"));
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      const { context, page } = await nieuw(formaat, ACCOUNT.cb);
+      const f = (naam) => foto(page, `${naam}-${soort}-${stand}`);
+      await page.goto(`${BASIS}/beheer/spelers`);
+      await rijen(page).first().waitFor();
+      await f("S14-spelers");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: "Geboortejaar" }).click();
+        await f("S14-filter-geboortejaar");
+        await page.getByRole("menuitem", { name: "2016" }).click();
+        await rijen(page).nth(0).locator("input[type=checkbox]").check();
+        await rijen(page).nth(1).locator("input[type=checkbox]").check();
+        await f("S14-actiebalk");
+        await page.getByRole("button", { name: "Beschikbaarheid wijzigen" }).click();
+        await page.getByRole("radio", { name: "Geblesseerd" }).click();
+        await f("S14-beschikbaarheid-meer");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Speler toevoegen" }).click();
+        await f("S14-toevoegen-menu");
+        await page.keyboard.press("Escape");
+      }
+      await page.goto(`${BASIS}/beheer/spelers/zonder-team`);
+      await rijen(page).first().waitFor();
+      await f("S14-zonder-team");
+      await page.goto(`${BASIS}/beheer/spelers/vertrokken`);
+      await page.waitForLoadState("networkidle");
+      await f("S14-vertrokken");
+      if (await rijen(page).first().isVisible()) {
+        await rijen(page).first().locator(".lhv-spelernaam").click();
+        await page.locator(".lhv-spelerbanner").waitFor();
+        await f("S15-vertrokken");
+      }
+      await page.goto(`${BASIS}/beheer/spelers`);
+      await rijen(page).first().waitFor();
+      await rijen(page).first().locator(".lhv-spelernaam").click();
+      await page.locator(".lhv-detailkop").waitFor();
+      await f("S15-detail");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: "Meer acties" }).click();
+        await f("S15-meer");
+        await page.getByRole("menuitem", { name: "Naar ander team" }).click();
+        await page.getByRole("alertdialog").getByLabel("Team", { exact: true }).selectOption({ index: 2 });
+        await f("S15-naar-ander-team");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Beschikbaarheid wijzigen" }).click();
+        await page.getByRole("radio", { name: "Geschorst" }).click();
+        await page.getByLabel("Tot en met").fill("2027-01-31");
+        await f("S15-beschikbaarheid");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Meer acties" }).click();
+        await page.getByRole("menuitem", { name: "Op vertrokken zetten" }).click();
+        await page.getByText(/worden geanonimiseerd op/).waitFor();
+        await f("S15-vertrekken");
+        await page.keyboard.press("Escape");
+      }
+      await page.getByRole("link", { name: "Bewerken" }).click();
+      await page.waitForURL(/bewerken/);
+      await page.getByRole("tab", { name: /Kenmerken/ }).waitFor();
+      await f("S16-bewerken");
+      if (stand === "landschap") {
+        await page.getByRole("tab", { name: /Kenmerken/ }).click();
+        await f("S16-kenmerken");
+        await page.getByRole("tab", { name: /contact/i }).click();
+        await f("S16-contact");
+        if (await page.getByRole("tab", { name: /Toestemming/ }).isVisible()) {
+          await page.getByRole("tab", { name: /Toestemming/ }).click();
+          await f("S16-toestemming");
+        }
+      }
+      await page.goto(`${BASIS}/beheer/spelers/nieuw`);
+      await page.getByLabel("Voornaam").fill("Daan");
+      await page.getByLabel("Achternaam").fill("Aksoy");
+      await page.getByLabel("Geboortejaar *").selectOption("2016");
+      await page.getByText(/Er is al een speler Daan Aksoy uit 2016/).waitFor();
+      await f("S16-nieuw-dubbel");
+      await page.goto(`${BASIS}/beheer/spelers/meerdere`);
+      await page.getByLabel("Voornaam, rij 1").focus();
+      await page.evaluate(() => {
+        const dt = new DataTransfer();
+        dt.setData("text/plain", "Lotte\t\tde Wit\t2017\tV\nFenna\tvan\t\t2017\tV\nDaan\t\tAksoy\t2016\tM\nTies\t\tJong\t1930\tM\n");
+        document.activeElement.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+      });
+      await page.getByText(/Er is al een Daan Aksoy uit 2016/).waitFor();
+      await f("S24-meerdere");
+      await page.goto(`${BASIS}/beheer/spelers/importeren`);
+      await page.locator(".lhv-dropzone").waitFor();
+      await f("S17-bestand");
+      await page.locator(".lhv-dropzone input[type=file]").setInputFiles(importbestand);
+      await page.locator(".lhv-koppel").waitFor();
+      await f("S17-kolommen");
+      await page.getByRole("button", { name: "Volgende" }).click();
+      await page.locator(".lhv-telling").waitFor();
+      await f("S17-controle");
+      await page.getByRole("button", { name: "Volgende" }).click();
+      await page.getByLabel("Team voor Onbekend team").waitFor();
+      await f("S17-teams");
+      await context.close();
+    }
+    // De technisch coördinator: geen import, historie of vertrekken.
+    const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.tc);
+    await page.goto(`${BASIS}/beheer/spelers`);
+    await rijen(page).first().waitFor();
+    await rijen(page).first().locator(".lhv-spelernaam").click();
+    await page.locator(".lhv-detailkop").waitFor();
+    await foto(page, `S15-detail-tc-${soort}-landschap`);
+    await context.close();
   }
 }
 

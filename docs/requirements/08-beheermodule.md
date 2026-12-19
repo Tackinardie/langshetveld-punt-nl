@@ -121,3 +121,25 @@ Vastgesteld op 15 december 2026.
 - Beschikbaarheid (geblesseerd, geschorst, afwezig) wordt getoond maar nog niet gewijzigd; dat komt met deel 5 (Spelers). Ook de links naar een speler en naar Zonder team openen pas in deel 5 een eigen scherm.
 - Het standaardfilter in S25 staat als één chip ("Geboren 2016 · jongens en meisjes") in plaats van twee losse chips; uitzetten toont alle actieve spelers.
 - "Teams overnemen uit vorig seizoen" in de lege staat opent de wizard Nieuw seizoen (S10).
+
+### Deel 5: Spelers
+
+**Gebouwd.** S14 Spelers (tabbladen Alle spelers, Zonder team, Vertrokken en Importeren met tellers; zoeken vanaf twee tekens op naam of KNVB-relatienummer; filters Team, Categorie, Geboortejaar, Geslacht, Beschikbaarheid, Positie en Signaal; sorteerbare kolommen; extra kolommen KNVB-relatienummer en rugnummer; meerdere spelers kiezen met een actiebalk), S15 Spelerdetail, S16 Speler toevoegen en bewerken, S24 Meerdere spelers toevoegen en S17 Spelers importeren. Beschikbaarheid wijzigen, naar ander team, op vertrokken zetten en terugzetten werken voor één speler en (behalve terugzetten) voor meer spelers tegelijk.
+
+**Technische keuzes.**
+
+- Routes: `/beheer/spelers`, `/beheer/spelers/zonder-team`, `/beheer/spelers/vertrokken`, `/beheer/spelers/importeren`, `/beheer/spelers/nieuw` (optioneel `?team=`), `/beheer/spelers/meerdere`, `/beheer/spelers/:id` en `/beheer/spelers/:id/bewerken`. Op het detail onthoudt `?lijst=zonder_team` of `?lijst=vertrokken` uit welk tabblad je kwam.
+- Liggend (vanaf 1100 px) staat het detail naast een smalle lijst met zoeken, zoals in het ontwerp; staand toont het detail alleen, met een terugknop naar de lijst.
+- De lijst laadt alle spelers van het tabblad en filtert, zoekt en sorteert in de browser; bij een paar honderd spelers per club is dat direct en zonder extra verzoeken. De filters uit het Overzicht komen binnen via `?filter=zonder_team`, `?filter=past_niet` of `?filter=mogelijk_dubbel`.
+- Het formulier (S16) staat in een paneel van 600 px met tabbladen Basis, Team, Kenmerken, Contact (bij een volwassene "Noodcontact") en Toestemming (alleen als de club profielfoto's toestaat). Een tabblad met een fout toont een rode teller. Bij bewerken gaan alleen de gewijzigde velden naar de API. "Opslaan en nog een" houdt het gekozen team vast.
+- Mogelijk dubbel wordt tijdens het invullen gecontroleerd (S16 en S24) en is een melding: in S16 kies je "Toch toevoegen", in S24 wordt de rij toch opgeslagen met de melding erbij.
+- S24: Enter springt naar het volgende veld, er komt vanzelf een nieuwe rij bij en plakken uit een spreadsheet vult meerdere rijen en kolommen (geslacht als M, V, X of voluit; team op naam). Geslacht uit tekst herkennen staat als `geslachtUitTekst` in `packages/shared`, zodat de import en S24 dezelfde regel gebruiken. Opgeslagen rijen verdwijnen; rijen met een fout blijven staan.
+- S17: de import loopt in vier stappen (Bestand, Kolommen, Controle, Teams) en daarna een voortgangsscherm. De app onthoudt de lopende import per club in de sessie van de browser, omdat de API geen lijst van lopende importen heeft; na herladen ga je verder waar je was.
+- In Bewerken is het team niet te wijzigen; dat gaat via "Naar ander team". Met één gekozen speler doet "Aan team koppelen" in de actiebalk hetzelfde als Naar ander team (met rugnummer).
+- De technisch coördinator ziet geen Importeren, Historie en Op vertrokken zetten (rechtenmatrix).
+- `schermafdrukken.cjs` kent nu ook `deel5`: dat opent panelen en vensters zonder op te slaan en controleert een import zonder die uit te voeren.
+- Kleine correcties in gedeelde stijlen: het brede paneel is nu echt 600 px, velden in een rij lopen niet meer over, en een gekozen tag houdt leesbare tekst in de clubkleur.
+
+**Afwijkingen van ontwerp of specificatie (tijdelijk, tot het deel dat ze bouwt).**
+
+- "Gegevens exporteren" in het menu Meer en de link Logboek in het blok Historie openen schermen van Privacy (deel 7).
