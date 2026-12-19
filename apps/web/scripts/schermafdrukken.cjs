@@ -2,12 +2,15 @@
  * Schermafdrukken van de web-app tegen de echte API met voorbeelddata (besluit V2).
  *
  * Vooraf: database met db:migreer, db:voorbeeld en db:demo; API op :8080 en `pnpm dev:web` op :5173.
- * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3|deel4|deel5|deel6]
+ * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3|deel4|deel5|deel6|deel7]
  * Deel 2 opent panelen en vensters maar slaat niets op, zodat de voorbeelddata gelijk blijft.
  * Deel 3 doorloopt de wizard (het concept blijft bewaard), maakt het seizoen aan en verwijdert het weer.
  * Deel 4 opent vensters en panelen zonder op te slaan; alleen een nieuw leeg team wordt aangemaakt en gearchiveerd.
  * Deel 5 opent panelen en vensters zonder op te slaan; de import wordt gecontroleerd maar niet uitgevoerd.
  * Deel 6 opent panelen en vensters zonder op te slaan; Staf voor een team wordt gecontroleerd maar niet verstuurd.
+ * Deel 7 zet eerst (eenmalig, via de API) twaalf spelers op vertrokken en legt vier privacyverzoeken vast,
+ *   waarvan twee afgehandeld; daarna opent het panelen en vensters zonder iets uit te voeren. Draai het
+ *   op een verse database: de gegevens blijven gewijzigd.
  * De clubkleuren wisselen we in de database (psql met DATABASE_URL), zodat beide paletten getoond worden.
  */
 const { chromium } = require("playwright");
@@ -121,6 +124,7 @@ async function main() {
     await context.close();
   }
 
+  if (doe("deel7")) await privacyVoorbereiden();
   for (const soort of paletten) {
     palet(soort);
     if (doe("deel2")) await deel2(soort);
@@ -128,6 +132,7 @@ async function main() {
     if (doe("deel4")) await deel4(soort);
     if (doe("deel5")) await deel5(soort);
     if (doe("deel6")) await deel6(soort);
+    if (doe("deel7")) await deel7(soort);
     if (!doe("deel1")) continue;
     // S02 activeren in de kleuren van de club die uitnodigt.
     {
@@ -622,6 +627,95 @@ async function main() {
     await foto(page, `S15-detail-tc-${soort}-landschap`);
     await context.close();
   }
+  /** Voorbeeldsituatie voor deel 7 via de API: vertrokken spelers en privacyverzoeken (eenmalig). */
+  async function privacyVoorbereiden() {
+    const sql = (q) => execFileSync("psql", [process.env.DATABASE_URL, "-Atc", q]).toString().trim();
+    const clubId = sql("select id from club where naam = 'v.v. De Waterkant'");
+    if (Number(sql(`select count(*) from speler where club_id = '${clubId}' and status = 'vertrokken'`)) > 0) return;
+    const { context } = await nieuw(LANDSCHAP, ACCOUNT.cb);
+    const kop = { origin: BASIS };
+    const post = async (pad, data) => {
+      const r = await context.request.post(`${BASIS}/api/v1/clubs/${clubId}${pad}`, { data, headers: kop });
+      if (!r.ok()) throw new Error(`${pad}: ${r.status()} ${await r.text()}`);
+      return r.status() === 204 ? null : r.json();
+    };
+    const spelers = sql(`select id from speler where club_id = '${clubId}' and status = 'actief' order by geboortejaar desc, achternaam, voornaam limit 12`).split("\n");
+    // Drie spelers die binnen 30 dagen worden geanonimiseerd (lang geleden vertrokken, al een tijd in de lijst).
+    await post("/spelers/vertrekken", { spelerIds: spelers.slice(0, 3), vertrekdatum: "2024-06-30" });
+    for (const [i, dagen] of [[0, 11], [1, 5], [2, 1]])
+      sql(`update speler set vertrokken_op = now() - interval '${dagen} days' where id = '${spelers[i]}'`);
+    await post("/spelers/vertrekken", { spelerIds: spelers.slice(3, 6), vertrekdatum: "2025-06-30" });
+    await post("/spelers/vertrekken", { spelerIds: spelers.slice(6, 12), vertrekdatum: "2026-06-30" });
+    // Vier verzoeken: anonimiseren (krap) en inzage open, export en correctie afgehandeld.
+    const staflid = sql("select s.id from staflid s join account a on a.id = s.account_id where a.email = 'ilse.verbeek@voorbeeld.nl'");
+    const actief = sql(`select id from speler where club_id = '${clubId}' and status = 'actief' order by achternaam desc limit 2`).split("\n");
+    const dag = (n) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+    await post("/privacyverzoeken", { persoonsoort: "speler", persoonId: spelers[0], soort: "anonimiseren", ingediendDoor: "persoon", ontvangenOp: dag(27) });
+    await post("/privacyverzoeken", { persoonsoort: "speler", persoonId: actief[0], soort: "inzage", ingediendDoor: "ouder_verzorger", ontvangenOp: dag(12) });
+    const exp = await post("/privacyverzoeken", { persoonsoort: "speler", persoonId: actief[1], soort: "export", ingediendDoor: "ouder_verzorger", ontvangenOp: dag(70) });
+    await post(`/privacyverzoeken/${exp.id}/afhandelen`, { uitkomst: "Gegevens per e-mail aan de ouder gestuurd" });
+    const cor = await post("/privacyverzoeken", { persoonsoort: "staflid", persoonId: staflid, soort: "correctie", ingediendDoor: "persoon", ontvangenOp: dag(90) });
+    await post(`/privacyverzoeken/${cor.id}/afhandelen`, { uitkomst: "Telefoonnummer aangepast" });
+    await context.close();
+  }
+
+  async function deel7(soort) {
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      const { context, page } = await nieuw(formaat, ACCOUNT.cb);
+      const f = (naam) => foto(page, `${naam}-${soort}-${stand}`);
+      await page.goto(`${BASIS}/beheer/privacy`);
+      await page.locator(".lhv-loglijst li").first().waitFor();
+      await f("S22-logboek");
+      if (stand === "landschap") {
+        await page.locator(".lhv-loglijst li", { hasText: "Gewijzigd" }).first().locator(".lhv-logklik").click({ position: { x: 24, y: 20 } });
+        await page.getByRole("dialog").waitFor();
+        await f("S22-detail");
+        await page.getByRole("dialog").getByRole("button", { name: "Sluiten" }).last().click();
+        await page.getByRole("button", { name: "Actie", exact: true }).click();
+        await f("S22-filter-actie");
+        await page.keyboard.press("Escape");
+        await page.getByLabel("Zoek op naam van het object").fill("qqq");
+        await page.getByText("Geen regels gevonden voor 'qqq'").waitFor();
+        await f("S22-geen-resultaat");
+      }
+      await page.goto(`${BASIS}/beheer/privacy/verzoeken`);
+      await page.locator(".lhv-verzoektabel tbody tr").first().waitFor();
+      await f("S23-verzoeken");
+      if (stand === "landschap") {
+        await page.getByRole("link", { name: "Nieuw verzoek" }).click();
+        await page.getByLabel("Zoek een speler of staflid op naam").fill("de");
+        await page.locator(".lhv-persoonlijst").waitFor();
+        await f("S23-nieuw-persoon");
+        await page.locator(".lhv-persoonlijst button").first().click();
+        await page.getByRole("button", { name: "Volgende" }).click();
+        await page.getByRole("radiogroup", { name: "Soort verzoek" }).waitFor();
+        await f("S23-nieuw-verzoek");
+        await page.goto(`${BASIS}/beheer/privacy/verzoeken`);
+        await page.locator(".lhv-verzoektabel tbody tr", { hasText: "Inzage" }).getByRole("link", { name: "Afhandelen" }).click();
+        await page.getByRole("button", { name: /Overzicht \(PDF\)/ }).waitFor();
+        await f("S23-inzage");
+        await page.goto(`${BASIS}/beheer/privacy/verzoeken`);
+      }
+      const anon = page.locator(".lhv-verzoektabel tbody tr", { hasText: "Anonimiseren" });
+      const naam = await anon.locator("td b").first().innerText();
+      await anon.getByRole("link", { name: "Afhandelen" }).click();
+      await page.getByLabel(/Typ de naam om te bevestigen/).fill(naam);
+      await page.getByText("Komt overeen").waitFor();
+      await page.mouse.wheel(0, 600);
+      await f("S23-uitvoeren");
+      await page.goto(`${BASIS}/beheer/privacy/bewaartermijnen`);
+      await page.locator(".lhv-bewaartabel tbody tr").first().waitFor();
+      await f("S32-bewaartermijnen");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: "Nu anonimiseren" }).first().click();
+        await page.getByRole("alertdialog").waitFor();
+        await f("S32-nu-anonimiseren");
+        await page.keyboard.press("Escape");
+      }
+      await context.close();
+    }
+  }
+
   async function deel6(soort) {
     const rijen = (page) => page.locator(".lhv-staftabel tbody tr");
     const plak = (page, tekst) =>

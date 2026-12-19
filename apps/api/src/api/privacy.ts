@@ -13,6 +13,7 @@
  *
  * Bestanden in de bucket gaan pas weg na de transactie: de functies geven de sleutels terug.
  */
+import { naamKomtOvereen } from "@langshetveld/shared";
 import { sql, type SQL } from "drizzle-orm";
 import type { Database } from "../db/verbinding.js";
 import type { Beheercontext } from "./beheer.js";
@@ -52,11 +53,9 @@ export async function naamVoorBevestiging(db: Database, soort: "speler" | "stafl
   return p.naam;
 }
 
-const normaal = (t: string) => t.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
-
 /** S23: de overgetypte naam moet gelijk zijn aan de naam van de persoon (hoofdletters en spaties tellen niet). */
 export function controleerBevestiging(naam: string, bevestiging: string): void {
-  if (normaal(naam) !== normaal(bevestiging)) {
+  if (!naamKomtOvereen(naam, bevestiging)) {
     throw new ApiFout(422, "ongeldig", {
       velden: [{ veld: "bevestiging", code: "ongeldig", melding: "Typ de naam van de persoon precies over" }],
     });
