@@ -64,7 +64,8 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Deel 5:* ✓ gebouwd: S14 Spelers (zoeken, filters, sorteren, actiebalk), S15 Spelerdetail, S16 Speler toevoegen en bewerken, S24 Meerdere spelers en S17 Importeren.
    - *Deel 6:* ✓ gebouwd: S18 Staf en Uitnodigingen (zoeken, filters, sorteren, e-mailadressen kopiëren, export), S19 Staflid, S20 Staf uitnodigen en S29 Staf voor een team; acties per stafrij in het teamdetail.
    - *Deel 7:* ✓ gebouwd: S22 Logboek (filters, detail, export, import ongedaan maken), S23 Privacyverzoeken (nieuw verzoek, inzage en export, afhandelen, anonimiseren of verwijderen met de naam overgetypt) en S32 Bewaartermijnen.
-   - *Volgende:* deel 8, Analyse (S28).
+   - *Deel 8:* ✓ gebouwd: S28 Analyse (filterbalk die onthouden wordt, Bezetting met tegels, teamtabel en leeftijdsopbouw, Doorstroom met doorklikken naar spelers, export, de tabbladen van fase 2 en de slotpagina buiten de versie).
+   - *Volgende:* deel 9, Platformbeheer (P01–P03).
    - *Nog open:* profielfoto uploaden voor het eigen account (S02, S21) heeft nog geen API; teksten van gebruiksvoorwaarden en privacyverklaring.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
 

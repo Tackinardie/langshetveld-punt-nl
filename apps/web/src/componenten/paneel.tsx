@@ -28,7 +28,8 @@ export function Paneel({
   const doos = useRef<HTMLElement>(null);
   useEffect(() => {
     const terug = document.activeElement as HTMLElement | null;
-    doos.current?.querySelector<HTMLElement>("input, button:not([aria-label=Sluiten])")?.focus();
+    // Het eerste veld of de eerste knop; zonder die (alleen tekst of links) de sluitknop, zodat Escape werkt.
+    (doos.current?.querySelector<HTMLElement>("input, button:not([aria-label=Sluiten])") ?? doos.current?.querySelector<HTMLElement>("button"))?.focus();
     return () => terug?.focus?.();
   }, []);
   const toets = (e: React.KeyboardEvent) => {

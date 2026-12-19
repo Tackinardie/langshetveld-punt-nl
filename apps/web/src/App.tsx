@@ -33,6 +33,7 @@ import { TeamStaf } from "./beheer/staf/TeamStaf";
 import { Bewaartermijnen } from "./beheer/privacy/Bewaartermijnen";
 import { Logboek } from "./beheer/privacy/Logboek";
 import { PrivacyStart } from "./beheer/privacy/Privacy";
+import { Analyse } from "./beheer/analyse/Analyse";
 import { VerzoekNieuw, VerzoekPagina, Verzoeken } from "./beheer/privacy/Verzoeken";
 import { ToastBron } from "./componenten/toast";
 import { SkeletBlok } from "./componenten/skelet";
@@ -148,7 +149,9 @@ const router = createBrowserRouter([
       { path: "privacy/verzoeken/nieuw", element: <Tabwacht actie="privacy.beheren"><VerzoekNieuw /></Tabwacht> },
       { path: "privacy/verzoeken/:verzoekId", element: <Tabwacht actie="privacy.beheren"><VerzoekPagina key="verzoek" /></Tabwacht> },
       { path: "privacy/bewaartermijnen", element: <Tabwacht actie="privacy.beheren"><Bewaartermijnen /></Tabwacht> },
-      ...HOOFDMENU.filter((item) => item.deel > 7).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
+      // Deel 8: Analyse (S28); de rechten en "niet in deze versie" regelt het scherm zelf.
+      { path: "analyse/:tab?", element: <Analyse /> },
+      ...HOOFDMENU.filter((item) => item.deel > 8).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
       { path: "*", element: <NietGevonden /> },
     ],
   },
