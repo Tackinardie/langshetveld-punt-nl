@@ -122,6 +122,13 @@ export const privacyverzoekAfhandelen = z.strictObject({
   uitkomst: optioneleTekst(500).default(null),
 });
 
+const naamNormaal = (t: string) => t.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+
+/** S23 en S32 Bevestigen: de overgetypte naam is gelijk aan de naam (hoofdletters en spaties tellen niet). */
+export function naamKomtOvereen(naam: string, bevestiging: string): boolean {
+  return naamNormaal(naam) === naamNormaal(bevestiging);
+}
+
 export const privacyverzoekUitvoeren = z.strictObject({
   /** S23 Bevestigen: de naam van de persoon, overgetypt. */
   bevestiging: z.string().trim().min(1).max(200),

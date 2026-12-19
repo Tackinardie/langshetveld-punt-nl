@@ -163,3 +163,23 @@ Vastgesteld op 15 december 2026.
 
 - S20: bij een bestaand account blijven voornaam en achternaam zichtbaar (in het ontwerp verdwijnen ze), met de uitleg dat een bestaand account de eigen naam en het eigen telefoonnummer houdt. De API vraagt de naam altijd, ook als die daarna niet wordt gebruikt.
 - S12: "Uitnodiging opnieuw versturen" in het menu van een stafrij gaat naar het staflid (S19), omdat het teamdetail de uitnodiging zelf niet kent.
+
+### Deel 7: Privacy en logboek
+
+**Gebouwd.** S22 Logboek (regels per dag met wie, actie, object en kanaal; zoeken op de naam van het object; filters Periode, Persoon, Soort, Actie en Kanaal; per 50 regels met "Meer laden"; een paneel met de gewijzigde velden; export als CSV met de actieve filters; "Import ongedaan maken" binnen 24 uur), S23 Privacyverzoeken (lijst met uiterste datum en status, nieuw verzoek in drie stappen, inzage en export downloaden als PDF of JSON, correctie via het detail van de persoon, afhandelen met een uitkomst, anonimiseren of verwijderen met de naam overgetypt) en S32 Bewaartermijnen (de ingestelde termijn, spelers die binnen 30 dagen worden geanonimiseerd, alle vertrokken spelers, terugzetten naar actief en nu anonimiseren).
+
+**Technische keuzes.**
+
+- Routes: `/beheer/privacy` (gaat naar het logboek), `/beheer/privacy/logboek` (optioneel `?speler=` of `?staflid=` vanuit een detail), `/beheer/privacy/verzoeken`, `/beheer/privacy/verzoeken/nieuw` (optioneel `?speler=`) en `/beheer/privacy/verzoeken/:id`, en `/beheer/privacy/bewaartermijnen`. Het menu-item Privacy is daarmee gebouwd; alleen Analyse (deel 8) en Platform (deel 9) volgen nog.
+- De controle "naam overgetypt" (hoofdletters en extra spaties tellen niet) staat nu als `naamKomtOvereen` in `packages/shared`, zodat de app en de API dezelfde regel gebruiken; de knop wordt pas actief als de naam overeenkomt.
+- Stap 01 en 02 van een nieuw verzoek leggen het verzoek vast; stap 03 is de pagina van het verzoek, waar ook een open verzoek vanuit de lijst ("Afhandelen") terechtkomt. "Later afhandelen" laat het verzoek open staan. Een afgehandeld verzoek is daar alleen te bekijken.
+- Het logboek begint met "Laatste 7 dagen"; vanuit een speler of staflid met "Alles (2 jaar)" en een filterknop met de naam. Het filter Persoon is wie de actie deed.
+- Na anonimiseren, verwijderen of terugzetten haalt de app alle gegevens opnieuw op, omdat de persoon in lijsten, teams en signalen kan voorkomen.
+- `schermafdrukken.cjs` kent nu ook `deel7`. Dat zet eerst via de API spelers op vertrokken en legt vier privacyverzoeken vast; draai het daarom op een verse database.
+
+**Afwijkingen van ontwerp of specificatie.**
+
+- S23 Uitvoeren: "In plaats daarvan volledig verwijderen" ontbreekt. De API voert alleen de soort van het verzoek uit; wie volledig verwijderen wil, legt daarvoor een nieuw verzoek vast. "Vorige" in stap 03 is "Later afhandelen", omdat het verzoek na stap 02 al is vastgelegd.
+- S23 lijst: onder de naam staat "speler" of "staflid", zonder team of "vertrokken"; die gegevens geeft de API bij een verzoek niet mee.
+- S32: onder de naam staat alleen het geboortejaar, zonder het laatste team; ook dat geeft de API niet mee. Na de spelers binnen 30 dagen volgen "Overige vertrokken spelers" (de eerste vijf, daarna "+ n spelers").
+- De voettekst van Bewaartermijnen is zonder "hij" geschreven.

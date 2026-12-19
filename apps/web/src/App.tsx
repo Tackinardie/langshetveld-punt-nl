@@ -30,6 +30,10 @@ import { StafPagina } from "./beheer/staf/Staf";
 import { StaflidPagina } from "./beheer/staf/Staflid";
 import { StafUitnodigen } from "./beheer/staf/Uitnodigen";
 import { TeamStaf } from "./beheer/staf/TeamStaf";
+import { Bewaartermijnen } from "./beheer/privacy/Bewaartermijnen";
+import { Logboek } from "./beheer/privacy/Logboek";
+import { PrivacyStart } from "./beheer/privacy/Privacy";
+import { VerzoekNieuw, VerzoekPagina, Verzoeken } from "./beheer/privacy/Verzoeken";
 import { ToastBron } from "./componenten/toast";
 import { SkeletBlok } from "./componenten/skelet";
 import { ProfielPagina } from "./schermen/profiel/ProfielPagina";
@@ -138,7 +142,13 @@ const router = createBrowserRouter([
       { path: "staf/team/:teamId", element: <Tabwacht actie="staf.beheren"><TeamStaf /></Tabwacht> },
       { path: "staf/:staflidId", element: <Tabwacht actie="staf.inzien"><StaflidPagina /></Tabwacht> },
       // Volgende delen (besluit V1).
-      ...HOOFDMENU.filter((item) => item.deel > 6).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
+      { path: "privacy", element: <PrivacyStart /> },
+      { path: "privacy/logboek", element: <Tabwacht actie="logboek.inzien"><Logboek /></Tabwacht> },
+      { path: "privacy/verzoeken", element: <Tabwacht actie="privacy.beheren"><Verzoeken /></Tabwacht> },
+      { path: "privacy/verzoeken/nieuw", element: <Tabwacht actie="privacy.beheren"><VerzoekNieuw /></Tabwacht> },
+      { path: "privacy/verzoeken/:verzoekId", element: <Tabwacht actie="privacy.beheren"><VerzoekPagina key="verzoek" /></Tabwacht> },
+      { path: "privacy/bewaartermijnen", element: <Tabwacht actie="privacy.beheren"><Bewaartermijnen /></Tabwacht> },
+      ...HOOFDMENU.filter((item) => item.deel > 7).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
       { path: "*", element: <NietGevonden /> },
     ],
   },
