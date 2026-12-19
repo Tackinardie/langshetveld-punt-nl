@@ -6,7 +6,7 @@
  *   zodat ze niet in logbestanden terechtkomen.
  * - Foutmeldingen zijn algemeen (A8i); de melding zegt nooit of een e-mailadres bestaat.
  */
-import { FOUTMELDING, veldfoutenUitZod, WACHTWOORD_FOUTMELDING, type WachtwoordFout } from "@langshetveld/shared";
+import { eigenGegevensWijzigen as eigenGegevensSchema, FOUTMELDING, veldfoutenUitZod, WACHTWOORD_FOUTMELDING, type WachtwoordFout } from "@langshetveld/shared";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { Config } from "../config.js";
@@ -14,8 +14,10 @@ import { beschrijfApparaat } from "./apparaat.js";
 import {
   emailBevestigen,
   emailWijzigen,
+  eigenGegevensWijzigen,
   emailWijzigingAnnuleren,
   ik,
+  sessieUitloggen,
   kiesContext,
   moetTweestapInstellen,
   nieuweHerstelcodes,
@@ -195,6 +197,19 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     const b = lees(z.union([z.object({ staflidId: z.string().uuid() }), z.object({ platform: z.literal(true) })]), req, reply);
     if (!b) return;
     const gelukt = await kiesContext(omg, req.sessie!.accountId, b);
+    return gelukt ? reply.code(204).send() : reply.code(404).send({ fout: "niet_gevonden" });
+  });
+
+  app.patch("/v1/auth/ik", { preHandler: vereisSessie() }, async (req, reply) => {
+    const b = lees(eigenGegevensSchema, req, reply);
+    if (!b) return;
+    await eigenGegevensWijzigen(omg, req.sessie!.accountId, b);
+    return ik(omg, req.sessie!.accountId);
+  });
+
+  app.delete("/v1/auth/sessies/:id", { preHandler: vereisSessie() }, async (req, reply) => {
+    const id = z.string().uuid().safeParse((req.params as { id?: string }).id);
+    const gelukt = id.success && (await sessieUitloggen(omg, req.sessie!.accountId, req.sessie!.id, id.data));
     return gelukt ? reply.code(204).send() : reply.code(404).send({ fout: "niet_gevonden" });
   });
 

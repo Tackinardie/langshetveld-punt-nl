@@ -50,6 +50,7 @@ export const clubcontextAntwoord = z.object({
   /** Per actie het recht van deze gebruiker: ja, bereik, nee of niet_in_versie (leeg zonder clubrol). */
   rechten: z.record(z.string(), z.enum(["ja", "bereik", "nee", "niet_in_versie"])),
 });
+export type ClubcontextAntwoord = z.infer<typeof clubcontextAntwoord>;
 
 // --- S07 Clubgegevens ----------------------------------------------------------------------------
 

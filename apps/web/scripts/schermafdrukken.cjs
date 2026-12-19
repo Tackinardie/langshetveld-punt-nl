@@ -1,0 +1,205 @@
+/**
+ * Schermafdrukken van de web-app tegen de echte API met voorbeelddata (besluit V2).
+ *
+ * Vooraf: database met db:migreer, db:voorbeeld en db:demo; API op :8080 en `pnpm dev:web` op :5173.
+ * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant]
+ * De clubkleuren wisselen we in de database (psql met DATABASE_URL), zodat beide paletten getoond worden.
+ */
+const { chromium } = require("playwright");
+const { createHmac } = require("node:crypto");
+const { execFileSync } = require("node:child_process");
+const { mkdirSync } = require("node:fs");
+const path = require("node:path");
+
+const BASIS = process.env.APP_URL ?? "http://localhost:5173";
+const WACHTWOORD = "langs het veld demo";
+const GEHEIM = "JBSWY3DPEHPK3PXP";
+const ACCOUNT = {
+  cb: "kees.bakker@voorbeeld.nl",
+  tc: "ilse.verbeek@voorbeeld.nl",
+  trainer: "daan.visser@voorbeeld.nl",
+  platform: "joris.vandam@voorbeeld.nl",
+};
+const UITNODIGING = { geldig: "demo-uitnodiging-geldig-waterkant-0001", verlopen: "demo-uitnodiging-verlopen-waterkant-0001" };
+const LANDSCHAP = { width: 1280, height: 800 };
+const PORTRET = { width: 820, height: 1180 };
+const TELEFOON = { width: 390, height: 844 };
+
+/** TOTP (RFC 6238) voor het demogeheim; elke code werkt één keer, dus per tijdvak één login. */
+function base32(tekst) {
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const c of tekst) bits += abc.indexOf(c).toString(2).padStart(5, "0");
+  return Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+}
+function totp(tijdvak) {
+  const teller = Buffer.alloc(8);
+  teller.writeBigUInt64BE(BigInt(tijdvak));
+  const h = createHmac("sha1", base32(GEHEIM)).update(teller).digest();
+  const o = h[h.length - 1] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+let laatsteTijdvak = 0;
+async function volgendeCode() {
+  let t = Math.floor(Date.now() / 30000);
+  if (t <= laatsteTijdvak) {
+    // Hetzelfde tijdvak is al gebruikt: wacht op het volgende.
+    await new Promise((r) => setTimeout(r, (laatsteTijdvak + 1) * 30000 - Date.now() + 200));
+    t = laatsteTijdvak + 1;
+  }
+  laatsteTijdvak = t;
+  return totp(t);
+}
+
+function palet(soort) {
+  const kleuren = soort === "waterkant" ? "'#1E4FA0', '#0E2350', '#F2C230'" : "null, null, null";
+  execFileSync("psql", [process.env.DATABASE_URL, "-qc", `update club set (kleur_1, kleur_2, kleur_3) = (${kleuren}) where naam = 'v.v. De Waterkant'`]);
+}
+
+async function inloggen(context, email) {
+  const kop = { origin: BASIS };
+  const r = await context.request.post(`${BASIS}/api/v1/auth/inloggen`, { data: { email, wachtwoord: WACHTWOORD }, headers: kop });
+  if (!r.ok()) throw new Error(`Inloggen ${email}: ${r.status()} ${await r.text()}`);
+  if ((await r.json()).stap === "tweestap") {
+    const t = await context.request.post(`${BASIS}/api/v1/auth/tweestap`, { data: { code: await volgendeCode(), onthouden: true }, headers: kop });
+    if (!t.ok()) throw new Error(`Tweestap ${email}: ${t.status()} ${await t.text()}`);
+  }
+}
+
+async function main() {
+  const uit = process.argv[2] ?? "schermafdrukken";
+  const paletten = process.argv[3] ? [process.argv[3]] : ["standaard", "waterkant"];
+  mkdirSync(uit, { recursive: true });
+  const browser = await chromium.launch();
+  const foto = async (page, naam) => {
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(250);
+    await page.screenshot({ path: path.join(uit, `${naam}.png`) });
+    console.log(naam);
+  };
+  /** Een nieuwe browser (eigen cookies), optioneel ingelogd. */
+  const nieuw = async (formaat, email) => {
+    const context = await browser.newContext({ viewport: formaat, deviceScaleFactor: 2, locale: "nl-NL" });
+    if (email) await inloggen(context, email);
+    const page = await context.newPage();
+    page.on("pageerror", (e) => console.error(`Fout in de pagina: ${e.message}`));
+    return { context, page };
+  };
+
+  // Toegang zonder club: altijd het standaardpalet.
+  palet("standaard");
+  for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+    const { context, page } = await nieuw(formaat);
+    await page.goto(`${BASIS}/inloggen`);
+    await foto(page, `S01-inloggen-${stand}`);
+    if (stand === "landschap") {
+      await page.getByLabel("E-mailadres").fill(ACCOUNT.cb);
+      await page.getByLabel("Wachtwoord", { exact: true }).fill("verkeerd wachtwoord");
+      await page.getByRole("button", { name: "Inloggen" }).click();
+      await page.getByRole("alert").waitFor();
+      await foto(page, "S01-inloggen-fout");
+      await page.getByLabel("Wachtwoord", { exact: true }).fill(WACHTWOORD);
+      await page.getByRole("button", { name: "Inloggen" }).click();
+      await page.getByRole("group", { name: "Code uit je authenticator-app" }).waitFor();
+      await foto(page, "S34-tweestapscode");
+      await page.goto(`${BASIS}/wachtwoord-vergeten`);
+      await foto(page, "S03-wachtwoord-vergeten");
+      await page.goto(`${BASIS}/uitnodiging/${UITNODIGING.verlopen}`);
+      await foto(page, "S02-link-verlopen");
+      await page.goto(`${BASIS}/bestaat-niet`);
+      await foto(page, "S35-niet-gevonden-los");
+    }
+    await context.close();
+  }
+
+  for (const soort of paletten) {
+    palet(soort);
+    // S02 activeren in de kleuren van de club die uitnodigt.
+    {
+      const { context, page } = await nieuw(LANDSCHAP);
+      await page.goto(`${BASIS}/uitnodiging/${UITNODIGING.geldig}`);
+      await page.getByLabel("Kies een wachtwoord").fill("een zin van woorden");
+      await foto(page, `S02-activeren-${soort}`);
+      await context.close();
+    }
+    // S05 contextkeuze en beheer als technisch coördinator (ook coach van MO11-1).
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      const { context, page } = await nieuw(formaat, ACCOUNT.tc);
+      await page.goto(`${BASIS}/kiezen`);
+      await foto(page, `S05-contextkeuze-${soort}-${stand}`);
+      await page.getByRole("button", { name: "Verder naar beheer" }).click();
+      await page.waitForURL("**/beheer");
+      await foto(page, `beheer-tc-${soort}-${stand}`);
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /wissel van club of rol/ }).click();
+        await foto(page, `beheer-contextwisselaar-${soort}`);
+        await page.keyboard.press("Escape");
+        await page.goto(`${BASIS}/tweestap-instellen`);
+        await page.locator("img.lhv-qr").waitFor();
+        await foto(page, `S04-tweestap-instellen-${soort}`);
+      }
+      await context.close();
+    }
+    // Beheer en Mijn profiel als clubbeheerder.
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      const { context, page } = await nieuw(formaat, ACCOUNT.cb);
+      await page.goto(`${BASIS}/beheer`);
+      await foto(page, `beheer-overzicht-${soort}-${stand}`);
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /^Seizoen/ }).click();
+        await foto(page, `beheer-seizoenkiezer-${soort}`);
+        await page.keyboard.press("Escape");
+        await page.goto(`${BASIS}/beheer/teams?seizoen=2025-2026`);
+        await page.getByText("Je bekijkt een afgesloten seizoen.").waitFor();
+        await foto(page, `beheer-afgesloten-seizoen-${soort}`);
+        await page.goto(`${BASIS}/beheer/bestaat-niet`);
+        await foto(page, `S35-niet-gevonden-${soort}`);
+      }
+      await page.goto(`${BASIS}/profiel`);
+      await page.getByText("Deze sessie").waitFor();
+      await foto(page, `S21-profiel-${soort}-${stand}`);
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: "Wachtwoord wijzigen" }).click();
+        await page.getByRole("textbox", { name: "Nieuw wachtwoord", exact: true }).fill("een langere zin van woorden");
+        await foto(page, `S21-wachtwoord-wijzigen-${soort}`);
+      }
+      await context.close();
+    }
+    // S33 wachtscherm en S35 geen toegang als trainer.
+    {
+      const { context, page } = await nieuw(TELEFOON, ACCOUNT.trainer);
+      await page.goto(`${BASIS}/`);
+      await page.waitForURL("**/wachten");
+      await page.getByText("Jouw rollen").waitFor();
+      await foto(page, `S33-wachtscherm-${soort}`);
+      await context.close();
+    }
+    {
+      const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.trainer);
+      await page.goto(`${BASIS}/beheer`);
+      await foto(page, `S35-geen-toegang-beheer-${soort}`);
+      await context.close();
+    }
+  }
+
+  // Beheer op een telefoon en platformbeheer.
+  {
+    const { context, page } = await nieuw(TELEFOON, ACCOUNT.tc);
+    await page.goto(`${BASIS}/beheer`);
+    await foto(page, "S35-telefoon");
+    await context.close();
+  }
+  {
+    const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.platform);
+    await page.goto(`${BASIS}/platform`);
+    await foto(page, "platform-clubs");
+    await context.close();
+  }
+  palet("waterkant");
+  await browser.close();
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

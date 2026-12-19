@@ -113,3 +113,16 @@ export const wachtwoordSchema = z
   .string()
   .min(WACHTWOORD_MIN_LENGTE, WACHTWOORD_FOUTMELDING.te_kort)
   .max(WACHTWOORD_MAX_LENGTE, WACHTWOORD_FOUTMELDING.te_lang);
+
+/** Sterktemeter (S02, S03, S21): 0 voldoet niet, 1 tot 4 steeds sterker; alleen een hulp, de regels hierboven beslissen. */
+export const WACHTWOORD_STERKTE_LABEL = ["Te zwak", "Zwak", "Redelijk", "Sterk", "Heel sterk"] as const;
+
+export function wachtwoordSterkte(wachtwoord: string, email?: string | null): 0 | 1 | 2 | 3 | 4 {
+  if (controleerWachtwoord(wachtwoord, email).length) return 0;
+  const soorten = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^a-zA-Z0-9]/].filter((r) => r.test(wachtwoord)).length;
+  let s = 1;
+  if (wachtwoord.length >= 14) s++;
+  if (soorten >= 3 || wachtwoord.includes(" ")) s++;
+  if (wachtwoord.length >= 20) s++;
+  return Math.min(4, s) as 1 | 2 | 3 | 4;
+}

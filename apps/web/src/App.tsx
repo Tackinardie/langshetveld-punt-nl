@@ -1,11 +1,111 @@
-import { WACHTWOORD_MIN_LENGTE } from "@langshetveld/shared";
+/**
+ * De web-app: toegang (S01–S05, S33–S35), de beheermodule en platformbeheer. Besluit V4: geen club in
+ * het adres; beheer staat onder /beheer, platformbeheer onder /platform.
+ */
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
+import { ApiFout } from "./api/client";
+import { BeheerOmgeving, PlatformOmgeving } from "./beheer/Shell";
+import { HOOFDMENU } from "./beheer/menu";
+import { Voorlopig, Paginakop } from "./beheer/Voorlopig";
+import { ToastBron } from "./componenten/toast";
+import { SkeletBlok } from "./componenten/skelet";
+import { ProfielPagina } from "./schermen/profiel/ProfielPagina";
+import { Activeren } from "./schermen/toegang/Activeren";
+import { Contextkeuze } from "./schermen/toegang/Contextkeuze";
+import { EmailBevestigen } from "./schermen/toegang/EmailBevestigen";
+import { NietGevonden, NietGevondenLos } from "./schermen/toegang/GeenToegang";
+import { Inloggen } from "./schermen/toegang/Inloggen";
+import { Juridisch } from "./schermen/toegang/Juridisch";
+import { TweestapInstellen } from "./schermen/toegang/TweestapInstellen";
+import { Wachtscherm } from "./schermen/toegang/Wachtscherm";
+import { NieuwWachtwoord, WachtwoordVergeten } from "./schermen/toegang/Wachtwoord";
+import { bestemming, IK_SLEUTEL, useIk, useKeuzeInTabblad } from "./sessie/sessie";
+
+/** Verlopen sessie (401) of tweestap die eerst moet (403): het account opnieuw ophalen, de routes sturen door. */
+function bijFout(qc: () => QueryClient) {
+  return (e: unknown) => {
+    if (!(e instanceof ApiFout)) return;
+    if (e.status === 401) qc().setQueryData(IK_SLEUTEL, null);
+    if (e.fout === "tweestap_instellen_vereist") void qc().invalidateQueries({ queryKey: IK_SLEUTEL });
+  };
+}
+
+export const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: bijFout(() => queryClient) }),
+  mutationCache: new MutationCache({ onError: bijFout(() => queryClient) }),
+  defaultOptions: {
+    queries: {
+      retry: (n, e) => !(e instanceof ApiFout && e.status > 0 && e.status < 500) && n < 2,
+      refetchOnWindowFocus: true,
+    },
+  },
+});
+
+/** "/" stuurt naar inloggen of naar de werkplek. */
+function Start() {
+  const ik = useIk();
+  const keuze = useKeuzeInTabblad();
+  if (ik.isPending) return <SkeletBlok regels={4} />;
+  if (!ik.data) return <Navigate to="/inloggen" replace />;
+  return <Navigate to={bestemming(ik.data, keuze)} replace />;
+}
+
+const router = createBrowserRouter([
+  { path: "/", element: <Start /> },
+  { path: "/inloggen", element: <Inloggen /> },
+  { path: "/wachtwoord-vergeten", element: <WachtwoordVergeten /> },
+  { path: "/wachtwoord/:sleutel", element: <NieuwWachtwoord /> },
+  { path: "/uitnodiging/:sleutel", element: <Activeren /> },
+  { path: "/bevestigen/:sleutel", element: <EmailBevestigen /> },
+  { path: "/tweestap-instellen", element: <TweestapInstellen /> },
+  { path: "/kiezen", element: <Contextkeuze /> },
+  { path: "/wachten", element: <Wachtscherm /> },
+  { path: "/profiel", element: <ProfielPagina /> },
+  { path: "/gebruiksvoorwaarden", element: <Juridisch soort="voorwaarden" /> },
+  { path: "/privacyverklaring", element: <Juridisch soort="privacy" /> },
+  {
+    path: "/beheer",
+    element: <BeheerOmgeving />,
+    children: [
+      ...HOOFDMENU.map((item) => (item.pad === "/beheer" ? { index: true, element: <Voorlopig item={item} /> } : { path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
+      { path: "*", element: <NietGevonden /> },
+    ],
+  },
+  {
+    path: "/platform",
+    element: <PlatformOmgeving />,
+    children: [
+      {
+        index: true,
+        element: (
+          <>
+            <Paginakop kicker="Platform · Clubs" titel="Clubs" />
+            <p className="lhv-leeg__tekst">Volgt in deel 9 van de beheermodule.</p>
+          </>
+        ),
+      },
+      {
+        path: "knvb",
+        element: (
+          <>
+            <Paginakop kicker="Platform · KNVB-standaarden" titel="KNVB-standaarden" />
+            <p className="lhv-leeg__tekst">Volgt in deel 9 van de beheermodule.</p>
+          </>
+        ),
+      },
+      { path: "*", element: <NietGevonden terug="/platform" /> },
+    ],
+  },
+  { path: "*", element: <NietGevondenLos /> },
+]);
 
 export function App() {
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: 32 }}>
-      <h1>langshetveld.nl</h1>
-      <p>De beheermodule is in aanbouw.</p>
-      <p style={{ color: "#666" }}>Wachtwoorden: minimaal {WACHTWOORD_MIN_LENGTE} tekens.</p>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <ToastBron>
+        <RouterProvider router={router} />
+      </ToastBron>
+    </QueryClientProvider>
   );
 }

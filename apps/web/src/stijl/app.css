@@ -1,0 +1,94 @@
+/*
+ * Aanvullingen voor de werkende app. De ontwerpen tekenen velden en vakken als <span>; in de app zijn
+ * het echte invoervelden. Hier staan alleen die vertalingen en de schermvullende opbouw, geen eigen kleuren.
+ */
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--vlak-basis); }
+.lhv-app { height: 100dvh; width: 100%; }
+.lhv-app.lhv-scherm { overflow: hidden; }
+.lhv-inhoud { overflow-y: auto; padding-top: var(--ruimte-5); }
+.lhv a { color: inherit; }
+.lhv button { font: inherit; }
+
+/* Echte invoervelden in de opmaak van .lhv-veld__invoer */
+.lhv-veld__invoer:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lhv-veld__invoer input,
+.lhv-veld__invoer select {
+  flex: 1; min-width: 0; height: calc(var(--aanraakdoel) - 2px); padding: 0; border: 0; outline: none;
+  background: transparent; font: inherit; color: inherit;
+}
+.lhv-veld__invoer input::placeholder { color: var(--inkt-zacht); opacity: 1; }
+.lhv-veld__invoer[aria-disabled="true"] { background: var(--vlak-laag); color: var(--inkt-zacht); }
+.lhv-veld__oog { display: inline-flex; padding: 4px; margin-right: -4px; border: 0; background: none; color: inherit; cursor: pointer; }
+
+/* Codevakken (S04, S34): één invoer per cijfer */
+input.lhv-codevak { width: 100%; min-width: 0; padding: 0; text-align: center; color: var(--inkt); }
+input.lhv-codevak:focus { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* Vink en keuzerondje als echte invoer, met de opmaak van het ontwerp */
+.lhv-keuzeregel { display: flex; gap: var(--ruimte-2); align-items: center; cursor: pointer; }
+.lhv-keuzeregel input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.lhv-keuzeregel input:focus-visible + .lhv-vink { outline: 2px solid var(--focus); outline-offset: 2px; }
+button.lhv-rolknop { width: 100%; text-align: left; color: inherit; cursor: pointer; }
+button.lhv-tag { font: inherit; color: inherit; cursor: pointer; }
+.lhv-schakelaar[role="switch"] { border: 0; background: none; padding: 0; color: inherit; cursor: pointer; }
+.lhv-schakelaar[aria-disabled="true"] { cursor: not-allowed; opacity: .7; }
+
+/* Toegang (S01–S05, S35) in portret: het beeld boven het formulier */
+.lhv-toegang { min-height: 100%; }
+.lhv-toegang__form { overflow-y: auto; }
+.lhv-toegang__form > * { max-width: 520px; width: 100%; }
+@media (max-width: 1099px) {
+  .lhv-toegang { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .lhv-toegang__beeld { padding: var(--ruimte-6); gap: var(--ruimte-6); }
+  .lhv-toegang__titel { font-size: 48px; line-height: 44px; }
+  .lhv-toegang__form { justify-content: flex-start; padding: var(--ruimte-7) var(--ruimte-6); }
+}
+
+/* Paneel van rechts: in de app ten opzichte van het hele scherm */
+.lhv-app .lhv-overlay, .lhv-app .lhv-paneel { position: fixed; z-index: 20; }
+@media (max-width: 1099px) { .lhv-app .lhv-paneel { width: 100%; } }
+
+/* Meldingen bovenin (toast): rechtsboven, verdwijnen na 4 seconden (2.4) */
+.lhv-toasts { position: fixed; z-index: 40; top: calc(var(--beheerband-hoogte) + var(--ruimte-4)); right: var(--ruimte-6); display: flex; flex-direction: column; gap: var(--ruimte-2); }
+
+/* Laden: skeleton, nooit een draaiend icoon over het hele scherm (2.4) */
+.lhv-skelet { display: block; background: var(--vlak-laag); border-radius: var(--hoek-1); }
+@media (prefers-reduced-motion: no-preference) {
+  .lhv-skelet { animation: lhv-skelet 1.2s ease-in-out infinite alternate; }
+}
+@keyframes lhv-skelet { from { opacity: 1; } to { opacity: .55; } }
+
+/* Menubalk: actieve markering via aria-current; seizoenkiezer als echte keuzelijst */
+button.lhv-seizoenkiezer { font: inherit; color: inherit; background: transparent; cursor: pointer; }
+.lhv-keuzemenu { position: relative; display: inline-flex; }
+.lhv-keuzemenu--rechts { margin-left: auto; }
+.lhv-keuzemenu .lhv-menu { top: calc(100% + 8px); left: 0; width: max-content; max-width: 360px; }
+.lhv-keuzemenu--rechts .lhv-menu { left: auto; right: 0; }
+.lhv-keuzemenu--rechts .lhv-seizoenkiezer { margin-left: 0; }
+button.lhv-menu__item, a.lhv-menu__item { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.lhv-menu__item:hover, .lhv-menu__item:focus-visible { background: var(--vlak-hoog); }
+.lhv-menu__item--aan:hover { background: var(--vlak-laag); }
+.lhv-menubalk__item { cursor: pointer; }
+.lhv-menubalk__item[aria-current="page"]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 4px; background: var(--kleur-3); border-radius: 0 2px 2px 0; }
+.lhv-menubalk { overflow-y: auto; }
+.lhv-alleenlezen-knop { background: transparent !important; color: inherit !important; border-color: currentColor !important; }
+.lhv-clublogo img { width: 100%; height: 100%; object-fit: contain; }
+.lhv-context-knop { border: 0; background: none; padding: 0; color: inherit; display: inline-flex; align-items: center; gap: var(--ruimte-2); cursor: pointer; }
+
+.lhv-visueel-verborgen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Contextkeuze (S05): rolknop als keuzerondje */
+.lhv-rolknop--aan .lhv-radio { border: 5px solid var(--kleur-1); }
+.lhv-qr { width: 148px; height: 148px; flex: none; image-rendering: pixelated; background: #fff; padding: 6px; border: 1px solid var(--lijn); }
+
+/* Het veld zelf krijgt de focusrand, niet het invoerelement erin */
+.lhv-veld__invoer input:focus-visible { outline: none; }
+/* Mijn profiel: de kop sluit aan op de bovenbalk; in portret één kolom */
+.lhv-inhoud:has(> .lhv-profielkop:first-child) { padding-top: 0; }
+@media (max-width: 1099px) { .lhv-profiel.lhv-tweeblok { grid-template-columns: minmax(0, 1fr); } }
+a.lhv-knop:not(.lhv-knop--tekst) { text-decoration: none; }
+.lhv svg.lhv-ico--32 { width: 32px; height: 32px; }
+.lhv svg.lhv-ico--48 { width: 48px; height: 48px; }
+button.lhv-menubalk__item { border: 0; background: none; font-family: var(--font-labels); font-size: 11px; line-height: 14px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+button.lhv-menu__item { padding-top: 6px; padding-bottom: 6px; }

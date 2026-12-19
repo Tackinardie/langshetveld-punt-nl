@@ -42,10 +42,15 @@ docker compose up -d                                   # lokale PostgreSQL 16
 export DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres
 pnpm --filter @langshetveld/api db:migreer             # migraties uitvoeren
 pnpm --filter @langshetveld/api db:voorbeeld           # fictieve club v.v. De Waterkant (18 teams, 320 spelers, 45 staf)
+pnpm --filter @langshetveld/api db:demo                # alleen lokaal: inlogaccounts voor De Waterkant (zie hieronder)
 TEST_DATABASE_URL=$DATABASE_URL pnpm test              # ook de tests op clubscheiding
 ```
 
 Zonder `TEST_DATABASE_URL` slaan de databasetests zich over; in CI zijn ze verplicht.
+
+**Inloggen op de voorbeeldclub.** `db:demo` activeert vier fictieve accounts met het wachtwoord `langs het veld demo`: kees.bakker@voorbeeld.nl (clubbeheerder), ilse.verbeek@voorbeeld.nl (technisch coördinator en coach MO11-1), daan.visser@voorbeeld.nl (trainer JO10-1) en joris.vandam@voorbeeld.nl (platformbeheerder). Kees en Joris hebben tweestapsverificatie: voeg in je authenticator-app de sleutel `JBSWY3DPEHPK3PXP` toe. Het script weigert buiten lokaal.
+
+**Schermafdrukken.** Met API en `pnpm dev:web` aan: `node apps/web/scripts/schermafdrukken.cjs <map>` maakt de schermafdrukken van de web-app in landschap, portret en op een telefoon, in het standaardpalet en in de kleuren van De Waterkant (besluit V2).
 
 **Schema wijzigen.** Pas het schema aan en maak een migratie met `pnpm --filter @langshetveld/api db:genereer`. Rechten, row-level security en databasefuncties staan in handgeschreven migraties (`drizzle-kit generate --custom`). CI controleert dat schema en migraties gelijk zijn en dat elke tabel met `club_id` row-level security heeft.
 
