@@ -6,7 +6,9 @@
 .lhv-label-afwijkend { font-family: var(--font-labels); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 1px 5px; background: var(--kleur-3); color: var(--op-kleur-3); border-radius: var(--hoek-1); margin-left: 6px; }
 .lhv-signaaltekst { display: inline-flex; align-items: center; gap: 6px; color: var(--aandacht-tekst); font-weight: 500; font-size: 14px; white-space: nowrap; }
 .lhv-signaaltekst::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--aandacht); }
-.lhv-teamkop { position: relative; padding: var(--ruimte-3) var(--ruimte-6) var(--ruimte-6); background: var(--kleur-2); color: var(--op-kleur-2); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 82%); }
+.lhv-teamkop { position: relative; z-index: 3; isolation: isolate; padding: var(--ruimte-3) var(--ruimte-6) var(--ruimte-6); color: var(--op-kleur-2); }
+/* De schuine onderrand zit op een achtergrondlaag, zodat het menu Meer er niet door wordt afgeknipt. */
+.lhv-teamkop::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--kleur-2); clip-path: polygon(0 0, 100% 0, 100% 100%, 0 82%); }
 .lhv-teamkop__terug { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; font-family: var(--font-labels); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
 .lhv-teamkop__rij { display: flex; align-items: flex-end; gap: var(--ruimte-5); margin-top: var(--ruimte-2); }
 .lhv-teamkop__naam { margin: 0; font-family: var(--font-koppen); font-weight: 800; font-size: 72px; line-height: 64px; text-transform: uppercase; }

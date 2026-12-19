@@ -99,3 +99,25 @@ Vastgesteld op 15 december 2026.
 
 - Stap 04 kiest alleen uit bestaande stafleden (zoals al vastgelegd in `06-api.md`). Iemand nieuw uitnodigen doet de clubbeheerder na het aanmaken via Staf instellen (S29). In de samenvatting heet de regel daarom "Nieuw in een team" in plaats van "Nieuwe uitnodigingen".
 - Bekijken van een seizoen in voorbereiding of een afgesloten seizoen opent het Overzicht met de seizoenkiezer op dat seizoen (V5); de eigen schermen voor teams en spelers komen in deel 4 en 5.
+
+### Deel 4: Teams
+
+**Gebouwd.** S11 Teams (groepen per categorie, zoeken, filters Categorie en Signaal, rijmenu met Bewerken en Archiveren, tabblad Gearchiveerd, lege staat met "Teams overnemen"), S12 Teamdetail (kop met spelvorm en tellers, signalen als banner, tabbladen Selectie, Staf en Trainingen, archiveren en herstellen, alleen-lezen bij een gearchiveerd team), S13 Team toevoegen (wizard in vier stappen) en Team bewerken, en S25 Spelers aan team toevoegen.
+
+**Technische keuzes.**
+
+- Teams staan binnen de gewone app-opbouw met menubalk (zoals in de ontwerpen), ook de wizard Team toevoegen. Routes: `/beheer/teams`, `/beheer/teams/gearchiveerd`, `/beheer/teams/nieuw`, `/beheer/teams/:id/{selectie|staf|trainingen}` en `/beheer/teams/:id/bewerken`.
+- Rugnummer wijzigen gebeurt direct in de rij (tik op het nummer, Enter of wegtikken slaat op, Escape annuleert); een nummer dat al bezet is, wordt meteen gemeld en niet opgeslagen.
+- In Selectie kun je meerdere spelers tegelijk kiezen voor Naar ander team of Uit team halen. De vensters noemen geen voornaamwoorden.
+- Trainingen: maximaal vijf vaste momenten, met dag, begin, einde en veld of deelveld uit Accommodaties. Een conflict met een ander team is alleen een melding en verschijnt bij een opgeslagen moment. De technisch coördinator ziet de trainingen alleen.
+- Speeltijd is in S13 één keuzelijst (periodes × minuten) met gangbare combinaties, aangevuld met de huidige waarde en die van de club. Alleen waarden die afwijken van Club › Spelvormen gaan naar de API; die zet dan het label Afwijkend. Bij bewerken staat onder een afwijkende waarde "Club: … · Terugzetten".
+- Stap 02 van S13 zoekt in bestaande stafleden; een volledig e-mailadres dat nog niet bestaat geeft "Uitnodigen", met velden voor voor- en achternaam. Bestaande stafleden gaan mee in het aanmaken; nieuwe uitnodigingen gaan direct daarna via Staf voor een team (S29), omdat het team dan pas bestaat (zoals vastgelegd in `06-api.md`). Mislukt dat, dan staat het team er wel en meldt de app dat de uitnodigingen opnieuw moeten via Staf.
+- Een volgnummer dat al bestaat, meldt de app al tijdens het invullen; geeft de API toch `bestaat_al`, dan biedt het formulier het eerste vrije nummer aan.
+- `schermafdrukken.cjs` kent nu ook `deel4`: dat opent vensters en panelen zonder op te slaan en maakt alleen een leeg team aan dat daarna wordt gearchiveerd.
+
+**Afwijkingen van ontwerp of specificatie (tijdelijk, tot het deel dat ze bouwt).**
+
+- Op het tabblad Staf zijn Staf instellen (S29), rol wijzigen, intrekken en opnieuw uitnodigen er nog niet; Staf instellen opent het scherm Staf, dat in deel 6 komt. Het tabblad toont de staf met status, e-mail en telefoon.
+- Beschikbaarheid (geblesseerd, geschorst, afwezig) wordt getoond maar nog niet gewijzigd; dat komt met deel 5 (Spelers). Ook de links naar een speler en naar Zonder team openen pas in deel 5 een eigen scherm.
+- Het standaardfilter in S25 staat als één chip ("Geboren 2016 · jongens en meisjes") in plaats van twee losse chips; uitzetten toont alle actieve spelers.
+- "Teams overnemen uit vorig seizoen" in de lege staat opent de wizard Nieuw seizoen (S10).

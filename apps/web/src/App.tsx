@@ -18,6 +18,9 @@ import { SpelvormenTab } from "./beheer/club/Spelvormen";
 import { LichtingenTab } from "./beheer/club/Lichtingen";
 import { Seizoenen } from "./beheer/seizoenen/Seizoenen";
 import { Wizard } from "./beheer/seizoenen/Wizard";
+import { Teams } from "./beheer/teams/Teams";
+import { Team } from "./beheer/teams/Team";
+import { TeamBewerken, TeamNieuw } from "./beheer/teams/TeamFormulier";
 import { ToastBron } from "./componenten/toast";
 import { SkeletBlok } from "./componenten/skelet";
 import { ProfielPagina } from "./schermen/profiel/ProfielPagina";
@@ -104,8 +107,14 @@ const router = createBrowserRouter([
       // Deel 3: Seizoenen (S09) en de wizard Nieuw seizoen (S10, volledig scherm).
       { path: "seizoenen", element: <Tabwacht actie="seizoen.beheren"><Seizoenen /></Tabwacht> },
       { path: "seizoenen/nieuw", element: <Tabwacht actie="seizoen.beheren"><Wizard /></Tabwacht> },
+      { path: "teams", element: <Tabwacht actie="team.inzien"><Teams key="actief" status="actief" /></Tabwacht> },
+      { path: "teams/gearchiveerd", element: <Tabwacht actie="team.inzien"><Teams key="gearchiveerd" status="gearchiveerd" /></Tabwacht> },
+      { path: "teams/nieuw", element: <Tabwacht actie="team.beheren"><TeamNieuw /></Tabwacht> },
+      { path: "teams/:teamId", element: <Tabwacht actie="team.inzien"><Team /></Tabwacht> },
+      { path: "teams/:teamId/bewerken", element: <Tabwacht actie="team.beheren"><TeamBewerken /></Tabwacht> },
+      { path: "teams/:teamId/:tab", element: <Tabwacht actie="team.inzien"><Team /></Tabwacht> },
       // Volgende delen (besluit V1).
-      ...HOOFDMENU.filter((item) => item.deel > 3).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
+      ...HOOFDMENU.filter((item) => item.deel > 4).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
       { path: "*", element: <NietGevonden /> },
     ],
   },
