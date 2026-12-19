@@ -69,7 +69,11 @@ export function s3Opslag(i: S3Instellingen): Opslag {
 /** Voor tests en lokaal zonder MinIO: alles in het geheugen. */
 export type Geheugenopslag = Opslag & { bestanden: Map<string, { inhoud: Buffer; type: string }> };
 
-export function geheugenOpslag(): Geheugenopslag {
+/**
+ * `dataLinks`: lokaal zonder MinIO geeft link() de inhoud zelf als data-link, zodat de browser niets van een
+ * andere host laadt (V3). Tests gebruiken de standaard: een nep-link waar de sleutel in staat.
+ */
+export function geheugenOpslag({ dataLinks = false }: { dataLinks?: boolean } = {}): Geheugenopslag {
   const bestanden = new Map<string, { inhoud: Buffer; type: string }>();
   return {
     bestanden,
@@ -83,6 +87,8 @@ export function geheugenOpslag(): Geheugenopslag {
       bestanden.delete(sleutel);
     },
     async link(sleutel) {
+      const b = dataLinks ? bestanden.get(sleutel) : undefined;
+      if (b) return `data:${b.type};base64,${b.inhoud.toString("base64")}`;
       return `https://opslag.test/${sleutel}?verloopt=${ondertekenMoment().getTime() + LINK_GELDIG_SECONDEN * 1000}`;
     },
   };

@@ -12,6 +12,7 @@ export function Paneel({
   bijSluiten,
   bijVersturen,
   voet,
+  breed,
   children,
 }: {
   kicker: string;
@@ -19,6 +20,8 @@ export function Paneel({
   bijSluiten: () => void;
   bijVersturen?: (e: FormEvent) => void;
   voet?: ReactNode;
+  /** Breed paneel voor een groter formulier (spelvorm, lichting). */
+  breed?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
@@ -29,7 +32,11 @@ export function Paneel({
     return () => terug?.focus?.();
   }, []);
   const toets = (e: React.KeyboardEvent) => {
-    if (e.key === "Escape") return bijSluiten();
+    if (e.key === "Escape") {
+      // Een venster boven het paneel sluit eerst zichzelf.
+      if (document.querySelector(".lhv-venster")) return;
+      return bijSluiten();
+    }
     if (e.key !== "Tab") return;
     const focusbaar = [...(doos.current?.querySelectorAll<HTMLElement>("input, button, a[href], select, textarea") ?? [])].filter(
       (x) => !x.hasAttribute("disabled"),
@@ -54,7 +61,7 @@ export function Paneel({
   return (
     <>
       <div className="lhv-overlay" onClick={bijSluiten} aria-hidden="true" />
-      <aside ref={doos} className="lhv-paneel" role="dialog" aria-modal="true" aria-labelledby={id} onKeyDown={toets}>
+      <aside ref={doos} className={`lhv-paneel${breed ? " lhv-paneel--breed" : ""}`} role="dialog" aria-modal="true" aria-labelledby={id} onKeyDown={toets}>
         <div className="lhv-paneel__kop">
           <div style={{ flex: 1 }}>
             <div className="lhv-mono" style={{ color: "var(--inkt-zacht)" }}>

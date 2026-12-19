@@ -138,6 +138,12 @@ async function vulClub(db: Database, clubId: string) {
     .values({ clubId, naam: "Sportpark De Kade", straat: "Kadeweg", huisnummer: "12", plaats: "Riverdam" })
     .returning();
   const velden: string[] = [];
+  // Plek op de plattegrond (S08): het midden van het veld, als deel van de breedte en hoogte.
+  const plekken = [
+    [0.26, 0.26],
+    [0.73, 0.26],
+    [0.2, 0.74],
+  ] as const;
   for (const [i, [naam, ondergrond, afmeting, verlichting, opdeling]] of (
     [
       ["Veld 1", "natuurgras", "heel", false, "niet"],
@@ -147,7 +153,7 @@ async function vulClub(db: Database, clubId: string) {
   ).entries()) {
     const [v] = await db
       .insert(s.veld)
-      .values({ clubId, accommodatieId: kade!.id, naam, ondergrond, afmeting, verlichting, opdeling, positieX: i * 120, positieY: 0, draaiing: 0 })
+      .values({ clubId, accommodatieId: kade!.id, naam, ondergrond, afmeting, verlichting, opdeling, positieX: plekken[i]![0], positieY: plekken[i]![1], draaiing: 0 })
       .returning();
     velden.push(v!.id);
   }

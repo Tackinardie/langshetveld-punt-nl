@@ -61,3 +61,23 @@ Vastgesteld op 15 december 2026.
 - S35 Telefoon: zonder de knop "Link naar mijn e-mail sturen" (daar is geen API voor).
 - Gebruiksvoorwaarden en privacyverklaring zijn nog lege pagina's met "volgt vóór de livegang".
 - Tellers in de menubalk (Could) komen met Overzicht en Staf in deel 2 en 6.
+
+### Deel 2: Overzicht en Club
+
+**Gebouwd.** S06 Overzicht (welkomstchecklist, kerncijfers, Aandacht nodig met openklapbare groepen, recente activiteit, Snel toevoegen; voor de technisch coördinator de eigen lichting en Jouw bereik), stippen in de menubalk, en Club met de tabbladen S07 Clubgegevens, S30 Huisstijl (kleuren met contrastcontrole, logo uploaden met bijsnijden, live voorbeeld), S31 Instellingen (met bevestiging bij gevolgen), S08 Accommodaties (plattegrond met slepen en draaien, achtergrond, velden, bezetting per week), S26 Spelvormen (bewerken, herstellen naar de KNVB-standaard, nieuwere KNVB-standaard overnemen, veteranencategorieën) en S27 Lichtingen. Gedeelde onderdelen: venster ter bevestiging, waarschuwing bij niet-opgeslagen wijzigingen (ook bij wisselen van tabblad), lege staat, laadfout met Opnieuw proberen, schakelaar, segmentknop en keuzekaarten.
+
+**Technische keuzes.**
+
+- Plattegrond: de positie van een veld is het midden van het veld, als fractie (0–1) van het vlak; de schaal is vast (105 m ≈ 270 px op een vlak van 620 × 440). Velden zonder positie komen linksboven in een rij. De voorbeelddata zet de velden van Sportpark De Kade zo neer.
+- Bezetting: het rooster toont minstens 17:00–22:00 en groeit mee met eerdere of latere trainingen (binnen 08:00–23:00). Bij overlap staan de blokken naast elkaar en wordt het rooster breder, met horizontaal scrollen. Zonder eigen keuze staat het eerste (deel)veld met trainingen open.
+- Logo: een SVG of vierkante afbeelding gaat direct naar de API; een rechthoekige afbeelding eerst door het bijsnijdvenster (vierkant vak, slepen en grootte). De API snijdt bij met de gekozen uitsnede.
+- Een clubkleur die lijkt op een statuskleur (rood, oranje, groen) krijgt de hint "Lijkt op de kleur voor meldingen" (`lijktOpStatuskleur` in `packages/shared/src/kleur.ts`); opslaan blijft mogelijk.
+- Stippen in de menubalk alleen bij signalen met ernst Aandacht; het Overzicht ververst elke minuut.
+- Lokaal zonder MinIO geeft de geheugenopslag van de API een `data:`-link met de afbeelding zelf, zodat de browser niets van een andere host laadt (V3). Tests houden de nep-link waar de sleutel in staat.
+- `schermafdrukken.cjs` heeft een derde argument (`alles`, `deel1` of `deel2`); deel 2 opent panelen en vensters zonder op te slaan.
+
+**Afwijkingen van ontwerp of specificatie.**
+
+- Snel toevoegen, Seizoen activeren en links naar Teams, Spelers, Staf en Privacy wijzen naar schermen die in een later deel komen; tot dan toont de app daar "Volgt in deel N".
+- Korte naam in S07 is niet verplicht (het ontwerp toont een sterretje, de API en het datamodel niet).
+- Een technisch coördinator met de hele club als bereik ziet bij Jouw bereik "Hele club".

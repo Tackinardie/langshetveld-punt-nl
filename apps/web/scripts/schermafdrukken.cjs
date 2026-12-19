@@ -2,7 +2,8 @@
  * Schermafdrukken van de web-app tegen de echte API met voorbeelddata (besluit V2).
  *
  * Vooraf: database met db:migreer, db:voorbeeld en db:demo; API op :8080 en `pnpm dev:web` op :5173.
- * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant]
+ * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2]
+ * Deel 2 opent panelen en vensters maar slaat niets op, zodat de voorbeelddata gelijk blijft.
  * De clubkleuren wisselen we in de database (psql met DATABASE_URL), zodat beide paletten getoond worden.
  */
 const { chromium } = require("playwright");
@@ -68,7 +69,9 @@ async function inloggen(context, email) {
 
 async function main() {
   const uit = process.argv[2] ?? "schermafdrukken";
-  const paletten = process.argv[3] ? [process.argv[3]] : ["standaard", "waterkant"];
+  const paletten = process.argv[3] && process.argv[3] !== "beide" ? [process.argv[3]] : ["standaard", "waterkant"];
+  const onderdeel = process.argv[4] ?? "alles";
+  const doe = (deel) => onderdeel === "alles" || onderdeel === deel;
   mkdirSync(uit, { recursive: true });
   const browser = await chromium.launch();
   const foto = async (page, naam) => {
@@ -83,12 +86,14 @@ async function main() {
     if (email) await inloggen(context, email);
     const page = await context.newPage();
     page.on("pageerror", (e) => console.error(`Fout in de pagina: ${e.message}`));
+    // Een open wijziging vraagt bij het verlaten om bevestiging; de schermafdrukken gooien die weg.
+    page.on("dialog", (d) => void d.accept());
     return { context, page };
   };
 
   // Toegang zonder club: altijd het standaardpalet.
   palet("standaard");
-  for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+  if (doe("deel1")) for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
     const { context, page } = await nieuw(formaat);
     await page.goto(`${BASIS}/inloggen`);
     await foto(page, `S01-inloggen-${stand}`);
@@ -114,6 +119,8 @@ async function main() {
 
   for (const soort of paletten) {
     palet(soort);
+    if (doe("deel2")) await deel2(soort);
+    if (!doe("deel1")) continue;
     // S02 activeren in de kleuren van de club die uitnodigt.
     {
       const { context, page } = await nieuw(LANDSCHAP);
@@ -183,13 +190,13 @@ async function main() {
   }
 
   // Beheer op een telefoon en platformbeheer.
-  {
+  if (doe("deel1")) {
     const { context, page } = await nieuw(TELEFOON, ACCOUNT.tc);
     await page.goto(`${BASIS}/beheer`);
     await foto(page, "S35-telefoon");
     await context.close();
   }
-  {
+  if (doe("deel1")) {
     const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.platform);
     await page.goto(`${BASIS}/platform`);
     await foto(page, "platform-clubs");
@@ -197,6 +204,93 @@ async function main() {
   }
   palet("waterkant");
   await browser.close();
+
+  /** Deel 2: Overzicht (S06) en Club (S07, S30, S31, S08, S26, S27). */
+  async function deel2(soort) {
+    const tab = (naam) => `${BASIS}/beheer/club/${naam}`;
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      const { context, page } = await nieuw(formaat, ACCOUNT.cb);
+      const f = (naam) => foto(page, `${naam}-${soort}-${stand}`);
+      const paneel = () => page.locator(".lhv-paneel").waitFor();
+      await page.goto(`${BASIS}/beheer`);
+      await page.locator("a.lhv-tegel").first().waitFor();
+      await f("S06-overzicht");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /zonder coach/ }).first().click();
+        await page.locator(".lhv-signaal__sub").first().waitFor();
+        await f("S06-signaal-open");
+        await page.getByRole("button", { name: /Snel toevoegen/ }).click();
+        await f("S06-snel-toevoegen");
+        await page.keyboard.press("Escape");
+      }
+      await page.goto(tab("gegevens"));
+      await page.getByText("Clubbeheerders").first().waitFor();
+      await f("S07-clubgegevens");
+      await page.goto(tab("huisstijl"));
+      await page.getByText("Voorbeeld").first().waitFor();
+      await f("S30-huisstijl");
+      if (stand === "landschap") {
+        await page.getByLabel("Kleur 3 · accent: hexcode").fill("#E5392E");
+        await page.getByText("Lijkt op de kleur voor meldingen").waitFor();
+        await f("S30-huisstijl-statuskleur");
+      }
+      await page.goto(tab("instellingen"));
+      await page.getByRole("radio", { name: "1 seizoen" }).waitFor();
+      await f("S31-instellingen");
+      if (stand === "landschap") {
+        await page.getByRole("radio", { name: "1 seizoen" }).click();
+        await page.getByRole("button", { name: "Opslaan" }).click();
+        await page.getByRole("alertdialog", { name: "Bewaartermijn verkorten?" }).waitFor();
+        await f("S31-bevestigen");
+      }
+      await page.goto(tab("accommodaties"));
+      await page.locator(".lhv-plattegrond").first().waitFor();
+      await f("S08-accommodaties");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: "Acties voor Veld 1" }).click();
+        await page.getByRole("menuitem", { name: "Bewerken" }).click();
+        await paneel();
+        await f("S08-veld-bewerken");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Plattegrond bewerken" }).click();
+        await page.getByRole("button", { name: "Kwartslag draaien" }).scrollIntoViewIfNeeded();
+        await f("S08-plattegrond-bewerken");
+        await page.goto(tab("accommodaties"));
+        await page.getByRole("radio", { name: "Bezetting" }).click();
+        await page.locator(".lhv-rooster").waitFor();
+        await f("S08-bezetting");
+      }
+      await page.goto(tab("spelvormen"));
+      await page.getByRole("button", { name: "Acties voor O10" }).waitFor();
+      await f("S26-spelvormen");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: "Acties voor O10" }).click();
+        await page.getByRole("menuitem", { name: "Bewerken" }).click();
+        await paneel();
+        await f("S26-spelvorm-bewerken");
+      }
+      await page.goto(tab("lichtingen"));
+      await page.getByRole("button", { name: "Senioren bewerken" }).waitFor();
+      await f("S27-lichtingen");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: "Onderbouw bewerken" }).click();
+        await paneel();
+        await f("S27-lichting-bewerken");
+      }
+      await context.close();
+    }
+    // De technisch coördinator ziet zijn lichting en de club alleen-lezen.
+    {
+      const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.tc);
+      await page.goto(`${BASIS}/beheer`);
+      await page.locator("a.lhv-tegel").first().waitFor();
+      await foto(page, `S06-overzicht-tc-${soort}`);
+      await page.goto(tab("spelvormen"));
+      await page.locator("table, [role=table]").first().waitFor();
+      await foto(page, `S26-spelvormen-tc-${soort}`);
+      await context.close();
+    }
+  }
 }
 
 main().catch((e) => {
