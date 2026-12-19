@@ -143,3 +143,23 @@ Vastgesteld op 15 december 2026.
 **Afwijkingen van ontwerp of specificatie (tijdelijk, tot het deel dat ze bouwt).**
 
 - "Gegevens exporteren" in het menu Meer en de link Logboek in het blok Historie openen schermen van Privacy (deel 7).
+
+### Deel 6: Staf
+
+**Gebouwd.** S18 Staf (tabbladen Alle staf en Uitnodigingen met tellers en een stip bij verlopen uitnodigingen; zoeken op naam of e-mailadres; filters Rol, Team, Lichting, Clubrol en "Geen rol in dit seizoen"; sorteerbare kolommen; meerdere stafleden kiezen om e-mailadressen te kopiëren of te exporteren als CSV), S19 Staflid (rollen in dit seizoen toevoegen en intrekken, clubrol wijzigen met het bereik van de technisch coördinator, eerdere seizoenen, kwalificaties, profielfoto, uitnodiging opnieuw versturen of intrekken, toegang tot de club intrekken), S20 Staf uitnodigen en S29 Staf voor een team. In het teamdetail (S12) heeft elke stafrij nu een menu met Rol wijzigen, Rol intrekken en Naar staflid.
+
+**Technische keuzes.**
+
+- Routes: `/beheer/staf` (optioneel `?filter=zonder_rol` vanuit het Overzicht), `/beheer/staf/uitnodigingen`, `/beheer/staf/uitnodigen` (optioneel `?clubrol=clubbeheerder` vanuit Clubgegevens), `/beheer/staf/team` en `/beheer/staf/team/:teamId`, en `/beheer/staf/:id`.
+- Liggend staat het staflid naast een smalle lijst met zoeken, zoals bij Spelers; staand toont het detail alleen. De lijst laadt alle staf van het seizoen en filtert, zoekt en sorteert in de browser (45 staf bij De Waterkant).
+- S20 staat in een paneel van rechts met vier genummerde onderdelen. Bij het e-mailadres vraagt de app na een korte pauze aan de API wat er gaat gebeuren (nieuw account, bestaand account, openstaande uitnodiging of bestaand staflid) en toont dat als melding. Bij een bestaand staflid worden rollen die de persoon al heeft gemarkeerd en overgeslagen. "Voorbeeld" toont de uitnodigingsmail zoals de API die opstelt, in een afgeschermd kader zonder scripts.
+- S29 staat in het gewone app-kader (met menubalk) en niet als los volledig scherm, net als S24 Meerdere spelers. De tabel start met vier lege rijen, krijgt vanzelf een nieuwe rij, Enter springt naar het volgende veld en plakken uit een spreadsheet (e-mailadres, voornaam, achternaam, rol) vult meerdere rijen; een bekend e-mailadres wordt meteen het bestaande staflid. De status per rij en de samenvatting komen van `…/staf/controle` (zonder iets vast te leggen); pas "Toekennen en versturen" voert het uit.
+- "Staf overnemen van [team] ([vorig seizoen])" verschijnt als het vorige seizoen een team met dezelfde naam heeft; "Kopiëren van ander team" kiest uit de teams van dit seizoen. Beide vullen de tabel met de lopende rollen van dat team; daarna is alles aan te passen.
+- In Uitnodigingen gaat "Rollen wijzigen" naar het staflid (S19), waar de rollen van een openstaande uitnodiging ook te wijzigen zijn.
+- De technisch coördinator ziet de staf en kan exporteren, maar ziet geen knoppen om uit te nodigen of te wijzigen (rechtenmatrix). Je eigen clubrol en toegang zijn niet te wijzigen.
+- `schermafdrukken.cjs` kent nu ook `deel6`: dat opent panelen en vensters zonder op te slaan en controleert Staf voor een team zonder te versturen.
+
+**Afwijkingen van ontwerp of specificatie.**
+
+- S20: bij een bestaand account blijven voornaam en achternaam zichtbaar (in het ontwerp verdwijnen ze), met de uitleg dat een bestaand account de eigen naam en het eigen telefoonnummer houdt. De API vraagt de naam altijd, ook als die daarna niet wordt gebruikt.
+- S12: "Uitnodiging opnieuw versturen" in het menu van een stafrij gaat naar het staflid (S19), omdat het teamdetail de uitnodiging zelf niet kent.

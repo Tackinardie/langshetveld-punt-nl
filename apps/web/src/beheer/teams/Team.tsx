@@ -21,6 +21,7 @@ import {
   IconPencil,
   IconPlus,
   IconTrash,
+  IconUser,
   IconUserMinus,
   IconUserPlus,
   IconUsers,
@@ -640,6 +641,7 @@ function Verplaatsen({ team, spelers, bijSluiten }: { team: TeamDetail; spelers:
 
 function Staf({ team, beheren }: { team: TeamDetail; beheren: boolean }) {
   const link = useBeheerLink();
+  const [intrekken, setIntrekken] = useState<TeamDetail["staf"][number] | null>(null);
   const verlopen = team.staf.filter((s) => s.status === "verlopen");
   const knop = beheren && (
     <Link className="lhv-knop lhv-knop--secundair lhv-knop--klein" to={link(`/beheer/staf/team/${team.id}`)}>
@@ -671,6 +673,11 @@ function Staf({ team, beheren }: { team: TeamDetail; beheren: boolean }) {
               <th>Status</th>
               <th>E-mail</th>
               <th>Telefoon</th>
+              {beheren && (
+                <th style={{ width: 56 }}>
+                  <span className="lhv-visueel-verborgen">Acties</span>
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -697,13 +704,73 @@ function Staf({ team, beheren }: { team: TeamDetail; beheren: boolean }) {
                   </td>
                   <td>{s.email ?? "—"}</td>
                   <td>{s.telefoon ?? "—"}</td>
+                  {beheren && (
+                    <td>
+                      <Keuzemenu rechts knopKlasse="lhv-knop lhv-knop--tekst lhv-knop--icoon" knopLabel={`Acties voor ${naam}`} knop={<IconDots {...ICOON} />}>
+                        {(sluit) => (
+                          <>
+                            <Link role="menuitem" className="lhv-menu__item" to={link(`/beheer/staf/team/${team.id}`)} onClick={sluit}>
+                              <IconPencil {...ICOON} />
+                              Rol wijzigen
+                            </Link>
+                            <Link role="menuitem" className="lhv-menu__item" to={link(`/beheer/staf/${s.staflidId}`)} onClick={sluit}>
+                              <IconUser {...ICOON} />
+                              {s.status === "verstuurd" || s.status === "verlopen" ? "Uitnodiging opnieuw versturen" : "Naar staflid"}
+                            </Link>
+                            <div className="lhv-menu__scheiding" />
+                            <button type="button" role="menuitem" className="lhv-menu__item lhv-menu__item--gevaar" onClick={() => (sluit(), setIntrekken(s))}>
+                              <IconUserMinus {...ICOON} />
+                              Rol intrekken
+                            </button>
+                          </>
+                        )}
+                      </Keuzemenu>
+                    </td>
+                  )}
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
+      {intrekken && <RolIntrekken team={team} lid={intrekken} bijSluiten={() => setIntrekken(null)} />}
     </div>
+  );
+}
+
+/** Rol intrekken vanuit het teamdetail; het intrekken werkt direct (S12). */
+function RolIntrekken({ team, lid, bijSluiten }: { team: TeamDetail; lid: TeamDetail["staf"][number]; bijSluiten: () => void }) {
+  const { pad, clubId } = useClubpad();
+  const toast = useToast();
+  const bijgewerkt = useTeamBijgewerkt();
+  const meld = useMeldFout(["team", clubId, team.id]);
+  const m = useMutation({
+    mutationFn: () => api(pad(`/staf/${lid.staflidId}/rollen/${lid.stafrolId}/intrekken`), { methode: "POST" }),
+    onSuccess: () => {
+      bijgewerkt();
+      toast(`Rol ${TEAMROL_LABEL[lid.rol].toLowerCase()} van ${team.naam} ingetrokken`);
+      bijSluiten();
+    },
+    onError: meld,
+  });
+  return (
+    <Venster
+      kicker={volledigeNaam(lid)}
+      titel={`${TEAMROL_LABEL[lid.rol]} van ${team.naam} intrekken?`}
+      bijSluiten={bijSluiten}
+      voet={
+        <>
+          <button type="button" className="lhv-knop lhv-knop--secundair" onClick={bijSluiten}>
+            Annuleren
+          </button>
+          <button type="button" className="lhv-knop lhv-knop--gevaar" disabled={m.isPending} onClick={() => m.mutate()}>
+            Rol intrekken
+          </button>
+        </>
+      }
+    >
+      <p>Het intrekken werkt direct. Wat al is vastgelegd, blijft bewaard met de naam erbij; andere rollen en de clubrol blijven staan.</p>
+    </Venster>
   );
 }
 

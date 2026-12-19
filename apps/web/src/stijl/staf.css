@@ -10,5 +10,53 @@
 .lhv-rolregel--weg .lhv-rolregel__naam { text-decoration: line-through; }
 .lhv-rolrij { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; gap: var(--ruimte-2); align-items: center; }
 .lhv-tekstvak { min-height: 88px; padding: 10px 12px; border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); color: var(--inkt-zacht); }
-.lhv-stafinvoer td:first-child { width: 280px; }
 .lhv-volkop { display: flex; align-items: flex-end; gap: var(--ruimte-4); }
+
+/* S18 lijst en uitnodigingen */
+.lhv-staftabel td:nth-child(3) { min-width: 180px; }
+.lhv-staftabel td, .lhv-uitnodigingtabel td { white-space: nowrap; }
+.lhv-staftabel td:nth-child(2), .lhv-staftabel td:nth-child(3), .lhv-uitnodigingtabel td:nth-child(2) { white-space: normal; }
+.lhv-tekst--fout { color: var(--fout-tekst); font-weight: 500; }
+.lhv-tekst--aandacht { color: var(--aandacht-tekst); }
+.lhv-menu__item--uitleg { min-height: 56px; padding-top: 6px; padding-bottom: 6px; }
+.lhv-menu__item--uitleg > span { display: flex; flex-direction: column; }
+.lhv-menu__item--uitleg small { font-size: 13px; font-weight: 400; color: var(--inkt-zacht); }
+
+/* S19 kwalificaties */
+.lhv-toelichting { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--ruimte-2) var(--ruimte-3); margin-top: var(--ruimte-4); }
+.lhv-toelichting .lhv-veld__label { flex-basis: 100%; }
+.lhv-toelichting .lhv-veld__invoer { flex: 1; min-width: 220px; }
+
+/* S20 uitnodigen */
+.lhv-rolregel-invoer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 180px) 44px; gap: var(--ruimte-2); align-items: center; }
+.lhv-melding-kaart { display: flex; gap: var(--ruimte-3); align-items: flex-start; padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-left: 4px solid var(--kleur-2); border-radius: var(--hoek-1); background: var(--vlak-hoog); }
+.lhv-melding-kaart > svg { flex: none; margin-top: 2px; color: var(--kleur-2); }
+.lhv-veld__invoer--tekstvak { height: auto; align-items: stretch; }
+.lhv-veld__invoer--tekstvak textarea { flex: 1; min-width: 0; min-height: 76px; padding: 10px 0; border: 0; outline: none; resize: vertical; background: transparent; font: inherit; color: inherit; }
+.lhv-mailvoorbeeld { display: block; width: 100%; height: min(70vh, 640px); border: 1px solid var(--lijn); background: #fff; }
+
+/* S29 staf voor een team */
+.lhv-teamstaf__vullen { display: flex; flex-wrap: wrap; gap: var(--ruimte-2); }
+.lhv-huidigestaf { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--lijn); }
+.lhv-huidigestaf li { display: flex; align-items: center; gap: var(--ruimte-3); min-height: 48px; border-bottom: 1px solid var(--lijn); }
+.lhv-huidigestaf__naam { flex: 1; min-width: 0; font-weight: 500; }
+.lhv-huidigestaf__rol { width: 140px; color: var(--inkt-zacht); }
+.lhv-huidigestaf--weg .lhv-huidigestaf__naam, .lhv-huidigestaf--weg .lhv-huidigestaf__rol { text-decoration: line-through; color: var(--inkt-zacht); }
+.lhv-invoertabel td.lhv-invoer--persoon { min-width: 240px; }
+.lhv-invoertabel td.lhv-invoer--voornaam { width: 140px; }
+.lhv-invoertabel td.lhv-invoer--achternaam { width: 160px; }
+.lhv-invoertabel td.lhv-invoer--rol { width: 150px; }
+.lhv-invoertabel td.lhv-invoer--status { width: 170px; white-space: nowrap; }
+.lhv-cel--gekozen { font-weight: 500; }
+.lhv-cel--vast { display: block; padding: 0 var(--ruimte-3); color: var(--inkt-zacht); }
+.lhv-hint--aandacht { color: var(--aandacht-tekst); }
+.lhv-alleen-smal { display: none; }
+@media (max-width: 1099px) {
+  .lhv-alleen-breed { display: none; }
+  .lhv-alleen-smal { display: inline; }
+  .lhv-invoertabel td.lhv-invoer--persoon { min-width: 170px; }
+  .lhv-invoertabel td.lhv-invoer--voornaam { min-width: 84px; }
+  .lhv-invoertabel td.lhv-invoer--achternaam { min-width: 96px; }
+  .lhv-invoertabel td.lhv-invoer--rol { min-width: 124px; }
+  .lhv-invoertabel td.lhv-invoer--status { width: auto; }
+}

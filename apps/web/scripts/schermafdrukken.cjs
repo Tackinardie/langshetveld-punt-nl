@@ -2,11 +2,12 @@
  * Schermafdrukken van de web-app tegen de echte API met voorbeelddata (besluit V2).
  *
  * Vooraf: database met db:migreer, db:voorbeeld en db:demo; API op :8080 en `pnpm dev:web` op :5173.
- * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3|deel4|deel5]
+ * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3|deel4|deel5|deel6]
  * Deel 2 opent panelen en vensters maar slaat niets op, zodat de voorbeelddata gelijk blijft.
  * Deel 3 doorloopt de wizard (het concept blijft bewaard), maakt het seizoen aan en verwijdert het weer.
  * Deel 4 opent vensters en panelen zonder op te slaan; alleen een nieuw leeg team wordt aangemaakt en gearchiveerd.
  * Deel 5 opent panelen en vensters zonder op te slaan; de import wordt gecontroleerd maar niet uitgevoerd.
+ * Deel 6 opent panelen en vensters zonder op te slaan; Staf voor een team wordt gecontroleerd maar niet verstuurd.
  * De clubkleuren wisselen we in de database (psql met DATABASE_URL), zodat beide paletten getoond worden.
  */
 const { chromium } = require("playwright");
@@ -101,7 +102,7 @@ async function main() {
     await page.goto(`${BASIS}/inloggen`);
     await foto(page, `S01-inloggen-${stand}`);
     if (stand === "landschap") {
-      await page.getByLabel("E-mailadres").fill(ACCOUNT.cb);
+      await page.getByRole("textbox", { name: "E-mailadres" }).fill(ACCOUNT.cb);
       await page.getByLabel("Wachtwoord", { exact: true }).fill("verkeerd wachtwoord");
       await page.getByRole("button", { name: "Inloggen" }).click();
       await page.getByRole("alert").waitFor();
@@ -126,6 +127,7 @@ async function main() {
     if (doe("deel3")) await deel3(soort);
     if (doe("deel4")) await deel4(soort);
     if (doe("deel5")) await deel5(soort);
+    if (doe("deel6")) await deel6(soort);
     if (!doe("deel1")) continue;
     // S02 activeren in de kleuren van de club die uitnodigt.
     {
@@ -618,6 +620,121 @@ async function main() {
     await rijen(page).first().locator(".lhv-spelernaam").click();
     await page.locator(".lhv-detailkop").waitFor();
     await foto(page, `S15-detail-tc-${soort}-landschap`);
+    await context.close();
+  }
+  async function deel6(soort) {
+    const rijen = (page) => page.locator(".lhv-staftabel tbody tr");
+    const plak = (page, tekst) =>
+      page.evaluate((t) => {
+        const dt = new DataTransfer();
+        dt.setData("text/plain", t);
+        document.activeElement.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+      }, tekst);
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      const { context, page } = await nieuw(formaat, ACCOUNT.cb);
+      const f = (naam) => foto(page, `${naam}-${soort}-${stand}`);
+      await page.goto(`${BASIS}/beheer/staf`);
+      await rijen(page).first().waitFor();
+      await f("S18-staf");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /Staf uitnodigen/ }).click();
+        await f("S18-uitnodigen-menu");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Rol", exact: true }).click();
+        await f("S18-filter-rol");
+        await page.keyboard.press("Escape");
+        await rijen(page).nth(0).locator("input[type=checkbox]").check();
+        await rijen(page).nth(1).locator("input[type=checkbox]").check();
+        await rijen(page).nth(2).locator("input[type=checkbox]").check();
+        await f("S18-actiebalk");
+      }
+      await page.goto(`${BASIS}/beheer/staf/uitnodigingen`);
+      await page.waitForLoadState("networkidle");
+      await f("S18-uitnodigingen");
+      await page.goto(`${BASIS}/beheer/staf`);
+      await page.getByPlaceholder("Zoek op naam of e-mailadres").fill("Ilse");
+      await rijen(page).first().locator("a").first().click();
+      await page.locator(".lhv-detailkop").waitFor();
+      await f("S19-detail-tc");
+      await page.goto(`${BASIS}/beheer/staf`);
+      await page.getByPlaceholder("Zoek op naam of e-mailadres").fill("Daan Visser");
+      await rijen(page).first().locator("a").first().click();
+      await page.locator(".lhv-detailkop").waitFor();
+      await f("S19-detail");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: "Rol toevoegen" }).first().click();
+        await page.getByRole("dialog").waitFor();
+        await f("S19-rol-toevoegen");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: /^Wijzigen/ }).first().click();
+        await page.getByRole("radio", { name: "Technisch coördinator" }).click();
+        await page.getByRole("radio", { name: /Lichtingen/ }).click();
+        await page.getByRole("dialog").locator(".lhv-tags .lhv-tag").first().click();
+        await f("S19-clubrol");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Meer acties" }).click();
+        await f("S19-meer");
+        await page.getByRole("menuitem", { name: /Toegang tot de club intrekken/ }).click();
+        await page.getByRole("alertdialog").waitFor();
+        await f("S19-toegang-intrekken");
+        await page.keyboard.press("Escape");
+      }
+      await page.goto(`${BASIS}/beheer/staf/uitnodigen`);
+      await page.getByRole("textbox", { name: "E-mailadres" }).waitFor();
+      await f("S20-uitnodigen");
+      if (stand === "landschap") {
+        await page.getByRole("textbox", { name: "E-mailadres" }).fill("sanne.nieuw@voorbeeld.nl");
+        await page.getByRole("dialog").getByLabel("Voornaam").fill("Sanne");
+        await page.getByRole("dialog").getByLabel("Achternaam").fill("de Boer");
+        await page.getByLabel("Team, regel 1").selectOption({ index: 1 });
+        await page.getByLabel("Rol, regel 1").selectOption("trainer");
+        await page.getByRole("radio", { name: "Technisch coördinator" }).click();
+        await page.getByText("Hele club").waitFor();
+        await f("S20-ingevuld");
+        await page.getByRole("button", { name: /Voorbeeld/ }).click();
+        await page.locator(".lhv-mailvoorbeeld").waitFor();
+        // Een afgeschermd iframe (sandbox) bereikt nooit "networkidle": hier dus zonder wachten op het netwerk.
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: path.join(uit, `S20-mailvoorbeeld-${soort}-${stand}.png`) });
+        await page.keyboard.press("Escape");
+        await page.getByRole("textbox", { name: "E-mailadres" }).fill(ACCOUNT.trainer);
+        await page.locator(".lhv-melding-kaart").waitFor();
+        await f("S20-bestaand");
+      }
+      await page.goto(`${BASIS}/beheer/staf/team`);
+      const team = page.getByLabel("Team", { exact: true });
+      await team.waitFor();
+      await f("S29-kies-team");
+      // Het eerste team met staf.
+      const aantal = await team.locator("option").count();
+      for (let i = 1; i < aantal; i++) {
+        await team.selectOption({ index: i });
+        await page.locator(".lhv-stafinvoer").waitFor();
+        await page.waitForLoadState("networkidle");
+        if ((await page.locator(".lhv-huidigestaf li").count()) > 0) break;
+      }
+      await f("S29-team");
+      await page.getByLabel("Persoon, rij 1").focus();
+      await plak(page, `${ACCOUNT.tc}\t\t\tAssistent\nsanne.nieuw@voorbeeld.nl\tSanne\tde Boer\tTrainer\nmo.nieuw@voorbeeld.nl\tMo\tAmrani\tTM\nrik.nieuw@voorbeeld.nl\tRik\t\tTrainer\n`);
+      await page.locator(".lhv-huidigestaf li").first().getByRole("button", { name: /intrekken/ }).click();
+      await page.getByLabel("Voornaam, rij 5").focus();
+      await page.locator(".lhv-invoer--status .lhv-status").nth(1).waitFor();
+      await f("S29-ingevuld");
+      if (stand === "landschap") {
+        await page.getByLabel("Persoon, rij 5").fill("kuip");
+        await page.locator(".lhv-stafzoek__lijst").waitFor();
+        await f("S29-zoeken");
+      }
+      await context.close();
+    }
+    // De technisch coördinator: alleen inzien en exporteren.
+    const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.tc);
+    await page.goto(`${BASIS}/beheer/staf`);
+    await rijen(page).first().waitFor();
+    await foto(page, `S18-staf-tc-${soort}-landschap`);
+    await rijen(page).first().locator("a").first().click();
+    await page.locator(".lhv-detailkop").waitFor();
+    await foto(page, `S19-detail-tc-inzien-${soort}-landschap`);
     await context.close();
   }
 }
