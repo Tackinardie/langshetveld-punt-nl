@@ -17,7 +17,7 @@ import {
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, type ReactNode } from "react";
-import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, NavLink, Outlet, useLocation, useMatch, useNavigate, useSearchParams } from "react-router";
 import { api, ApiFout } from "../api/client";
 import { menustippen, useOverzicht } from "./overzicht/Overzicht";
 import logoLicht from "../beeld/logo-licht.svg";
@@ -172,19 +172,35 @@ function BeheerShell({ children }: { children: ReactNode }) {
   const overzicht = useOverzicht(false);
   const stippen = menustippen(overzicht.data?.signalen ?? []);
   const rol = context.clubrol === "geen" ? "" : CLUBROL_LABEL[context.clubrol];
+  const volledig = useMatch("/beheer/seizoenen/nieuw");
   const naarCoachApp = () => {
     zetKeuze({ staflidId: club.staflidId, werkplek: "coach_app" });
     navigate("/wachten");
   };
 
+  const band = (
+    <div className="lhv-beheerband" role="banner">
+      <span>Beheer · {context.club.naam}</span>
+      <span className="lhv-beheerband__rechts">
+        {rol} · {ik.account.voornaam} {ik.account.achternaam}
+      </span>
+    </div>
+  );
+  // S10: de wizard Nieuw seizoen is een volledig scherm zonder menubalk; de beheerband blijft staan.
+  if (volledig) {
+    return (
+      <div className="lhv lhv-app lhv-scherm" data-theme="beheer" style={clubkleuren(context.club)}>
+        {band}
+        <main className="lhv-scherm__kolom lhv-volledig" id="inhoud">
+          {children}
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="lhv lhv-app lhv-scherm" data-theme="beheer" style={clubkleuren(context.club)}>
-      <div className="lhv-beheerband" role="banner">
-        <span>Beheer · {context.club.naam}</span>
-        <span className="lhv-beheerband__rechts">
-          {rol} · {ik.account.voornaam} {ik.account.achternaam}
-        </span>
-      </div>
+      {band}
       <div className="lhv-scherm__romp">
         <nav className="lhv-menubalk" aria-label="Hoofdmenu">
           {HOOFDMENU.map((item) => {

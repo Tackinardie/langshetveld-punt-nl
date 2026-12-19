@@ -16,6 +16,8 @@ import { InstellingenTab } from "./beheer/club/Instellingen";
 import { AccommodatiesTab } from "./beheer/club/Accommodaties";
 import { SpelvormenTab } from "./beheer/club/Spelvormen";
 import { LichtingenTab } from "./beheer/club/Lichtingen";
+import { Seizoenen } from "./beheer/seizoenen/Seizoenen";
+import { Wizard } from "./beheer/seizoenen/Wizard";
 import { ToastBron } from "./componenten/toast";
 import { SkeletBlok } from "./componenten/skelet";
 import { ProfielPagina } from "./schermen/profiel/ProfielPagina";
@@ -99,8 +101,11 @@ const router = createBrowserRouter([
           { path: "*", element: <NietGevonden /> },
         ],
       },
+      // Deel 3: Seizoenen (S09) en de wizard Nieuw seizoen (S10, volledig scherm).
+      { path: "seizoenen", element: <Tabwacht actie="seizoen.beheren"><Seizoenen /></Tabwacht> },
+      { path: "seizoenen/nieuw", element: <Tabwacht actie="seizoen.beheren"><Wizard /></Tabwacht> },
       // Volgende delen (besluit V1).
-      ...HOOFDMENU.filter((item) => item.deel > 2).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
+      ...HOOFDMENU.filter((item) => item.deel > 3).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
       { path: "*", element: <NietGevonden /> },
     ],
   },

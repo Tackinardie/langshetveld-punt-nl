@@ -81,3 +81,21 @@ Vastgesteld op 15 december 2026.
 - Snel toevoegen, Seizoen activeren en links naar Teams, Spelers, Staf en Privacy wijzen naar schermen die in een later deel komen; tot dan toont de app daar "Volgt in deel N".
 - Korte naam in S07 is niet verplicht (het ontwerp toont een sterretje, de API en het datamodel niet).
 - Een technisch coördinator met de hele club als bereik ziet bij Jouw bereik "Hele club".
+
+### Deel 3: Seizoenen
+
+**Gebouwd.** S09 Seizoenen (tijdlijn met Vandaag, kaart per seizoen met tellers, acties Bekijken, Einddatum wijzigen, Activeren en Verwijderen, het venster Activeren met de gevolgen en een vinkje vóór de startdatum, uitleg "Zo werkt het" bij één seizoen) en S10 Nieuw seizoen: de wizard in vijf stappen (seizoen en spelvormen, teams, spelers, staf, controle) als volledig scherm zonder menubalk.
+
+**Technische keuzes.**
+
+- Het concept wordt bewaard in de API. In stap 02 tot en met 04 slaat elke wijziging direct op ("Concept bewaard · 12:09"); de velden van stap 01 bij Volgende, bij een klik op een andere stap of bij Sluiten. Wie de wizard later opent, komt terug bij de laatst bereikte stap. Een stap verder dan de bereikte stap kan alleen via Volgende.
+- "Concept weggooien" staat in het menu (···) van de wizard, met een bevestiging.
+- De wizard is een eigen route (`/beheer/seizoenen/nieuw`) en toont alleen de beheerband; de rest van de app-opbouw valt weg.
+- De tijdlijn in S09 toont hoogstens de drie nieuwste seizoenen, elk even breed; oudere seizoenen staan alleen in de lijst.
+- Bij een naamconflict in stap 02 verschijnt het invoervak voor het volgnummer met het eerste vrije nummer als hint; Seizoen aanmaken blijft uit tot alle conflicten zijn opgelost.
+- `schermafdrukken.cjs` kent nu ook `deel3`: dat doorloopt de wizard, maakt het seizoen aan en verwijdert het weer, zodat de voorbeelddata gelijk blijft (op het bewaarde concept na).
+
+**Afwijkingen van ontwerp of specificatie.**
+
+- Stap 04 kiest alleen uit bestaande stafleden (zoals al vastgelegd in `06-api.md`). Iemand nieuw uitnodigen doet de clubbeheerder na het aanmaken via Staf instellen (S29). In de samenvatting heet de regel daarom "Nieuw in een team" in plaats van "Nieuwe uitnodigingen".
+- Bekijken van een seizoen in voorbereiding of een afgesloten seizoen opent het Overzicht met de seizoenkiezer op dat seizoen (V5); de eigen schermen voor teams en spelers komen in deel 4 en 5.
