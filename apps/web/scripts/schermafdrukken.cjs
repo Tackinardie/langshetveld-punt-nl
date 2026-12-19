@@ -2,9 +2,10 @@
  * Schermafdrukken van de web-app tegen de echte API met voorbeelddata (besluit V2).
  *
  * Vooraf: database met db:migreer, db:voorbeeld en db:demo; API op :8080 en `pnpm dev:web` op :5173.
- * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3]
+ * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3|deel4]
  * Deel 2 opent panelen en vensters maar slaat niets op, zodat de voorbeelddata gelijk blijft.
  * Deel 3 doorloopt de wizard (het concept blijft bewaard), maakt het seizoen aan en verwijdert het weer.
+ * Deel 4 opent vensters en panelen zonder op te slaan; alleen een nieuw leeg team wordt aangemaakt en gearchiveerd.
  * De clubkleuren wisselen we in de database (psql met DATABASE_URL), zodat beide paletten getoond worden.
  */
 const { chromium } = require("playwright");
@@ -122,6 +123,7 @@ async function main() {
     palet(soort);
     if (doe("deel2")) await deel2(soort);
     if (doe("deel3")) await deel3(soort);
+    if (doe("deel4")) await deel4(soort);
     if (!doe("deel1")) continue;
     // S02 activeren in de kleuren van de club die uitnodigt.
     {
@@ -369,6 +371,133 @@ async function main() {
     await page.getByRole("button", { name: "Seizoen verwijderen" }).click();
     await page.locator(".lhv-seizoen--voorbereiding").waitFor({ state: "detached" });
     await context.close();
+  }
+
+  async function deel4(soort) {
+    const team = (page, naam) => page.locator("a.lhv-teamnaam", { hasText: new RegExp(`^${naam}$`) }).click();
+    const tab = (page, naam) => page.locator(".lhv-tabblad", { hasText: naam }).click();
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      const { context, page } = await nieuw(formaat, ACCOUNT.cb);
+      const f = (naam) => foto(page, `${naam}-${soort}-${stand}`);
+      await page.goto(`${BASIS}/beheer/teams`);
+      await page.locator(".lhv-teamtabel").waitFor();
+      await f("S11-teams");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /^Signaal/ }).click();
+        await f("S11-filter-signaal");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Acties voor JO11-2" }).click();
+        await f("S11-rijmenu");
+        await page.keyboard.press("Escape");
+      }
+      await team(page, "JO11-2");
+      await page.waitForURL(/selectie/);
+      await page.locator(".lhv-selectietabel").first().waitFor();
+      await f("S12-selectie");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /^Rugnummer van .*: 2\. Wijzigen/ }).click();
+        await page.getByRole("textbox", { name: /^Rugnummer van/ }).fill("1");
+        await f("S12-rugnummer-bezet");
+        await page.keyboard.press("Escape");
+        const rij = page.locator(".lhv-selectietabel tr").nth(2);
+        await rij.getByRole("button", { name: /^Acties voor/ }).click();
+        await f("S12-spelermenu");
+        await page.getByRole("menuitem", { name: "Uit team halen" }).click();
+        await page.getByRole("alertdialog").waitFor();
+        await f("S12-uit-team");
+        await page.keyboard.press("Escape");
+        await page.locator(".lhv-selectietabel input[type=checkbox]").nth(0).check();
+        await page.locator(".lhv-selectietabel input[type=checkbox]").nth(1).check();
+        await page.getByRole("button", { name: "Naar ander team" }).first().click();
+        await page.getByRole("alertdialog").getByRole("combobox").selectOption({ label: "JO11-1" });
+        await f("S12-naar-ander-team");
+        await page.keyboard.press("Escape");
+        await page.getByRole("button", { name: "Wis keuze" }).click();
+      }
+      await page.getByRole("button", { name: "Spelers toevoegen" }).first().click();
+      await page.locator(".lhv-kandidaat").first().waitFor();
+      await page.locator(".lhv-kandidaat input[type=checkbox]").first().check();
+      const elders = page.locator(".lhv-kandidaat", { hasText: "· vast" }).first();
+      await elders.locator("input[type=checkbox]").check();
+      await f("S25-spelers-toevoegen");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /^Toevoegen aan JO11-2/ }).click();
+        await page.getByRole("alertdialog").waitFor();
+        await f("S25-verhuizen");
+        await page.keyboard.press("Escape");
+      }
+      await page.keyboard.press("Escape");
+      await tab(page, "Staf");
+      await page.locator(".lhv-tabel").waitFor();
+      await f("S12-staf");
+      await tab(page, "Trainingen");
+      await page.getByRole("button", { name: "Trainingsmoment toevoegen" }).waitFor();
+      await f("S12-trainingen");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: "Meer" }).click();
+        await page.getByRole("menuitem", { name: "Archiveren" }).click();
+        await page.getByRole("alertdialog").getByText(/Zonder team/).first().waitFor();
+        await f("S12-archiveren");
+        await page.keyboard.press("Escape");
+      }
+      await page.getByRole("link", { name: "Bewerken" }).click();
+      await page.getByLabel("Speeltijd").selectOption("2x25");
+      await page.getByLabel("Niveau").fill("3e klasse");
+      await f("S13-bewerken");
+      await page.goto(`${BASIS}/beheer/teams/nieuw`);
+      await page.waitForFunction(() => Number(document.querySelector("#inhoud input[type=number]")?.value) > 0);
+      await f("S13-stap1-team");
+      await page.getByRole("button", { name: "Volgende: staf" }).click();
+      await page.getByPlaceholder("Naam of e-mailadres").fill("Visser");
+      await page.locator(".lhv-stafzoek__optie").first().click();
+      await page.getByPlaceholder("Naam of e-mailadres").fill("lotte.kramer@voorbeeld.nl");
+      await page.locator(".lhv-stafzoek__optie", { hasText: "Uitnodigen" }).click();
+      await page.getByPlaceholder("Voornaam").fill("Lotte");
+      await page.getByPlaceholder("Achternaam").fill("Kramer");
+      await f("S13-stap2-staf");
+      await page.getByRole("button", { name: "Volgende: spelers" }).click();
+      await page.locator(".lhv-kandidaat").first().waitFor();
+      await page.locator(".lhv-kandidaat input[type=checkbox]").nth(0).check();
+      await page.locator(".lhv-kandidaat input[type=checkbox]").nth(1).check();
+      await f("S13-stap3-spelers");
+      await page.getByRole("button", { name: "Volgende: controle" }).click();
+      await f("S13-stap4-controle");
+      await context.close();
+    }
+    // Een leeg team aanmaken (Nu aanmaken na stap 01), archiveren en het archief tonen.
+    const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.cb);
+    const f = (naam, stand = "landschap") => foto(page, `${naam}-${soort}-${stand}`);
+    await page.goto(`${BASIS}/beheer/teams/nieuw`);
+    await page.waitForFunction(() => Number(document.querySelector("#inhoud input[type=number]")?.value) > 0);
+    await page.getByRole("button", { name: "Nu aanmaken" }).click();
+    await page.waitForURL(/selectie/);
+    await page.getByText("Nog geen spelers").waitFor();
+    await f("S12-nieuw-leeg");
+    await page.getByRole("button", { name: "Meer" }).click();
+    await page.getByRole("menuitem", { name: "Archiveren" }).click();
+    await page.getByRole("alertdialog").getByRole("button", { name: "Team archiveren" }).click();
+    await page.locator(".lhv-toast", { hasText: "gearchiveerd" }).waitFor();
+    await page.goto(`${BASIS}/beheer/teams/gearchiveerd`);
+    await page.locator(".lhv-teamtabel").waitFor();
+    await f("S11-gearchiveerd");
+    await page.locator("a.lhv-teamnaam").first().click();
+    await page.locator(".lhv-banner--alleenlezen").waitFor();
+    await f("S12-gearchiveerd");
+    await context.close();
+    // De technisch coördinator: spelers koppelen mag, de rest is alleen lezen.
+    {
+      const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.tc);
+      const f = (naam) => foto(page, `${naam}-${soort}-landschap`);
+      await page.goto(`${BASIS}/beheer/teams`);
+      await page.locator(".lhv-teamtabel").waitFor();
+      await f("S11-teams-tc");
+      await page.locator("a.lhv-teamnaam").first().click();
+      await page.waitForURL(/selectie/);
+      await tab(page, "Trainingen");
+      await page.locator(".lhv-tabel").waitFor();
+      await f("S12-trainingen-tc");
+      await context.close();
+    }
   }
 }
 

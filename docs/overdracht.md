@@ -60,7 +60,8 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Deel 1:* ✓ gebouwd: app-opbouw (beheerband, menubalk per recht, bovenbalk met contextwisselaar en seizoenkiezer, seizoenbanner), vaste componenten, S01–S05, S33–S35 en S21 Mijn profiel; platformbeheer heeft al een eigen band en menubalk. Lokaal bekijken: `db:voorbeeld` en daarna `db:demo` (inlogaccounts, zie README). Afwijkingen staan in `08-beheermodule.md` onder Keuzes bij de bouw.
    - *Deel 2:* ✓ gebouwd: S06 Overzicht met stippen in de menubalk, en Club met S07, S30, S31, S08, S26 en S27.
    - *Deel 3:* ✓ gebouwd: S09 Seizoenen (tijdlijn, einddatum wijzigen, activeren, verwijderen) en S10 de wizard Nieuw seizoen in vijf stappen.
-   - *Volgende:* deel 4, Teams (S11–S13, S25).
+   - *Deel 4:* ✓ gebouwd: S11 Teams (met archief), S12 Teamdetail (selectie, staf, trainingen, archiveren en herstellen), S13 Team toevoegen en bewerken, en S25 Spelers aan team toevoegen.
+   - *Volgende:* deel 5, Spelers (S14–S17, S24).
    - *Nog open:* profielfoto uploaden voor het eigen account (S02, S21) heeft nog geen API; teksten van gebruiksvoorwaarden en privacyverklaring.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
 
