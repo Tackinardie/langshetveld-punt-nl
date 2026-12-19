@@ -446,6 +446,10 @@ export function PlatformOmgeving({ children }: { children?: ReactNode }) {
 }
 
 export function PlatformShell({ ik, children }: { ik: IkAntwoord; children: ReactNode }) {
+  // Clubs omvat ook het tabblad Gearchiveerd (/platform/gearchiveerd).
+  const opIndex = useMatch("/platform");
+  const opArchief = useMatch("/platform/gearchiveerd");
+  const opClubs = opIndex !== null || opArchief !== null;
   return (
     <div className="lhv lhv-app lhv-scherm" data-theme="beheer">
       <div className="lhv-beheerband lhv-beheerband--platform" role="banner">
@@ -456,10 +460,10 @@ export function PlatformShell({ ik, children }: { ik: IkAntwoord; children: Reac
       </div>
       <div className="lhv-scherm__romp">
         <nav className="lhv-menubalk" aria-label="Hoofdmenu">
-          <NavLink to="/platform" end className="lhv-menubalk__item">
+          <Link to="/platform" className="lhv-menubalk__item" aria-current={opClubs ? "page" : undefined}>
             <IconBuildingCommunity {...MENU_ICOON} />
             <span>Clubs</span>
-          </NavLink>
+          </Link>
           <NavLink to="/platform/knvb" className="lhv-menubalk__item">
             <IconBook2 {...MENU_ICOON} />
             <span>KNVB-standaarden</span>
