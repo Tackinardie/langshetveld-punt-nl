@@ -2,8 +2,9 @@
  * Schermafdrukken van de web-app tegen de echte API met voorbeelddata (besluit V2).
  *
  * Vooraf: database met db:migreer, db:voorbeeld en db:demo; API op :8080 en `pnpm dev:web` op :5173.
- * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2]
+ * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3]
  * Deel 2 opent panelen en vensters maar slaat niets op, zodat de voorbeelddata gelijk blijft.
+ * Deel 3 doorloopt de wizard (het concept blijft bewaard), maakt het seizoen aan en verwijdert het weer.
  * De clubkleuren wisselen we in de database (psql met DATABASE_URL), zodat beide paletten getoond worden.
  */
 const { chromium } = require("playwright");
@@ -120,6 +121,7 @@ async function main() {
   for (const soort of paletten) {
     palet(soort);
     if (doe("deel2")) await deel2(soort);
+    if (doe("deel3")) await deel3(soort);
     if (!doe("deel1")) continue;
     // S02 activeren in de kleuren van de club die uitnodigt.
     {
@@ -290,6 +292,83 @@ async function main() {
       await foto(page, `S26-spelvormen-tc-${soort}`);
       await context.close();
     }
+  }
+
+  async function deel3(soort) {
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      const { context, page } = await nieuw(formaat, ACCOUNT.cb);
+      const f = (naam) => foto(page, `${naam}-${soort}-${stand}`);
+      const volgende = (naam) => page.getByRole("button", { name: `Volgende: ${naam}` }).click();
+      await page.goto(`${BASIS}/beheer/seizoenen`);
+      await page.locator(".lhv-seizoen").first().waitFor();
+      await f("S09-seizoenen");
+      await page.goto(`${BASIS}/beheer/seizoenen/nieuw`);
+      await page.locator(".lhv-stappen").waitFor();
+      // Een bewaard concept opent bij de laatste stap: begin bij stap 01.
+      const stap1 = page.locator(".lhv-stappen button", { hasText: "Seizoen" });
+      if (await stap1.isEnabled()) await stap1.click();
+      await page.getByLabel("Naam").waitFor();
+      await f("S10-stap1-seizoen");
+      await volgende("teams");
+      await page.getByText("Nieuw team toevoegen").waitFor();
+      await f("S10-stap2-teams");
+      if (stand === "landschap") {
+        const keuze = page.getByRole("radiogroup", { name: "Keuze voor JO9-1" });
+        await keuze.getByRole("radio", { name: "Behouden" }).click();
+        await page.getByText("komt dubbel voor").first().waitFor();
+        await page.getByText("komt dubbel voor").first().scrollIntoViewIfNeeded();
+        await f("S10-stap2-naamconflict");
+        await keuze.getByRole("radio", { name: "Doorschuiven" }).click();
+        await page.getByText("komt dubbel voor").first().waitFor({ state: "detached" });
+        await page.getByRole("button", { name: "Nieuw team toevoegen" }).click();
+        await page.getByRole("alertdialog").waitFor();
+        await f("S10-nieuw-team");
+        await page.keyboard.press("Escape");
+      }
+      await volgende("spelers");
+      await page.locator("table select").first().waitFor();
+      await f("S10-stap3-spelers");
+      await volgende("staf");
+      await page.getByRole("button", { name: "Iedereen blijft" }).waitFor();
+      await f("S10-stap4-staf");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /staflid kiezen/i }).first().click();
+        await page.getByRole("alertdialog").waitFor();
+        await f("S10-staflid-kiezen");
+        await page.keyboard.press("Escape");
+      }
+      await volgende("controle");
+      await page.getByRole("button", { name: "Seizoen aanmaken" }).waitFor();
+      await f("S10-stap5-controle");
+      await context.close();
+    }
+    // Aanmaken, S09 met een seizoen in voorbereiding, en het seizoen daarna weer verwijderen.
+    const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.cb);
+    const f = (naam, stand = "landschap") => foto(page, `${naam}-${soort}-${stand}`);
+    await page.goto(`${BASIS}/beheer/seizoenen/nieuw`);
+    await page.getByRole("button", { name: "Seizoen aanmaken" }).click();
+    await page.locator(".lhv-seizoen--voorbereiding").waitFor();
+    await f("S09-in-voorbereiding");
+    const menu = () => page.getByRole("button", { name: /^Acties voor \d{4}-\d{4}$/ }).first();
+    await menu().click();
+    await f("S09-menu");
+    await page.getByRole("menuitem", { name: "Einddatum wijzigen" }).click();
+    await page.getByRole("alertdialog").waitFor();
+    await f("S09-einddatum");
+    await page.keyboard.press("Escape");
+    await page.locator(".lhv-seizoen--voorbereiding").getByRole("button", { name: "Activeren" }).click();
+    await page.getByRole("alertdialog").getByText(/toch nu activeren/).waitFor();
+    await f("S09-activeren");
+    await page.keyboard.press("Escape");
+    await page.setViewportSize(PORTRET);
+    await f("S09-in-voorbereiding", "portret");
+    await menu().click();
+    await page.getByRole("menuitem", { name: "Verwijderen" }).click();
+    await page.getByRole("alertdialog").waitFor();
+    await f("S09-verwijderen", "portret");
+    await page.getByRole("button", { name: "Seizoen verwijderen" }).click();
+    await page.locator(".lhv-seizoen--voorbereiding").waitFor({ state: "detached" });
+    await context.close();
   }
 }
 

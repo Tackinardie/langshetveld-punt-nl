@@ -144,3 +144,34 @@ button.lhv-vink { padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .lhv-blokje b, .lhv-blokje span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Lichtingen: op smallere schermen horizontaal scrollen in plaats van de kolommen te pletten */
 .lhv-lichting { min-width: 840px; }
+
+/* ---------- Deel 3: Seizoenen (S09) en de wizard Nieuw seizoen (S10) ---------- */
+.lhv-seizoen__acties .lhv-keuzemenu { position: relative; }
+.lhv-seizoen--actief .lhv-knop--icoon { color: var(--op-kleur-2); }
+.lhv-zowerkt { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ruimte-4); border-top: 1px solid var(--inkt); padding-top: var(--ruimte-3); }
+.lhv-zowerkt li { display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 20px; color: var(--inkt-zacht); }
+.lhv-zowerkt strong { color: var(--inkt); font-size: 16px; font-weight: 600; }
+/* Volledig scherm (S10): de wizard vult de ruimte onder de beheerband; de balk onderaan blijft staan */
+.lhv-volledig { flex: 1; min-height: 0; overflow: auto; }
+.lhv-wizardscherm { display: flex; flex-direction: column; min-height: 100%; }
+.lhv-wizardromp { flex: 1; display: flex; flex-direction: column; gap: var(--ruimte-4); padding: var(--ruimte-5) var(--ruimte-6); }
+.lhv-wizardbalk { position: sticky; bottom: 0; z-index: 2; }
+.lhv-stappen--wizard { flex-wrap: wrap; }
+button.lhv-stap { font: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
+button.lhv-stap:disabled { cursor: default; }
+button.lhv-stap:not(:disabled):hover { color: var(--inkt); text-decoration: underline; text-underline-offset: 3px; }
+.lhv-status--nieuw { background: var(--vlak-hoog); border: 1px solid var(--lijn-sterk); }
+select.lhv-cel { appearance: auto; cursor: pointer; }
+.lhv-staflidkeuze { display: flex; align-items: center; gap: var(--ruimte-3); width: 100%; padding: var(--ruimte-2) var(--ruimte-3); font: inherit; color: inherit; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--lijn); cursor: pointer; }
+.lhv-staflidkeuze:hover { background: var(--vlak-hoog); }
+.lhv-staflidkeuze--aan { background: var(--vlak-laag); box-shadow: inset 3px 0 0 var(--kleur-1); }
+@media (max-width: 1099px) {
+  .lhv-seizoen { grid-template-columns: minmax(0, 1fr) auto; }
+  .lhv-seizoen > :nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  .lhv-zowerkt { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lhv-wizard, .lhv-tweekolom { grid-template-columns: minmax(0, 1fr); }
+  .lhv-samenvatting { grid-template-columns: minmax(0, 1fr); }
+  .lhv-teamstaf { grid-template-columns: minmax(0, 1fr); }
+  .lhv-stafregel { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .lhv-wizardkop, .lhv-wizardromp, .lhv-balk { padding-left: var(--ruimte-5); padding-right: var(--ruimte-5); }
+}
