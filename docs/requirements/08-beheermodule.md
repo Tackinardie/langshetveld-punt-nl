@@ -183,3 +183,24 @@ Vastgesteld op 15 december 2026.
 - S23 lijst: onder de naam staat "speler" of "staflid", zonder team of "vertrokken"; die gegevens geeft de API bij een verzoek niet mee.
 - S32: onder de naam staat alleen het geboortejaar, zonder het laatste team; ook dat geeft de API niet mee. Na de spelers binnen 30 dagen volgen "Overige vertrokken spelers" (de eerste vijf, daarna "+ n spelers").
 - De voettekst van Bewaartermijnen is zonder "hij" geschreven.
+
+### Deel 8: Analyse
+
+**Gebouwd.** S28 Analyse: paginakop met de gekozen lichting en de knop Exporteren (PDF-rapport of CSV van het actieve tabblad), de filterbalk (lichting, seizoen, categorie, team; "Filters worden onthouden") en zeven tabbladen. Bezetting met vier tegels, de sorteerbare teamtabel (tik op een team opent S12) en de leeftijdsopbouw als gestapeld staafdiagram met tooltip, "Als tabel" en de spelers van een geboortejaar in een paneel. Doorstroom met de rekensom van vorig naar dit seizoen, de tabel per geboortejaar met totaalregel en % behouden, en de spelers achter elk getal. Ranglijst, Speeltijd, Aanwezigheid, Resultaten en Ontwikkeling tonen tot fase 2 "Beschikbaar zodra de coach-app in gebruik is" met een eigen uitleg. Een club zonder Analyse in de versie ziet de slotpagina "Analyse zit in Topklasse" (nooit Geen toegang).
+
+**Technische keuzes.**
+
+- Routes: `/beheer/analyse` (Bezetting) en `/beheer/analyse/:tab` (doorstroom, ranglijst, speeltijd, aanwezigheid, resultaten, ontwikkeling). Het scherm controleert zelf `analyse.inzien`, zodat "niet in versie" de slotpagina toont. Daarmee zijn alle menu-items van de clubbeheermodule gebouwd; alleen Platform (deel 9) volgt nog.
+- Het seizoen in de filterbalk is het seizoen van de hele beheeromgeving (de seizoenkiezer, besluit V5): kiezen in de filterbalk zet ook de seizoenkiezer om. Lichting, categorie en team worden per gebruiker onthouden (`PUT /analyse/filters`) en bij het openen teruggezet; het onthouden seizoen wordt wel opgeslagen maar niet teruggezet, zodat Analyse hetzelfde seizoen toont als de andere schermen. Een onthouden filter dat niet meer bestaat (opgeheven lichting, team uit een ander seizoen) valt terug op "Alle".
+- Een technisch coördinator met één lichting ziet die lichting vast, met een slotje; met meer lichtingen is de eerste keuze "Alle eigen lichtingen", bij de hele club "Hele club". Een andere lichting kiezen zet categorie en team terug op "Alle".
+- Het teamfilter telt niet bij Doorstroom (zoals de API); dan staat er een korte uitleg boven de rekensom.
+- De tegel "Spelers zonder team" linkt naar Spelers, tabblad Zonder team. Bij veel geboortejaren (hele club) toont de grafiek hooguit zestien jaartallen en geen getallen boven smalle staven; de tooltip en "Als tabel" tonen alles.
+- Het gedeelde Paneel zet de focus op de sluitknop als er geen veld of andere knop in staat, zodat Escape ook dan werkt.
+- `schermafdrukken.cjs` kent nu ook `deel8`. Dat zet eerst (eenmalig) de aanmaakdatum van de meeste spelers in het vorige seizoen en laat er vijf vertrekken, zodat Doorstroom gevuld is; voor de slotpagina zet het de versie van de club even op Selectie.
+
+**Afwijkingen van ontwerp of specificatie.**
+
+- Exporteren is één knop met een menu (PDF-rapport, CSV) in plaats van een gesplitste knop; op de tabbladen van fase 2 is de knop uitgeschakeld.
+- De slotpagina heeft geen knop "Neem contact op" en geen link "Vergelijk de versies": er is nog geen contactadres of versievergelijking om naar te verwijzen. Er staat een regel "Vragen over de versie? Neem contact op met langshetveld.nl." en de verwijzing naar Club, Gegevens.
+- In de rekensom van Doorstroom heet de derde tegel altijd "Naar andere lichting" (het ontwerp toont "Naar Bovenbouw"); de API geeft niet mee naar welke lichting spelers gaan.
+- "Te weinig gegevens voor een betrouwbaar beeld" komt pas in fase 2 voor; Bezetting en Doorstroom tellen alleen en hebben die melding niet nodig.

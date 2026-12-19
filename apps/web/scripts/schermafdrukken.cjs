@@ -2,7 +2,7 @@
  * Schermafdrukken van de web-app tegen de echte API met voorbeelddata (besluit V2).
  *
  * Vooraf: database met db:migreer, db:voorbeeld en db:demo; API op :8080 en `pnpm dev:web` op :5173.
- * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3|deel4|deel5|deel6|deel7]
+ * Gebruik: node apps/web/scripts/schermafdrukken.cjs <uitvoermap> [standaard|waterkant|beide] [alles|deel1|deel2|deel3|deel4|deel5|deel6|deel7|deel8]
  * Deel 2 opent panelen en vensters maar slaat niets op, zodat de voorbeelddata gelijk blijft.
  * Deel 3 doorloopt de wizard (het concept blijft bewaard), maakt het seizoen aan en verwijdert het weer.
  * Deel 4 opent vensters en panelen zonder op te slaan; alleen een nieuw leeg team wordt aangemaakt en gearchiveerd.
@@ -11,6 +11,9 @@
  * Deel 7 zet eerst (eenmalig, via de API) twaalf spelers op vertrokken en legt vier privacyverzoeken vast,
  *   waarvan twee afgehandeld; daarna opent het panelen en vensters zonder iets uit te voeren. Draai het
  *   op een verse database: de gegevens blijven gewijzigd.
+ * Deel 8 zet eerst (eenmalig) de aanmaakdatum van de meeste spelers in het vorige seizoen en laat er vijf
+ *   vertrekken na de start van dit seizoen, zodat Doorstroom gevuld is. Voor "Niet in deze versie" zet het
+ *   de versie van de club even op Selectie (status actief) en daarna terug.
  * De clubkleuren wisselen we in de database (psql met DATABASE_URL), zodat beide paletten getoond worden.
  */
 const { chromium } = require("playwright");
@@ -125,6 +128,7 @@ async function main() {
   }
 
   if (doe("deel7")) await privacyVoorbereiden();
+  if (doe("deel8")) await analyseVoorbereiden();
   for (const soort of paletten) {
     palet(soort);
     if (doe("deel2")) await deel2(soort);
@@ -133,6 +137,7 @@ async function main() {
     if (doe("deel5")) await deel5(soort);
     if (doe("deel6")) await deel6(soort);
     if (doe("deel7")) await deel7(soort);
+    if (doe("deel8")) await deel8(soort);
     if (!doe("deel1")) continue;
     // S02 activeren in de kleuren van de club die uitnodigt.
     {
@@ -657,6 +662,98 @@ async function main() {
     const cor = await post("/privacyverzoeken", { persoonsoort: "staflid", persoonId: staflid, soort: "correctie", ingediendDoor: "persoon", ontvangenOp: dag(90) });
     await post(`/privacyverzoeken/${cor.id}/afhandelen`, { uitkomst: "Telefoonnummer aangepast" });
     await context.close();
+  }
+
+  /** Voorbeeldsituatie voor Doorstroom (eenmalig): de meeste spelers waren vorig seizoen al lid, vijf vertrekken. */
+  async function analyseVoorbereiden() {
+    const sql = (q) => execFileSync("psql", [process.env.DATABASE_URL, "-Atc", q]).toString().trim();
+    const clubId = sql("select id from club where naam = 'v.v. De Waterkant'");
+    if (Number(sql(`select count(*) from speler where club_id = '${clubId}' and aangemaakt_op < '2026-01-01'`)) > 0) return;
+    // De trigger voor technische velden zet aangemaakt_op vast; daarom zonder triggers (replica).
+    sql(`set session_replication_role = replica; update speler set aangemaakt_op = '2025-08-15 12:00+02'
+      where club_id = '${clubId}' and status = 'actief' and abs(hashtext(id::text)) % 100 < 82`);
+    const { context } = await nieuw(LANDSCHAP, ACCOUNT.cb);
+    const spelers = sql(`select id from speler where club_id = '${clubId}' and status = 'actief' and aangemaakt_op < '2026-01-01'
+      and geboortejaar between 2015 and 2019 order by md5(id::text) limit 5`).split("\n");
+    const r = await context.request.post(`${BASIS}/api/v1/clubs/${clubId}/spelers/vertrekken`, {
+      data: { spelerIds: spelers, vertrekdatum: "2026-09-15" },
+      headers: { origin: BASIS },
+    });
+    if (!r.ok()) throw new Error(`vertrekken: ${r.status()} ${await r.text()}`);
+    await context.close();
+  }
+
+  async function deel8(soort) {
+    const sql = (q) => execFileSync("psql", [process.env.DATABASE_URL, "-Atc", q]).toString().trim();
+    const klaar = async (page) => {
+      await page.locator(".lhv-analyse").waitFor();
+      await page.waitForLoadState("networkidle");
+      await page.locator(".lhv-analyse [aria-busy]").waitFor({ state: "detached" }).catch(() => undefined);
+    };
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      // Technisch coördinator Onderbouw: de lichting staat vast (slotje).
+      const { context, page } = await nieuw(formaat, ACCOUNT.tc);
+      await page.goto(`${BASIS}/beheer/analyse`);
+      await klaar(page);
+      await foto(page, `S28-bezetting-tc-${soort}-${stand}`);
+      await page.locator(".lhv-leeftijdsopbouw").scrollIntoViewIfNeeded();
+      const staven = page.locator(".lhv-staaf");
+      await staven.nth(1).hover();
+      await foto(page, `S28-leeftijdsopbouw-tc-${soort}-${stand}`);
+      await page.getByRole("link", { name: "Doorstroom" }).click();
+      await klaar(page);
+      await foto(page, `S28-doorstroom-tc-${soort}-${stand}`);
+      if (stand === "landschap") {
+        await page.locator(".lhv-doorstroomtabel .lhv-getallink").first().click();
+        await page.getByRole("dialog").locator(".lhv-spelerlijst").waitFor();
+        await foto(page, `S28-doorstroom-spelers-tc-${soort}`);
+        await page.keyboard.press("Escape");
+        await page.getByRole("link", { name: /Speeltijd/ }).click();
+        await page.locator(".lhv-leeg").waitFor();
+        await foto(page, `S28-fase2-speeltijd-tc-${soort}`);
+      }
+      await context.close();
+    }
+    {
+      // Clubbeheerder: hele club, een categorie gekozen, staaf aangeklikt, exportmenu.
+      const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.cb);
+      await page.goto(`${BASIS}/beheer/analyse`);
+      await klaar(page);
+      await foto(page, `S28-bezetting-cb-${soort}`);
+      await page.locator(".lhv-leeftijdsopbouw").scrollIntoViewIfNeeded();
+      await page.locator(".lhv-staaf").nth(3).click();
+      await page.getByRole("dialog").locator(".lhv-spelerlijst").waitFor();
+      await foto(page, `S28-leeftijdsopbouw-spelers-cb-${soort}`);
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Als tabel" }).click();
+      await foto(page, `S28-leeftijdsopbouw-tabel-cb-${soort}`);
+      await page.getByRole("button", { name: "Bezetting exporteren" }).click();
+      await page.getByRole("menuitem", { name: "PDF-rapport" }).waitFor();
+      await page.evaluate(() => document.querySelector(".lhv-app main, main")?.scrollTo(0, 0));
+      await foto(page, `S28-exporteren-cb-${soort}`);
+      await page.keyboard.press("Escape");
+      await page.getByLabel("Lichting").selectOption({ label: "Bovenbouw" });
+      await klaar(page);
+      await foto(page, `S28-bovenbouw-cb-${soort}`);
+      // Terug naar de hele club, zodat een volgende run hetzelfde begint.
+      await page.getByLabel("Lichting").selectOption({ label: "Hele club" });
+      await klaar(page);
+      await context.close();
+    }
+    if (soort === "standaard") {
+      // Een pilot krijgt alle functies; daarom ook even de status actief.
+      const status = sql("select status from abonnement where club_id = (select id from club where naam = 'v.v. De Waterkant')");
+      sql("update abonnement set versie = 'selectie', status = 'actief' where club_id = (select id from club where naam = 'v.v. De Waterkant')");
+      try {
+        const { context, page } = await nieuw(LANDSCHAP, ACCOUNT.cb);
+        await page.goto(`${BASIS}/beheer/analyse`);
+        await page.locator(".lhv-slotblok").waitFor();
+        await foto(page, "S28-niet-in-versie");
+        await context.close();
+      } finally {
+        sql(`update abonnement set versie = 'topklasse', status = '${status}' where club_id = (select id from club where naam = 'v.v. De Waterkant')`);
+      }
+    }
   }
 
   async function deel7(soort) {
