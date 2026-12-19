@@ -26,6 +26,10 @@ import { SpelerPagina } from "./beheer/spelers/Speler";
 import { SpelerNieuw } from "./beheer/spelers/SpelerFormulier";
 import { Meerdere } from "./beheer/spelers/Meerdere";
 import { Importeren } from "./beheer/spelers/Import";
+import { StafPagina } from "./beheer/staf/Staf";
+import { StaflidPagina } from "./beheer/staf/Staflid";
+import { StafUitnodigen } from "./beheer/staf/Uitnodigen";
+import { TeamStaf } from "./beheer/staf/TeamStaf";
 import { ToastBron } from "./componenten/toast";
 import { SkeletBlok } from "./componenten/skelet";
 import { ProfielPagina } from "./schermen/profiel/ProfielPagina";
@@ -127,8 +131,14 @@ const router = createBrowserRouter([
       { path: "spelers/meerdere", element: <Tabwacht actie="speler.aanmaken"><Meerdere /></Tabwacht> },
       { path: "spelers/:spelerId", element: <Tabwacht actie="speler.inzien"><SpelerPagina /></Tabwacht> },
       { path: "spelers/:spelerId/bewerken", element: <Tabwacht actie="speler.wijzigen"><SpelerPagina bewerken /></Tabwacht> },
+      { path: "staf", element: <Tabwacht actie="staf.inzien"><StafPagina key="alle" tabblad="alle" /></Tabwacht> },
+      { path: "staf/uitnodigingen", element: <Tabwacht actie="staf.inzien"><StafPagina key="uitnodigingen" tabblad="uitnodigingen" /></Tabwacht> },
+      { path: "staf/uitnodigen", element: <Tabwacht actie="staf.beheren"><StafPagina key="alle" tabblad="alle" kinderen={<StafUitnodigen />} /></Tabwacht> },
+      { path: "staf/team", element: <Tabwacht actie="staf.beheren"><TeamStaf /></Tabwacht> },
+      { path: "staf/team/:teamId", element: <Tabwacht actie="staf.beheren"><TeamStaf /></Tabwacht> },
+      { path: "staf/:staflidId", element: <Tabwacht actie="staf.inzien"><StaflidPagina /></Tabwacht> },
       // Volgende delen (besluit V1).
-      ...HOOFDMENU.filter((item) => item.deel > 5).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
+      ...HOOFDMENU.filter((item) => item.deel > 6).map((item) => ({ path: `${item.pad}/*`, element: <Voorlopig item={item} /> })),
       { path: "*", element: <NietGevonden /> },
     ],
   },

@@ -58,7 +58,7 @@ export function omschrijvingVan(l: Pick<Lichting, "categorieen">): string {
   );
 }
 
-function useLichtingen() {
+export function useLichtingen() {
   const { metSeizoen, clubId, seizoenId } = useClubpad();
   return useQuery({ queryKey: ["lichtingen", clubId, seizoenId], queryFn: () => api<Lichtingen>(metSeizoen("/lichtingen")) });
 }
