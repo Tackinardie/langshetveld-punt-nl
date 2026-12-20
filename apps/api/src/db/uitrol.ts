@@ -49,6 +49,9 @@ export type Uitrolverslag = {
  * als lidmaatschap en verleent niets. Daarom hier, vóór de migraties: de rol aanmaken zoals 0000 doet (als
  * hij nog niet bestaat) en hem aan de beheergebruiker geven met SET en INHERIT. INHERIT is ook nodig voor
  * het toevoegen van de eerste platformbeheerder (beleid functies_toevoegen op account).
+ *
+ * Een nieuwe eigenaar van een functie moet ook CREATE hebben op het schema (public). Een superuser slaat
+ * die controle over; bij Scaleway niet. langshetveld_functies logt nooit in en is alleen eigenaar.
  */
 async function zorgVoorFunctierol(databaseUrl: string, ca?: string): Promise<void> {
   const pool = maakPool(databaseUrl, ca, 1);
@@ -60,8 +63,14 @@ async function zorgVoorFunctierol(databaseUrl: string, ca?: string): Promise<voi
           CREATE ROLE langshetveld_functies NOLOGIN NOBYPASSRLS;
         END IF;
         EXECUTE format('GRANT langshetveld_functies TO %I WITH INHERIT TRUE, SET TRUE', current_user);
+        GRANT USAGE, CREATE ON SCHEMA public TO langshetveld_functies;
       END
       $$`);
+    // Zonder GRANT OPTION geeft PostgreSQL alleen een waarschuwing; dan hier een duidelijke fout.
+    const r = await pool.query<{ mag: boolean }>(
+      "select has_schema_privilege('langshetveld_functies', 'public', 'CREATE') as mag",
+    );
+    if (!r.rows[0]?.mag) throw new Error("langshetveld_functies heeft geen CREATE op schema public; de beheergebruiker mag dat niet verlenen");
   } finally {
     await pool.end();
   }
