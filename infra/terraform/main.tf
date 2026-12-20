@@ -93,8 +93,9 @@ resource "scaleway_container" "api" {
   namespace_id   = scaleway_container_namespace.main.id
   registry_image = "${scaleway_registry_namespace.main.endpoint}/api:${var.api_image_tag}"
   port           = 8080
+  # Scaleway eist bij 560 mvCPU minstens 560 MB geheugen; 560/1024 is hun standaardcombinatie.
   cpu_limit      = 560
-  memory_limit   = 512
+  memory_limit   = 1024
   min_scale      = 0
   max_scale      = var.omgeving == "prod" ? 5 : 1
   privacy        = "public"
