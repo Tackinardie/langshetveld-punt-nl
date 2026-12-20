@@ -20,6 +20,11 @@ output "database_url_beheer" {
   sensitive = true
 }
 
+output "database_url_api" {
+  value     = local.database_url
+  sensitive = true
+}
+
 output "database_certificaat" {
   value = local.database_certificaat
 }

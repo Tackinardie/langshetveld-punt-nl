@@ -67,8 +67,6 @@ jobs:
             -var-file=omgevingen/$OMGEVING.tfvars \
             -var project_id=$SCW_DEFAULT_PROJECT_ID \
             -target=scaleway_registry_namespace.main \
-            -target=scaleway_rdb_database.main \
-            -target=scaleway_rdb_privilege.beheer \
             -target=scaleway_rdb_user.api
           echo "REGISTRY=$(terraform output -raw registry_endpoint)" >> $GITHUB_ENV
 
@@ -87,6 +85,9 @@ jobs:
           export DATABASE_URL
           export DATABASE_CA="$(terraform output -raw database_certificaat)"
           export API_DB_GEBRUIKER="$(terraform output -raw api_db_gebruiker)"
+          API_DATABASE_URL="$(terraform output -raw database_url_api)"
+          echo "::add-mask::$API_DATABASE_URL"
+          export API_DATABASE_URL
           cd ../..
           pnpm --filter @langshetveld/api db:uitrol
         env:

@@ -61,25 +61,17 @@ resource "scaleway_rdb_user" "api" {
 locals {
   # TLS met het certificaat van deze instantie (DATABASE_CA), zie apps/api/src/db/verbinding.ts.
   # Geen sslmode in de URL: de driver zou die als controle tegen de publieke CA's opvatten.
-  database_adres       = "${scaleway_rdb_instance.main.public_endpoint["ip"]}:${scaleway_rdb_instance.main.public_endpoint["port"]}/${scaleway_rdb_database.main.name}"
+  database_naam        = "langshetveld_db"
+  database_adres       = "${scaleway_rdb_instance.main.public_endpoint["ip"]}:${scaleway_rdb_instance.main.public_endpoint["port"]}/${local.database_naam}"
   database_url         = "postgres://${scaleway_rdb_user.api.name}:${urlencode(random_password.api_db.result)}@${local.database_adres}"
   database_url_beheer  = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${local.database_adres}"
   database_certificaat = scaleway_rdb_instance.main.certificate
 }
 
-resource "scaleway_rdb_database" "main" {
-  instance_id = scaleway_rdb_instance.main.id
-  name        = "langshetveld"
-}
-
-# De beheergebruiker is bij Scaleway geen superuser en krijgt pas rechten op de database via een
-# privilege. "all" is nodig voor de migraties (schema's, tabellen, rollen en functies aanmaken).
-resource "scaleway_rdb_privilege" "beheer" {
-  instance_id   = scaleway_rdb_instance.main.id
-  user_name     = scaleway_rdb_instance.main.user_name
-  database_name = scaleway_rdb_database.main.name
-  permission    = "all"
-}
+# De database zelf maakt de uitrol aan met SQL, als de beheergebruiker (apps/api/src/db/uitrol.ts). Een door
+# Scaleway beheerde database is van _rdb_superadmin: dan mag de beheergebruiker geen CONNECT verlenen aan de
+# API-gebruiker en geen rechten op schema public doorgeven. Als eigenaar mag hij dat wel. Scaleway noemt dit
+# een "non-managed logical database"; de rechten regelen we zelf in SQL.
 
 # Bestanden (logo's, profielfoto's, importbestanden): privé bucket.
 resource "scaleway_object_bucket" "bestanden" {
