@@ -1,7 +1,10 @@
 /**
  * Database klaarzetten bij een uitrol (docs/uitrol.md, B3 en B4). Draait in GitHub Actions met de
- * beheergebruiker (eigenaar van het schema), vóór de nieuwe API-versie live gaat:
+ * beheergebruiker, vóór de nieuwe API-versie live gaat:
  *
+ * 0. de database aanmaken als die nog niet bestaat (zorgVoorDatabase). De beheergebruiker is daardoor
+ *    eigenaar en regelt alle rechten zelf: alleen de API-gebruiker mag verbinden, en schema public is
+ *    bruikbaar zoals in een standaard PostgreSQL;
  * 1. de migraties uitvoeren (D10j: altijd met de eigenaarsrol, nooit met de api-gebruiker). Vooraf wordt
  *    de beheergebruiker lid van langshetveld_functies (zie zorgVoorFunctierol);
  * 2. de databasegebruiker van de API lid maken van langshetveld_api, langshetveld_platform en
@@ -45,9 +48,49 @@ export type Uitrolverslag = {
 };
 
 /**
- * De beheergebruiker moet lid zijn van langshetveld_functies, met INHERIT: functies die hij bezit
- * (bij Scaleway, besluit D10m) en het toevoegen van de eerste platformbeheerder vallen dan onder het
- * beleid van die rol. Met SET kan hij de eigendom overdragen waar dat wel mag. In PostgreSQL 16 krijgt
+ * Bij Scaleway mag de beheergebruiker in een door Scaleway beheerde database geen CONNECT verlenen en geen
+ * rechten op schema public doorgeven (die database en dat schema zijn van _rdb_superadmin). Daarom maakt
+ * hij de database zelf aan met SQL: dan is hij eigenaar. Verbinden kan alleen via een bestaande database
+ * op dezelfde server (bij Scaleway rdb). Daarna: CONNECT alleen voor wie het nodig heeft, en USAGE op
+ * schema public voor iedereen, zoals PostgreSQL standaard doet en waar de migraties van uitgaan.
+ */
+export async function zorgVoorDatabase(databaseUrl: string, ca?: string, onderhoudsdatabase = "rdb"): Promise<boolean> {
+  const doel = new URL(databaseUrl);
+  const naam = decodeURIComponent(doel.pathname.replace(/^\//, ""));
+  const onderhoud = new URL(databaseUrl);
+  onderhoud.pathname = `/${onderhoudsdatabase}`;
+  const pool = maakPool(onderhoud.toString(), ca, 1);
+  let aangemaakt = false;
+  try {
+    const r = await pool.query("select 1 from pg_database where datname = $1", [naam]);
+    if (!r.rowCount) {
+      const opdracht = await pool.query<{ sql: string }>("select format('CREATE DATABASE %I', $1::text) as sql", [naam]);
+      await pool.query(opdracht.rows[0]!.sql);
+      aangemaakt = true;
+    }
+  } finally {
+    await pool.end();
+  }
+
+  const db = maakPool(databaseUrl, ca, 1);
+  try {
+    await db.query(`
+      DO $$
+      BEGIN
+        EXECUTE format('REVOKE CONNECT, TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());
+        GRANT USAGE ON SCHEMA public TO PUBLIC;
+      END
+      $$`);
+  } finally {
+    await db.end();
+  }
+  return aangemaakt;
+}
+
+/**
+ * De beheergebruiker moet lid zijn van langshetveld_functies, met INHERIT: het toevoegen van de eerste
+ * platformbeheerder valt dan onder het beleid van die rol. Met SET kan hij de eigendom van de vaste
+ * functies aan die rol overdragen (migraties 0002 en verder). In PostgreSQL 16 krijgt
  * een niet-superuser die een rol aanmaakt alleen ADMIN, en migratie 0000 ziet dat als lidmaatschap.
  * Daarom hier, vóór de migraties: de rol aanmaken zoals 0000 doet (als hij nog niet bestaat) en hem
  * met INHERIT en SET aan de beheergebruiker geven.
@@ -141,9 +184,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.error("DATABASE_URL ontbreekt");
     process.exit(1);
   }
+  const ca = process.env.DATABASE_CA || undefined;
+  const nieuw = await zorgVoorDatabase(url, ca);
+  console.log(nieuw ? "Database aangemaakt" : "Database bestond al");
   const verslag = await bereidDatabaseVoor({
     databaseUrl: url,
-    ca: process.env.DATABASE_CA || undefined,
+    ca,
     apiGebruiker: process.env.API_DB_GEBRUIKER || undefined,
     apiDatabaseUrl: process.env.API_DATABASE_URL || undefined,
     eersteBeheerder: process.env.EERSTE_BEHEERDER || undefined,

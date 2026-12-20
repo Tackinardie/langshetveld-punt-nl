@@ -42,7 +42,7 @@ GRANT SELECT, DELETE ON gebeurtenis TO langshetveld_functies;
 --> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO langshetveld_functies;
 --> statement-breakpoint
-SELECT zet_functie_eigenaar('gebeurtenissen_wis_speler(uuid)');
+ALTER FUNCTION gebeurtenissen_wis_speler(uuid) OWNER TO langshetveld_functies;
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM langshetveld_functies;
 --> statement-breakpoint

@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { maakTestdatabase, TEST_DATABASE_URL, type Testdatabase } from "../test/database.js";
-import { bereidDatabaseVoor } from "./uitrol.js";
+import { bereidDatabaseVoor, zorgVoorDatabase } from "./uitrol.js";
 
 describe.skipIf(!TEST_DATABASE_URL)("uitrol: database klaarzetten", () => {
   let tdb: Testdatabase;
@@ -70,3 +70,31 @@ describe.skipIf(!TEST_DATABASE_URL)("uitrol: database klaarzetten", () => {
     expect(await bereidDatabaseVoor({ databaseUrl: tdb.url })).toEqual({ apiGebruiker: null, eersteBeheerder: "overgeslagen" });
   });
 });
+
+describe.skipIf(!TEST_DATABASE_URL)("uitrol: database aanmaken", () => {
+  const naam = `langshetveld_uitrol_${randomBytes(4).toString("hex")}`;
+
+  afterAll(async () => {
+    const c = new pg.Client({ connectionString: TEST_DATABASE_URL });
+    await c.connect();
+    await c.query(`DROP DATABASE IF EXISTS ${naam} WITH (FORCE)`);
+    await c.end();
+  });
+
+  it("maakt de database één keer aan; alleen wie CONNECT krijgt mag verbinden", async () => {
+    const url = new URL(TEST_DATABASE_URL!);
+    const onderhoud = url.pathname.replace(/^\//, "");
+    url.pathname = `/${naam}`;
+    expect(await zorgVoorDatabase(url.toString(), undefined, onderhoud)).toBe(true);
+    expect(await zorgVoorDatabase(url.toString(), undefined, onderhoud)).toBe(false);
+
+    const c = new pg.Client({ connectionString: url.toString() });
+    await c.connect();
+    const r = await c.query<{ publiek_verbinden: boolean; publiek_schema: boolean }>(`
+      select has_database_privilege('public', current_database(), 'CONNECT') as publiek_verbinden,
+             has_schema_privilege('public', 'public', 'USAGE') as publiek_schema`);
+    await c.end();
+    expect(r.rows[0]).toEqual({ publiek_verbinden: false, publiek_schema: true });
+  });
+});
+

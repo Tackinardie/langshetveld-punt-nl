@@ -17,7 +17,7 @@ $$;
 --> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO langshetveld_functies;
 --> statement-breakpoint
-SELECT zet_functie_eigenaar('te_verwerken_importen()');
+ALTER FUNCTION te_verwerken_importen() OWNER TO langshetveld_functies;
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM langshetveld_functies;
 --> statement-breakpoint

@@ -26,9 +26,9 @@ $$;
 --> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO langshetveld_functies;
 --> statement-breakpoint
-SELECT zet_functie_eigenaar('nachtelijke_clubs()');
+ALTER FUNCTION nachtelijke_clubs() OWNER TO langshetveld_functies;
 --> statement-breakpoint
-SELECT zet_functie_eigenaar('account_verwijder_na_anonimiseren(uuid)');
+ALTER FUNCTION account_verwijder_na_anonimiseren(uuid) OWNER TO langshetveld_functies;
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM langshetveld_functies;
 --> statement-breakpoint
