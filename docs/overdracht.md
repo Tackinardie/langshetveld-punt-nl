@@ -11,7 +11,7 @@ Stand van zaken op 15 december 2026. Tot nu toe is langshetveld.nl uitgewerkt in
 | Technische basis (T1–T10) | `docs/requirements/03-technische-basis.md` | Vastgesteld: Scaleway nl-ams, TypeScript, Fastify, Drizzle, PostgreSQL met row-level security, React met Vite, eigen authenticatie |
 | Design system | `docs/design-system/` | Tokens, componenten, logo, iconen en lettertypes (Barlow, Barlow Condensed, IBM Plex Mono) |
 | Schermontwerpen fase 1 | `docs/ontwerp/` | 121 schermen als afbeelding en HTML, per pagina van het canvas; zie `docs/ontwerp/README.md` |
-| Code | `apps/`, `packages/`, `infra/` | Basisopzet met CI; uitrol staat nog uit |
+| Code | `apps/`, `packages/`, `infra/` | Fase 1 gebouwd (stap 1–6); uitrol wordt ingericht, zie hieronder |
 
 De bronnen in claude.ai blijven bestaan en zijn bij twijfel leidend:
 
@@ -22,12 +22,22 @@ Let op: bij het exporteren van de requirements naar markdown zijn ingebedde diag
 
 ## Nog te doen door Martijn
 
-- [ ] Pull request 1 (basisopzet) mergen.
-- [ ] Tweestapsverificatie aanzetten op het Scaleway-account platformbeheer@langshetveld.nl.
-- [ ] Uitrol inrichten volgens het stappenplan in `docs/uitrol.md` (deel A): projecten, state-bucket, sleutels, GitHub-omgevingen, domein en mail, repo-variabele `UITROL_AAN=true`.
-- [ ] Mailpakket van het domein: SMTP-gegevens en het maximale aantal e-mails per uur en per dag.
-- [ ] Toegang tot het DNS van langshetveld.nl (records voor app, api, e-mail).
+Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
+
+- [x] A1 Scaleway-projecten: `langshetveld-test` (Project ID `0b2846d3-c8b7-4223-a472-7651cd06753f`) en `langshetveld-prod` (`984e3577-7ef3-476f-b313-012eaf956cf3`).
+- [x] A2 State-bucket `langshetveld-tfstate` in `langshetveld-prod`, met versiebeheer.
+- [x] A3 Uitrolsleutels `github-uitrol-test` (rechten op test, plus objecten in de state-bucket) en `github-uitrol-prod`.
+- [x] A4 Bestandssleutels `langshetveld-api-test` en `langshetveld-api-prod` (alleen objecten lezen, schrijven en verwijderen).
+- [x] A5 GitHub-omgevingen `test` en `prod` met secrets en `SCW_PROJECT_ID`; `prod` met verplichte goedkeuring en alleen tags `v*`.
+- [x] A6 voor test: mailbox `noreply@langshetveld.nl` bij mijn.host, `SMTP_URL` (server `mail.langshetveld.nl`, poort 587) in de omgeving `test`. SPF (`include:spf.mijn.host`), DKIM (selector `x`) en DMARC (`p=quarantine`) stonden al goed.
+- [ ] A6 verzendlimiet van mijn.host per uur en per dag; tot dan `MAIL_MAX_PER_UUR` = 100.
+- [ ] A6 voor prod: `SMTP_URL` in de omgeving `prod` (zelfde waarde), vóór de eerste productie-uitrol.
+- [ ] Eerste uitrol: repo-variabele `UITROL_AAN=true` en *Actions › Uitrol › Run workflow* op `main`. Kan rood worden zolang deel B (migraties) niet gebouwd is.
+- [ ] A7 DNS voor `test.langshetveld.nl` en `api.test.langshetveld.nl`, na deel B2. Let op: er staat een wildcardrecord `*` naar de hosting van mijn.host; een specifiek record gaat daarvoor.
+- [ ] Tweestapsverificatie aanzetten op het Scaleway-account.
 - [ ] Google Cloud: aangemaakte projecten en factuuraccount opheffen.
+
+**Werkplek.** Vanaf de uitrol werkt Martijn ook lokaal met Claude Code (desktopapp), omdat de cloudsessie de logboeken van GitHub Actions, de Scaleway-API en het DNS niet kan bereiken. Lokaal nodig: Node 22 met pnpm (`corepack enable`), Docker, `gh`, `scw` en Terraform. Groter bouwwerk mag in de cloud blijven; beide werken via branches en pull requests.
 
 ## Volgende stappen in Claude Code
 
