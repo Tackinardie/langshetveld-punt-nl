@@ -72,6 +72,15 @@ resource "scaleway_rdb_database" "main" {
   name        = "langshetveld"
 }
 
+# De beheergebruiker is bij Scaleway geen superuser en krijgt pas rechten op de database via een
+# privilege. "all" is nodig voor de migraties (schema's, tabellen, rollen en functies aanmaken).
+resource "scaleway_rdb_privilege" "beheer" {
+  instance_id   = scaleway_rdb_instance.main.id
+  user_name     = scaleway_rdb_instance.main.user_name
+  database_name = scaleway_rdb_database.main.name
+  permission    = "all"
+}
+
 # Bestanden (logo's, profielfoto's, importbestanden): privé bucket.
 resource "scaleway_object_bucket" "bestanden" {
   name = "${local.naam}-bestanden"
