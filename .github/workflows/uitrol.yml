@@ -68,6 +68,7 @@ jobs:
             -var project_id=$SCW_DEFAULT_PROJECT_ID \
             -target=scaleway_registry_namespace.main \
             -target=scaleway_rdb_database.main \
+            -target=scaleway_rdb_privilege.beheer \
             -target=scaleway_rdb_user.api
           echo "REGISTRY=$(terraform output -raw registry_endpoint)" >> $GITHUB_ENV
 
