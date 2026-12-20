@@ -6,7 +6,7 @@ import { smtpVerzender } from "./mail/verzender.js";
 import { verstuurWachtrij } from "./mail/wachtrij.js";
 
 const config = leesConfig();
-const pool = config.DATABASE_URL ? maakPool(config.DATABASE_URL) : undefined;
+const pool = config.DATABASE_URL ? maakPool(config.DATABASE_URL, config.DATABASE_CA) : undefined;
 const verzender = config.SMTP_URL ? smtpVerzender(config.SMTP_URL, config.MAIL_AFZENDER) : undefined;
 
 /** Besluit A7: de verzender kijkt elke 10 seconden en direct nadat een mail is klaargezet. */

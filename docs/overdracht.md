@@ -32,7 +32,8 @@ Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
 - [x] A6 voor test: mailbox `noreply@langshetveld.nl` bij mijn.host, `SMTP_URL` (server `mail.langshetveld.nl`, poort 587) in de omgeving `test`. SPF (`include:spf.mijn.host`), DKIM (selector `x`) en DMARC (`p=quarantine`) stonden al goed.
 - [ ] A6 verzendlimiet van mijn.host per uur en per dag; tot dan `MAIL_MAX_PER_UUR` = 100.
 - [ ] A6 voor prod: `SMTP_URL` in de omgeving `prod` (zelfde waarde), vóór de eerste productie-uitrol.
-- [ ] Eerste uitrol: repo-variabele `UITROL_AAN=true` en *Actions › Uitrol › Run workflow* op `main`. Kan rood worden zolang deel B (migraties) niet gebouwd is.
+- [x] Eerste uitrol: geslaagd op 20 december 2026 (run 50676097172), na vier herstellingen (pull requests 29–33): de state-bucket via `<sleutel>@<project-ID>` (voorkeursproject), `public_endpoint` van de database, wachtwoordeisen en het geheugen van de container. Registry, database, buckets, container en nachtelijke taak staan in `langshetveld-test`.
+- [ ] Variabele `EERSTE_BEHEERDER` (e-mailadres van de eerste platformbeheerder) in de omgeving `test`, vóór het mergen van deel B.
 - [ ] A7 DNS voor `test.langshetveld.nl` en `api.test.langshetveld.nl`, na deel B2. Let op: er staat een wildcardrecord `*` naar de hosting van mijn.host; een specifiek record gaat daarvoor.
 - [ ] Tweestapsverificatie aanzetten op het Scaleway-account.
 - [ ] Google Cloud: aangemaakte projecten en factuuraccount opheffen.
@@ -79,7 +80,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Nog open:* profielfoto uploaden voor het eigen account (S02, S21) heeft nog geen API; teksten van gebruiksvoorwaarden en privacyverklaring.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
    - ✓ Klaar (20 december 2026), besluit V6: `docs/backlog/` met elf epics en 46 user stories voor fase 1, per story de status en verwijzingen naar ontwerp, code en tests, de Definition of Done, een voorstel voor de acceptatietest van Gate 1 en de lijst met open punten.
-   - *Volgende:* de uitrol inrichten volgens `docs/uitrol.md` (deel A door Martijn, deel B in de bouw) en daarna de acceptatietest met De Waterkant. Een backlog voor fase 2 en 3 zodra de schermen van de coach-app zijn ontworpen.
+   - *Volgende:* de uitrol inrichten volgens `docs/uitrol.md` (deel A klaar; deel B: punten 1, 3, 4 en 5 gebouwd, punt 2 eigen domeinen volgt) en daarna de acceptatietest met De Waterkant. Een backlog voor fase 2 en 3 zodra de schermen van de coach-app zijn ontworpen.
 
 ## Werkafspraken
 

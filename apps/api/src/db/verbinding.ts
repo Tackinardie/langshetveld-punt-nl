@@ -20,8 +20,18 @@ export type Context = {
 
 export type Rol = "langshetveld_api" | "langshetveld_platform" | "langshetveld_auth";
 
-export function maakPool(databaseUrl: string): pg.Pool {
-  return new pg.Pool({ connectionString: databaseUrl });
+/**
+ * TLS naar de database. Met het certificaat van de Scaleway-instantie (DATABASE_CA, PEM) controleert de
+ * verbinding dat de server dat certificaat heeft; de hostnaam controleren kan niet, want de verbinding
+ * loopt via het IP-adres. Het certificaat hoort bij precies deze instantie, dus dat is even sterk.
+ * Zonder certificaat (lokaal, tests) gelden de instellingen uit de URL.
+ */
+export function sslInstellingen(ca?: string): pg.PoolConfig["ssl"] {
+  return ca ? { ca, rejectUnauthorized: true, checkServerIdentity: () => undefined } : undefined;
+}
+
+export function maakPool(databaseUrl: string, ca?: string, max?: number): pg.Pool {
+  return new pg.Pool({ connectionString: databaseUrl, ssl: sslInstellingen(ca), max });
 }
 
 async function inTransactie<T>(

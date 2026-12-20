@@ -10,6 +10,7 @@ import { nachtelijkeTaak } from "./taken/nachtelijk.js";
 const config = z
   .object({
     DATABASE_URL: z.string().url(),
+    DATABASE_CA: z.string().optional(),
     S3_BUCKET: z.string().optional(),
     S3_REGIO: z.string().default("nl-ams"),
     S3_ENDPOINT: z.string().url().default("https://s3.nl-ams.scw.cloud"),
@@ -21,7 +22,7 @@ const config = z
 const schrijf = (bericht: string, gegevens: Record<string, unknown> = {}) =>
   console.log(JSON.stringify({ tijd: new Date().toISOString(), bericht, ...gegevens }));
 
-const pool = maakPool(config.DATABASE_URL);
+const pool = maakPool(config.DATABASE_URL, config.DATABASE_CA);
 const opslag =
   config.S3_BUCKET && config.S3_TOEGANGSSLEUTEL && config.S3_GEHEIM
     ? s3Opslag({

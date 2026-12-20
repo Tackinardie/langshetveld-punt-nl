@@ -77,10 +77,17 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
   // API-06: de specificatie, bij elke build opnieuw opgebouwd uit de schema's van de routes.
   app.get("/v1/openapi.json", { schema: { hide: true } }, async () => app.swagger());
 
-  app.get("/health", async () => ({
-    status: "ok",
-    omgeving: config.OMGEVING,
-  }));
+  // Rookproef na de uitrol (docs/uitrol.md, B5): met database ook een eenvoudige vraag aan de database.
+  app.get("/health", async (_req, reply) => {
+    if (!afh.pool) return { status: "ok", omgeving: config.OMGEVING };
+    try {
+      await afh.pool.query("select 1");
+      return { status: "ok", omgeving: config.OMGEVING, database: "ok" };
+    } catch (fout) {
+      app.log.error(fout, "Database onbereikbaar");
+      return reply.code(503).send({ status: "fout", omgeving: config.OMGEVING, database: "fout" });
+    }
+  });
 
   let omg: AuthOmgeving | undefined;
   if (afh.pool) {
