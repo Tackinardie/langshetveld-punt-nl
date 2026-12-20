@@ -190,7 +190,7 @@ Vastgesteld op 15 december 2026.
 
 **Technische keuzes.**
 
-- Routes: `/beheer/analyse` (Bezetting) en `/beheer/analyse/:tab` (doorstroom, ranglijst, speeltijd, aanwezigheid, resultaten, ontwikkeling). Het scherm controleert zelf `analyse.inzien`, zodat "niet in versie" de slotpagina toont. Daarmee zijn alle menu-items van de clubbeheermodule gebouwd; alleen Platform (deel 9) volgt nog.
+- Routes: `/beheer/analyse` (Bezetting) en `/beheer/analyse/:tab` (doorstroom, ranglijst, speeltijd, aanwezigheid, resultaten, ontwikkeling). Het scherm controleert zelf `analyse.inzien`, zodat "niet in versie" de slotpagina toont. Daarmee zijn alle menu-items van de clubbeheermodule gebouwd; alleen Platform (deel 9) volgde nog.
 - Het seizoen in de filterbalk is het seizoen van de hele beheeromgeving (de seizoenkiezer, besluit V5): kiezen in de filterbalk zet ook de seizoenkiezer om. Lichting, categorie en team worden per gebruiker onthouden (`PUT /analyse/filters`) en bij het openen teruggezet; het onthouden seizoen wordt wel opgeslagen maar niet teruggezet, zodat Analyse hetzelfde seizoen toont als de andere schermen. Een onthouden filter dat niet meer bestaat (opgeheven lichting, team uit een ander seizoen) valt terug op "Alle".
 - Een technisch coördinator met één lichting ziet die lichting vast, met een slotje; met meer lichtingen is de eerste keuze "Alle eigen lichtingen", bij de hele club "Hele club". Een andere lichting kiezen zet categorie en team terug op "Alle".
 - Het teamfilter telt niet bij Doorstroom (zoals de API); dan staat er een korte uitleg boven de rekensom.
@@ -204,3 +204,24 @@ Vastgesteld op 15 december 2026.
 - De slotpagina heeft geen knop "Neem contact op" en geen link "Vergelijk de versies": er is nog geen contactadres of versievergelijking om naar te verwijzen. Er staat een regel "Vragen over de versie? Neem contact op met langshetveld.nl." en de verwijzing naar Club, Gegevens.
 - In de rekensom van Doorstroom heet de derde tegel altijd "Naar andere lichting" (het ontwerp toont "Naar Bovenbouw"); de API geeft niet mee naar welke lichting spelers gaan.
 - "Te weinig gegevens voor een betrouwbaar beeld" komt pas in fase 2 voor; Bezetting en Doorstroom tellen alleen en hebben die melding niet nodig.
+
+### Deel 9: Platformbeheer
+
+**Gebouwd.** P01 Clubs: paginakop met "Club toevoegen", vier kerncijfers (clubs, actieve teams, actieve gebruikers, open uitnodigingen), de tabbladen Actief en Gearchiveerd met tellers en de clubtabel met status, versie en abonnement, teams en gebruikers, aanmaakdatum en clubbeheerder. Per club een menu met Abonnement wijzigen en Archiveren of Heractiveren (met verplichte reden); "Opnieuw versturen" staat bij elke club met een clubbeheerder die nog niet actief is. Het zijpaneel Abonnement heeft versie, status, einddatum, actieve teams (berekend), uitzonderingen per functie (Volgens versie, Aan, Uit), notitie en de verplichte reden. P02 Club toevoegen met club, eerste clubbeheerder en abonnement. P03 KNVB-standaarden: seizoenkeuze, status, een nieuwe seizoensversie voorbereiden (kopie van de laatste), regels bewerken, toevoegen en verwijderen in een concept, het concept verwijderen en publiceren. Gewijzigde regels krijgen het label Gewijzigd met de oude waarde doorgestreept; een weggehaalde categorie staat onderaan als Verwijderd. Platformbeheer ziet per club alleen aantallen (D7).
+
+**Technische keuzes.**
+
+- Routes: `/platform` (Clubs, Actief), `/platform/gearchiveerd` en `/platform/knvb`. Het menu-item Clubs is actief op beide clubroutes.
+- Het abonnement stuurt alleen gewijzigde velden mee, met de objectversie; bij "gewijzigd door een ander" worden de gegevens opnieuw opgehaald.
+- Een concept wordt vergeleken met de laatste eerdere standaard, net als de API die kopieert. Bij een gepubliceerde standaard staat er "Vergeleken met …".
+- De bronlink van een KNVB-regel opent in een nieuw tabblad; de app laadt niets van buiten (besluit V3).
+- In portret verdwijnt de kolom Aangemaakt en scrollen de tabellen binnen hun eigen vak.
+- `schermafdrukken.cjs` kent nu ook `deel9`, altijd in het standaardpalet. Het maakt geen club aan (de naam bestaat al) en verwijdert het KNVB-concept aan het eind weer.
+
+**Afwijkingen van ontwerp of specificatie.**
+
+- De eerste clubbeheerder heeft aparte velden Voornaam en Achternaam in plaats van één veld Naam: de API en het datamodel bewaren ze apart.
+- De ingangsdatum is niet te kiezen: de API zet die bij het aanmaken op vandaag en kent geen wijziging. Club toevoegen noemt dit bij de einddatum; het abonnementspaneel toont de ingangsdatum alleen.
+- De tegel Uitnodigingen toont "Nog niet geaccepteerd" in plaats van de verzenddatum; de API geeft geen datum mee.
+- De hint bij Club toevoegen noemt het lopende seizoen en "de geldende KNVB-standaard", zonder het seizoen van de standaard: welke standaard geldt, bepaalt de API bij het aanmaken.
+- De knop Publiceren staat alleen bij een concept; bij een gepubliceerde standaard staat daar "Seizoen … voorbereiden".

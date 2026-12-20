@@ -127,6 +127,8 @@ async function main() {
     await context.close();
   }
 
+  // Platformbeheer kent geen clubkleuren: alleen het standaardpalet.
+  if (doe("deel9")) await deel9();
   if (doe("deel7")) await privacyVoorbereiden();
   if (doe("deel8")) await analyseVoorbereiden();
   for (const soort of paletten) {
@@ -681,6 +683,91 @@ async function main() {
     });
     if (!r.ok()) throw new Error(`vertrekken: ${r.status()} ${await r.text()}`);
     await context.close();
+  }
+
+  /**
+   * Deel 9: platformbeheer, P01 Clubs, P02 Club aanmaken en P03 KNVB-standaarden. Laat geen gegevens
+   * achter: de nieuwe club wordt niet aangemaakt (dubbele naam) en het KNVB-concept wordt aan het eind
+   * weer verwijderd.
+   */
+  async function deel9() {
+    for (const [stand, formaat] of [["landschap", LANDSCHAP], ["portret", PORTRET]]) {
+      const { context, page } = await nieuw(formaat, ACCOUNT.platform);
+      const f = (naam) => foto(page, `${naam}-${stand}`);
+      const paneel = () => page.locator(".lhv-paneel").waitFor();
+      await page.goto(`${BASIS}/platform`);
+      await page.locator(".lhv-clubtabel").waitFor();
+      await f("P01-clubs");
+      await page.locator(".lhv-versiepil").first().click();
+      await paneel();
+      await page.getByLabel("Status").selectOption("proef");
+      await page.getByLabel(/Reden van de wijziging/).fill("Proefperiode afgesproken");
+      await f("P01-abonnement");
+      await page.keyboard.press("Escape");
+      await page.locator(".lhv-paneel").waitFor({ state: "detached" });
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /^Acties voor/ }).first().click();
+        await page.locator(".lhv-menu").waitFor();
+        await f("P01-menu");
+        await page.getByRole("menuitem", { name: "Archiveren" }).click();
+        await page.getByRole("alertdialog").waitFor();
+        await f("P01-archiveren");
+        await page.getByRole("alertdialog").getByRole("button", { name: "Annuleren" }).click();
+        await page.getByRole("link", { name: /Gearchiveerd/ }).click();
+        await page.waitForLoadState("networkidle");
+        await f("P01-gearchiveerd-leeg");
+      }
+      await page.goto(`${BASIS}/platform`);
+      await page.getByRole("button", { name: "Club toevoegen" }).click();
+      await paneel();
+      await f("P02-club-toevoegen");
+      await page.getByLabel(/Clubnaam/).fill("v.v. De Waterkant");
+      await page.getByLabel(/^Plaats/).fill("Riverdam");
+      await page.getByLabel(/Voornaam/).fill("Fenna");
+      await page.getByLabel(/Achternaam/).fill("Mulder");
+      await page.getByLabel(/E-mailadres/).fill("fenna.mulder@voorbeeld.nl");
+      await page.getByRole("button", { name: "Club aanmaken en uitnodigen" }).click();
+      await page.locator(".lhv-veld__fout").first().waitFor();
+      await f("P02-naam-bestaat");
+      await page.keyboard.press("Escape");
+      await page.goto(`${BASIS}/platform/knvb`);
+      await page.locator(".lhv-knvbtabel").waitFor();
+      await f("P03-knvb-gepubliceerd");
+      if (stand === "landschap") {
+        await page.getByRole("button", { name: /voorbereiden/ }).click();
+        await page.getByRole("button", { name: "Concept aanmaken" }).click();
+        await page.locator(".lhv-status--aandacht").waitFor();
+        await page.getByRole("button", { name: "Acties voor O10" }).click();
+        await page.getByRole("menuitem", { name: "Bewerken" }).click();
+        await paneel();
+        await page.getByLabel("Minuten per periode").fill("30");
+        await page.getByLabel(/Link naar/).fill("https://www.knvb.nl/spelvormen");
+        await f("P03-regel-bewerken");
+        await page.getByRole("button", { name: "Opslaan" }).click();
+        await page.locator(".lhv-paneel").waitFor({ state: "detached" });
+        await page.getByRole("button", { name: "Acties voor O13" }).click();
+        await page.getByRole("menuitem", { name: "Bewerken" }).click();
+        await paneel();
+        await page.getByLabel("Wisselregel").selectOption("maximaal");
+        await page.getByRole("button", { name: "Opslaan" }).click();
+        await page.locator(".lhv-paneel").waitFor({ state: "detached" });
+        await page.locator(".lhv-knvbtabel__oud").nth(1).waitFor();
+        await f("P03-knvb-concept");
+        await page.getByRole("button", { name: "Publiceren" }).click();
+        await page.getByRole("alertdialog").waitFor();
+        await f("P03-publiceren");
+        await page.getByRole("alertdialog").getByRole("button", { name: "Annuleren" }).click();
+      } else {
+        // Het concept staat er nog van de landschapsronde.
+        await page.getByLabel("Seizoen").selectOption({ label: "2027-2028" }).catch(() => undefined);
+        await page.locator(".lhv-knvbtabel__oud").first().waitFor();
+        await f("P03-knvb-concept");
+        await page.getByRole("button", { name: "Concept verwijderen" }).click();
+        await page.getByRole("alertdialog").getByRole("button", { name: "Verwijderen" }).click();
+        await page.locator(".lhv-status--aandacht").waitFor({ state: "detached" });
+      }
+      await context.close();
+    }
   }
 
   async function deel8(soort) {

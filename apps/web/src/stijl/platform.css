@@ -1,0 +1,49 @@
+/* Deel 9: platformbeheer, P01 Clubs, P02 Club aanmaken en P03 KNVB-standaarden. */
+
+/* P01 tabel */
+.lhv-tabelrol { position: relative; overflow-x: auto; flex-shrink: 0; max-width: 100%; min-width: 0; }
+.lhv-clubtabel__naam { font-weight: 600; }
+.lhv-clubtabel__sub { color: var(--inkt-zacht); font-size: 14px; }
+.lhv-clubtabel__email { color: var(--inkt-zacht); word-break: break-all; }
+.lhv-clubtabel__beheerders { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.lhv-clubtabel__opnieuw { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; min-height: 32px; }
+.lhv-versiepil {
+  font: inherit; font-size: 14px; color: var(--inkt); background: var(--vlak-basis);
+  border: 1px solid var(--lijn); border-radius: var(--hoek-klein, 4px); padding: 4px 10px; min-height: 32px; cursor: pointer; white-space: nowrap;
+}
+.lhv-versiepil:hover { border-color: var(--inkt); }
+
+/* Abonnement-paneel */
+.lhv-vastveld { display: flex; align-items: center; color: var(--inkt); background: var(--vlak-laag); }
+.lhv-vastveld--berekend { font-variant-numeric: tabular-nums; font-weight: 600; }
+.lhv-uitzonderingen { display: flex; flex-direction: column; gap: var(--ruimte-3); }
+.lhv-uitzondering { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-4); padding-bottom: var(--ruimte-3); border-bottom: 1px solid var(--lijn); }
+.lhv-uitzondering .lhv-segment button { white-space: nowrap; }
+.lhv-uitzondering:last-child { border-bottom: 0; padding-bottom: 0; }
+
+/* P03 */
+.lhv-knvbkop { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ruimte-3); }
+.lhv-knvbkop__keuze select {
+  font: inherit; font-weight: 600; min-height: 44px; padding: 0 36px 0 12px; border: 1px solid var(--inkt);
+  border-radius: var(--hoek-klein, 4px); background: var(--vlak-basis); color: var(--inkt);
+}
+.lhv-knvbkop__meta { color: var(--inkt-zacht); }
+.lhv-knvbkop__weg { margin-left: auto; }
+.lhv-knvbtabel__cat { font-weight: 600; }
+.lhv-knvbtabel td { white-space: nowrap; }
+.lhv-knvbtabel__chip { margin-left: var(--ruimte-2); }
+.lhv-knvbtabel__oud { color: var(--inkt-zacht); margin-left: 4px; }
+.lhv-knvbtabel__gewijzigd td:first-child { box-shadow: inset 3px 0 0 var(--kleur-3, var(--kleur-1)); }
+.lhv-knvbtabel__weg td { color: var(--inkt-zacht); }
+.lhv-knvbtabel__bron { display: inline-flex; align-items: center; gap: 4px; }
+
+@media (max-width: 1099px) {
+  .lhv-platformtegels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lhv-platformtegels .lhv-tegel:nth-child(2) { border-right: 0; }
+  .lhv-platformtegels .lhv-tegel:nth-child(3) { padding-left: 0; }
+  .lhv-platformtegels .lhv-tegel:nth-child(-n + 2) { border-bottom: 1px solid var(--lijn); }
+  .lhv-clubtabel__aangemaakt { display: none; }
+  .lhv-platformkop { flex-wrap: wrap; }
+  .lhv-platformkop .lhv-paginakop__meta { display: none; }
+  .lhv-uitzondering { flex-direction: column; align-items: flex-start; }
+}

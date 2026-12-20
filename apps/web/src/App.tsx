@@ -7,7 +7,9 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { ApiFout } from "./api/client";
 import { BeheerOmgeving, PlatformOmgeving } from "./beheer/Shell";
 import { HOOFDMENU } from "./beheer/menu";
-import { Voorlopig, Paginakop } from "./beheer/Voorlopig";
+import { Voorlopig } from "./beheer/Voorlopig";
+import { Clubs } from "./platform/Clubs";
+import { Knvb } from "./platform/Knvb";
 import { Overzicht } from "./beheer/overzicht/Overzicht";
 import { Club, ClubStart, Tabwacht } from "./beheer/club/Club";
 import { Gegevens } from "./beheer/club/Gegevens";
@@ -159,24 +161,10 @@ const router = createBrowserRouter([
     path: "/platform",
     element: <PlatformOmgeving />,
     children: [
-      {
-        index: true,
-        element: (
-          <>
-            <Paginakop kicker="Platform · Clubs" titel="Clubs" />
-            <p className="lhv-leeg__tekst">Volgt in deel 9 van de beheermodule.</p>
-          </>
-        ),
-      },
-      {
-        path: "knvb",
-        element: (
-          <>
-            <Paginakop kicker="Platform · KNVB-standaarden" titel="KNVB-standaarden" />
-            <p className="lhv-leeg__tekst">Volgt in deel 9 van de beheermodule.</p>
-          </>
-        ),
-      },
+      // Deel 9: Platformbeheer (P01–P03).
+      { index: true, element: <Clubs tabblad="actief" /> },
+      { path: "gearchiveerd", element: <Clubs tabblad="gearchiveerd" /> },
+      { path: "knvb", element: <Knvb /> },
       { path: "*", element: <NietGevonden terug="/platform" /> },
     ],
   },
