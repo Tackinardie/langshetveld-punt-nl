@@ -27,7 +27,15 @@ resource "scaleway_rdb_instance" "main" {
   backup_schedule_frequency = 24
   backup_schedule_retention = var.db_backup_dagen
 
+  # Openbaar eindpunt, zodat de container en de nachtelijke taak de database bereiken.
+  # Sinds provider 2.95 expliciet aanzetten en uitlezen via public_endpoint (load_balancer is vervallen).
+  public_exposition = true
+
   tags = ["langshetveld", var.omgeving]
+}
+
+locals {
+  database_url = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.public_endpoint["ip"]}:${scaleway_rdb_instance.main.public_endpoint["port"]}/${scaleway_rdb_database.main.name}?sslmode=require"
 }
 
 resource "scaleway_rdb_database" "main" {
@@ -99,13 +107,12 @@ resource "scaleway_container" "api" {
   secret_environment_variables = {
     # Besluit A8c en A8d: sleutel voor het versleutelen van tweestapsgeheimen (met sleutelnummer 1)
     # en de geheime sleutel voor de hash van herstelcodes.
-    # Het openbare adres van de database staat sinds provider 2.95 in load_balancer (endpoint_ip is vervallen).
     TWEESTAP_SLEUTELS   = "1:${random_bytes.tweestap.base64}"
     HERSTELCODE_SLEUTEL = random_bytes.herstelcode.base64
     # B10: sleutel met alleen rechten op objecten in Object Storage van dit project.
     S3_TOEGANGSSLEUTEL = var.s3_toegangssleutel
     S3_GEHEIM          = var.s3_geheim
-    DATABASE_URL       = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.load_balancer[0].ip}:${scaleway_rdb_instance.main.load_balancer[0].port}/${scaleway_rdb_database.main.name}?sslmode=require"
+    DATABASE_URL       = local.database_url
   }
 }
 
@@ -114,7 +121,7 @@ resource "scaleway_container" "api" {
 # De geheimen staan in Secret Manager en komen als omgevingsvariabelen in de job.
 locals {
   job_geheimen = {
-    DATABASE_URL       = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.load_balancer[0].ip}:${scaleway_rdb_instance.main.load_balancer[0].port}/${scaleway_rdb_database.main.name}?sslmode=require"
+    DATABASE_URL       = local.database_url
     S3_TOEGANGSSLEUTEL = var.s3_toegangssleutel
     S3_GEHEIM          = var.s3_geheim
   }
