@@ -33,6 +33,8 @@ export type Uitrolopties = {
   ca?: string;
   /** Naam van de databasegebruiker waarmee de API en de nachtelijke taak inloggen. */
   apiGebruiker?: string;
+  /** Verbinding als die gebruiker: na afloop controleren dat hij kan inloggen en de rollen kan aannemen. */
+  apiDatabaseUrl?: string;
   /** E-mailadres van de eerste platformbeheerder; leeg = overslaan. */
   eersteBeheerder?: string;
 };
@@ -105,9 +107,31 @@ export async function bereidDatabaseVoor(opties: Uitrolopties): Promise<Uitrolve
       eersteBeheerder = r.rowCount ? "aangemaakt" : "bestond_al";
     }
 
+    if (opties.apiDatabaseUrl) await controleerApiGebruiker(opties.apiDatabaseUrl, opties.ca);
     return { apiGebruiker: opties.apiGebruiker ?? null, eersteBeheerder };
   } finally {
     await pool.end();
+  }
+}
+
+/** Vóór de nieuwe API-versie live gaat: kan de API-gebruiker verbinden en elke rol aannemen? */
+async function controleerApiGebruiker(url: string, ca?: string): Promise<void> {
+  const api = maakPool(url, ca, 1);
+  try {
+    for (const rol of API_ROLLEN) {
+      const c = await api.connect();
+      try {
+        await c.query("BEGIN");
+        await c.query(`SET LOCAL ROLE ${rol}`);
+        await c.query("ROLLBACK");
+      } finally {
+        c.release();
+      }
+    }
+  } catch (fout) {
+    throw new Error(`De API-gebruiker kan niet verbinden of geen rol aannemen: ${String(fout)}`);
+  } finally {
+    await api.end();
   }
 }
 
@@ -121,6 +145,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     databaseUrl: url,
     ca: process.env.DATABASE_CA || undefined,
     apiGebruiker: process.env.API_DB_GEBRUIKER || undefined,
+    apiDatabaseUrl: process.env.API_DATABASE_URL || undefined,
     eersteBeheerder: process.env.EERSTE_BEHEERDER || undefined,
   });
   console.log("Migraties uitgevoerd");

@@ -32,7 +32,15 @@ describe.skipIf(!TEST_DATABASE_URL)("uitrol: database klaarzetten", () => {
   }
 
   it("kent de rollen toe, maakt eenmalig de eerste platformbeheerder en is herhaalbaar", async () => {
-    const opties = { databaseUrl: tdb.url, apiGebruiker: gebruiker, eersteBeheerder: " Beheer@Voorbeeld.nl " };
+    const apiUrl = new URL(tdb.url);
+    apiUrl.username = gebruiker;
+    apiUrl.password = wachtwoord;
+    const opties = {
+      databaseUrl: tdb.url,
+      apiGebruiker: gebruiker,
+      apiDatabaseUrl: apiUrl.toString(),
+      eersteBeheerder: " Beheer@Voorbeeld.nl ",
+    };
     expect(await bereidDatabaseVoor(opties)).toEqual({ apiGebruiker: gebruiker, eersteBeheerder: "aangemaakt" });
     expect(await bereidDatabaseVoor(opties)).toEqual({ apiGebruiker: gebruiker, eersteBeheerder: "bestond_al" });
 
