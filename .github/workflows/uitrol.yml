@@ -33,6 +33,10 @@ jobs:
       AWS_ACCESS_KEY_ID: ${{ secrets.SCW_ACCESS_KEY }}
       AWS_SECRET_ACCESS_KEY: ${{ secrets.SCW_SECRET_KEY }}
       IMAGE_TAG: ${{ github.sha }}
+      # De state-bucket staat in langshetveld-prod. Een Scaleway-sleutel werkt via de S3-API
+      # alleen in zijn voorkeursproject; met <sleutel>@<project-ID> kies je per aanroep een
+      # ander project. Het project-ID is geen geheim.
+      STATE_PROJECT_ID: 984e3577-7ef3-476f-b313-012eaf956cf3
       TF_VAR_s3_toegangssleutel: ${{ secrets.S3_TOEGANGSSLEUTEL }}
       TF_VAR_s3_geheim: ${{ secrets.S3_GEHEIM }}
     steps:
@@ -49,7 +53,9 @@ jobs:
       - name: Infrastructuur bijwerken (zonder nieuwe API-versie)
         working-directory: infra/terraform
         run: |
-          terraform init -backend-config=omgevingen/$OMGEVING.backend.hcl
+          terraform init \
+            -backend-config=omgevingen/$OMGEVING.backend.hcl \
+            -backend-config="access_key=$SCW_ACCESS_KEY@$STATE_PROJECT_ID"
           terraform apply -auto-approve \
             -var-file=omgevingen/$OMGEVING.tfvars \
             -var project_id=$SCW_DEFAULT_PROJECT_ID \
