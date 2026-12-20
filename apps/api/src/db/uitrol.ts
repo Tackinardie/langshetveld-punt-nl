@@ -2,7 +2,8 @@
  * Database klaarzetten bij een uitrol (docs/uitrol.md, B3 en B4). Draait in GitHub Actions met de
  * beheergebruiker (eigenaar van het schema), vóór de nieuwe API-versie live gaat:
  *
- * 1. de migraties uitvoeren (D10j: altijd met de eigenaarsrol, nooit met de api-gebruiker);
+ * 1. de migraties uitvoeren (D10j: altijd met de eigenaarsrol, nooit met de api-gebruiker). Vooraf krijgt
+ *    de beheergebruiker het recht om langshetveld_functies aan te nemen (zie zorgVoorFunctierol);
  * 2. de databasegebruiker van de API lid maken van langshetveld_api, langshetveld_platform en
  *    langshetveld_auth (D10d), zonder overerving: de gebruiker heeft zelf geen rechten op tabellen
  *    of schema en krijgt die alleen per transactie met SET LOCAL ROLE. Zo blijft de row-level
@@ -41,7 +42,33 @@ export type Uitrolverslag = {
   eersteBeheerder: "aangemaakt" | "bestond_al" | "overgeslagen";
 };
 
+/**
+ * De migraties maken langshetveld_functies eigenaar van functies (ALTER FUNCTION … OWNER TO); daarvoor
+ * moet de beheergebruiker die rol kunnen aannemen. Bij Scaleway is de beheergebruiker geen superuser, en in
+ * PostgreSQL 16 krijgt wie een rol aanmaakt alleen ADMIN, geen SET en geen INHERIT. Migratie 0000 ziet dat
+ * als lidmaatschap en verleent niets. Daarom hier, vóór de migraties: de rol aanmaken zoals 0000 doet (als
+ * hij nog niet bestaat) en hem aan de beheergebruiker geven met SET en INHERIT. INHERIT is ook nodig voor
+ * het toevoegen van de eerste platformbeheerder (beleid functies_toevoegen op account).
+ */
+async function zorgVoorFunctierol(databaseUrl: string, ca?: string): Promise<void> {
+  const pool = maakPool(databaseUrl, ca, 1);
+  try {
+    await pool.query(`
+      DO $$
+      BEGIN
+        IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'langshetveld_functies') THEN
+          CREATE ROLE langshetveld_functies NOLOGIN NOBYPASSRLS;
+        END IF;
+        EXECUTE format('GRANT langshetveld_functies TO %I WITH INHERIT TRUE, SET TRUE', current_user);
+      END
+      $$`);
+  } finally {
+    await pool.end();
+  }
+}
+
 export async function bereidDatabaseVoor(opties: Uitrolopties): Promise<Uitrolverslag> {
+  await zorgVoorFunctierol(opties.databaseUrl, opties.ca);
   await migreer(opties.databaseUrl, opties.ca);
 
   const pool = maakPool(opties.databaseUrl, opties.ca, 1);
