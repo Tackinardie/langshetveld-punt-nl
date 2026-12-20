@@ -10,9 +10,14 @@ resource "scaleway_registry_namespace" "main" {
 }
 
 # Database: PostgreSQL in Amsterdam (T1, T9).
+# Scaleway eist minstens één cijfer, hoofdletter, kleine letter en leesteken.
 resource "random_password" "db" {
-  length  = 32
-  special = true
+  length      = 32
+  special     = true
+  min_numeric = 1
+  min_upper   = 1
+  min_lower   = 1
+  min_special = 1
 }
 
 resource "scaleway_rdb_instance" "main" {
