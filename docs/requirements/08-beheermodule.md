@@ -35,6 +35,12 @@ Ontwerp voor het bouwen van de schermen van fase 1 (`02-fase-1-back-end-en-behee
 
 Vastgesteld op 15 december 2026.
 
+| # | Onderwerp | Besluit | Waarom |
+| --- | --- | --- | --- |
+| V6 | Backlog en overdrachtsspecificatie (stap 6) | De backlog dekt fase 1 als overdracht: epics en user stories per scherm met acceptatiecriteria, status (gebouwd, afwijking, open, niet gemeten) en verwijzingen naar ontwerp, code en tests. Markdown in `docs/backlog/`, niet als GitHub Issues. Een backlog voor fase 2 en 3 volgt zodra er schermontwerpen voor de coach-app zijn | Fase 1 is gebouwd; de backlog dient als overdracht en als afvinklijst voor de acceptatietest van Gate 1. In de repo blijft hij bij de requirements en is hij via een pull request te reviewen |
+
+Vastgesteld op 20 december 2026.
+
 ## Keuzes bij de bouw
 
 ### Deel 1: fundament en toegang

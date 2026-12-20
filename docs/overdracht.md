@@ -68,6 +68,8 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Deel 9:* ✓ gebouwd: P01 Clubs (kerncijfers, actief en gearchiveerd, abonnement met uitzonderingen, archiveren en heractiveren, uitnodiging opnieuw versturen), P02 Club toevoegen en P03 KNVB-standaarden (concept voorbereiden, regels bewerken, publiceren). Daarmee is stap 5 klaar. Volgende stap: 6.
    - *Nog open:* profielfoto uploaden voor het eigen account (S02, S21) heeft nog geen API; teksten van gebruiksvoorwaarden en privacyverklaring.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
+   - ✓ Klaar (20 december 2026), besluit V6: `docs/backlog/` met elf epics en 46 user stories voor fase 1, per story de status en verwijzingen naar ontwerp, code en tests, de Definition of Done, een voorstel voor de acceptatietest van Gate 1 en de lijst met open punten.
+   - *Volgende:* de uitrol inrichten (open punten 1 en 2 van Martijn) en daarna de acceptatietest met De Waterkant. Een backlog voor fase 2 en 3 zodra de schermen van de coach-app zijn ontworpen.
 
 ## Werkafspraken
 
