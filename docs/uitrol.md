@@ -116,20 +116,20 @@ App en API vallen onder hetzelfde domein, zodat de inlogcookie (`SameSite=Lax`) 
 
 ## B. Bouwdeel
 
-Deze punten pak ik op na A5, in één of twee pull requests:
+Deze punten pak ik op na A5, in twee pull requests: eerst 1, 3, 4 en 5, daarna 2.
 
-1. **Instellingen van de container aanvullen.** `APP_URL`, `SMTP_URL`, `MAIL_AFZENDER` en `MAIL_MAX_PER_UUR` worden vanuit GitHub en Terraform aan de API en de nachtelijke taak doorgegeven. `SMTP_URL` gaat als geheim via Secret Manager.
+1. **Instellingen van de container aanvullen.** ✓ `APP_URL` (per omgeving in `omgevingen/*.tfvars`), `SMTP_URL`, `MAIL_AFZENDER` en `MAIL_MAX_PER_UUR` gaan vanuit GitHub en Terraform naar de API. `SMTP_URL` staat als geheime omgevingsvariabele op de container, net als de andere geheimen; zonder waarde blijft hij weg. De nachtelijke taak verstuurt geen mail en krijgt ze niet. `MAIL_MAX_PER_UUR` is 100, tenzij de GitHub-variabele `MAIL_MAX_PER_UUR` iets anders zegt.
 2. **Eigen domeinen.** Dit gaat via Terraform:
    - Edge Services met certificaat voor de front-end;
    - een eigen domein voor de API-container;
    - het API-adres (`VITE_API_URL`) bij het bouwen van de front-end.
-3. **Migraties en een aparte databasegebruiker (open punt 4).** De uitrol voert eerst de migraties uit met de beheergebruiker. Daarna draait de API met een eigen gebruiker zonder rechten op het schema. Zo blijft de row-level security ook bij een fout in de API van kracht.
-4. **Eerste platformbeheerder.** Een nieuwe omgeving heeft nog geen account. Bij de uitrol maak ik eenmalig een platformbeheerder aan voor het adres in de GitHub-variabele `EERSTE_BEHEERDER`. Die krijgt een uitnodigingsmail (E01) en richt zelf wachtwoord en tweestapsverificatie in.
-5. **Rookproef na de uitrol.** De workflow controleert dat de API antwoordt en dat de front-end laadt. Mislukt dat, dan wordt de uitrol rood.
+3. **Migraties en een aparte databasegebruiker (open punt 4).** ✓ Terraform maakt de databasegebruiker `langshetveld_app`. De uitrol zet eerst registry en database klaar en draait dan `db:uitrol` (`apps/api/src/db/uitrol.ts`) met de beheergebruiker: de migraties, en `langshetveld_app` lid maken van `langshetveld_api`, `langshetveld_platform` en `langshetveld_auth`. Pas daarna gaat de nieuwe API-versie live. API en nachtelijke taak draaien met `langshetveld_app`, zonder rechten op tabellen of schema; zo blijft de row-level security ook bij een fout in de API van kracht. De verbinding is versleuteld en controleert het certificaat van de database-instantie (`DATABASE_CA`).
+4. **Eerste platformbeheerder.** ✓ Staat de GitHub-variabele `EERSTE_BEHEERDER` op een e-mailadres en bestaat dat account nog niet, dan maakt de uitrol een actief account met platformbeheer aan, met een willekeurig wachtwoord dat niemand kent. Een uitnodiging (E01) kan niet: die hoort bij een staflid van een club. Activeren gaat daarom zo: open de app, kies **Wachtwoord vergeten**, vul het adres in en kies via de link in de mail (E03, 1 uur geldig) een wachtwoord. Bij het inloggen volgt het instellen van tweestapsverificatie (A5). Naam en profiel pas je daarna aan in Mijn profiel.
+5. **Rookproef na de uitrol.** ✓ voor de API: de workflow vraagt `/health` op tot de nieuwe versie antwoordt met `"database":"ok"` (maximaal 5 minuten). De controle van de front-end komt met punt 2. Mislukt de rookproef, dan wordt de uitrol rood.
 
 ## C. Controle op de testomgeving
 
-1. Open de testomgeving en activeer het platformbeheerdersaccount via de mail.
+1. Open de testomgeving en activeer het platformbeheerdersaccount via Wachtwoord vergeten (zie B4).
 2. Publiceer de KNVB-standaard 2026-2027 (P03) en maak De Waterkant aan (P02). Gebruik als beheerder een testadres dat je zelf leest.
 3. Controleer dat de uitnodigingsmail aankomt en niet in de spam terechtkomt. Kijk in de mailheaders of SPF, DKIM en DMARC op `pass` staan.
 4. De volgende nacht: controleer in Scaleway onder *Serverless Jobs* dat de nachtelijke taak is geslaagd.

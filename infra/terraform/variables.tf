@@ -49,3 +49,28 @@ variable "s3_geheim" {
   type        = string
   sensitive   = true
 }
+
+# B1: instellingen van de container.
+variable "app_url" {
+  description = "Adres van de front-end, voor links in e-mails en als toegestane Origin (A8f)"
+  type        = string
+}
+
+variable "mail_afzender" {
+  description = "Afzender van de e-mails (A7)"
+  type        = string
+  default     = "langshetveld.nl <noreply@langshetveld.nl>"
+}
+
+variable "mail_max_per_uur" {
+  description = "Maximum aantal e-mails per uur, iets onder de limiet van het mailpakket (A7)"
+  type        = number
+  default     = 100
+}
+
+variable "smtp_url" {
+  description = "smtp://gebruiker:wachtwoord@server:587 uit GitHub Secrets; leeg = mails blijven in de wachtrij"
+  type        = string
+  sensitive   = true
+  default     = ""
+}

@@ -18,6 +18,8 @@ const schema = z
     OMGEVING: z.enum(["lokaal", "test", "prod"]).default("lokaal"),
     PORT: z.coerce.number().int().positive().default(8080),
     DATABASE_URL: z.string().url().optional(),
+    /** Certificaat (PEM) van de database-instantie bij Scaleway; zie sslInstellingen in db/verbinding. */
+    DATABASE_CA: z.string().optional(),
     /** Adres van de front-end: voor links in e-mails en als enige toegestane Origin (A8f). */
     APP_URL: z.string().url().default("http://localhost:5173"),
     /** Besluit A2: cookies alleen over https. Lokaal over http uit te zetten. */

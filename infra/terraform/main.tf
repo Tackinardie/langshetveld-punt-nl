@@ -39,8 +39,32 @@ resource "scaleway_rdb_instance" "main" {
   tags = ["langshetveld", var.omgeving]
 }
 
+# Open punt 4 (docs/uitrol.md, B3): de API en de nachtelijke taak loggen in met een eigen gebruiker zonder
+# rechten op tabellen of schema. De uitrol maakt die gebruiker lid van langshetveld_api, langshetveld_platform
+# en langshetveld_auth (apps/api/src/db/uitrol.ts). De beheergebruiker draait alleen de migraties.
+resource "random_password" "api_db" {
+  length      = 32
+  special     = true
+  min_numeric = 1
+  min_upper   = 1
+  min_lower   = 1
+  min_special = 1
+}
+
+resource "scaleway_rdb_user" "api" {
+  instance_id = scaleway_rdb_instance.main.id
+  name        = "langshetveld_app"
+  password    = random_password.api_db.result
+  is_admin    = false
+}
+
 locals {
-  database_url = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${scaleway_rdb_instance.main.public_endpoint["ip"]}:${scaleway_rdb_instance.main.public_endpoint["port"]}/${scaleway_rdb_database.main.name}?sslmode=require"
+  # TLS met het certificaat van deze instantie (DATABASE_CA), zie apps/api/src/db/verbinding.ts.
+  # Geen sslmode in de URL: de driver zou die als controle tegen de publieke CA's opvatten.
+  database_adres       = "${scaleway_rdb_instance.main.public_endpoint["ip"]}:${scaleway_rdb_instance.main.public_endpoint["port"]}/${scaleway_rdb_database.main.name}"
+  database_url         = "postgres://${scaleway_rdb_user.api.name}:${urlencode(random_password.api_db.result)}@${local.database_adres}"
+  database_url_beheer  = "postgres://${scaleway_rdb_instance.main.user_name}:${urlencode(random_password.db.result)}@${local.database_adres}"
+  database_certificaat = scaleway_rdb_instance.main.certificate
 }
 
 resource "scaleway_rdb_database" "main" {
@@ -103,14 +127,20 @@ resource "scaleway_container" "api" {
   deploy         = true
 
   environment_variables = {
-    OMGEVING = var.omgeving
+    OMGEVING    = var.omgeving
+    DATABASE_CA = local.database_certificaat
+    # B1: adres van de front-end (links in e-mails, toegestane Origin) en de mailinstellingen (A7).
+    APP_URL          = var.app_url
+    MAIL_AFZENDER    = var.mail_afzender
+    MAIL_MAX_PER_UUR = var.mail_max_per_uur
     # T5, B6: de privé bucket voor bestanden.
     S3_BUCKET   = scaleway_object_bucket.bestanden.name
     S3_REGIO    = var.regio
     S3_ENDPOINT = "https://s3.${var.regio}.scw.cloud"
   }
 
-  secret_environment_variables = {
+  # SMTP_URL alleen als die is ingevuld: zonder blijven mails in de wachtrij (test), en start productie niet.
+  secret_environment_variables = merge(var.smtp_url == "" ? {} : { SMTP_URL = var.smtp_url }, {
     # Besluit A8c en A8d: sleutel voor het versleutelen van tweestapsgeheimen (met sleutelnummer 1)
     # en de geheime sleutel voor de hash van herstelcodes.
     TWEESTAP_SLEUTELS   = "1:${random_bytes.tweestap.base64}"
@@ -119,7 +149,7 @@ resource "scaleway_container" "api" {
     S3_TOEGANGSSLEUTEL = var.s3_toegangssleutel
     S3_GEHEIM          = var.s3_geheim
     DATABASE_URL       = local.database_url
-  }
+  })
 }
 
 # Nachtelijke taak (API-04, techniek 03): Serverless Job met hetzelfde image, elke nacht om 03:00.
@@ -164,6 +194,7 @@ resource "scaleway_job_definition" "nachtelijk" {
 
   env = {
     OMGEVING    = var.omgeving
+    DATABASE_CA = local.database_certificaat
     S3_BUCKET   = scaleway_object_bucket.bestanden.name
     S3_REGIO    = var.regio
     S3_ENDPOINT = "https://s3.${var.regio}.scw.cloud"
