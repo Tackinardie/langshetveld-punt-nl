@@ -4,8 +4,9 @@
  *
  * 1. de migraties uitvoeren (D10j: altijd met de eigenaarsrol, nooit met de api-gebruiker);
  * 2. de databasegebruiker van de API lid maken van langshetveld_api, langshetveld_platform en
- *    langshetveld_auth (D10d). Die gebruiker heeft zelf geen rechten op tabellen of schema, dus
- *    de row-level security blijft ook bij een fout in de API van kracht;
+ *    langshetveld_auth (D10d), zonder overerving: de gebruiker heeft zelf geen rechten op tabellen
+ *    of schema en krijgt die alleen per transactie met SET LOCAL ROLE. Zo blijft de row-level
+ *    security ook bij een fout in de API van kracht;
  * 3. eenmalig de eerste platformbeheerder aanmaken als die er nog niet is.
  *
  * De eerste platformbeheerder krijgt een actief account met een willekeurig wachtwoord dat niemand
@@ -47,10 +48,12 @@ export async function bereidDatabaseVoor(opties: Uitrolopties): Promise<Uitrolve
   try {
     if (opties.apiGebruiker) {
       for (const rol of API_ROLLEN) {
-        const opdracht = await pool.query<{ sql: string }>("select format('GRANT %I TO %I', $1::text, $2::text) as sql", [
-          rol,
-          opties.apiGebruiker,
-        ]);
+        // INHERIT FALSE: zonder SET LOCAL ROLE heeft de gebruiker geen enkel recht van de rol, ook niet
+        // de som van alle drie (bijv. wachtwoordhashes via langshetveld_auth). SET TRUE: wel wisselen.
+        const opdracht = await pool.query<{ sql: string }>(
+          "select format('GRANT %I TO %I WITH INHERIT FALSE, SET TRUE', $1::text, $2::text) as sql",
+          [rol, opties.apiGebruiker],
+        );
         await pool.query(opdracht.rows[0]!.sql);
       }
       const connect = await pool.query<{ sql: string }>(

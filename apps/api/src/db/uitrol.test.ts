@@ -47,6 +47,7 @@ describe.skipIf(!TEST_DATABASE_URL)("uitrol: database klaarzetten", () => {
     await c.connect();
     try {
       await expect(c.query("select count(*) from account")).rejects.toThrow(/permission denied/);
+      await expect(c.query("select count(*) from uitgaande_mail")).rejects.toThrow(/permission denied/);
       await c.query("BEGIN");
       await c.query("SET LOCAL ROLE langshetveld_platform");
       const r = await c.query<{ n: number }>("select count(*)::int as n from account where is_platformbeheerder");
