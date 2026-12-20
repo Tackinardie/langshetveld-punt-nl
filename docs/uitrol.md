@@ -30,7 +30,7 @@ Terraform houdt in deze bucket bij wat er in Scaleway staat.
 
 Eén bucket voor beide omgevingen is genoeg. De state staat per omgeving onder een eigen pad (`test/` en `prod/`), zoals vastgelegd in `infra/terraform/omgevingen/*.backend.hcl`.
 
-Een Scaleway-sleutel werkt via de S3-API alleen in zijn *voorkeursproject* (A3 stap 3). De uitrolsleutel van test heeft `langshetveld-test` als voorkeursproject; daarom geeft de workflow bij `terraform init` voor de state het project van de bucket mee, in de vorm `<access key>@<project-ID>`. Het voorkeursproject van de sleutel blijft `langshetveld-test`, want de front-end gaat naar een bucket in dat project.
+Een Scaleway-sleutel werkt via de S3-API alleen in zijn *voorkeursproject* (A3 stap 3). De uitrolsleutel van test heeft `langshetveld-test` als voorkeursproject; daarom geeft de workflow in de Terraform-stappen voor de state het project van de bucket mee, in de vorm `<access key>@<project-ID>`. Het voorkeursproject van de sleutel blijft `langshetveld-test`, want de front-end gaat naar een bucket in dat project.
 
 ### A3. Uitrolsleutels voor GitHub
 
