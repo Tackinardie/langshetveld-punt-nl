@@ -1,0 +1,153 @@
+# Stappenplan uitrol fase 1
+
+Dit stappenplan beschrijft hoe fase 1 voor het eerst op de testomgeving en daarna op productie komt. Het bestaat uit twee sporen:
+
+- **Jouw deel (A):** de handelingen in Scaleway, GitHub, bij de domeinregistratie en het mailpakket. Daarvoor is inloggen met jouw eigen accounts nodig, dus dat kan alleen jij.
+- **Bouwdeel (B):** de aanpassingen in de repo die nodig zijn voordat de omgeving echt bruikbaar is. Die doe ik via pull requests.
+
+Volgorde: A1 t/m A6, daarna de eerste uitrol, dan A7 en B, en tot slot de controle in C. Productie (D) volgt na Gate 1.
+
+Geheimen (sleutels, wachtwoorden) zet je alleen in Scaleway of in GitHub. Nooit in de repo of in een chat.
+
+## A. Jouw deel
+
+### A1. Scaleway-projecten
+
+1. Log in op de [Scaleway-console](https://console.scaleway.com) met het account van de organisatie.
+2. Maak twee projecten: `langshetveld-test` en `langshetveld-prod`. Dat gaat via het menu linksboven › *Projects* › *Create project*.
+3. Noteer van beide projecten het **Project ID**. Dat vind je onder *Project settings*. Het is geen geheim.
+
+### A2. Bucket voor de Terraform-state
+
+Terraform houdt in deze bucket bij wat er in Scaleway staat.
+
+1. Ga in het project `langshetveld-prod` naar *Object Storage* › *Create bucket*.
+2. Vul in:
+   - naam `langshetveld-tfstate`
+   - regio **Amsterdam (nl-ams)**
+   - zichtbaarheid **private**
+3. Zet onder *Bucket settings* het **versiebeheer** (versioning) aan. Daarmee is een vorige state terug te halen.
+
+Eén bucket voor beide omgevingen is genoeg. De state staat per omgeving onder een eigen pad (`test/` en `prod/`), zoals vastgelegd in `infra/terraform/omgevingen/*.backend.hcl`.
+
+### A3. Uitrolsleutels voor GitHub
+
+GitHub Actions gebruikt deze sleutels om per omgeving alles aan te maken.
+
+1. Ga naar *IAM* › *Applications* › *Create application*. Maak `github-uitrol-test` en `github-uitrol-prod`.
+2. Ga naar *IAM* › *Policies* › *Create policy* en maak per applicatie een beleid met twee regels:
+
+   | Regel | Bereik | Rechtensets |
+   | --- | --- | --- |
+   | 1 | het eigen project (`langshetveld-test` of `-prod`) | `ContainerRegistryFullAccess`, `ContainersFullAccess`, `ServerlessJobsFullAccess`, `RelationalDatabasesFullAccess`, `ObjectStorageFullAccess`, `SecretManagerFullAccess`, `EdgeServicesFullAccess` |
+   | 2 | project `langshetveld-prod` (daar staat de state-bucket) | `ObjectStorageObjectsRead`, `ObjectStorageObjectsWrite`, `ObjectStorageBucketsRead` |
+
+   Voor `github-uitrol-prod` vallen beide regels in hetzelfde project, dan is regel 1 genoeg.
+
+   Heten de rechtensets in de console iets anders, kies dan de volledige toegang tot deze producten: Container Registry, Serverless Containers, Serverless Jobs, Managed Database for PostgreSQL, Object Storage, Secret Manager en Edge Services.
+3. Open de applicatie, ga naar *API keys* › *Generate API key* en kies het eigen project als standaardproject voor Object Storage.
+4. Bewaar de **Access key** en de **Secret key**. De Secret key toont Scaleway maar één keer. Zet ze direct in GitHub (A5).
+
+### A4. Sleutels van de API voor bestanden (besluit B10)
+
+De API krijgt een eigen sleutel met alleen rechten op bestanden. Daarmee kan een gelekte API-sleutel niets anders.
+
+1. Maak de applicaties `langshetveld-api-test` en `langshetveld-api-prod`.
+2. Geef elk een beleid op alleen het eigen project, met alleen de rechtensets:
+   - `ObjectStorageObjectsRead`
+   - `ObjectStorageObjectsWrite`
+   - `ObjectStorageObjectsDelete`
+3. Maak per applicatie een API-sleutel, met het eigen project als standaardproject. Bewaar de Access key en de Secret key voor A5.
+
+### A5. GitHub-omgevingen en geheimen
+
+Ga in de repo naar *Settings* › *Environments* › *New environment* en maak `test` en `prod`.
+
+Zet per omgeving:
+
+| Soort | Naam | Waarde |
+| --- | --- | --- |
+| Secret | `SCW_ACCESS_KEY` | Access key van `github-uitrol-<omgeving>` (A3) |
+| Secret | `SCW_SECRET_KEY` | Secret key van `github-uitrol-<omgeving>` (A3) |
+| Secret | `S3_TOEGANGSSLEUTEL` | Access key van `langshetveld-api-<omgeving>` (A4) |
+| Secret | `S3_GEHEIM` | Secret key van `langshetveld-api-<omgeving>` (A4) |
+| Secret | `SMTP_URL` | zie A6; voor `test` mag je dit leeg laten, dan blijven mails in de wachtrij |
+| Variabele | `SCW_PROJECT_ID` | Project ID uit A1 |
+
+Stel bij `prod` ook in:
+
+- *Required reviewers*: jij zelf. Zonder jouw goedkeuring gaat er dan niets naar productie.
+- *Deployment branches and tags*: alleen tags `v*`.
+
+### A6. Domein en mailpakket
+
+1. Controleer of `langshetveld.nl` op jouw naam staat, en bij welke partij het DNS wordt beheerd.
+2. Vraag bij het mailpakket van het domein de volgende gegevens op:
+   - **SMTP-server en poort** (meestal 587 met STARTTLS);
+   - een **gebruiker en wachtwoord** voor `noreply@langshetveld.nl` (maak die mailbox zo nodig aan);
+   - de **verzendlimiet** per uur en per dag.
+3. Zet in GitHub de secret `SMTP_URL` (A5) in deze vorm:
+   `smtp://noreply%40langshetveld.nl:<wachtwoord>@<server>:587`
+   - Schrijf de `@` in de gebruikersnaam als `%40`.
+   - Komen er tekens als `@ : / ?` in het wachtwoord voor, schrijf die dan ook in deze vorm, of kies een wachtwoord zonder die tekens.
+4. Laat mij de verzendlimiet weten. Die is geen geheim; ik zet `MAIL_MAX_PER_UUR` iets eronder.
+5. Zet in het DNS de mailrecords die het mailpakket opgeeft: **SPF**, **DKIM** en een **DMARC**-record. Een veilige start voor DMARC is `v=DMARC1; p=none; rua=mailto:<jouw adres>`. Na een paar weken zonder problemen zet je het op `p=quarantine`.
+
+### Eerste uitrol aanzetten
+
+Ga naar *Settings* › *Secrets and variables* › *Actions* › *Variables* en zet de repo-variabele `UITROL_AAN` op `true`.
+
+Start daarna onder *Actions* › *Uitrol* › *Run workflow* de uitrol op `main`. Dat duurt ongeveer 10 tot 15 minuten; de database aanmaken kost de meeste tijd. Laat mij weten wanneer de uitrol klaar is, ook als hij mislukt. Ik lees dan de uitvoer en de adressen die Terraform heeft gemaakt.
+
+### A7. DNS voor app en API
+
+Na de eerste uitrol en B2 geef ik je de exacte doelen voor deze records:
+
+| Record | Type | Doel |
+| --- | --- | --- |
+| `test.langshetveld.nl` | CNAME | Edge Services van de testomgeving |
+| `api.test.langshetveld.nl` | CNAME | de API-container van de testomgeving |
+| `app.langshetveld.nl` | CNAME | Edge Services van productie (pas bij D) |
+| `api.langshetveld.nl` | CNAME | de API-container van productie (pas bij D) |
+
+App en API vallen onder hetzelfde domein, zodat de inlogcookie (`SameSite=Lax`) werkt.
+
+## B. Bouwdeel
+
+Deze punten pak ik op na A5, in één of twee pull requests:
+
+1. **Instellingen van de container aanvullen.** `APP_URL`, `SMTP_URL`, `MAIL_AFZENDER` en `MAIL_MAX_PER_UUR` worden vanuit GitHub en Terraform aan de API en de nachtelijke taak doorgegeven. `SMTP_URL` gaat als geheim via Secret Manager.
+2. **Eigen domeinen.** Dit gaat via Terraform:
+   - Edge Services met certificaat voor de front-end;
+   - een eigen domein voor de API-container;
+   - het API-adres (`VITE_API_URL`) bij het bouwen van de front-end.
+3. **Migraties en een aparte databasegebruiker (open punt 4).** De uitrol voert eerst de migraties uit met de beheergebruiker. Daarna draait de API met een eigen gebruiker zonder rechten op het schema. Zo blijft de row-level security ook bij een fout in de API van kracht.
+4. **Eerste platformbeheerder.** Een nieuwe omgeving heeft nog geen account. Bij de uitrol maak ik eenmalig een platformbeheerder aan voor het adres in de GitHub-variabele `EERSTE_BEHEERDER`. Die krijgt een uitnodigingsmail (E01) en richt zelf wachtwoord en tweestapsverificatie in.
+5. **Rookproef na de uitrol.** De workflow controleert dat de API antwoordt en dat de front-end laadt. Mislukt dat, dan wordt de uitrol rood.
+
+## C. Controle op de testomgeving
+
+1. Open de testomgeving en activeer het platformbeheerdersaccount via de mail.
+2. Publiceer de KNVB-standaard 2026-2027 (P03) en maak De Waterkant aan (P02). Gebruik als beheerder een testadres dat je zelf leest.
+3. Controleer dat de uitnodigingsmail aankomt en niet in de spam terechtkomt. Kijk in de mailheaders of SPF, DKIM en DMARC op `pass` staan.
+4. De volgende nacht: controleer in Scaleway onder *Serverless Jobs* dat de nachtelijke taak is geslaagd.
+5. Daarna volgt de acceptatietest voor Gate 1 (`docs/backlog/README.md`).
+
+## D. Productie
+
+Productie komt pas na:
+
+- de teksten van gebruiksvoorwaarden, privacyverklaring en verwerkersovereenkomst;
+- de externe beveiligingstest van het inlogdeel;
+- een geslaagde Gate 1.
+
+Dan:
+
+1. Controleer dat A1 t/m A6 ook voor `prod` gedaan zijn, inclusief `SMTP_URL`. Zonder SMTP start de API in productie niet.
+2. Maak een release-tag, bijvoorbeeld `v1.0.0`. Dat kan via *Releases* › *Draft a new release*. De workflow wacht dan op jouw goedkeuring.
+3. Zet de DNS-records voor `app` en `api` (A7).
+4. Doe dezelfde controle als in C, maar dan zonder testgegevens.
+
+## Kosten
+
+De testomgeving draait op de kleinste database (`DB-DEV-S`) en containers die naar nul schalen als niemand ze gebruikt. De vaste kosten zitten vooral in de database. Controleer de actuele prijzen op de [prijspagina van Scaleway](https://www.scaleway.com/en/pricing/) en zet onder *Billing* een budgetwaarschuwing.

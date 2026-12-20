@@ -76,8 +76,8 @@ Daarbij de vier prestatie-eisen (⏱) meten met 1.000 spelers en 2 jaar logboek.
 
 | # | Punt | Epic | Wie |
 | --- | --- | --- | --- |
-| 1 | Uitrol inrichten (state-bucket, API-sleutels, GitHub-omgevingen, `UITROL_AAN`) | E11 | Martijn |
-| 2 | Mailpakket: SMTP-gegevens en limieten; DNS voor app, api en e-mail | E11 | Martijn |
+| 1 | Uitrol inrichten (state-bucket, API-sleutels, GitHub-omgevingen, `UITROL_AAN`); zie [stappenplan](../uitrol.md), deel A | E11 | Martijn |
+| 2 | Mailpakket: SMTP-gegevens en limieten; DNS voor app, api en e-mail; zie [stappenplan](../uitrol.md), A6 en A7 | E11 | Martijn |
 | 3 | Teksten van gebruiksvoorwaarden, privacyverklaring en verwerkersovereenkomst | E01 | Martijn |
 | 4 | Aparte databasegebruiker voor de API en migraties in de uitrolworkflow | E11 | bouw, na punt 1 |
 | 5 | Profielfoto van het eigen account (API en S02, S21) | E01, E11 | bouw |
@@ -88,3 +88,4 @@ Daarbij de vier prestatie-eisen (⏱) meten met 1.000 spelers en 2 jaar logboek.
 | 10 | Beveiligingstest van het inlogdeel (T2, A8j) | E11 | extern, vóór de pilot |
 | 11 | Prestatie-eisen meten (S06, S14, S22, S10) | E02, E06, E08, E04 | bouw, op de testomgeving |
 | 12 | Acceptatietest Gate 1 met De Waterkant | alle | Martijn met een testgebruiker |
+| 13 | Uitrol afmaken: instellingen van de container (`APP_URL`, SMTP), eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; zie [stappenplan](../uitrol.md), deel B | E11 | bouw, na punt 1 |

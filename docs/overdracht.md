@@ -24,7 +24,7 @@ Let op: bij het exporteren van de requirements naar markdown zijn ingebedde diag
 
 - [ ] Pull request 1 (basisopzet) mergen.
 - [ ] Tweestapsverificatie aanzetten op het Scaleway-account platformbeheer@langshetveld.nl.
-- [ ] Uitrol inrichten volgens de README: state-bucket `langshetveld-tfstate`, API-sleutel per project, GitHub-omgevingen `test` en `prod`, repo-variabele `UITROL_AAN=true`.
+- [ ] Uitrol inrichten volgens het stappenplan in `docs/uitrol.md` (deel A): projecten, state-bucket, sleutels, GitHub-omgevingen, domein en mail, repo-variabele `UITROL_AAN=true`.
 - [ ] Mailpakket van het domein: SMTP-gegevens en het maximale aantal e-mails per uur en per dag.
 - [ ] Toegang tot het DNS van langshetveld.nl (records voor app, api, e-mail).
 - [ ] Google Cloud: aangemaakte projecten en factuuraccount opheffen.
@@ -69,7 +69,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Nog open:* profielfoto uploaden voor het eigen account (S02, S21) heeft nog geen API; teksten van gebruiksvoorwaarden en privacyverklaring.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
    - ✓ Klaar (20 december 2026), besluit V6: `docs/backlog/` met elf epics en 46 user stories voor fase 1, per story de status en verwijzingen naar ontwerp, code en tests, de Definition of Done, een voorstel voor de acceptatietest van Gate 1 en de lijst met open punten.
-   - *Volgende:* de uitrol inrichten (open punten 1 en 2 van Martijn) en daarna de acceptatietest met De Waterkant. Een backlog voor fase 2 en 3 zodra de schermen van de coach-app zijn ontworpen.
+   - *Volgende:* de uitrol inrichten volgens `docs/uitrol.md` (deel A door Martijn, deel B in de bouw) en daarna de acceptatietest met De Waterkant. Een backlog voor fase 2 en 3 zodra de schermen van de coach-app zijn ontworpen.
 
 ## Werkafspraken
 
