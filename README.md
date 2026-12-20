@@ -5,6 +5,7 @@ Platform voor coaches, trainers en clubbeheerders in het amateurvoetbal: teams, 
 - Stand van zaken en volgende stappen: [docs/overdracht.md](docs/overdracht.md)
 - Requirements: [docs/requirements](docs/requirements) (bron: https://claude.ai/artifact/3ho91k5NQNxdHuJ8SZzLJg)
 - Schermontwerpen fase 1: [docs/ontwerp](docs/ontwerp) (bron: https://claude.ai/artifact/Njtk7xr8FBPWdDPJoxSBXN)
+- Backlog en overdrachtsspecificatie fase 1: [docs/backlog](docs/backlog/README.md)
 - Design system: [docs/design-system](docs/design-system)
 
 ## Opbouw
