@@ -70,7 +70,19 @@ async function zorgVoorFunctierol(databaseUrl: string, ca?: string): Promise<voi
     const r = await pool.query<{ mag: boolean }>(
       "select has_schema_privilege('langshetveld_functies', 'public', 'CREATE') as mag",
     );
-    if (!r.rows[0]?.mag) throw new Error("langshetveld_functies heeft geen CREATE op schema public; de beheergebruiker mag dat niet verlenen");
+    if (!r.rows[0]?.mag) {
+      const d = await pool.query(`
+        select current_user, n.nspowner::regrole::text as schema_eigenaar, n.nspacl::text as schema_rechten,
+               d.datdba::regrole::text as database_eigenaar, d.datacl::text as database_rechten,
+               (select string_agg(m.roleid::regrole::text || '(admin=' || m.admin_option || ',inherit=' || m.inherit_option
+                  || ',set=' || m.set_option || ')', ', ') from pg_auth_members m where m.member = current_user::regrole) as lid_van,
+               (select rolcreaterole from pg_roles where rolname = current_user) as createrole
+        from pg_namespace n, pg_database d where n.nspname = 'public' and d.datname = current_database()`);
+      throw new Error(
+        "langshetveld_functies heeft geen CREATE op schema public; de beheergebruiker mag dat niet verlenen. " +
+          JSON.stringify(d.rows[0]),
+      );
+    }
   } finally {
     await pool.end();
   }
