@@ -17,7 +17,7 @@ $$;
 --> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO langshetveld_functies;
 --> statement-breakpoint
-ALTER FUNCTION account_status_bij_email(text) OWNER TO langshetveld_functies;
+SELECT zet_functie_eigenaar('account_status_bij_email(text)');
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM langshetveld_functies;
 --> statement-breakpoint

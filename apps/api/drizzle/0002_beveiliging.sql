@@ -328,6 +328,22 @@ GRANT SELECT ON club TO langshetveld_functies;
 -- Voor het overdragen van functies moet de nieuwe eigenaar tijdelijk CREATE op het schema hebben.
 GRANT CREATE ON SCHEMA public TO langshetveld_functies;
 --> statement-breakpoint
+-- Eigenaar van een vaste functie wordt langshetveld_functies, als dat kan. Bij Scaleway is de beheergebruiker
+-- geen superuser en mag hij CREATE op schema public niet doorgeven; een nieuwe eigenaar heeft dat nodig.
+-- Daar blijft de beheergebruiker eigenaar (besluit D10m in docs/requirements/04-datamodel.md). Hij erft de
+-- rechten en het beleid van langshetveld_functies, dus de row-level security blijft gelijk.
+CREATE OR REPLACE FUNCTION zet_functie_eigenaar(p_functie text) RETURNS void
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF (SELECT rolsuper FROM pg_roles WHERE rolname = current_user)
+     OR has_schema_privilege('langshetveld_functies', 'public', 'CREATE') THEN
+    EXECUTE format('ALTER FUNCTION %s OWNER TO langshetveld_functies', p_functie);
+  END IF;
+END
+$$;
+--> statement-breakpoint
+REVOKE ALL ON FUNCTION zet_functie_eigenaar(text) FROM PUBLIC;
+--> statement-breakpoint
 DO $$
 DECLARE
   f text;
@@ -338,7 +354,7 @@ BEGIN
     'platform_kerncijfers()', 'platform_clubbeheerders()'
   ]
   LOOP
-    EXECUTE format('ALTER FUNCTION %s OWNER TO langshetveld_functies', f);
+    PERFORM zet_functie_eigenaar(f);
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC', f);
   END LOOP;
 END

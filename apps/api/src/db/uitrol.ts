@@ -2,8 +2,8 @@
  * Database klaarzetten bij een uitrol (docs/uitrol.md, B3 en B4). Draait in GitHub Actions met de
  * beheergebruiker (eigenaar van het schema), vóór de nieuwe API-versie live gaat:
  *
- * 1. de migraties uitvoeren (D10j: altijd met de eigenaarsrol, nooit met de api-gebruiker). Vooraf krijgt
- *    de beheergebruiker het recht om langshetveld_functies aan te nemen (zie zorgVoorFunctierol);
+ * 1. de migraties uitvoeren (D10j: altijd met de eigenaarsrol, nooit met de api-gebruiker). Vooraf wordt
+ *    de beheergebruiker lid van langshetveld_functies (zie zorgVoorFunctierol);
  * 2. de databasegebruiker van de API lid maken van langshetveld_api, langshetveld_platform en
  *    langshetveld_auth (D10d), zonder overerving: de gebruiker heeft zelf geen rechten op tabellen
  *    of schema en krijgt die alleen per transactie met SET LOCAL ROLE. Zo blijft de row-level
@@ -43,15 +43,12 @@ export type Uitrolverslag = {
 };
 
 /**
- * De migraties maken langshetveld_functies eigenaar van functies (ALTER FUNCTION … OWNER TO); daarvoor
- * moet de beheergebruiker die rol kunnen aannemen. Bij Scaleway is de beheergebruiker geen superuser, en in
- * PostgreSQL 16 krijgt wie een rol aanmaakt alleen ADMIN, geen SET en geen INHERIT. Migratie 0000 ziet dat
- * als lidmaatschap en verleent niets. Daarom hier, vóór de migraties: de rol aanmaken zoals 0000 doet (als
- * hij nog niet bestaat) en hem aan de beheergebruiker geven met SET en INHERIT. INHERIT is ook nodig voor
- * het toevoegen van de eerste platformbeheerder (beleid functies_toevoegen op account).
- *
- * Een nieuwe eigenaar van een functie moet ook CREATE hebben op het schema (public). Een superuser slaat
- * die controle over; bij Scaleway niet. langshetveld_functies logt nooit in en is alleen eigenaar.
+ * De beheergebruiker moet lid zijn van langshetveld_functies, met INHERIT: functies die hij bezit
+ * (bij Scaleway, besluit D10m) en het toevoegen van de eerste platformbeheerder vallen dan onder het
+ * beleid van die rol. Met SET kan hij de eigendom overdragen waar dat wel mag. In PostgreSQL 16 krijgt
+ * een niet-superuser die een rol aanmaakt alleen ADMIN, en migratie 0000 ziet dat als lidmaatschap.
+ * Daarom hier, vóór de migraties: de rol aanmaken zoals 0000 doet (als hij nog niet bestaat) en hem
+ * met INHERIT en SET aan de beheergebruiker geven.
  */
 async function zorgVoorFunctierol(databaseUrl: string, ca?: string): Promise<void> {
   const pool = maakPool(databaseUrl, ca, 1);
@@ -63,26 +60,8 @@ async function zorgVoorFunctierol(databaseUrl: string, ca?: string): Promise<voi
           CREATE ROLE langshetveld_functies NOLOGIN NOBYPASSRLS;
         END IF;
         EXECUTE format('GRANT langshetveld_functies TO %I WITH INHERIT TRUE, SET TRUE', current_user);
-        GRANT USAGE, CREATE ON SCHEMA public TO langshetveld_functies;
       END
       $$`);
-    // Zonder GRANT OPTION geeft PostgreSQL alleen een waarschuwing; dan hier een duidelijke fout.
-    const r = await pool.query<{ mag: boolean }>(
-      "select has_schema_privilege('langshetveld_functies', 'public', 'CREATE') as mag",
-    );
-    if (!r.rows[0]?.mag) {
-      const d = await pool.query(`
-        select current_user, n.nspowner::regrole::text as schema_eigenaar, n.nspacl::text as schema_rechten,
-               d.datdba::regrole::text as database_eigenaar, d.datacl::text as database_rechten,
-               (select string_agg(m.roleid::regrole::text || '(admin=' || m.admin_option || ',inherit=' || m.inherit_option
-                  || ',set=' || m.set_option || ')', ', ') from pg_auth_members m where m.member = current_user::regrole) as lid_van,
-               (select rolcreaterole from pg_roles where rolname = current_user) as createrole
-        from pg_namespace n, pg_database d where n.nspname = 'public' and d.datname = current_database()`);
-      throw new Error(
-        "langshetveld_functies heeft geen CREATE op schema public; de beheergebruiker mag dat niet verlenen. " +
-          JSON.stringify(d.rows[0]),
-      );
-    }
   } finally {
     await pool.end();
   }

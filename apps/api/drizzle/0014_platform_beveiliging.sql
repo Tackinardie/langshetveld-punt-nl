@@ -36,7 +36,7 @@ $$;
 --> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO langshetveld_functies;
 --> statement-breakpoint
-ALTER FUNCTION platform_log(uuid, text, text, jsonb) OWNER TO langshetveld_functies;
+SELECT zet_functie_eigenaar('platform_log(uuid, text, text, jsonb)');
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM langshetveld_functies;
 --> statement-breakpoint

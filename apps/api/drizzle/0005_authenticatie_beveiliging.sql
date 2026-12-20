@@ -118,7 +118,7 @@ $$;
 --> statement-breakpoint
 GRANT CREATE ON SCHEMA public TO langshetveld_functies;
 --> statement-breakpoint
-ALTER FUNCTION uitnodiging_account(text) OWNER TO langshetveld_functies;
+SELECT zet_functie_eigenaar('uitnodiging_account(text)');
 --> statement-breakpoint
 REVOKE CREATE ON SCHEMA public FROM langshetveld_functies;
 --> statement-breakpoint
