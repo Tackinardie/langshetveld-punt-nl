@@ -38,7 +38,8 @@ Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
 - [x] Deel B2 (Edge Services en eigen domeinen) op test, 21 december 2026. Front-end tijdelijk op `https://2498c786-b747-44b7-87f9-faaaf75226f3.svc.edge.scw.cloud`.
 - [x] A7 DNS voor test en `dns_klaar = true`, 21 december 2026: `https://test.langshetveld.nl` en `https://api.test.langshetveld.nl` met certificaten van Let's Encrypt (beheerd door Scaleway).
 - [x] Deel C1: `platformbeheer@langshetveld.nl` geactiveerd met tweestapsverificatie (21 december 2026). In de authenticator-app heten nieuwe koppelingen op test `langshetveld.nl (test)`.
-- [ ] Deel C2–C4: KNVB-standaard 2026-2027 publiceren (P03; het eerste concept begint leeg, dus alle categorieën invoeren), De Waterkant aanmaken (P02), mailheaders controleren (SPF, DKIM en DMARC staan in de DNS), de volgende dag de nachtelijke taak controleren.
+- [x] Deel C2–C3 (21 december 2026): KNVB-standaard 2026-2027 gepubliceerd, De Waterkant aangemaakt, uitnodigingsmail in Gmail met SPF, DKIM (domein langshetveld.nl) en DMARC op `pass`. Onderweg hersteld: CORS voor PATCH/PUT/DELETE, menu's in tabellen, uitlijning van uitzonderingen; nieuw: sessie van beheeraccounts 30 minuten (A3), tijdslimieten van de API (T12), adres van een niet-geactiveerde clubbeheerder wijzigen (B13), uitgever van de tweestapscode per omgeving.
+- [ ] Deel C4: op 22 december 2026 in Scaleway onder *Serverless Jobs* controleren dat de nachtelijke taak is geslaagd.
 - [ ] Gate 1: de acceptatietest uit `docs/backlog/README.md` eerst zelf op test doorlopen, daarna met de pilotclub.
 - [ ] Aanvragen voor productie (doorlooptijd): juridische teksten en de externe beveiligingstest van het inlogdeel.
 - [ ] Tweestapsverificatie aanzetten op het Scaleway-account.
