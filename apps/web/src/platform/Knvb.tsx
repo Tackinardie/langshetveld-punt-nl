@@ -30,6 +30,7 @@ import {
   categorieNaam,
   datumKort,
   lopendSeizoen,
+  nieuweRegelinvoer,
   regelsTekst,
   regelTekst,
   vandaag,
@@ -37,6 +38,7 @@ import {
   volgendSeizoen,
   vorigeStandaard,
   type Regel,
+  type Regelinvoer,
   type Regelkolom,
   type Standaard,
   type StandaardDetail,
@@ -70,6 +72,8 @@ export function Knvb() {
   const vorigDetail = useStandaard(vorige?.id ?? null);
   const [venster, setVenster] = useState<"publiceren" | "verwijderen" | "nieuw" | null>(null);
   const [bewerk, setBewerk] = useState<Regel | "nieuw" | null>(null);
+  /** De laatst toegevoegde regel, als beginwaarden voor de volgende (alleen zolang dit scherm open is). */
+  const [laatstToegevoegd, setLaatstToegevoegd] = useState<Regelinvoer | null>(null);
   const [weg, setWeg] = useState<Regel | null>(null);
   const concept = huidig?.status === "concept" && detail.data ? detail.data : null;
   const heeftConcept = items.some((s) => s.status === "concept");
@@ -180,7 +184,13 @@ export function Knvb() {
           }}
         />
       )}
-      {bewerk && concept && <RegelBewerken s={concept} regel={bewerk === "nieuw" ? null : bewerk} bijSluiten={() => setBewerk(null)} />}
+      {bewerk && concept && <RegelBewerken
+          s={concept}
+          regel={bewerk === "nieuw" ? null : bewerk}
+          laatstToegevoegd={laatstToegevoegd}
+          bijToegevoegd={setLaatstToegevoegd}
+          bijSluiten={() => setBewerk(null)}
+        />}
       {weg && concept && <RegelVerwijderen s={concept} regel={weg} bijSluiten={() => setWeg(null)} />}
     </>
   );
@@ -443,16 +453,26 @@ function RegelVerwijderen({ s, regel, bijSluiten }: { s: StandaardDetail; regel:
   );
 }
 
-type Invoer = Pick<Regel, "categorie" | "spelvorm" | "periodes" | "minutenPerPeriode" | "timeOut" | "wisselregel" | "maxWissels" | "veldafmeting"> & { bronUrl: string };
+type Invoer = Regelinvoer;
 
-function RegelBewerken({ s, regel, bijSluiten }: { s: StandaardDetail; regel: Regel | null; bijSluiten: () => void }) {
+function RegelBewerken({
+  s,
+  regel,
+  laatstToegevoegd,
+  bijToegevoegd,
+  bijSluiten,
+}: {
+  s: StandaardDetail;
+  regel: Regel | null;
+  laatstToegevoegd: Regelinvoer | null;
+  bijToegevoegd: (w: Regelinvoer) => void;
+  bijSluiten: () => void;
+}) {
   const toast = useToast();
   const meld = useFoutToast();
   const bijgewerkt = useBijgewerkt();
   const vrij = SPELVORMCATEGORIE.filter((c) => !s.items.some((r) => r.categorie === c));
-  const bron: Invoer = regel
-    ? { ...regel, bronUrl: regel.bronUrl ?? "" }
-    : { categorie: vrij[0]!, spelvorm: 11, periodes: 2, minutenPerPeriode: 45, timeOut: false, wisselregel: "doorlopend", maxWissels: null, veldafmeting: "heel", bronUrl: "" };
+  const [bron] = useState<Invoer>(() => (regel ? { ...regel, bronUrl: regel.bronUrl ?? "" } : nieuweRegelinvoer(s.items, laatstToegevoegd)));
   const [w, setW] = useState<Invoer>(bron);
   const zet = <K extends keyof Invoer>(k: K, v: Invoer[K]) => setW((x) => ({ ...x, [k]: v }));
   const [fout, setFout] = useState<ApiFout | null>(null);
@@ -466,6 +486,7 @@ function RegelBewerken({ s, regel, bijSluiten }: { s: StandaardDetail; regel: Re
         ? api(`${PLATFORM}/knvb-standaarden/${s.id}/regels/${regel.id}`, { methode: "PATCH", body: { versie: regel.versie, ...wijzigingen } })
         : api(`${PLATFORM}/knvb-standaarden/${s.id}/regels`, { body: { ...w, bronUrl: w.bronUrl.trim() || null } }),
     onSuccess: () => {
+      if (!regel) bijToegevoegd(w);
       bijgewerkt();
       toast(`${categorieNaam(w.categorie)} opgeslagen`);
       bijSluiten();

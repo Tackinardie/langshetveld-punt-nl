@@ -3,6 +3,7 @@ import {
   aantalGewijzigd,
   einddatumVerplicht,
   lopendSeizoen,
+  nieuweRegelinvoer,
   nietActief,
   openBeheerders,
   regelsTekst,
@@ -90,5 +91,32 @@ describe("Platform: KNVB-standaarden", () => {
   it("schrijft regels enkelvoud en meervoud", () => {
     expect(regelsTekst(1)).toBe("1 regel");
     expect(regelsTekst(2)).toBe("2 regels");
+  });
+});
+
+describe("beginwaarden van een nieuwe regel (P03)", () => {
+  it("zonder regels: de eerste categorie met vaste waarden", () => {
+    expect(nieuweRegelinvoer([], null)).toMatchObject({ categorie: "O7", spelvorm: 11, minutenPerPeriode: 45, veldafmeting: "heel" });
+  });
+
+  it("de volgende vrije categorie met de instellingen van de categorie ervoor", () => {
+    const items = [regel("O7", { spelvorm: 4, minutenPerPeriode: 20, veldafmeting: "kwart", timeOut: true, bronUrl: "https://knvb.nl/o7" })];
+    expect(nieuweRegelinvoer(items, null)).toEqual({
+      categorie: "O8",
+      spelvorm: 4,
+      periodes: 2,
+      minutenPerPeriode: 20,
+      timeOut: true,
+      wisselregel: "doorlopend",
+      maxWissels: null,
+      veldafmeting: "kwart",
+      bronUrl: "https://knvb.nl/o7",
+    });
+  });
+
+  it("de laatst toegevoegde regel gaat voor, maar niet de categorie daarvan", () => {
+    const items = [regel("O7"), regel("O9")];
+    const laatst = { ...nieuweRegelinvoer([], null), categorie: "O9" as const, spelvorm: 6 as const, minutenPerPeriode: 25 };
+    expect(nieuweRegelinvoer(items, laatst)).toMatchObject({ categorie: "O8", spelvorm: 6, minutenPerPeriode: 25 });
   });
 });
