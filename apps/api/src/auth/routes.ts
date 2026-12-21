@@ -6,7 +6,16 @@
  *   zodat ze niet in logbestanden terechtkomen.
  * - Foutmeldingen zijn algemeen (A8i); de melding zegt nooit of een e-mailadres bestaat.
  */
-import { eigenGegevensWijzigen as eigenGegevensSchema, FOUTMELDING, veldfoutenUitZod, WACHTWOORD_FOUTMELDING, type WachtwoordFout } from "@langshetveld/shared";
+import {
+  eigenGegevensWijzigen as eigenGegevensSchema,
+  FOUTMELDING,
+  MAX_BESTAND,
+  uitsnedeQuery,
+  veldfoutenUitZod,
+  WACHTWOORD_FOUTMELDING,
+  type WachtwoordFout,
+} from "@langshetveld/shared";
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { z } from "zod";
 import type { Config } from "../config.js";
@@ -15,6 +24,7 @@ import {
   emailBevestigen,
   emailWijzigen,
   eigenGegevensWijzigen,
+  eigenProfielfotoZetten,
   emailWijzigingAnnuleren,
   ik,
   sessieUitloggen,
@@ -29,6 +39,8 @@ import {
   uitloggen,
 } from "./beveiliging.js";
 import { alsAuth } from "../db/verbinding.js";
+import { verwerkProfielfoto } from "../opslag/beeld.js";
+import { registreerUploadtypen, ruweInhoud, vervangBestand } from "../opslag/upload.js";
 import { inloggen, tweestapInvoeren, type Inlogresultaat, type Verzoekgegevens } from "./inloggen.js";
 import type { AuthOmgeving } from "./omgeving.js";
 import { SESSIE_MAXIMAAL_MS, APPARAAT_ONTHOUDEN_MS, sessieBijSleutel } from "./sessies.js";
@@ -205,6 +217,27 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     if (!b) return;
     await eigenGegevensWijzigen(omg, req.sessie!.accountId, b);
     return ik(omg, req.sessie!.accountId);
+  });
+
+  // S21 profielfoto (B6): PNG of JPG tot 2 MB, 400 × 400 px in zwart-wit. Eigen scope voor de
+  // uploadtypen, zoals in de clubroutes. De foto hoort bij het account (D1): een map per account.
+  void app.register(async (upload) => {
+    registreerUploadtypen(upload);
+    upload.put("/v1/auth/profielfoto", { preHandler: vereisSessie(), bodyLimit: MAX_BESTAND.profielfoto }, async (req, reply) => {
+      const q = uitsnedeQuery.safeParse(req.query);
+      if (!q.success) return reply.code(400).send({ fout: "ongeldig", melding: FOUTMELDING.ongeldig, velden: veldfoutenUitZod(q.error.issues) });
+      const { x, y, grootte } = q.data;
+      const beeld = await verwerkProfielfoto(ruweInhoud(req), grootte === undefined ? undefined : { x: x!, y: y!, grootte });
+      const accountId = req.sessie!.accountId;
+      const sleutel = `accounts/${accountId}/${randomUUID()}.${beeld.extensie}`;
+      await vervangBestand(omg.opslag, req, { sleutel, beeld }, async () => ({ antwoord: null, oud: await eigenProfielfotoZetten(omg, accountId, sleutel) }));
+      return ik(omg, accountId);
+    });
+    upload.delete("/v1/auth/profielfoto", { preHandler: vereisSessie() }, async (req) => {
+      const accountId = req.sessie!.accountId;
+      await vervangBestand(omg.opslag, req, null, async () => ({ antwoord: null, oud: await eigenProfielfotoZetten(omg, accountId, null) }));
+      return ik(omg, accountId);
+    });
   });
 
   app.delete("/v1/auth/sessies/:id", { preHandler: vereisSessie() }, async (req, reply) => {

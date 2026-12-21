@@ -207,4 +207,27 @@ describe.skipIf(!TEST_DATABASE_URL)("Bestanden (B6)", () => {
       expect(rij!.plattegrondAchtergrond).toBeNull();
     });
   });
+
+  describe("eigen profielfoto (S21)", () => {
+    it("uploadt, vervangt en verwijdert de foto van het eigen account, zonder clubrol", async () => {
+      const coach = (await ingelogdStaflid(app, db(), waterkant.clubId, { clubrol: "geen" })).browser;
+      const res = await coach.upload("/v1/auth/profielfoto?x=100&y=0&grootte=300", await afbeelding(500, 300, "png"), "image/png");
+      expect(res.statusCode, res.body).toBe(200);
+      const eerste = res.json().account.profielfoto as string;
+      expect(eerste).toMatch(/^https:\/\/opslag\.test\/accounts\/.+\.jpg\?verloopt=/);
+      expect(await sharp(opslag.bestanden.get(sleutelUitLink(eerste))!.inhoud).metadata()).toMatchObject({ width: 400, height: 400, format: "jpeg", channels: 1 });
+      // Vervangen: de vorige foto gaat uit de bucket.
+      const tweede = (await coach.upload("/v1/auth/profielfoto", await afbeelding(200, 200, "jpeg"), "image/jpeg")).json().account.profielfoto as string;
+      expect(opslag.bestanden.has(sleutelUitLink(eerste))).toBe(false);
+      expect(opslag.bestanden.has(sleutelUitLink(tweede))).toBe(true);
+      // Alleen PNG of JPG, en een sessie is nodig.
+      expect((await coach.upload("/v1/auth/profielfoto", SVG, "image/svg+xml")).statusCode).toBe(422);
+      const weg = await coach.delete("/v1/auth/profielfoto");
+      expect(weg.statusCode).toBe(200);
+      expect(weg.json().account.profielfoto).toBeNull();
+      expect(opslag.bestanden.has(sleutelUitLink(tweede))).toBe(false);
+      // Zonder sessie (en zonder herkomst van de front-end) wordt het verzoek geweigerd.
+      expect([401, 403]).toContain((await app.inject({ method: "DELETE", url: "/v1/auth/profielfoto" })).statusCode);
+    });
+  });
 });

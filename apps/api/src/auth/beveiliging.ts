@@ -138,6 +138,15 @@ export async function eigenGegevensWijzigen(omg: AuthOmgeving, accountId: string
   });
 }
 
+/** S21: de eigen profielfoto zetten (sleutel in de bucket) of wissen; geeft de vorige sleutel terug. */
+export async function eigenProfielfotoZetten(omg: AuthOmgeving, accountId: string, sleutel: string | null): Promise<string | null> {
+  return alsAuth(omg.pool, accountId, async (db) => {
+    const oud = (await db.execute<{ profielfoto: string | null }>(sql`select profielfoto from account where id = ${accountId}`)).rows[0]?.profielfoto ?? null;
+    if (oud !== sleutel) await db.execute(sql`update account set profielfoto = ${sleutel} where id = ${accountId}`);
+    return oud;
+  });
+}
+
 /** S21: één andere sessie van het eigen account uitloggen. */
 export async function sessieUitloggen(omg: AuthOmgeving, accountId: string, huidig: string, id: string): Promise<boolean> {
   return alsAuth(omg.pool, accountId, async (db) => {
