@@ -3,7 +3,7 @@
  * clubtabel met alleen aantallen (D7), en panelen voor een nieuwe club en voor het abonnement.
  */
 import { ABONNEMENT_STATUS, REDEN_MAX, VERSIE, type clubAangemaakt } from "@langshetveld/shared";
-import { IconArchive, IconDots, IconMailForward, IconPlus, IconReceipt, IconRestore } from "@tabler/icons-react";
+import { IconArchive, IconDots, IconMailForward, IconPencil, IconPlus, IconReceipt, IconRestore } from "@tabler/icons-react";
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { NavLink } from "react-router";
@@ -226,10 +226,11 @@ function Clubtabel({
   );
 }
 
-/** De clubbeheerder(s); wie nog niet actief is, met e-mailadres en "Opnieuw versturen". */
+/** De clubbeheerder(s); wie nog niet actief is, met e-mailadres, "Adres wijzigen" en "Opnieuw versturen". */
 function Beheerders({ club }: { club: Clubrij }) {
   const toast = useToast();
   const bijgewerkt = useClubsBijgewerkt();
+  const [wijzig, setWijzig] = useState<Clubrij["clubbeheerders"][number] | null>(null);
   const opnieuw = useMutation({
     mutationFn: () => api<{ verstuurd: number }>(`${PLATFORM}/clubs/${club.id}/uitnodiging-opnieuw`, { methode: "POST", body: {} }),
     onSuccess: (a) => {
@@ -243,8 +244,28 @@ function Beheerders({ club }: { club: Clubrij }) {
   return (
     <div className="lhv-clubtabel__beheerders">
       {[...club.clubbeheerders].sort((a, b) => Number(b.status === "actief") - Number(a.status === "actief")).map((b) => (
-        <div key={b.accountId}>{b.status === "actief" ? b.naam : <span className="lhv-clubtabel__email">{b.email}</span>}</div>
+        <div key={b.accountId}>
+          {b.status === "actief" ? (
+            b.naam
+          ) : (
+            <>
+              <span className="lhv-clubtabel__email">{b.email}</span>
+              {club.status !== "gearchiveerd" && (
+                <button
+                  type="button"
+                  className="lhv-knop--kaal lhv-tekstlink lhv-clubtabel__opnieuw"
+                  aria-label={`E-mailadres van ${b.naam} wijzigen`}
+                  onClick={() => setWijzig(b)}
+                >
+                  <IconPencil {...ICOON} size={16} />
+                  Adres wijzigen
+                </button>
+              )}
+            </>
+          )}
+        </div>
       ))}
+      {wijzig && <AdresWijzigen club={club} beheerder={wijzig} bijSluiten={() => setWijzig(null)} />}
       {open.length > 0 && club.status !== "gearchiveerd" && (
         <button type="button" className="lhv-knop--kaal lhv-tekstlink lhv-clubtabel__opnieuw" disabled={opnieuw.isPending} onClick={() => opnieuw.mutate()}>
           <IconMailForward {...ICOON} size={16} />
@@ -252,6 +273,57 @@ function Beheerders({ club }: { club: Clubrij }) {
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * P01: het e-mailadres van een clubbeheerder die nog niet is geactiveerd. De oude link vervalt; het nieuwe
+ * adres krijgt een nieuwe uitnodiging, of een melding als het al een actief account heeft.
+ */
+function AdresWijzigen({ club, beheerder, bijSluiten }: { club: Clubrij; beheerder: Clubrij["clubbeheerders"][number]; bijSluiten: () => void }) {
+  const toast = useToast();
+  const bijgewerkt = useClubsBijgewerkt();
+  const [email, setEmail] = useState("");
+  const [reden, setReden] = useState("");
+  const [fout, setFout] = useState<ApiFout | null>(null);
+  const opslaan = useMutation({
+    mutationFn: () =>
+      api<{ verstuurd: "uitnodiging" | "melding" }>(`${PLATFORM}/clubs/${club.id}/clubbeheerders/${beheerder.accountId}/email`, {
+        body: { email: email.trim(), reden },
+      }),
+    onSuccess: (a) => {
+      bijgewerkt();
+      toast(a.verstuurd === "uitnodiging" ? `Nieuwe uitnodiging verstuurd naar ${email.trim()}` : `${email.trim()} heeft al een account en kreeg een melding`);
+      bijSluiten();
+    },
+    onError: (e) => {
+      if (e instanceof ApiFout && e.velden.length > 0) setFout(e);
+      else toast(e instanceof ApiFout ? foutmelding(e) : "Er ging iets mis. Probeer het opnieuw.", "fout");
+    },
+  });
+  return (
+    <Venster
+      kicker={`${club.naam} · ${club.plaats}`}
+      titel="E-mailadres van de clubbeheerder wijzigen"
+      bijSluiten={bijSluiten}
+      voet={
+        <>
+          <button type="button" className="lhv-knop lhv-knop--secundair" onClick={bijSluiten}>
+            Annuleren
+          </button>
+          <button type="button" className="lhv-knop lhv-knop--primair" disabled={!email.trim() || !reden.trim() || opslaan.isPending} onClick={() => opslaan.mutate()}>
+            Wijzigen en uitnodigen
+          </button>
+        </>
+      }
+    >
+      <p style={{ margin: 0 }}>
+        {beheerder.naam} heeft het account nog niet geactiveerd. De link in de uitnodiging naar {beheerder.email} werkt na het wijzigen niet meer;
+        het nieuwe adres krijgt een nieuwe uitnodiging.
+      </p>
+      <TekstVeld label="Nieuw e-mailadres" verplicht type="email" waarde={email} bijWijzigen={setEmail} fout={fout?.veld("email")} />
+      <TekstVeld label="Reden" verplicht waarde={reden} bijWijzigen={setReden} maxLength={REDEN_MAX} hulp="Komt in het logboek van de club" fout={fout?.veld("reden")} />
+    </Venster>
   );
 }
 

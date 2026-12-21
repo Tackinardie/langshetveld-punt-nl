@@ -12,6 +12,8 @@ import {
   clubAangemaakt,
   clubAanmaken,
   clubArchiveren,
+  clubbeheerderEmailGewijzigd,
+  clubbeheerderEmailWijzigen,
   knvbRegelToevoegen,
   knvbRegelWijzigen,
   knvbStandaardAanmaken,
@@ -34,7 +36,8 @@ import { ApiFout, nietGevonden, veldFout } from "../fout.js";
 import { log } from "../logboek.js";
 import { actiefSeizoen } from "../seizoen.js";
 import { nodigUit } from "../stafleden.js";
-import { verstuurActivatie } from "../uitnodigingen.js";
+import { rollenVoorMail, verstuurActivatie, verstuurMelding } from "../uitnodigingen.js";
+import { hashSleutel, maakSleutel } from "../../auth/geheimen.js";
 import { controleerVersie, versieVan, type Wijziging } from "../versie.js";
 
 const tags = ["Platformbeheer"];
@@ -384,6 +387,81 @@ export function registreerPlatformroutes(app: FastifyInstance, omg: AuthOmgeving
           });
           omg.naMail?.();
           return { verstuurd: n };
+        },
+      );
+
+      r.post(
+        "/clubs/:clubId/clubbeheerders/:accountId/email",
+        {
+          schema: {
+            tags,
+            summary: "E-mailadres van een clubbeheerder die nog niet is geactiveerd: nieuwe link naar het nieuwe adres (P01, B12)",
+            params: clubParams.extend({ accountId: z.uuid() }),
+            body: clubbeheerderEmailWijzigen,
+            response: { 200: clubbeheerderEmailGewijzigd },
+          },
+        },
+        async (req) => {
+          const nieuw = req.body.email.trim().toLowerCase();
+          const verstuurd = await alsBeheerder(req, async (db) => {
+            const c = await db.execute<{ status: string }>(sql`select status from club where id = ${req.params.clubId}::uuid`);
+            if (!c.rows[0]) throw nietGevonden();
+            if (c.rows[0].status !== "actief") throw new ApiFout(409, "club_gearchiveerd");
+            await wisselNaarClub(db, req.params.clubId);
+            const seizoen = await actiefSeizoen(db);
+            const b = await db.execute<{ staflid_id: string; email: string; voornaam: string; achternaam: string; status: string }>(sql`
+              select s.id as staflid_id, a.email, a.voornaam, a.achternaam, a.status
+              from staflid s join account a on a.id = s.account_id
+              where s.account_id = ${req.params.accountId}::uuid and s.clubrol = 'clubbeheerder' and s.status = 'actief'`);
+            const oud = b.rows[0];
+            if (!oud) throw nietGevonden();
+            if (oud.status !== "niet_geactiveerd") throw new ApiFout(409, "account_al_actief");
+            if (!seizoen) throw new ApiFout(409, "geen_uitnodiging");
+            if (oud.email.toLowerCase() === nieuw) throw veldFout("email", "ongeldig", "Dit is al het e-mailadres van deze clubbeheerder");
+            const dubbel = await db.execute(sql`
+              select 1 from staflid s join account a on a.id = s.account_id where lower(a.email) = ${nieuw}`);
+            if (dubbel.rows.length) throw veldFout("email", "bestaat_al", "Deze persoon staat al bij de staf van deze club");
+
+            // Het staflid gaat over op het account van het nieuwe adres (nieuw, of een bestaand account elders).
+            const a = await db.execute<{ account_id: string }>(sql`
+              select account_id from account_voor_uitnodiging(${nieuw}, ${oud.voornaam}, ${oud.achternaam})`);
+            const nieuwAccount = a.rows[0]!.account_id;
+            await db.execute(sql`update staflid set account_id = ${nieuwAccount}::uuid where id = ${oud.staflid_id}::uuid`);
+            const st = await db.execute<{ status: string }>(sql`select status from account where id = ${nieuwAccount}::uuid`);
+            const u = await db.execute<{ id: string }>(sql`
+              select id from uitnodiging where staflid_id = ${oud.staflid_id}::uuid and soort = 'activatie'
+              order by aangemaakt_op desc limit 1`);
+            const uitnodigingId = u.rows[0]?.id ?? null;
+
+            let soort: "uitnodiging" | "melding";
+            if (st.rows[0]!.status === "niet_geactiveerd") {
+              // E01 met een nieuwe sleutel naar het nieuwe adres; de oude link werkt niet meer.
+              await verstuurActivatie(db, { appUrl: omg.appUrl, clubId: req.params.clubId, staflidId: oud.staflid_id, seizoenId: seizoen.id, uitnodigingId });
+              soort = "uitnodiging";
+            } else {
+              // Het adres heeft al een actief account: geen activatie, de oude link vervalt, E02 over de nieuwe rol.
+              await db.execute(sql`
+                update uitnodiging set status = 'ingetrokken', token_hash = ${hashSleutel(maakSleutel())}
+                where staflid_id = ${oud.staflid_id}::uuid and soort = 'activatie' and status in ('gepland', 'verstuurd', 'verlopen')`);
+              const { clubrollen } = await rollenVoorMail(db, oud.staflid_id, seizoen.id);
+              await verstuurMelding(db, { appUrl: omg.appUrl, clubId: req.params.clubId, staflidId: oud.staflid_id, seizoenId: seizoen.id, nieuweRollen: clubrollen });
+              soort = "melding";
+            }
+            await db.execute(sql`select account_verwijder_indien_ongebruikt(${req.params.accountId}::uuid)`);
+            await log(db, {
+              actie: "gewijzigd",
+              objecttype: "staflid",
+              objectId: oud.staflid_id,
+              staflidId: oud.staflid_id,
+              wijzigingen: [
+                { veld: "email", oud: oud.email, nieuw },
+                { veld: "reden", oud: null, nieuw: req.body.reden },
+              ],
+            });
+            return soort;
+          });
+          omg.naMail?.();
+          return { verstuurd };
         },
       );
 

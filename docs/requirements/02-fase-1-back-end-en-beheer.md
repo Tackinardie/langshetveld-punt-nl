@@ -564,7 +564,7 @@ Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-
 | Rol | Platformbeheerder |
 | Doel | Overzicht van alle clubs op het platform |
 | Inhoud | Bovenaan vier kerncijfers: clubs, actieve teams (grondslag voor de prijs), actieve gebruikers en openstaande uitnodigingen. Tabbladen Actief en Gearchiveerd. Tabel: clubnaam, plaats, status (Uitgenodigd zolang de eerste clubbeheerder zijn account niet heeft geactiveerd, daarna Actief; Gearchiveerd), versie en abonnementsstatus, aantal actieve teams en gebruikers, datum aangemaakt, clubbeheerder(s) |
-| Acties | Club toevoegen (P02); club archiveren of heractiveren; uitnodiging clubbeheerder opnieuw versturen; versie, abonnementsstatus, einddatum en uitzonderingen wijzigen in een zijpaneel, met verplichte reden (komt in het logboek). Per functie heeft een uitzondering drie standen: Volgens versie (standaard), Aan of Uit |
+| Acties | Club toevoegen (P02); club archiveren of heractiveren; uitnodiging clubbeheerder opnieuw versturen; e-mailadres van een clubbeheerder die nog niet is geactiveerd wijzigen, met een nieuwe uitnodiging (toevoeging 21 december 2026, besluit B13 in 06-api.md); versie, abonnementsstatus, einddatum en uitzonderingen wijzigen in een zijpaneel, met verplichte reden (komt in het logboek). Per functie heeft een uitzondering drie standen: Volgens versie (standaard), Aan of Uit |
 | Acceptatie | De platformbeheerder ziet geen spelersgegevens; alleen aantallen |
 
 #### P02 Club aanmaken
