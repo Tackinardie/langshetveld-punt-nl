@@ -9,6 +9,9 @@ import { sql, type SQL } from "drizzle-orm";
 
 export const MINIMAAL_IN_LIJST_DAGEN = 30;
 
+/** Vandaag in Nederlandse tijd, zoals anonimiseerDatum rekent; current_date volgt de klok van de database (UTC). */
+export const vandaagNL = sql`(now() at time zone 'Europe/Amsterdam')::date`;
+
 export function anonimiseerDatum(alias = "sp", termijnSeizoenen: SQL | number = sql`(select bewaartermijn_seizoenen from club where id = huidige_club())`): SQL {
   const p = sql.raw(alias);
   const termijn = typeof termijnSeizoenen === "number" ? sql`${termijnSeizoenen}::int` : termijnSeizoenen;

@@ -16,7 +16,7 @@ import type pg from "pg";
 import { ruimIdempotentieOp } from "../api/idempotentie.js";
 import { log } from "../api/logboek.js";
 import { anonimiseerSpeler } from "../api/privacy.js";
-import { anonimiseerDatum } from "../api/bewaartermijn.js";
+import { anonimiseerDatum, vandaagNL } from "../api/bewaartermijn.js";
 import { ruimInloggegevensOp } from "../auth/opschonen.js";
 import { alsClub, alsTaak, type Database } from "../db/verbinding.js";
 import type { Opslag } from "../opslag/opslag.js";
@@ -70,7 +70,7 @@ export async function nachtelijkeTaak(pool: pg.Pool, opslag: Opslag, logger: Log
     await probeer(clubId, "anonimiseren", async () => {
       const ids = await inClub(async (db) =>
         (await db.execute<{ id: string }>(sql`
-          select sp.id from speler sp where sp.status = 'vertrokken' and ${anonimiseerDatum("sp")} < current_date`)).rows.map((r) => r.id),
+          select sp.id from speler sp where sp.status = 'vertrokken' and ${anonimiseerDatum("sp")} < ${vandaagNL}`)).rows.map((r) => r.id),
       );
       for (const id of ids) {
         await probeer(clubId, `anonimiseren ${id}`, async () => {
