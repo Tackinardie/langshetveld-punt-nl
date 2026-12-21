@@ -94,6 +94,10 @@ export function vertaalPgFout(fout: unknown): ApiFout | undefined {
     case "40001":
     case "40P01":
       return new ApiFout(409, "gewijzigd_door_ander");
+    // Tijdslimiet van de API (API_TIJDSLIMIETEN): wachten op een slot of een te lange vraag.
+    case "55P03":
+    case "57014":
+      return new ApiFout(503, "database_bezet");
     default:
       return undefined;
   }

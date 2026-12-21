@@ -3,6 +3,9 @@
  *
  * - De browser krijgt een willekeurige sleutel; de database bewaart alleen de hash.
  * - Een sessie verloopt na 14 dagen zonder gebruik en uiterlijk 30 dagen na het inloggen.
+ * - Voor een beheeraccount (platformbeheerder, clubbeheerder of technisch coördinator) na 30 minuten
+ *   zonder gebruik en uiterlijk 12 uur na het inloggen (A3, aangepast op 21 december 2026). Dat wordt
+ *   bij elk verzoek bepaald, zodat een nieuwe beheerrol direct geldt.
  * - Een sessie in de fase tweestap (wachtwoord goed, code nog nodig) is 10 minuten geldig en geeft
  *   alleen toegang tot het invoeren van de code.
  * - Na inloggen en na de tweestapscode komt er altijd een nieuwe sleutel.
@@ -10,6 +13,7 @@
 import { sql } from "drizzle-orm";
 import type { SessieFase } from "@langshetveld/shared";
 import type { Database } from "../db/verbinding.js";
+import { zetAccount } from "../db/verbinding.js";
 import { hashSleutel, maakSleutel } from "./geheimen.js";
 
 export const SESSIE_ZONDER_GEBRUIK_MS = 14 * 24 * 60 * 60 * 1000;
@@ -18,6 +22,31 @@ export const TWEESTAP_FASE_MS = 10 * 60 * 1000;
 export const APPARAAT_ONTHOUDEN_MS = 30 * 24 * 60 * 60 * 1000;
 /** Laatst gebruikt wordt hoogstens eens per 5 minuten bijgewerkt, om schrijven te beperken. */
 export const BIJWERKEN_NA_MS = 5 * 60 * 1000;
+export const BEHEER_ZONDER_GEBRUIK_MS = 30 * 60 * 1000;
+export const BEHEER_MAXIMAAL_MS = 12 * 60 * 60 * 1000;
+/** Bij beheeraccounts vaker bijwerken, zodat 30 minuten ook echt 30 minuten zonder gebruik is. */
+export const BEHEER_BIJWERKEN_NA_MS = 60 * 1000;
+
+type Duur = { zonderGebruik: number; maximaal: number; bijwerkenNa: number };
+const GEWOON: Duur = { zonderGebruik: SESSIE_ZONDER_GEBRUIK_MS, maximaal: SESSIE_MAXIMAAL_MS, bijwerkenNa: BIJWERKEN_NA_MS };
+const BEHEER: Duur = { zonderGebruik: BEHEER_ZONDER_GEBRUIK_MS, maximaal: BEHEER_MAXIMAAL_MS, bijwerkenNa: BEHEER_BIJWERKEN_NA_MS };
+const ms = (n: number) => `${n} milliseconds`;
+
+/**
+ * Een beheeraccount kan de beheermodule of platformbeheer openen. Zet het account in de context van de
+ * transactie (de inlogmodule mag alleen de stafleden van het eigen account lezen).
+ */
+async function sessieduur(db: Database, accountId: string): Promise<Duur> {
+  await zetAccount(db, accountId);
+  const r = await db.execute<{ beheer: boolean }>(sql`
+    select (select is_platformbeheerder from account where id = ${accountId}::uuid)
+        or exists (
+             select 1 from staflid s join club c on c.id = s.club_id
+             where s.account_id = ${accountId}::uuid and s.status = 'actief' and c.status = 'actief'
+               and s.clubrol in ('clubbeheerder', 'technisch_coordinator')
+           ) as beheer`);
+  return r.rows[0]?.beheer ? BEHEER : GEWOON;
+}
 
 export type Sessie = {
   id: string;
@@ -31,7 +60,7 @@ export async function maakSessie(
   p: { accountId: string; fase: SessieFase; apparaat: string; ip: string | null },
 ): Promise<{ sleutel: string; id: string }> {
   const sleutel = maakSleutel();
-  const duur = p.fase === "tweestap" ? TWEESTAP_FASE_MS : SESSIE_ZONDER_GEBRUIK_MS;
+  const duur = p.fase === "tweestap" ? TWEESTAP_FASE_MS : (await sessieduur(db, p.accountId)).zonderGebruik;
   const r = await db.execute<{ id: string }>(sql`
     insert into sessie (account_id, token_hash, fase, apparaat, ip_adres, verloopt_op)
     values (${p.accountId}, ${hashSleutel(sleutel)}, ${p.fase}, ${p.apparaat.slice(0, 200)}, ${p.ip}::inet,
@@ -42,7 +71,8 @@ export async function maakSessie(
 
 /**
  * Zoekt de geldige sessie bij een sleutel. Werkt laatst gebruikt en de vervaldatum bij (A3):
- * 14 dagen na nu, maar nooit later dan 30 dagen na het inloggen.
+ * 14 dagen na nu, maar nooit later dan 30 dagen na het inloggen; voor een beheeraccount 30 minuten
+ * na nu en nooit later dan 12 uur na het inloggen. Een te oude sessie van een beheeraccount vervalt.
  */
 export async function sessieBijSleutel(db: Database, sleutel: string): Promise<Sessie | null> {
   const r = await db.execute<{
@@ -50,20 +80,28 @@ export async function sessieBijSleutel(db: Database, sleutel: string): Promise<S
     account_id: string;
     fase: SessieFase;
     aangemaakt_op: Date;
-    bijwerken: boolean;
+    stil_ms: number;
+    leeftijd_ms: number;
   }>(sql`
     select id, account_id, fase, aangemaakt_op,
-           laatst_gebruikt_op < now() - ${`${BIJWERKEN_NA_MS} milliseconds`}::interval as bijwerken
+           extract(epoch from now() - laatst_gebruikt_op) * 1000 as stil_ms,
+           extract(epoch from now() - aangemaakt_op) * 1000 as leeftijd_ms
     from sessie
     where token_hash = ${hashSleutel(sleutel)} and ingetrokken_op is null and verloopt_op > now()`);
   const s = r.rows[0];
   if (!s) return null;
-  if (s.bijwerken && s.fase === "actief") {
-    await db.execute(sql`
-      update sessie set laatst_gebruikt_op = now(),
-        verloopt_op = least(now() + ${`${SESSIE_ZONDER_GEBRUIK_MS} milliseconds`}::interval,
-                            aangemaakt_op + ${`${SESSIE_MAXIMAAL_MS} milliseconds`}::interval)
-      where id = ${s.id}`);
+  if (s.fase === "actief") {
+    const duur = await sessieduur(db, s.account_id);
+    if (Number(s.stil_ms) > duur.zonderGebruik || Number(s.leeftijd_ms) > duur.maximaal) {
+      await db.execute(sql`update sessie set verloopt_op = now() where id = ${s.id}`);
+      return null;
+    }
+    if (Number(s.stil_ms) > duur.bijwerkenNa) {
+      await db.execute(sql`
+        update sessie set laatst_gebruikt_op = now(),
+          verloopt_op = least(now() + ${ms(duur.zonderGebruik)}::interval, aangemaakt_op + ${ms(duur.maximaal)}::interval)
+        where id = ${s.id}`);
+    }
   }
   return { id: s.id, accountId: s.account_id, fase: s.fase, aangemaaktOp: new Date(s.aangemaakt_op) };
 }
