@@ -37,7 +37,7 @@ Acceptatiecriteria
 - ✓ Link verlopen: "Vraag een nieuwe uitnodiging aan" zet het signaal "Uitnodiging verlopen" op Overzicht; een tweede aanvraag binnen 24 uur geeft geen nieuw signaal.
 - ✓ Link al gebruikt: naar S01 met de melding "Deze uitnodiging is al gebruikt".
 - ◐ Verlopen link zonder datum en naam van de clubbeheerder: de API geeft alleen de toestand van de link.
-- ○ Profielfoto uploaden bij activeren: nog geen API voor de foto van het eigen account (zie open punten).
+- ◐ Profielfoto: niet bij activeren maar daarna via Mijn profiel (S21); de pagina zegt dat.
 - ○ Akkoord met gebruiksvoorwaarden en privacyverklaring: de pagina's bestaan, de teksten nog niet.
 
 ## US-01.03 Wachtwoord vergeten (S03)
@@ -66,6 +66,7 @@ Acceptatiecriteria
 - ✓ QR-code (in de browser gemaakt) en handmatige sleutel; zonder geldige code geen afronding.
 - ✓ 10 herstelcodes, één keer getoond, met kopiëren en downloaden.
 - ✓ Verplicht voor het account zodra één club het vereist (A5).
+- ✓ De code heet in de authenticator-app per omgeving anders: "langshetveld.nl" (productie), "langshetveld.nl (test)".
 
 ## US-01.05 Tweestapscode bij inloggen (S34)
 
@@ -101,7 +102,7 @@ Als gebruiker wil ik mijn eigen gegevens en beveiliging beheren.
 
 - Ontwerp: `profiel/Profiel-Clubbeheerder-Portret.jpg`, `Profiel-TC.jpg`, `Profiel-Wachtwoord.jpg`, `Profiel-Foto.jpg`
 - Adres: `/profiel`, `/bevestigen/:sleutel` · code `schermen/profiel/`, `auth/account.ts`, `auth/sessies.ts`
-- Status: ◐
+- Status: ✓
 
 Acceptatiecriteria
 - ✓ Naam, telefoon en diploma's wijzigen; rollen per club en team alleen-lezen, met werkplek.
@@ -109,7 +110,8 @@ Acceptatiecriteria
 - ✓ Nieuw wachtwoord: de huidige sessie blijft, alle andere worden uitgelogd.
 - ✓ Tweestapsverificatie aan en uit (voor clubbeheerders vast aan), resterende herstelcodes en nieuwe codes maken.
 - ✓ Actieve sessies met één sessie of overal uitloggen.
-- ○ Profielfoto uploaden, bijsnijden en verwijderen: nog geen API voor het eigen account; het profiel toont initialen.
+- ✓ Profielfoto uploaden, bijsnijden en verwijderen (`PUT` en `DELETE /v1/auth/profielfoto`), ook voor staf zonder clubrol.
+- ✓ Buiten de beheermodule (staf zonder beheerrol, telefoon) in de kleuren van de club; in platformbeheer het standaardpalet.
 
 ## US-01.08 Wachtscherm staf (S33)
 
