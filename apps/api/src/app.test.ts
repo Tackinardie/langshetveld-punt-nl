@@ -9,6 +9,19 @@ describe("api", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({ status: "ok", omgeving: "lokaal" });
   });
+
+  it("staat bewerken en verwijderen toe vanaf de eigen front-end op een ander adres (CORS)", async () => {
+    const app = bouwApp(leesConfig({ NODE_ENV: "test", APP_URL: "https://test.langshetveld.nl" }));
+    for (const methode of ["PATCH", "PUT", "DELETE"]) {
+      const res = await app.inject({
+        method: "OPTIONS",
+        url: "/v1/platform/knvb-standaarden",
+        headers: { origin: "https://test.langshetveld.nl", "access-control-request-method": methode },
+      });
+      expect(res.headers["access-control-allow-origin"]).toBe("https://test.langshetveld.nl");
+      expect(String(res.headers["access-control-allow-methods"]).split(/,\s*/)).toContain(methode);
+    }
+  });
 });
 
 describe("configuratie", () => {

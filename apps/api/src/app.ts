@@ -63,7 +63,9 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
   app.removeContentTypeParser("text/plain");
 
   // A8f: CORS met cookie alleen voor de eigen front-end.
-  void app.register(cors, { origin: frontend, credentials: true });
+  // De standaard van @fastify/cors staat alleen GET, HEAD en POST toe; bewerken en verwijderen hebben ook
+  // PATCH, PUT en DELETE nodig zodra front-end en API op verschillende adressen staan (test, productie).
+  void app.register(cors, { origin: frontend, credentials: true, methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"] });
   void app.register(cookie);
 
   // A8f: een wijzigend verzoek moet een Origin van de eigen front-end hebben.
