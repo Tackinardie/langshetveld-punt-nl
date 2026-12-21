@@ -18,7 +18,7 @@ import { log } from "../api/logboek.js";
 import { anonimiseerSpeler } from "../api/privacy.js";
 import { anonimiseerDatum } from "../api/bewaartermijn.js";
 import { ruimInloggegevensOp } from "../auth/opschonen.js";
-import { alsClub, type Database } from "../db/verbinding.js";
+import { alsClub, alsTaak, type Database } from "../db/verbinding.js";
 import type { Opslag } from "../opslag/opslag.js";
 
 export const FOTOS_WEG_NA_DAGEN = 30;
@@ -57,7 +57,10 @@ export async function nachtelijkeTaak(pool: pg.Pool, opslag: Opslag, logger: Log
     }
   };
 
-  const clubs = (await pool.query<{ club_id: string }>("select club_id from nachtelijke_clubs()")).rows.map((r) => r.club_id);
+  // Als api-rol: de databasegebruiker van de taak heeft zelf geen rechten (D10d).
+  const clubs = await alsTaak(pool, async (db) =>
+    (await db.execute<{ club_id: string }>(sql`select club_id from nachtelijke_clubs()`)).rows.map((r) => r.club_id),
+  );
   verslag.clubs = clubs.length;
 
   for (const clubId of clubs) {

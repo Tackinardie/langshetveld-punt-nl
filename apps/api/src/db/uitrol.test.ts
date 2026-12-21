@@ -2,8 +2,12 @@
 import { randomBytes } from "node:crypto";
 import pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { geheugenOpslag } from "../opslag/opslag.js";
+import { nachtelijkeTaak } from "../taken/nachtelijk.js";
+import { maakTestclub } from "../test/clubs.js";
 import { maakTestdatabase, TEST_DATABASE_URL, type Testdatabase } from "../test/database.js";
 import { bereidDatabaseVoor, zorgVoorDatabase } from "./uitrol.js";
+import { maakPool } from "./verbinding.js";
 
 describe.skipIf(!TEST_DATABASE_URL)("uitrol: database klaarzetten", () => {
   let tdb: Testdatabase;
@@ -48,6 +52,21 @@ describe.skipIf(!TEST_DATABASE_URL)("uitrol: database klaarzetten", () => {
       "select email, status, is_platformbeheerder, wachtwoord_hash is not null as heeft_hash from account",
     );
     expect(r.rows).toEqual([{ email: "beheer@voorbeeld.nl", status: "actief", is_platformbeheerder: true, heeft_hash: true }]);
+  });
+
+  it("de nachtelijke taak draait als api-gebruiker, zonder eigen rechten (zoals op test en productie)", async () => {
+    await maakTestclub(tdb.beheerDb, "v.v. De Waterkant", "Riverdam", "Waterkant");
+    const url = new URL(tdb.url);
+    url.username = gebruiker;
+    url.password = wachtwoord;
+    const pool = maakPool(url.toString());
+    try {
+      const verslag = await nachtelijkeTaak(pool, geheugenOpslag());
+      expect(verslag.fouten).toEqual([]);
+      expect(verslag.clubs).toBe(1);
+    } finally {
+      await pool.end();
+    }
   });
 
   it("de api-gebruiker werkt alleen via de rollen, niet rechtstreeks op de tabellen", async () => {

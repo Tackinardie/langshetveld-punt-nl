@@ -113,6 +113,14 @@ export async function zetAccount(db: Database, accountId: string | null): Promis
   await db.execute(sql`select set_config('app.account_id', ${accountId ?? ""}, true)`);
 }
 
+/**
+ * De nachtelijke taak (API-04) buiten een club: als api-rol zonder club, voor de lijst met clubs
+ * (`nachtelijke_clubs()`). De databasegebruiker heeft zelf geen rechten (D10d), dus de rol is nodig.
+ */
+export function alsTaak<T>(pool: pg.Pool, werk: (db: Database) => Promise<T>): Promise<T> {
+  return inTransactie(pool, "langshetveld_api", {}, werk);
+}
+
 /** De verzender van de mailwachtrij (besluit A7) draait onder de rol van de inlogmodule, zonder account. */
 export function alsAuthVoorMail<T>(pool: pg.Pool, werk: (db: Database) => Promise<T>): Promise<T> {
   return inTransactie(pool, "langshetveld_auth", {}, werk);
