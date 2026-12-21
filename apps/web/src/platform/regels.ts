@@ -3,6 +3,7 @@
  * Puur, zodat ze los te testen zijn.
  */
 import {
+  SPELVORMCATEGORIE,
   spelvormcategorienaam,
   type ABONNEMENT_STATUS,
   type knvbRegel,
@@ -122,3 +123,46 @@ export function aantalGewijzigd(regels: Regel[], vorige: Regel[] | null): number
 }
 
 export const regelsTekst = (n: number) => `${n} ${n === 1 ? "regel" : "regels"}`;
+
+/** Invoer van het formulier Regel toevoegen of bewerken (P03). */
+export type Regelinvoer = Pick<Regel, "categorie" | "spelvorm" | "periodes" | "minutenPerPeriode" | "timeOut" | "wisselregel" | "maxWissels" | "veldafmeting"> & {
+  bronUrl: string;
+};
+
+const NIEUWE_REGEL: Omit<Regelinvoer, "categorie"> = {
+  spelvorm: 11,
+  periodes: 2,
+  minutenPerPeriode: 45,
+  timeOut: false,
+  wisselregel: "doorlopend",
+  maxWissels: null,
+  veldafmeting: "heel",
+  bronUrl: "",
+};
+
+/**
+ * Beginwaarden voor een nieuwe regel: de eerste categorie die nog geen regel heeft, met de instellingen
+ * van de regel die in dit scherm het laatst is toegevoegd; anders die van de regel van de categorie
+ * ervoor (O8 begint als O7); anders vaste waarden.
+ */
+export function nieuweRegelinvoer(items: Regel[], laatstToegevoegd: Regelinvoer | null): Regelinvoer {
+  const vrij = SPELVORMCATEGORIE.filter((c) => !items.some((r) => r.categorie === c));
+  const categorie = vrij[0] ?? SPELVORMCATEGORIE[0];
+  const plek = SPELVORMCATEGORIE.indexOf(categorie);
+  const ervoor = [...items]
+    .filter((r) => SPELVORMCATEGORIE.indexOf(r.categorie) < plek)
+    .sort((a, b) => SPELVORMCATEGORIE.indexOf(b.categorie) - SPELVORMCATEGORIE.indexOf(a.categorie))[0];
+  const bron = laatstToegevoegd ?? (ervoor ? { ...ervoor, bronUrl: ervoor.bronUrl ?? "" } : null);
+  if (!bron) return { categorie, ...NIEUWE_REGEL };
+  return {
+    categorie,
+    spelvorm: bron.spelvorm,
+    periodes: bron.periodes,
+    minutenPerPeriode: bron.minutenPerPeriode,
+    timeOut: bron.timeOut,
+    wisselregel: bron.wisselregel,
+    maxWissels: bron.maxWissels,
+    veldafmeting: bron.veldafmeting,
+    bronUrl: bron.bronUrl,
+  };
+}
