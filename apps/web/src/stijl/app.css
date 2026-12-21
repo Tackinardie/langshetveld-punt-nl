@@ -84,7 +84,9 @@ button.lhv-menu__item, a.lhv-menu__item { width: 100%; border: 0; background: no
 .lhv-qr { width: 148px; height: 148px; flex: none; image-rendering: pixelated; background: #fff; padding: 6px; border: 1px solid var(--lijn); }
 
 /* Het veld zelf krijgt de focusrand, niet het invoerelement erin */
-.lhv-veld__invoer input:focus-visible { outline: none; }
+.lhv-veld__invoer input:focus-visible,
+.lhv-veld__invoer select:focus-visible,
+.lhv-veld__invoer textarea:focus-visible { outline: none; }
 /* Mijn profiel: de kop sluit aan op de bovenbalk; in portret één kolom */
 .lhv-inhoud:has(> .lhv-profielkop:first-child) { padding-top: 0; }
 @media (max-width: 1099px) { .lhv-profiel.lhv-tweeblok { grid-template-columns: minmax(0, 1fr); } }
