@@ -29,7 +29,9 @@ type Logrij = {
 type Verzoek = { id: string; persoon: { naam: string }; soort: string; status: string; signaal: boolean; uitersteDatum: string; uitgevoerdDoor: string | null; uitkomst: string | null };
 
 const vandaag = () => new Date().toISOString().slice(0, 10);
-const dagenGeleden = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
+/** Datum in Nederlandse tijd, zoals de database rekent (bewaartermijn.ts); rond middernacht UTC scheelt dat een dag. */
+const datumNL = (ms: number) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
+const dagenGeleden = (n: number) => datumNL(Date.now() - n * 86_400_000);
 
 describe.skipIf(!TEST_DATABASE_URL)("Privacy en logboek (S22, S23, S32)", () => {
   let tdb: Testdatabase;
@@ -280,7 +282,7 @@ describe.skipIf(!TEST_DATABASE_URL)("Privacy en logboek (S22, S23, S32)", () => 
       const joris = b.items.find((x) => x.spelerId === ids.oud)!;
       const mees = b.items.find((x) => x.spelerId === ids.net)!;
       expect(joris.anonimiseerOp).toBe(dagenGeleden(10));
-      expect(mees.anonimiseerOp).toBe(new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10));
+      expect(mees.anonimiseerOp).toBe(datumNL(Date.now() + 30 * 86_400_000));
       expect(b.items[0]!.spelerId).toBe(ids.oud);
       expect(mees.binnen30Dagen).toBe(true);
     });
