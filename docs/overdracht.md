@@ -37,7 +37,10 @@ Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
 - [x] Deel B1, B3, B4 en B5 op test (20 december 2026): database `langshetveld_db` door de uitrol aangemaakt, migraties, API-gebruiker `langshetveld_app`, account van de eerste platformbeheerder; rookproef groen. Activeren via Wachtwoord vergeten kan pas als de front-end bereikbaar is (B2 en A7).
 - [x] Deel B2 (Edge Services en eigen domeinen) op test, 21 december 2026. Front-end tijdelijk op `https://2498c786-b747-44b7-87f9-faaaf75226f3.svc.edge.scw.cloud`.
 - [x] A7 DNS voor test en `dns_klaar = true`, 21 december 2026: `https://test.langshetveld.nl` en `https://api.test.langshetveld.nl` met certificaten van Let's Encrypt (beheerd door Scaleway).
-- [ ] Deel C: `platformbeheer@langshetveld.nl` activeren via *Wachtwoord vergeten* op `https://test.langshetveld.nl`, daarna tweestapsverificatie instellen.
+- [x] Deel C1: `platformbeheer@langshetveld.nl` geactiveerd met tweestapsverificatie (21 december 2026). In de authenticator-app heten nieuwe koppelingen op test `langshetveld.nl (test)`.
+- [ ] Deel C2–C4: KNVB-standaard 2026-2027 publiceren (P03; het eerste concept begint leeg, dus alle categorieën invoeren), De Waterkant aanmaken (P02), mailheaders controleren (SPF, DKIM en DMARC staan in de DNS), de volgende dag de nachtelijke taak controleren.
+- [ ] Gate 1: de acceptatietest uit `docs/backlog/README.md` eerst zelf op test doorlopen, daarna met de pilotclub.
+- [ ] Aanvragen voor productie (doorlooptijd): juridische teksten en de externe beveiligingstest van het inlogdeel.
 - [ ] Tweestapsverificatie aanzetten op het Scaleway-account.
 - [ ] Google Cloud: aangemaakte projecten en factuuraccount opheffen.
 
