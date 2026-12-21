@@ -339,10 +339,12 @@ describe.skipIf(!TEST_DATABASE_URL)("Staf (S18, S19, S20, S29, B11)", () => {
 
     it("uploadt en verwijdert een profielfoto op het account", async () => {
       const png = await sharp({ create: { width: 600, height: 500, channels: 3, background: { r: 30, g: 79, b: 160 } } }).png().toBuffer();
-      const res = await cb.upload(`${basis}/staf/${ids.pieter}/profielfoto`, png, "image/png");
-      expect(res.statusCode).toBe(200);
+      // Zoals het scherm het stuurt: met het gekozen seizoen en een uitsnedevak.
+      const seizoen = (await db().execute<{ id: string }>(sql`select id from seizoen where club_id = ${waterkant.clubId}::uuid and status = 'actief'`)).rows[0]!.id;
+      const res = await cb.upload(`${basis}/staf/${ids.pieter}/profielfoto?x=50&y=0&grootte=500&seizoen=${seizoen}`, png, "image/png");
+      expect(res.statusCode, res.body).toBe(200);
       expect((res.json() as Detail).profielfoto).toMatch(/^https:\/\/opslag\.test\/accounts\//);
-      const weg = await cb.delete(`${basis}/staf/${ids.pieter}/profielfoto`);
+      const weg = await cb.delete(`${basis}/staf/${ids.pieter}/profielfoto?seizoen=${seizoen}`);
       expect((weg.json() as Detail).profielfoto).toBeNull();
     });
 

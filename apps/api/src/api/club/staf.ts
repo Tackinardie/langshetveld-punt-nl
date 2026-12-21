@@ -25,7 +25,7 @@ import {
   uitnodigingenAntwoord,
   CLUBROL_LABEL,
   MAX_BESTAND,
-  uitsnedeQuery,
+  uitsnedeSeizoenQuery,
   type Teamrol,
   type TeamStafControle,
 } from "@langshetveld/shared";
@@ -433,10 +433,13 @@ export async function stafroutes(app: FastifyInstance, omg: AuthOmgeving) {
 
   // --- Profielfoto van een staflid (S19, B6): op het account, dus zichtbaar in elke club --------
 
-  const zetFoto = (req: FastifyRequest<{ Params: { clubId: string; staflidId: string } }>, sleutel: (accountId: string) => string | null) =>
+  const zetFoto = (
+    req: FastifyRequest<{ Params: { clubId: string; staflidId: string }; Querystring: { seizoen?: string } }>,
+    sleutel: (accountId: string) => string | null,
+  ) =>
     inClub(pool, req, async (db) => {
       const b = req.beheer!;
-      const seizoen = await kiesSeizoen(db);
+      const seizoen = await kiesSeizoen(db, req.query.seizoen);
       const s = await eenStaflid(db, b, seizoen, req.params.staflidId);
       const nieuw = sleutel(s.account_id);
       if (s.profielfoto !== nieuw) {
@@ -461,7 +464,7 @@ export async function stafroutes(app: FastifyInstance, omg: AuthOmgeving) {
         tags,
         summary: "Profielfoto van een staflid uploaden (S19): ruwe inhoud als image/png of image/jpeg, met het uitsnedevak in de query",
         params: staflidParams,
-        querystring: uitsnedeQuery,
+        querystring: uitsnedeSeizoenQuery,
         response: { 200: staflidDetailSchema },
       },
     },
@@ -479,7 +482,7 @@ export async function stafroutes(app: FastifyInstance, omg: AuthOmgeving) {
     "/staf/:staflidId/profielfoto",
     {
       config: { actie: "staf.beheren" },
-      schema: { tags, summary: "Profielfoto van een staflid verwijderen; het bestand gaat direct weg (B6f)", params: staflidParams, response: { 200: staflidDetailSchema } },
+      schema: { tags, summary: "Profielfoto van een staflid verwijderen; het bestand gaat direct weg (B6f)", params: staflidParams, querystring: seizoenParam, response: { 200: staflidDetailSchema } },
     },
     async (req) => vervangBestand(opslag, req, null, () => zetFoto(req, () => null)),
   );

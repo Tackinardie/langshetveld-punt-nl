@@ -28,13 +28,18 @@ export const uitsnede = z
   .strict();
 export type Uitsnede = z.infer<typeof uitsnede>;
 
-export const uitsnedeQuery = z
-  .object({
-    x: z.coerce.number().int().min(0).optional(),
-    y: z.coerce.number().int().min(0).optional(),
-    grootte: z.coerce.number().int().min(16).optional(),
-  })
+const uitsnedeVelden = {
+  x: z.coerce.number().int().min(0).optional(),
+  y: z.coerce.number().int().min(0).optional(),
+  grootte: z.coerce.number().int().min(16).optional(),
+};
+const samen = (q: { x?: number; y?: number; grootte?: number }) =>
+  [q.x, q.y, q.grootte].every((w) => w === undefined) || [q.x, q.y, q.grootte].every((w) => w !== undefined);
+const SAMEN = { message: "Geef x, y en grootte samen mee, of geen van drieën" };
+
+export const uitsnedeQuery = z.object(uitsnedeVelden).strict().refine(samen, SAMEN);
+/** Staf (S19): de schermen sturen het gekozen seizoen mee, voor het antwoord met de rollen van dat seizoen. */
+export const uitsnedeSeizoenQuery = z
+  .object({ ...uitsnedeVelden, seizoen: z.uuid().optional() })
   .strict()
-  .refine((q) => [q.x, q.y, q.grootte].every((w) => w === undefined) || [q.x, q.y, q.grootte].every((w) => w !== undefined), {
-    message: "Geef x, y en grootte samen mee, of geen van drieën",
-  });
+  .refine(samen, SAMEN);
