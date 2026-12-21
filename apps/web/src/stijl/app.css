@@ -63,8 +63,9 @@ button.lhv-tag { font: inherit; color: inherit; cursor: pointer; }
 button.lhv-seizoenkiezer { font: inherit; color: inherit; background: transparent; cursor: pointer; }
 .lhv-keuzemenu { position: relative; display: inline-flex; }
 .lhv-keuzemenu--rechts { margin-left: auto; }
-.lhv-keuzemenu .lhv-menu { top: calc(100% + 8px); left: 0; width: max-content; max-width: 360px; }
-.lhv-keuzemenu--rechts .lhv-menu { left: auto; right: 0; }
+.lhv-keuzemenu .lhv-menu { width: max-content; max-width: 360px; }
+/* Vast op het scherm, geplaatst door Keuzemenu (menuPlek): niet afgesneden door een tabel die scrolt. */
+.lhv-menu--zwevend { position: fixed; z-index: 50; max-height: calc(100vh - 16px); overflow-y: auto; }
 .lhv-keuzemenu--rechts .lhv-seizoenkiezer { margin-left: 0; }
 button.lhv-menu__item, a.lhv-menu__item { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .lhv-menu__item:hover, .lhv-menu__item:focus-visible { background: var(--vlak-hoog); }
