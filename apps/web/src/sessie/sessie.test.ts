@@ -1,6 +1,6 @@
 import type { Clubcontext, IkAntwoord } from "@langshetveld/shared";
 import { describe, expect, it } from "vitest";
-import { bestemming, geldigeKeuze } from "./sessie";
+import { bestemming, geldigeKeuze, stijlclub } from "./sessie";
 
 const club = (id: string, clubrol: Clubcontext["clubrol"], teamrollen: Clubcontext["teamrollen"] = []): Clubcontext => ({
   staflidId: id,
@@ -65,5 +65,18 @@ describe("bestemming na inloggen (BEH-ID-08, S05, S33)", () => {
   it("platformbeheerder zonder club gaat naar platformbeheer", () => {
     expect(bestemming(ik({ platform: true }), null)).toBe("/platform");
     expect(bestemming(ik({ platform: true, contexten: [club("1", "clubbeheerder")] }), null)).toBe("/kiezen");
+  });
+});
+
+describe("clubkleuren op Mijn profiel (S21)", () => {
+  it("volgt de gekozen club, anders de eerste", () => {
+    const twee = ik({ contexten: [club("1", "geen", [coach]), club("2", "clubbeheerder")] });
+    expect(stijlclub(twee, null)?.staflidId).toBe("1");
+    expect(stijlclub(twee, { staflidId: "2" })?.staflidId).toBe("2");
+  });
+
+  it("geen clubkleuren in platformbeheer of zonder club", () => {
+    expect(stijlclub(ik({ platform: true, contexten: [club("1", "clubbeheerder")] }), { platform: true })).toBeNull();
+    expect(stijlclub(ik({ platform: true }), null)).toBeNull();
   });
 });

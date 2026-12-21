@@ -1,7 +1,8 @@
 /**
  * Route /profiel: Mijn profiel (S21) in de omgeving waar de gebruiker werkt. In beheer met menubalk
  * en bovenbalk, in platformbeheer met die van het platform, en anders (staf zonder beheerrol, of op
- * een telefoon) als losse pagina met een terugknop.
+ * een telefoon) als losse pagina met een terugknop. De losse pagina staat in de kleuren van de club
+ * (de gekozen club, anders de eerste); alleen in platformbeheer blijft het standaardpalet (BEH-ID-09).
  */
 import { IconArrowLeft } from "@tabler/icons-react";
 import { useEffect } from "react";
@@ -9,9 +10,10 @@ import { Link } from "react-router";
 import logo from "../../beeld/logo-licht.svg";
 import { BeheerOmgeving, PlatformShell, useIngelogd } from "../../beheer/Shell";
 import { TELEFOON, useMediaQuery } from "../../beheer/useSchermbreedte";
+import { clubkleuren } from "../../componenten/club";
 import { ICOON } from "../../componenten/formulier";
 import { SkeletBlok } from "../../componenten/skelet";
-import { bestemming, geldigeKeuze, gekozenClub, heeftBeheerrol, useIk, useKeuzeInTabblad } from "../../sessie/sessie";
+import { bestemming, geldigeKeuze, gekozenClub, heeftBeheerrol, stijlclub, useIk, useKeuzeInTabblad } from "../../sessie/sessie";
 import { Profiel } from "./Profiel";
 
 function ProfielInhoud() {
@@ -45,7 +47,7 @@ export function ProfielPagina() {
     );
   }
   return (
-    <div className="lhv lhv-app" data-theme="beheer" style={{ overflowY: "auto" }}>
+    <div className="lhv lhv-app" data-theme="beheer" style={{ overflowY: "auto", ...clubkleuren(stijlclub(ik, inTabblad)?.club) }}>
       <header className="lhv-bovenbalk" style={{ padding: "0 var(--ruimte-5)" }}>
         <Link to={bestemming(ik, inTabblad)} className="lhv-knop lhv-knop--tekst" style={{ paddingLeft: 0, textDecoration: "none" }}>
           <IconArrowLeft {...ICOON} />
