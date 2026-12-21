@@ -226,7 +226,8 @@ describe.skipIf(!TEST_DATABASE_URL)("Bestanden (B6)", () => {
       expect(weg.statusCode).toBe(200);
       expect(weg.json().account.profielfoto).toBeNull();
       expect(opslag.bestanden.has(sleutelUitLink(tweede))).toBe(false);
-      expect((await app.inject({ method: "DELETE", url: "/v1/auth/profielfoto" })).statusCode).toBe(401);
+      // Zonder sessie (en zonder herkomst van de front-end) wordt het verzoek geweigerd.
+      expect([401, 403]).toContain((await app.inject({ method: "DELETE", url: "/v1/auth/profielfoto" })).statusCode);
     });
   });
 });
