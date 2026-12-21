@@ -79,8 +79,9 @@ resource "scaleway_object_bucket" "bestanden" {
   tags = { omgeving = var.omgeving }
 }
 
-# Front-end: statische bestanden van apps/web.
-# Edge Services (certificaat en caching voor app.langshetveld.nl) volgt zodra de DNS bekend is.
+# Front-end: statische bestanden van apps/web, via Edge Services (B2) als bucket-website. De bucket is privé
+# (geen lijst van de inhoud); de bestanden zelf zijn openbaar leesbaar (public-read bij het uploaden). Geen
+# bucketbeleid: dat zou de uitrolsleutel buitensluiten, want met een beleid geldt alleen wat erin staat.
 resource "scaleway_object_bucket" "web" {
   name = "${local.naam}-web"
   tags = { omgeving = var.omgeving }
@@ -131,7 +132,7 @@ resource "scaleway_container" "api" {
     OMGEVING    = var.omgeving
     DATABASE_CA = local.database_certificaat
     # B1: adres van de front-end (links in e-mails, toegestane Origin) en de mailinstellingen (A7).
-    APP_URL          = var.app_url
+    APP_URL          = "https://${var.web_domein}"
     MAIL_AFZENDER    = var.mail_afzender
     MAIL_MAX_PER_UUR = var.mail_max_per_uur
     # T5, B6: de privé bucket voor bestanden.
@@ -210,3 +211,63 @@ resource "scaleway_job_definition" "nachtelijk" {
     }
   }
 }
+
+# B2: eigen domeinen. Scaleway controleert bij het aanmaken dat het CNAME-record bestaat; daarom komen het
+# certificaat en het domein van de API er pas bij met dns_klaar = true (zie docs/uitrol.md, A7). Tot dan
+# werkt de front-end op het eigen adres van Edge Services en de API op het adres van de container.
+locals {
+  # Het vaste adres van de pipeline (default_fqdn van de DNS-stap blijft leeg zonder eigen domein).
+  edge_adres = "${scaleway_edge_services_pipeline.web.id}.svc.edge.scw.cloud"
+}
+
+resource "scaleway_edge_services_plan" "main" {
+  name = "starter"
+}
+
+resource "scaleway_edge_services_pipeline" "web" {
+  name        = "${local.naam}-web"
+  description = "Front-end van langshetveld.nl (${var.omgeving})"
+  depends_on  = [scaleway_edge_services_plan.main]
+}
+
+resource "scaleway_edge_services_backend_stage" "web" {
+  pipeline_id = scaleway_edge_services_pipeline.web.id
+  s3_backend_config {
+    bucket_name   = scaleway_object_bucket.web.name
+    bucket_region = var.regio
+    is_website    = true
+  }
+}
+
+resource "scaleway_edge_services_cache_stage" "web" {
+  pipeline_id      = scaleway_edge_services_pipeline.web.id
+  backend_stage_id = scaleway_edge_services_backend_stage.web.id
+  # Na het uploaden van een nieuwe front-end zet de uitrol hier de versie: dat leegt de cache.
+  refresh_cache = var.web_versie
+}
+
+resource "scaleway_edge_services_tls_stage" "web" {
+  count               = var.dns_klaar ? 1 : 0
+  pipeline_id         = scaleway_edge_services_pipeline.web.id
+  cache_stage_id      = scaleway_edge_services_cache_stage.web.id
+  managed_certificate = true
+}
+
+resource "scaleway_edge_services_dns_stage" "web" {
+  pipeline_id    = scaleway_edge_services_pipeline.web.id
+  fqdns          = var.dns_klaar ? [var.web_domein] : []
+  tls_stage_id   = var.dns_klaar ? scaleway_edge_services_tls_stage.web[0].id : null
+  cache_stage_id = var.dns_klaar ? null : scaleway_edge_services_cache_stage.web.id
+}
+
+resource "scaleway_edge_services_head_stage" "web" {
+  pipeline_id   = scaleway_edge_services_pipeline.web.id
+  head_stage_id = scaleway_edge_services_dns_stage.web.id
+}
+
+resource "scaleway_container_domain" "api" {
+  count        = var.dns_klaar ? 1 : 0
+  container_id = scaleway_container.api.id
+  hostname     = var.api_domein
+}
+

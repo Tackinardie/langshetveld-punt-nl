@@ -103,31 +103,36 @@ Start daarna onder *Actions* › *Uitrol* › *Run workflow* de uitrol op `main`
 
 ### A7. DNS voor app en API
 
-Na de eerste uitrol en B2 geef ik je de exacte doelen voor deze records:
+Zet bij de DNS-beheerder (mijn.host) deze records. Let op de punt aan het eind van het doel.
 
 | Record | Type | Doel |
 | --- | --- | --- |
-| `test.langshetveld.nl` | CNAME | Edge Services van de testomgeving |
-| `api.test.langshetveld.nl` | CNAME | de API-container van de testomgeving |
+| `test.langshetveld.nl` | CNAME | `2498c786-b747-44b7-87f9-faaaf75226f3.svc.edge.scw.cloud.` |
+| `api.test.langshetveld.nl` | CNAME | `langshetveldtested700487-api.functions.fnc.nl-ams.scw.cloud.` |
 | `app.langshetveld.nl` | CNAME | Edge Services van productie (pas bij D) |
 | `api.langshetveld.nl` | CNAME | de API-container van productie (pas bij D) |
 
+De doelen staan ook aan het eind van elke uitrol, in de stap *Adressen en DNS*. Een specifiek record gaat vóór het wildcardrecord `*`.
+
 App en API vallen onder hetzelfde domein, zodat de inlogcookie (`SameSite=Lax`) werkt.
+
+Daarna: zet ik in `infra/terraform/omgevingen/test.tfvars` `dns_klaar = true`. De volgende uitrol vraagt dan het certificaat voor `test.langshetveld.nl` aan en koppelt `api.test.langshetveld.nl` aan de container. Scaleway controleert daarbij dat de records bestaan; zet ze dus eerst.
 
 ## B. Bouwdeel
 
 Deze punten pak ik op na A5, in twee pull requests: eerst 1, 3, 4 en 5, daarna 2.
 
 1. **Instellingen van de container aanvullen.** ✓ `APP_URL` (per omgeving in `omgevingen/*.tfvars`), `SMTP_URL`, `MAIL_AFZENDER` en `MAIL_MAX_PER_UUR` gaan vanuit GitHub en Terraform naar de API. `SMTP_URL` staat als geheime omgevingsvariabele op de container, net als de andere geheimen; zonder waarde blijft hij weg. De nachtelijke taak verstuurt geen mail en krijgt ze niet. `MAIL_MAX_PER_UUR` is 100, tenzij de GitHub-variabele `MAIL_MAX_PER_UUR` iets anders zegt.
-2. **Eigen domeinen.** Dit gaat via Terraform:
-   - Edge Services met certificaat voor de front-end;
-   - een eigen domein voor de API-container;
-   - het API-adres (`VITE_API_URL`) bij het bouwen van de front-end.
+2. **Eigen domeinen.** ✓ Via Terraform:
+   - Edge Services (abonnement Starter, ongeveer € 0,99 per maand per project) met de web-bucket als bucket-website en een cache die na elke upload wordt geleegd. De bestanden worden `public-read` geüpload; de bucket blijft privé. Geen bucketbeleid, want dan geldt alleen wat in het beleid staat en verliest de uitrolsleutel zijn toegang;
+   - met `dns_klaar = true` (per omgeving in `omgevingen/*.tfvars`, na A7) een beheerd certificaat voor `web_domein` en het domein `api_domein` op de API-container; tot dan het eigen adres van Edge Services en van de container;
+   - `APP_URL` volgt uit `web_domein`; het API-adres (`VITE_API_URL`) komt bij het bouwen uit de Terraform-uitvoer `api_url`.
+   - *Aandachtspunt:* een diepe link (bijv. `/wachtwoord/…`) toont de app, maar met HTTP-status 403: de bucket-website stuurt `index.html` als foutpagina. Browsers tonen de pagina gewoon.
 3. **Migraties en een aparte databasegebruiker (open punt 4).** ✓ Terraform maakt de database-instantie en de databasegebruiker `langshetveld_app`. De uitrol zet eerst registry en gebruiker klaar en draait dan `db:uitrol` (`apps/api/src/db/uitrol.ts`) met de beheergebruiker: de database `langshetveld_db` aanmaken als die nog niet bestaat, de migraties, en `langshetveld_app` lid maken van `langshetveld_api`, `langshetveld_platform` en `langshetveld_auth`. Pas daarna gaat de nieuwe API-versie live. API en nachtelijke taak draaien met `langshetveld_app`, zonder rechten op tabellen of schema; zo blijft de row-level security ook bij een fout in de API van kracht. De verbinding is versleuteld en controleert het certificaat van de database-instantie (`DATABASE_CA`).
 
    *Waarom de database niet uit Terraform komt:* bij Scaleway is de beheergebruiker geen superuser. Een door Scaleway beheerde database is van `_rdb_superadmin`; daarin mag de beheergebruiker geen `CONNECT` verlenen aan de API-gebruiker en geen rechten op schema `public` doorgeven, zodat `langshetveld_functies` geen eigenaar van de vaste functies kan worden. Een database die de beheergebruiker zelf met SQL aanmaakt, is van hem; dan kan het wel (Scaleway noemt dat een *non-managed logical database*). Alleen de API-gebruiker en de beheergebruiker mogen verbinden.
 4. **Eerste platformbeheerder.** ✓ Staat de GitHub-variabele `EERSTE_BEHEERDER` op een e-mailadres en bestaat dat account nog niet, dan maakt de uitrol een actief account met platformbeheer aan, met een willekeurig wachtwoord dat niemand kent. Een uitnodiging (E01) kan niet: die hoort bij een staflid van een club. Activeren gaat daarom zo: open de app, kies **Wachtwoord vergeten**, vul het adres in en kies via de link in de mail (E03, 1 uur geldig) een wachtwoord. Bij het inloggen volgt het instellen van tweestapsverificatie (A5). Naam en profiel pas je daarna aan in Mijn profiel.
-5. **Rookproef na de uitrol.** ✓ voor de API: de workflow vraagt `/health` op tot de nieuwe versie antwoordt met `"database":"ok"` (maximaal 5 minuten). De controle van de front-end komt met punt 2. Mislukt de rookproef, dan wordt de uitrol rood.
+5. **Rookproef na de uitrol.** ✓ De workflow vraagt `/health` op tot de nieuwe versie antwoordt met `"database":"ok"` (maximaal 5 minuten) en controleert dat de front-end laadt (maximaal 10 minuten). Mislukt de rookproef, dan wordt de uitrol rood.
 
 ## C. Controle op de testomgeving
 
