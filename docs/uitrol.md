@@ -155,7 +155,8 @@ Dan:
 1. Controleer dat A1 t/m A6 ook voor `prod` gedaan zijn, inclusief `SMTP_URL`. Zonder SMTP start de API in productie niet.
 2. Maak een release-tag, bijvoorbeeld `v1.0.0`. Dat kan via *Releases* › *Draft a new release*. De workflow wacht dan op jouw goedkeuring.
 3. Zet de DNS-records voor `app` en `api` (A7).
-4. Doe dezelfde controle als in C, maar dan zonder testgegevens.
+4. Besluit over de koude start (T11): voorstel is `min_scale = 1` voor productie, zodat clubs niet ongeveer 30 seconden wachten na een stille periode.
+5. Doe dezelfde controle als in C, maar dan zonder testgegevens.
 
 ## Kosten
 
