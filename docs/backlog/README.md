@@ -30,7 +30,7 @@ Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdo
 
 | Epic | Onderwerp | Schermen | Stories | Stand |
 | --- | --- | --- | --- | --- |
-| [E01](E01-toegang-en-account.md) | Toegang en account | S01–S05, S21, S33–S35 | 9 | ◐ 2 open (profielfoto eigen account, voorwaarden) |
+| [E01](E01-toegang-en-account.md) | Toegang en account | S01–S05, S21, S33–S35 | 9 | ◐ 1 open (voorwaarden) |
 | [E02](E02-overzicht.md) | Overzicht | S06 | 1 | ✓ (prestatie niet gemeten) |
 | [E03](E03-club.md) | Club | S07, S30, S31, S08, S26, S27 | 6 | ✓ |
 | [E04](E04-seizoenen.md) | Seizoenen | S09, S10 | 2 | ✓ |
@@ -40,13 +40,13 @@ Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdo
 | [E08](E08-privacy-en-logboek.md) | Privacy en logboek | S22, S23, S32 | 3 | ✓ (prestatie niet gemeten) |
 | [E09](E09-analyse.md) | Analyse | S28 | 1 | ✓ fase 1; tabbladen van fase 2 open |
 | [E10](E10-platformbeheer.md) | Platformbeheer | P01, P02, P03 | 3 | ✓ |
-| [E11](E11-back-end-en-techniek.md) | Back-end, e-mails en techniek | API-01–08, E01–E05 | 8 | ◐ uitrol en mail open |
+| [E11](E11-back-end-en-techniek.md) | Back-end, e-mails en techniek | API-01–08, E01–E05 | 8 | ◐ test draait; clublogo in mail, OpenAPI inlogroutes, opruimen bucket en beveiligingstest open |
 
 Afwijkingen (◐) zijn kleine verschillen met het ontwerp of de specificatie, meestal omdat de API een gegeven niet levert. Ze zijn bij de bouw gemeld en vastgelegd; geen ervan blokkeert de pilot.
 
 ## Definition of Done fase 1
 
-Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 20 december 2026.
+Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 21 december 2026.
 
 | Punt | Stand |
 | --- | --- |
@@ -57,7 +57,7 @@ Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 20 december 
 | De vier kernflows end-to-end getest met de voorbeeldclub | ○ alleen per scherm en per API-onderdeel getest; zie de acceptatietest hieronder |
 | Import van 500 spelers foutloos uit CSV en Excel | ✓ 500 spelers uit CSV in de test; Excel apart getest |
 | Verwerkersovereenkomst en privacyverklaring beschikbaar | ○ teksten ontbreken |
-| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ○ nog te doen, na de uitrol |
+| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ bezig op test: stap 1 en 2 van de acceptatietest klaar, 3 en 4 deels |
 
 ## Acceptatietest voor Gate 1
 
@@ -72,20 +72,33 @@ Voorstel voor de test met een testgebruiker in de rol van clubbeheerder, op de t
 
 Daarbij de vier prestatie-eisen (⏱) meten met 1.000 spelers en 2 jaar logboek.
 
+**Stand op 21 december 2026** (testomgeving, door Martijn als clubbeheerder):
+
+| Stap | Stand |
+| --- | --- |
+| 1 | ✓ KNVB-standaard 2026-2027 gepubliceerd; De Waterkant aangemaakt |
+| 2 | ✓ Geactiveerd met tweestapsverificatie; welkomstchecklist afgerond |
+| 3 | ◐ 122 spelers geïmporteerd uit `docs/testdata/spelers-de-waterkant.csv`, 10 teams gemaakt; 320 spelers en indelen in S25 nog te doen |
+| 4 | ◐ Eén coach uitgenodigd en geactiveerd; de overige staf nog te doen |
+| 5 | ○ Als laatste doen: na activeren is 2026-2027 afgesloten en alleen-lezen |
+| 6 | ○ |
+
+Gevonden en opgelost tijdens de test (pull requests 43–53): CORS voor wijzigen en verwijderen, menu's in tabellen, standaardwaarden bij een nieuwe KNVB-regel, uitlijning van uitzonderingen, beheersessie verloopt na 30 minuten (A3), e-mailadres van een niet-geactiveerde clubbeheerder wijzigen (B13), melding clubkleuren, Mijn profiel in de clubkleuren, profielfoto van het eigen account en bijsnijden bij staf en spelers, foto uploaden bij staf.
+
 ## Open punten
 
 | # | Punt | Epic | Wie |
 | --- | --- | --- | --- |
-| 1 | Uitrol inrichten (state-bucket, API-sleutels, GitHub-omgevingen, `UITROL_AAN`); zie [stappenplan](../uitrol.md), deel A | E11 | Martijn |
-| 2 | Mailpakket: SMTP-gegevens en limieten; DNS voor app, api en e-mail; zie [stappenplan](../uitrol.md), A6 en A7 | E11 | Martijn |
+| 1 | ✓ Uitrol inrichten (state-bucket, API-sleutels, GitHub-omgevingen, `UITROL_AAN`); zie [stappenplan](../uitrol.md), deel A | E11 | Martijn |
+| 2 | ◐ Mailpakket en DNS: klaar voor test (SPF, DKIM en DMARC op pass); `SMTP_URL` voor productie en de verzendlimiet van mijn.host nog open | E11 | Martijn |
 | 3 | Teksten van gebruiksvoorwaarden, privacyverklaring en verwerkersovereenkomst | E01 | Martijn |
-| 4 | Aparte databasegebruiker voor de API en migraties in de uitrolworkflow | E11 | bouw, na punt 1 |
-| 5 | Profielfoto van het eigen account (API en S02, S21) | E01, E11 | bouw |
+| 4 | ✓ Aparte databasegebruiker voor de API en migraties in de uitrolworkflow | E11 | bouw |
+| 5 | ✓ Profielfoto van het eigen account (API en S21; bij S02 via Mijn profiel) | E01, E11 | bouw |
 | 6 | Clublogo inline in e-mails (B6e) | E11 | bouw |
 | 7 | OpenAPI-schema's voor de inlogroutes | E11 | bouw |
 | 8 | Bestanden zonder verwijzing opruimen in de bucket | E11 | bouw |
 | 9 | Bereik van de technisch coördinator als lichting in de context (S05, bovenbalk) | E01 | bouw |
 | 10 | Beveiligingstest van het inlogdeel (T2, A8j) | E11 | extern, vóór de pilot |
 | 11 | Prestatie-eisen meten (S06, S14, S22, S10) | E02, E06, E08, E04 | bouw, op de testomgeving |
-| 12 | Acceptatietest Gate 1 met De Waterkant | alle | Martijn met een testgebruiker |
-| 13 | Uitrol afmaken: instellingen van de container (`APP_URL`, SMTP), eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; zie [stappenplan](../uitrol.md), deel B | E11 | bouw, na punt 1 |
+| 12 | ◐ Acceptatietest Gate 1 met De Waterkant: bezig, zie de stand hierboven | alle | Martijn met een testgebruiker |
+| 13 | ✓ Uitrol afmaken voor test: container, eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; productie volgt in [stappenplan](../uitrol.md), deel D | E11 | bouw |

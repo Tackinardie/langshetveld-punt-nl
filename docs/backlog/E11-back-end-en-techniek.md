@@ -43,7 +43,8 @@ Acceptatiecriteria
 - ✓ Vijf sjablonen met platte-tekstversie, link ook als tekst, clubstijl of stijl van langshetveld.nl.
 - ✓ Mailwachtrij met verzending vanuit een vast afzenderadres.
 - ○ Het clublogo staat nog niet inline in de e-mail (B6e).
-- ○ Verzenden in productie: SMTP-gegevens van het mailpakket ontbreken nog (actie Martijn).
+- ✓ Verzenden op test via het mailpakket; SPF, DKIM en DMARC op pass.
+- ○ Verzenden in productie: `SMTP_URL` voor productie (actie Martijn, uitrol deel D).
 
 ## US-11.05 Bestanden en opslag (API-07)
 
@@ -51,7 +52,7 @@ Acceptatiecriteria
 
 Acceptatiecriteria
 - ✓ Logo, profielfoto's van spelers en staf en de achtergrond van de plattegrond uploaden, bijsnijden en verwijderen (S3, lokaal MinIO).
-- ○ Profielfoto van het eigen account (S02, S21): geen API.
+- ✓ Profielfoto van het eigen account (S21); bijsnijden ook bij staf (S19) en spelers (S16).
 - ○ Bestanden in de bucket zonder verwijzing opruimen.
 
 ## US-11.06 Nachtelijke taak (API-04)
@@ -80,12 +81,14 @@ Acceptatiecriteria
 
 Als Martijn wil ik dat het platform in Amsterdam draait, met alle infrastructuur als code.
 
-- Code: `infra/terraform`, `.github/workflows` · status ○
+- Code: `infra/terraform`, `.github/workflows` · status ◐ (test draait; productie in uitrol deel D)
 
 Acceptatiecriteria
 - ✓ Terraform voor Scaleway nl-ams, met geheimen in Secret Manager; CI controleert code, container en Terraform.
-- ○ Uitrol staat uit: state-bucket, API-sleutels, GitHub-omgevingen en `UITROL_AAN` (actie Martijn, zie `docs/overdracht.md`).
-- ○ Aparte databasegebruiker voor de API in Terraform, en migraties in de uitrolworkflow met de eigenaarsrol.
-- ○ `APP_URL` en `SMTP_URL` in Terraform zodra domein en mailpakket bekend zijn; DNS voor app, api en e-mail.
-- ○ De KNVB-standaard 2026-2027 publiceren via P03 vóór de eerste club.
+- ✓ Uitrol aan: elke merge op `main` gaat naar test (https://test.langshetveld.nl); productie via een tag `v*`.
+- ✓ Aparte databasegebruiker `langshetveld_app` voor API en nachtelijke taak; migraties in de uitrolworkflow met de beheergebruiker.
+- ✓ Eigen domeinen met Edge Services en certificaten; `APP_URL` en `SMTP_URL` voor test; DNS voor app, api en e-mail.
+- ✓ De KNVB-standaard 2026-2027 gepubliceerd via P03.
+- ✓ Beheersessie verloopt na 30 minuten zonder activiteit (A3); tijdslimieten op databaseverzoeken (T12).
+- ○ Productieomgeving (uitrol deel D), met besluit over `min_scale` (T11).
 - ○ Beveiligingstest van het inlogdeel vóór de pilot (T2, A8j).

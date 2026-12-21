@@ -16,6 +16,7 @@ Acceptatiecriteria
 - ✓ Vier kerncijfers; tabbladen Actief en Gearchiveerd met tellers.
 - ✓ Tabel met status (Uitgenodigd, Actief, Gearchiveerd), versie en abonnement, teams en gebruikers, aangemaakt en clubbeheerder.
 - ✓ Archiveren en heractiveren met verplichte reden; uitnodiging opnieuw versturen.
+- ✓ E-mailadres van een clubbeheerder die nog niet is geactiveerd wijzigen, met reden; nieuwe uitnodiging, de oude link vervalt (B13).
 - ✓ Zijpaneel Abonnement: versie, status, einddatum, uitzonderingen per functie (Volgens versie, Aan, Uit), notitie en verplichte reden (in het logboek).
 - ✓ De platformbeheerder ziet geen spelersgegevens, alleen aantallen.
 - ◐ De ingangsdatum is alleen te zien; de tegel Uitnodigingen toont geen verzenddatum.
