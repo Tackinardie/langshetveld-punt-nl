@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { blokkenVoor, bezettingskeuzes, kolommen } from "./club/Accommodaties";
-import { binnenBeeld, middenvak } from "./club/Huisstijl";
+import { binnenBeeld, middenvak } from "../componenten/bijsnijden";
 import { categoriesleutel, categorieVanSleutel, omschrijvingVan } from "./club/Lichtingen";
 import { binnenVlak, maat, plekkenVoor, VLAK } from "./club/plattegrond";
 import { opdelingTekst } from "./club/teksten";

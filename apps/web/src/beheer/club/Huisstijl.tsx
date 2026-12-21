@@ -20,6 +20,7 @@ import type { z } from "zod";
 import { api } from "../../api/client";
 import { Hint, LaadFout } from "../../componenten/blok";
 import { clubkleuren, initialen } from "../../componenten/club";
+import { Bijsnijden } from "../../componenten/bijsnijden";
 import { ICOON } from "../../componenten/formulier";
 import { Onopgeslagen } from "../../componenten/onopgeslagen";
 import { SkeletBlok } from "../../componenten/skelet";
@@ -321,6 +322,10 @@ function Logo({ huisstijl, naOpslaan }: { huisstijl: Huisstijl; naOpslaan: (h: H
       {bijsnijden && (
         <Bijsnijden
           {...bijsnijden}
+          kicker="Huisstijl · Logo"
+          titel="Logo bijsnijden"
+          uitleg="Het logo wordt vierkant. Versleep het vak naar het deel dat je wilt gebruiken."
+          knop="Logo opslaan"
           bezig={upload.isPending}
           bijSluiten={() => {
             URL.revokeObjectURL(bijsnijden.url);
@@ -330,111 +335,6 @@ function Logo({ huisstijl, naOpslaan }: { huisstijl: Huisstijl; naOpslaan: (h: H
         />
       )}
     </>
-  );
-}
-
-/** Beginvak: het grootste vierkant in het midden. */
-export function middenvak(breedte: number, hoogte: number): Uitsnede {
-  const grootte = Math.min(breedte, hoogte);
-  return { x: Math.round((breedte - grootte) / 2), y: Math.round((hoogte - grootte) / 2), grootte };
-}
-
-/** Houdt het vak binnen het beeld. */
-export function binnenBeeld(v: Uitsnede, breedte: number, hoogte: number): Uitsnede {
-  const grootte = Math.max(16, Math.min(Math.round(v.grootte), breedte, hoogte));
-  return {
-    grootte,
-    x: Math.max(0, Math.min(Math.round(v.x), breedte - grootte)),
-    y: Math.max(0, Math.min(Math.round(v.y), hoogte - grootte)),
-  };
-}
-
-/** Vierkant bijsnijden (S30): versleep het vak met vinger of muis, of met de pijltjestoetsen; de schuif maakt het kleiner. */
-function Bijsnijden({
-  url,
-  breedte,
-  hoogte,
-  bezig,
-  bijSluiten,
-  bijKlaar,
-}: {
-  url: string;
-  breedte: number;
-  hoogte: number;
-  bezig: boolean;
-  bijSluiten: () => void;
-  bijKlaar: (u: Uitsnede) => void;
-}) {
-  const [vak, setVak] = useState(() => middenvak(breedte, hoogte));
-  const beeld = useRef<HTMLImageElement>(null);
-  const sleep = useRef<{ x: number; y: number; vak: Uitsnede } | null>(null);
-  const schaal = () => (beeld.current ? breedte / beeld.current.clientWidth : 1);
-  const omlaag = (e: ReactPointerEvent) => {
-    (e.target as Element).setPointerCapture(e.pointerId);
-    sleep.current = { x: e.clientX, y: e.clientY, vak };
-  };
-  const beweeg = (e: ReactPointerEvent) => {
-    const s = sleep.current;
-    if (!s) return;
-    const f = schaal();
-    setVak(binnenBeeld({ ...s.vak, x: s.vak.x + (e.clientX - s.x) * f, y: s.vak.y + (e.clientY - s.y) * f }, breedte, hoogte));
-  };
-  const toets = (e: React.KeyboardEvent) => {
-    const stap = Math.max(1, Math.round(Math.min(breedte, hoogte) / 50));
-    const d = { ArrowLeft: [-stap, 0], ArrowRight: [stap, 0], ArrowUp: [0, -stap], ArrowDown: [0, stap] }[e.key];
-    if (!d) return;
-    e.preventDefault();
-    setVak((v) => binnenBeeld({ ...v, x: v.x + d[0]!, y: v.y + d[1]! }, breedte, hoogte));
-  };
-  const max = Math.min(breedte, hoogte);
-  const pct = (n: number, totaal: number) => `${(n / totaal) * 100}%`;
-  return (
-    <Venster
-      kicker="Huisstijl · Logo"
-      titel="Logo bijsnijden"
-      bijSluiten={bijSluiten}
-      voet={
-        <>
-          <button type="button" className="lhv-knop lhv-knop--secundair" onClick={bijSluiten}>
-            Annuleren
-          </button>
-          <button type="button" className="lhv-knop lhv-knop--primair" disabled={bezig} onClick={() => bijKlaar(vak)}>
-            Logo opslaan
-          </button>
-        </>
-      }
-    >
-      <p style={{ margin: 0 }}>Het logo wordt vierkant. Versleep het vak naar het deel dat je wilt gebruiken.</p>
-      <div className="lhv-uitsnede">
-        <img ref={beeld} src={url} alt="Het gekozen logo" draggable={false} />
-        <div
-          className="lhv-uitsnede__vak"
-          role="slider"
-          tabIndex={0}
-          aria-label="Uitsnede verplaatsen met de pijltjestoetsen"
-          aria-valuetext={`links ${vak.x}, boven ${vak.y}, ${vak.grootte} pixels`}
-          style={{ left: pct(vak.x, breedte), top: pct(vak.y, hoogte), width: pct(vak.grootte, breedte), height: pct(vak.grootte, hoogte) }}
-          onPointerDown={omlaag}
-          onPointerMove={beweeg}
-          onPointerUp={() => (sleep.current = null)}
-          onKeyDown={toets}
-        />
-      </div>
-      <label className="lhv-veld__label" style={{ display: "flex", alignItems: "center", gap: "var(--ruimte-3)" }}>
-        Grootte
-        <input
-          type="range"
-          min={Math.min(64, max)}
-          max={max}
-          value={vak.grootte}
-          onChange={(e) => {
-            const g = Number(e.target.value);
-            setVak((v) => binnenBeeld({ grootte: g, x: v.x + (v.grootte - g) / 2, y: v.y + (v.grootte - g) / 2 }, breedte, hoogte));
-          }}
-          style={{ flex: 1 }}
-        />
-      </label>
-    </Venster>
   );
 }
 

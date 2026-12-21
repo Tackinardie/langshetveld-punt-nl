@@ -155,6 +155,13 @@
       "when": 1797371890059,
       "tag": "0021_eigen_gegevens",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797371950059,
+      "tag": "0022_eigen_profielfoto",
+      "breakpoints": true
     }
   ]
 }

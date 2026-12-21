@@ -3,15 +3,19 @@
  * tweestapsverificatie met herstelcodes, e-mailadres wijzigen en actieve sessies.
  */
 import {
+  BEELDTYPEN,
   CLUBROL_LABEL,
   DIPLOMA,
   DIPLOMA_LABEL,
   DIPLOMA_TOELICHTING_MAX,
+  MAX_BESTAND,
   type Diploma,
   type IkAntwoord,
   type SessieAntwoord,
+  type Uitsnede,
 } from "@langshetveld/shared";
 import {
+  IconCamera,
   IconCheck,
   IconDeviceDesktop,
   IconDeviceMobile,
@@ -21,10 +25,11 @@ import {
   IconLock,
   IconMail,
 } from "@tabler/icons-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiFout, foutmelding } from "../../api/client";
+import { Bijsnijden } from "../../componenten/bijsnijden";
 import { ICOON, MeldingFout, TekstVeld, WachtwoordVeld } from "../../componenten/formulier";
 import { Herstelcodes } from "../../componenten/herstelcodes";
 import { Paneel } from "../../componenten/paneel";
@@ -74,9 +79,7 @@ export function Profiel({ ik }: { ik: IkAntwoord }) {
   return (
     <>
       <div className="lhv-profielkop">
-        <span className="lhv-profielkop__foto" aria-hidden="true">
-          {ik.account.profielfoto ? <img src={ik.account.profielfoto} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : initialenVan(ik)}
-        </span>
+        <EigenFoto ik={ik} />
         <div>
           <div className="lhv-mono" style={{ opacity: 0.85 }}>
             Mijn profiel
@@ -124,6 +127,99 @@ export function Profiel({ ik }: { ik: IkAntwoord }) {
       {paneel === "tweestap-uit" && <TweestapUitPaneel sluit={() => setPaneel(null)} />}
       {paneel === "herstelcodes" && <HerstelcodesPaneel sluit={() => setPaneel(null)} />}
     </>
+  );
+}
+
+// --- Profielfoto (S21, B6) -------------------------------------------------------------------------
+
+/**
+ * De eigen profielfoto: de cameraknop kiest een PNG of JPG tot 2 MB; een foto die niet vierkant is,
+ * snijdt de gebruiker eerst bij. De API maakt er 400 × 400 px in zwart-wit van.
+ */
+function EigenFoto({ ik }: { ik: IkAntwoord }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const invoer = useRef<HTMLInputElement>(null);
+  const [bijsnijden, setBijsnijden] = useState<{ bestand: File; url: string; breedte: number; hoogte: number } | null>(null);
+  const klaar = (nieuw: IkAntwoord, melding: string) => {
+    qc.setQueryData(IK_SLEUTEL, nieuw);
+    toast(melding);
+  };
+  const fout = (x: unknown) => toast(x instanceof ApiFout ? (x.veld("bestand") ?? foutmelding(x)) : "Er ging iets mis. Probeer het opnieuw.", "fout");
+  const upload = useMutation({
+    mutationFn: ({ bestand, uitsnede }: { bestand: File; uitsnede?: Uitsnede }) =>
+      api<IkAntwoord>(`/v1/auth/profielfoto${uitsnede ? `?x=${uitsnede.x}&y=${uitsnede.y}&grootte=${uitsnede.grootte}` : ""}`, { methode: "PUT", bestand }),
+    onSuccess: (nieuw) => {
+      sluitBijsnijden();
+      klaar(nieuw, "Profielfoto opgeslagen");
+    },
+    onError: fout,
+  });
+  const verwijderen = useMutation({
+    mutationFn: () => api<IkAntwoord>("/v1/auth/profielfoto", { methode: "DELETE" }),
+    onSuccess: (nieuw) => klaar(nieuw, "Profielfoto verwijderd"),
+    onError: fout,
+  });
+  const sluitBijsnijden = () => {
+    if (bijsnijden) URL.revokeObjectURL(bijsnijden.url);
+    setBijsnijden(null);
+  };
+  const gekozen = (bestand: File | undefined) => {
+    if (invoer.current) invoer.current.value = "";
+    if (!bestand) return;
+    if (!(BEELDTYPEN.profielfoto as readonly string[]).includes(bestand.type)) return toast("Kies een foto als PNG of JPG.", "fout");
+    if (bestand.size > MAX_BESTAND.profielfoto) return toast("Deze foto is groter dan 2 MB. Kies een kleinere foto.", "fout");
+    const url = URL.createObjectURL(bestand);
+    const img = new Image();
+    img.onload = () => {
+      if (img.naturalWidth === img.naturalHeight) {
+        URL.revokeObjectURL(url);
+        upload.mutate({ bestand });
+      } else setBijsnijden({ bestand, url, breedte: img.naturalWidth, hoogte: img.naturalHeight });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      toast("Deze foto kan niet worden gelezen. Kies een andere foto.", "fout");
+    };
+    img.src = url;
+  };
+  const foto = ik.account.profielfoto;
+  const bezig = upload.isPending || verwijderen.isPending;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+      <span className="lhv-profielkop__foto">
+        {foto ? <img src={foto} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%" }} /> : <span aria-hidden="true">{initialenVan(ik)}</span>}
+        <button
+          type="button"
+          className="lhv-profielkop__camera"
+          aria-label={foto ? "Andere profielfoto kiezen" : "Profielfoto uploaden"}
+          title={foto ? "Andere foto" : "Foto uploaden"}
+          disabled={bezig}
+          onClick={() => invoer.current?.click()}
+        >
+          <IconCamera {...ICOON} size={18} />
+        </button>
+      </span>
+      <input ref={invoer} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => gekozen(e.target.files?.[0])} />
+      {foto && (
+        <button type="button" className="lhv-knop--kaal lhv-tekstlink" style={{ color: "inherit", fontSize: 13 }} disabled={bezig} onClick={() => verwijderen.mutate()}>
+          Foto verwijderen
+        </button>
+      )}
+      {bijsnijden && (
+        <Bijsnijden
+          {...bijsnijden}
+          rond
+          kicker="Mijn profiel"
+          titel="Profielfoto bijsnijden"
+          uitleg="De foto wordt vierkant en verschijnt rond, in zwart-wit. Versleep het vak naar het deel dat je wilt gebruiken."
+          knop="Foto opslaan"
+          bezig={upload.isPending}
+          bijSluiten={sluitBijsnijden}
+          bijKlaar={(uitsnede) => upload.mutate({ bestand: bijsnijden.bestand, uitsnede })}
+        />
+      )}
+    </div>
   );
 }
 
