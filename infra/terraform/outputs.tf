@@ -3,7 +3,7 @@ output "registry_endpoint" {
 }
 
 output "api_url" {
-  value = "https://${scaleway_container.api.domain_name}"
+  value = var.dns_klaar ? "https://${var.api_domein}" : scaleway_container.api.public_endpoint
 }
 
 output "web_bucket" {
@@ -11,7 +11,16 @@ output "web_bucket" {
 }
 
 output "web_url" {
-  value = scaleway_object_bucket_website_configuration.web.website_endpoint
+  value = var.dns_klaar ? "https://${var.web_domein}" : "https://${scaleway_edge_services_dns_stage.web.default_fqdn}"
+}
+
+# A7: doelen van de CNAME-records.
+output "dns_doel_web" {
+  value = "${scaleway_edge_services_dns_stage.web.default_fqdn}."
+}
+
+output "dns_doel_api" {
+  value = "${trimprefix(scaleway_container.api.public_endpoint, "https://")}."
 }
 
 # Voor de stap Database bijwerken in de uitrol (apps/api/src/db/uitrol.ts).

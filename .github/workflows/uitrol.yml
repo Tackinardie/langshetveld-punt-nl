@@ -109,12 +109,26 @@ jobs:
             -var api_image_tag=$IMAGE_TAG
           echo "WEB_BUCKET=$(terraform output -raw web_bucket)" >> $GITHUB_ENV
           echo "API_URL=$(terraform output -raw api_url)" >> $GITHUB_ENV
+          echo "WEB_URL=$(terraform output -raw web_url)" >> $GITHUB_ENV
 
       - name: Front-end bouwen en uploaden
         run: |
           VITE_API_URL=$API_URL pnpm --filter @langshetveld/web build
           aws s3 sync apps/web/dist s3://$WEB_BUCKET --delete \
             --endpoint-url https://s3.nl-ams.scw.cloud --region nl-ams
+
+      # Een nieuwe waarde voor web_versie leegt de cache van Edge Services, zodat index.html van deze
+      # versie wordt geserveerd (de oude bestanden zijn net uit de bucket verwijderd).
+      - name: Cache van de front-end legen
+        working-directory: infra/terraform
+        run: |
+          export AWS_ACCESS_KEY_ID="$SCW_ACCESS_KEY@$STATE_PROJECT_ID"
+          terraform apply -auto-approve \
+            -var-file=omgevingen/$OMGEVING.tfvars \
+            -var project_id=$SCW_DEFAULT_PROJECT_ID \
+            -var api_image_tag=$IMAGE_TAG \
+            -var web_versie=$IMAGE_TAG \
+            -target=scaleway_edge_services_cache_stage.web
 
       # B5: de nieuwe API-versie antwoordt en bereikt de database. Een container die naar nul is
       # geschaald start eerst op; daarom een paar minuten opnieuw proberen.
@@ -128,3 +142,26 @@ jobs:
           done
           echo "::error::De API antwoordt niet of bereikt de database niet ($API_URL/health)"
           exit 1
+
+      # B5: de front-end laadt via Edge Services. Een nieuwe pipeline of een nieuw certificaat heeft
+      # soms een paar minuten nodig.
+      - name: Rookproef front-end
+        run: |
+          for poging in $(seq 1 30); do
+            code=$(curl -s -m 20 -o /tmp/index.html -w "%{http_code}" "$WEB_URL/" || true)
+            echo "Poging $poging: $code"
+            if [ "$code" = "200" ] && grep -q 'id="root"' /tmp/index.html; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::De front-end laadt niet ($WEB_URL)"
+          exit 1
+
+      - name: Adressen en DNS
+        if: always()
+        working-directory: infra/terraform
+        run: |
+          export AWS_ACCESS_KEY_ID="$SCW_ACCESS_KEY@$STATE_PROJECT_ID"
+          echo "Front-end:  $(terraform output -raw web_url)"
+          echo "API:        $(terraform output -raw api_url)"
+          echo "CNAME web:  $(terraform output -raw dns_doel_web)"
+          echo "CNAME api:  $(terraform output -raw dns_doel_api)"
