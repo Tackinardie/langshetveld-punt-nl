@@ -36,7 +36,8 @@ Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
 - [x] Variabele `EERSTE_BEHEERDER` (`platformbeheer@langshetveld.nl`) en secret `SMTP_URL` in de omgeving `test`.
 - [x] Deel B1, B3, B4 en B5 op test (20 december 2026): database `langshetveld_db` door de uitrol aangemaakt, migraties, API-gebruiker `langshetveld_app`, account van de eerste platformbeheerder; rookproef groen. Activeren via Wachtwoord vergeten kan pas als de front-end bereikbaar is (B2 en A7).
 - [x] Deel B2 (Edge Services en eigen domeinen) op test, 21 december 2026. Front-end tijdelijk op `https://2498c786-b747-44b7-87f9-faaaf75226f3.svc.edge.scw.cloud`.
-- [ ] A7 DNS voor `test.langshetveld.nl` en `api.test.langshetveld.nl`: de exacte doelen staan in `docs/uitrol.md` bij A7. Daarna zet Claude `dns_klaar = true` in `test.tfvars`. Let op: er staat een wildcardrecord `*` naar de hosting van mijn.host; een specifiek record gaat daarvoor.
+- [x] A7 DNS voor test en `dns_klaar = true`, 21 december 2026: `https://test.langshetveld.nl` en `https://api.test.langshetveld.nl` met certificaten van Let's Encrypt (beheerd door Scaleway).
+- [ ] Deel C: `platformbeheer@langshetveld.nl` activeren via *Wachtwoord vergeten* op `https://test.langshetveld.nl`, daarna tweestapsverificatie instellen.
 - [ ] Tweestapsverificatie aanzetten op het Scaleway-account.
 - [ ] Google Cloud: aangemaakte projecten en factuuraccount opheffen.
 

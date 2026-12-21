@@ -107,8 +107,8 @@ Zet bij de DNS-beheerder (mijn.host) deze records. Let op de punt aan het eind v
 
 | Record | Type | Doel |
 | --- | --- | --- |
-| `test.langshetveld.nl` | CNAME | `2498c786-b747-44b7-87f9-faaaf75226f3.svc.edge.scw.cloud.` |
-| `api.test.langshetveld.nl` | CNAME | `langshetveldtested700487-api.functions.fnc.nl-ams.scw.cloud.` |
+| `test.langshetveld.nl` ✓ | CNAME | `2498c786-b747-44b7-87f9-faaaf75226f3.svc.edge.scw.cloud.` |
+| `api.test.langshetveld.nl` ✓ | CNAME | `langshetveldtested700487-api.functions.fnc.nl-ams.scw.cloud.` |
 | `app.langshetveld.nl` | CNAME | Edge Services van productie (pas bij D) |
 | `api.langshetveld.nl` | CNAME | de API-container van productie (pas bij D) |
 
@@ -116,7 +116,7 @@ De doelen staan ook aan het eind van elke uitrol, in de stap *Adressen en DNS*. 
 
 App en API vallen onder hetzelfde domein, zodat de inlogcookie (`SameSite=Lax`) werkt.
 
-Daarna: zet ik in `infra/terraform/omgevingen/test.tfvars` `dns_klaar = true`. De volgende uitrol vraagt dan het certificaat voor `test.langshetveld.nl` aan en koppelt `api.test.langshetveld.nl` aan de container. Scaleway controleert daarbij dat de records bestaan; zet ze dus eerst.
+Daarna zet je in `infra/terraform/omgevingen/<omgeving>.tfvars` `dns_klaar = true`. De volgende uitrol vraagt het certificaat voor het webdomein aan en koppelt het API-domein aan de container. Scaleway controleert daarbij dat de records bestaan; zet ze dus eerst. Voor test is dit gedaan (21 december 2026).
 
 ## B. Bouwdeel
 
