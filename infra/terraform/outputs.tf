@@ -11,12 +11,12 @@ output "web_bucket" {
 }
 
 output "web_url" {
-  value = var.dns_klaar ? "https://${var.web_domein}" : "https://${scaleway_edge_services_dns_stage.web.default_fqdn}"
+  value = var.dns_klaar ? "https://${var.web_domein}" : "https://${local.edge_adres}"
 }
 
 # A7: doelen van de CNAME-records.
 output "dns_doel_web" {
-  value = "${scaleway_edge_services_dns_stage.web.default_fqdn}."
+  value = "${local.edge_adres}."
 }
 
 output "dns_doel_api" {

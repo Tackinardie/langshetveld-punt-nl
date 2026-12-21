@@ -79,8 +79,9 @@ resource "scaleway_object_bucket" "bestanden" {
   tags = { omgeving = var.omgeving }
 }
 
-# Front-end: statische bestanden van apps/web, via Edge Services (B2). De bucket blijft privé: Edge Services
-# leest hem als bucket-website, en dan mogen de objecten privé blijven.
+# Front-end: statische bestanden van apps/web, via Edge Services (B2) als bucket-website. De bucket is privé
+# (geen lijst van de inhoud); de bestanden zelf zijn openbaar leesbaar (public-read bij het uploaden). Geen
+# bucketbeleid: dat zou de uitrolsleutel buitensluiten, want met een beleid geldt alleen wat erin staat.
 resource "scaleway_object_bucket" "web" {
   name = "${local.naam}-web"
   tags = { omgeving = var.omgeving }
@@ -214,6 +215,11 @@ resource "scaleway_job_definition" "nachtelijk" {
 # B2: eigen domeinen. Scaleway controleert bij het aanmaken dat het CNAME-record bestaat; daarom komen het
 # certificaat en het domein van de API er pas bij met dns_klaar = true (zie docs/uitrol.md, A7). Tot dan
 # werkt de front-end op het eigen adres van Edge Services en de API op het adres van de container.
+locals {
+  # Het vaste adres van de pipeline (default_fqdn van de DNS-stap blijft leeg zonder eigen domein).
+  edge_adres = "${scaleway_edge_services_pipeline.web.id}.svc.edge.scw.cloud"
+}
+
 resource "scaleway_edge_services_plan" "main" {
   name = "starter"
 }

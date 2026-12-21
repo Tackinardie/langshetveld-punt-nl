@@ -114,7 +114,10 @@ jobs:
       - name: Front-end bouwen en uploaden
         run: |
           VITE_API_URL=$API_URL pnpm --filter @langshetveld/web build
-          aws s3 sync apps/web/dist s3://$WEB_BUCKET --delete \
+          # Alle bestanden openbaar leesbaar (ook ongewijzigde, die sync zou overslaan); daarna oude weg.
+          aws s3 cp apps/web/dist s3://$WEB_BUCKET --recursive --acl public-read \
+            --endpoint-url https://s3.nl-ams.scw.cloud --region nl-ams
+          aws s3 sync apps/web/dist s3://$WEB_BUCKET --delete --acl public-read \
             --endpoint-url https://s3.nl-ams.scw.cloud --region nl-ams
 
       # Een nieuwe waarde voor web_versie leegt de cache van Edge Services, zodat index.html van deze
