@@ -123,3 +123,13 @@ export function gekozenClub(ik: IkAntwoord, inTabblad: Keuze | null): Clubcontex
   if (!k || "platform" in k) return null;
   return ik.contexten.find((c) => c.staflidId === k.staflidId) ?? null;
 }
+
+/**
+ * De club in wiens kleuren een scherm buiten de beheermodule staat (Mijn profiel, S21): de gekozen club,
+ * anders de eerste. In platformbeheer geen club: daar blijft het standaardpalet (BEH-ID-09).
+ */
+export function stijlclub(ik: IkAntwoord, inTabblad: Keuze | null): Clubcontext | null {
+  const k = geldigeKeuze(ik, inTabblad);
+  if (k && "platform" in k) return null;
+  return gekozenClub(ik, inTabblad) ?? ik.contexten[0] ?? null;
+}
