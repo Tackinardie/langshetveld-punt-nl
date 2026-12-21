@@ -27,7 +27,7 @@ type Clubrij = {
   actieveTeams: number;
   actieveGebruikers: number;
   openUitnodigingen: number;
-  clubbeheerders: { naam: string; email: string; status: string }[];
+  clubbeheerders: { accountId: string; naam: string; email: string; status: string }[];
 };
 type Detail = Clubrij & { objectversie: string; abonnement: Clubrij["abonnement"] & { notitie: string | null }; functies: { code: string; inVersie: boolean; uitzondering: string; aan: boolean }[] };
 type Standaard = { id: string; seizoen: string; status: string; regels: number; versie: string; items: { id: string; categorie: string; spelvorm: number; versie: string; maxWissels: number | null; bronUrl: string | null }[] };
@@ -194,6 +194,60 @@ describe.skipIf(!TEST_DATABASE_URL)("Platformbeheer (P01, P02, P03)", () => {
       await db().execute(sql`update account set status = 'actief', wachtwoord_hash = 'x' where email = 'femke.vos@voorbeeld.nl'`);
       expect((await pb.post(`/v1/platform/clubs/${ids.dijk}/uitnodiging-opnieuw`)).statusCode).toBe(409);
       expect((await detail(ids.dijk!)).status).toBe("actief");
+    });
+
+    it("wijzigt het adres van een clubbeheerder die nog niet is geactiveerd: nieuwe link, oude vervalt", async () => {
+      const r = await pb.post("/v1/platform/clubs", {
+        naam: "VV Polderzicht",
+        plaats: "Polderdam",
+        clubbeheerder: { voornaam: "Piet", achternaam: "Typo", email: "piet.typo@voorbeeld.nl" },
+      });
+      const club = (r.json() as { club: Clubrij }).club;
+      const oudAccount = club.clubbeheerders[0]!.accountId;
+      const oudeMail = (await mailsAan(db(), "piet.typo@voorbeeld.nl"))[0]!;
+      const oudeSleutel = oudeMail.tekst.match(/uitnodiging\/([A-Za-z0-9_-]+)/)![1]!;
+      const pad = `/v1/platform/clubs/${club.id}/clubbeheerders/${oudAccount}/email`;
+
+      expect((await pb.post(pad, { email: "piet.goed@voorbeeld.nl" })).statusCode).toBe(400);
+      const w = await pb.post(pad, { email: "Piet.Goed@voorbeeld.nl", reden: "Typfout in het adres" });
+      expect(w.statusCode, w.body).toBe(200);
+      expect(w.json()).toEqual({ verstuurd: "uitnodiging" });
+      expect(await mailsAan(db(), "piet.goed@voorbeeld.nl")).toEqual([expect.objectContaining({ soort: "E01" })]);
+      // Het oude account is weg en de oude link werkt niet meer.
+      expect((await db().execute(sql`select 1 from account where id = ${oudAccount}::uuid`)).rows).toHaveLength(0);
+      expect((await db().execute(sql`select 1 from uitnodiging where token_hash = ${hashSleutel(oudeSleutel)}`)).rows).toHaveLength(0);
+      const u = await db().execute<{ email: string; status: string }>(sql`select email, status from uitnodiging where club_id = ${club.id}::uuid`);
+      expect(u.rows).toEqual([{ email: "piet.goed@voorbeeld.nl", status: "verstuurd" }]);
+      const na = await detail(club.id);
+      expect(na.clubbeheerders).toEqual([expect.objectContaining({ naam: "Piet Typo", email: "piet.goed@voorbeeld.nl", status: "niet_geactiveerd" })]);
+      const log = (await logregels(club.id, "staflid")).at(-1)!;
+      expect(log).toMatchObject({ actie: "gewijzigd", kanaal: "platformbeheer", actor_staflid_id: null });
+      expect(log.wijzigingen).toEqual([
+        { veld: "email", oud: "piet.typo@voorbeeld.nl", nieuw: "piet.goed@voorbeeld.nl" },
+        { veld: "reden", oud: null, nieuw: "Typfout in het adres" },
+      ]);
+
+      const nieuwAccount = na.clubbeheerders[0]!.accountId;
+      const pad2 = `/v1/platform/clubs/${club.id}/clubbeheerders/${nieuwAccount}/email`;
+      expect((await pb.post(pad2, { email: "piet.goed@voorbeeld.nl", reden: "x" })).json()).toMatchObject({ velden: [{ veld: "email" }] });
+      expect((await pb.post(`/v1/platform/clubs/${club.id}/clubbeheerders/${randomUUID()}/email`, { email: "a@voorbeeld.nl", reden: "x" })).statusCode).toBe(404);
+
+      // Een adres met een actief account (staf bij een andere club): geen activatie, wel E02; de link vervalt.
+      const actief = await db().execute<{ email: string }>(sql`
+        select a.email from staflid s join account a on a.id = s.account_id where s.club_id = ${waterkant.clubId}::uuid and a.status = 'actief' limit 1`);
+      const bestaand = actief.rows[0]!.email;
+      const m = await pb.post(pad2, { email: bestaand, reden: "Andere beheerder" });
+      expect(m.statusCode, m.body).toBe(200);
+      expect(m.json()).toEqual({ verstuurd: "melding" });
+      expect((await mailsAan(db(), bestaand)).at(-1)).toMatchObject({ soort: "E02" });
+      const u2 = await db().execute<{ status: string }>(sql`select status from uitnodiging where club_id = ${club.id}::uuid and soort = 'activatie'`);
+      expect(u2.rows).toEqual([{ status: "ingetrokken" }]);
+      const actiefNu = (await detail(club.id)).clubbeheerders[0]!;
+      expect(actiefNu.status).toBe("actief");
+      // Een geactiveerd account wijzigt zijn adres zelf.
+      const geweigerd = await pb.post(`/v1/platform/clubs/${club.id}/clubbeheerders/${actiefNu.accountId}/email`, { email: "c@voorbeeld.nl", reden: "x" });
+      expect(geweigerd.statusCode).toBe(409);
+      expect(geweigerd.json()).toMatchObject({ fout: "account_al_actief" });
     });
   });
 

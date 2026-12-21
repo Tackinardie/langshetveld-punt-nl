@@ -112,6 +112,11 @@ export const clubArchiveren = z.strictObject({ reden });
 
 export const uitnodigingOpnieuwAntwoord = z.object({ verstuurd: z.number().int() });
 
+/** P01: het e-mailadres van een clubbeheerder die zijn account nog niet heeft geactiveerd. */
+export const clubbeheerderEmailWijzigen = z.strictObject({ email: email(), reden });
+/** Uitnodiging: E01 met een nieuwe link. Melding: het adres had al een actief account, dat krijgt E02. */
+export const clubbeheerderEmailGewijzigd = z.object({ verstuurd: z.enum(["uitnodiging", "melding"]) });
+
 // --- P02 Club aanmaken ---------------------------------------------------------------------------
 
 export const clubAanmaken = z

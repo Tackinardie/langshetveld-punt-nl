@@ -22,6 +22,7 @@ export const FOUTMELDING = {
   origin: "Dit verzoek komt niet van langshetveld.nl.",
   te_veel: "Te veel verzoeken. Probeer het later opnieuw.",
   intern: "Er ging iets mis. Probeer het opnieuw.",
+  account_al_actief: "Deze clubbeheerder heeft het account al geactiveerd. Het e-mailadres wijzigt hij zelf in Mijn profiel.",
   database_bezet: "Dit duurde te lang. Er is niets gewijzigd. Probeer het opnieuw.",
   buiten_bereik: "Dit valt buiten je bereik. Vraag de clubbeheerder om dit te doen.",
   geen_bereik: "Er is nog geen lichting aan je gekoppeld. Vraag de clubbeheerder om je bereik in te stellen.",
