@@ -3,10 +3,11 @@
  * Rollen (gekozen seizoen), Clubrol, Eerdere seizoenen en Kwalificaties. In landschap rechts naast een
  * smalle lijst, in portret als volledig scherm. De technisch coördinator ziet alles alleen-lezen.
  */
-import { DIPLOMA, DIPLOMA_LABEL, DIPLOMA_TOELICHTING_MAX, TEAMROL_LABEL, type Diploma, type Teamrol } from "@langshetveld/shared";
+import { DIPLOMA, DIPLOMA_LABEL, DIPLOMA_TOELICHTING_MAX, TEAMROL_LABEL, type Diploma, type Teamrol, type Uitsnede } from "@langshetveld/shared";
 import { useMutation } from "@tanstack/react-query";
 import { IconCamera, IconCheck, IconChevronLeft, IconDots, IconMailForward, IconPlus, IconSearch, IconTrash, IconUpload, IconUserOff } from "@tabler/icons-react";
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent } from "react";
+import { uitsnedeQuery, useFotokeuze } from "../../componenten/bijsnijden";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, ApiFout } from "../../api/client";
 import { LaadFout } from "../../componenten/blok";
@@ -503,18 +504,24 @@ function FotoPaneel({ s, bijSluiten }: { s: StaflidDetail; bijSluiten: () => voi
   const toast = useToast();
   const bijgewerkt = useStafBijgewerkt();
   const meld = useMeldFout(["staflid", clubId]);
-  const invoer = useRef<HTMLInputElement>(null);
   const m = useMutation({
-    mutationFn: (bestand: File | null) =>
-      bestand
-        ? api<StaflidDetail>(metSeizoen(`/staf/${s.id}/profielfoto`), { methode: "PUT", bestand })
+    mutationFn: (f: { bestand: File; uitsnede?: Uitsnede } | null) =>
+      f
+        ? api<StaflidDetail>(metSeizoen(`/staf/${s.id}/profielfoto${uitsnedeQuery(f.uitsnede)}`), { methode: "PUT", bestand: f.bestand })
         : api<StaflidDetail>(metSeizoen(`/staf/${s.id}/profielfoto`), { methode: "DELETE" }),
-    onSuccess: (d, bestand) => {
+    onSuccess: (d, f) => {
+      keuze.sluit();
       bijgewerkt(d);
-      toast(bestand ? "Profielfoto opgeslagen" : "Profielfoto verwijderd");
+      toast(f ? "Profielfoto opgeslagen" : "Profielfoto verwijderd");
       bijSluiten();
     },
     onError: meld,
+  });
+  const keuze = useFotokeuze({
+    kicker: `${stafnaam(s)} · Staf`,
+    bezig: m.isPending,
+    bijUpload: (bestand, uitsnede) => m.mutate({ bestand, uitsnede }),
+    bijFout: (melding) => toast(melding, "fout"),
   });
   return (
     <Paneel
@@ -533,12 +540,12 @@ function FotoPaneel({ s, bijSluiten }: { s: StaflidDetail; bijSluiten: () => voi
         </span>
         <div style={{ flex: 1 }}>
           <strong>{s.profielfoto ? "Profielfoto" : "Nog geen foto"}</strong>
-          <div className="lhv-persoon__meta">PNG of JPEG, maximaal 2 MB. Wordt vierkant bijgesneden. De foto is zichtbaar voor de staf van de club.</div>
+          <div className="lhv-persoon__meta">PNG of JPEG, maximaal 2 MB. Een foto die niet vierkant is, snijd je eerst bij. De foto is zichtbaar voor de staf van de club.</div>
         </div>
       </div>
-      <input ref={invoer} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => e.target.files?.[0] && m.mutate(e.target.files[0])} />
+      {keuze.elementen}
       <div style={{ display: "flex", gap: "var(--ruimte-3)" }}>
-        <button type="button" className="lhv-knop lhv-knop--primair" disabled={m.isPending} onClick={() => invoer.current?.click()}>
+        <button type="button" className="lhv-knop lhv-knop--primair" disabled={m.isPending} onClick={keuze.kies}>
           <IconUpload {...ICOON} />
           {s.profielfoto ? "Vervangen" : "Foto uploaden"}
         </button>

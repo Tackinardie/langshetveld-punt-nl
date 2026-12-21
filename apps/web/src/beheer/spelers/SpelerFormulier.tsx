@@ -12,10 +12,12 @@ import {
   type dubbeleSpeler,
   type Geslacht,
   type SpelerDetail,
+  type Uitsnede,
 } from "@langshetveld/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { IconAlertTriangle, IconCheck, IconPlus, IconTrash, IconUpload } from "@tabler/icons-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { uitsnedeQuery, useFotokeuze } from "../../componenten/bijsnijden";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import type { z } from "zod";
 import { api, ApiFout } from "../../api/client";
@@ -592,17 +594,23 @@ function Fotoupload({ speler }: { speler: SpelerDetail }) {
   const toast = useToast();
   const bijgewerkt = useSpelerBijgewerkt();
   const meld = useMeldFout(["speler", clubId]);
-  const invoer = useRef<HTMLInputElement>(null);
   const m = useMutation({
-    mutationFn: (bestand: File | null) =>
-      bestand
-        ? api<SpelerDetail>(pad(`/spelers/${speler.id}/profielfoto`), { methode: "PUT", bestand })
+    mutationFn: (f: { bestand: File; uitsnede?: Uitsnede } | null) =>
+      f
+        ? api<SpelerDetail>(pad(`/spelers/${speler.id}/profielfoto${uitsnedeQuery(f.uitsnede)}`), { methode: "PUT", bestand: f.bestand })
         : api<SpelerDetail>(pad(`/spelers/${speler.id}/profielfoto`), { methode: "DELETE" }),
-    onSuccess: (d, bestand) => {
+    onSuccess: (d, f) => {
+      keuze.sluit();
       bijgewerkt(d);
-      toast(bestand ? "Profielfoto opgeslagen" : "Profielfoto verwijderd");
+      toast(f ? "Profielfoto opgeslagen" : "Profielfoto verwijderd");
     },
     onError: meld,
+  });
+  const keuze = useFotokeuze({
+    kicker: `${spelernaam(speler)} · Speler`,
+    bezig: m.isPending,
+    bijUpload: (bestand, uitsnede) => m.mutate({ bestand, uitsnede }),
+    bijFout: (melding) => toast(melding, "fout"),
   });
   return (
     <div className="lhv-uploaden">
@@ -613,8 +621,8 @@ function Fotoupload({ speler }: { speler: SpelerDetail }) {
         <strong>{speler.profielfoto ? "Profielfoto" : "Nog geen foto"}</strong>
         <div className="lhv-persoon__meta">PNG of JPEG, maximaal 2 MB. Wordt vierkant bijgesneden en zwart-wit getoond.</div>
       </div>
-      <input ref={invoer} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => e.target.files?.[0] && m.mutate(e.target.files[0])} />
-      <button type="button" className="lhv-knop lhv-knop--secundair lhv-knop--klein" disabled={m.isPending} onClick={() => invoer.current?.click()}>
+      {keuze.elementen}
+      <button type="button" className="lhv-knop lhv-knop--secundair lhv-knop--klein" disabled={m.isPending} onClick={keuze.kies}>
         <IconUpload {...ICOON} />
         {speler.profielfoto ? "Vervangen" : "Foto uploaden"}
       </button>

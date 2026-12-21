@@ -15,7 +15,7 @@ import {
   IconChartBar,
   IconCalendar,
 } from "@tabler/icons-react";
-import { useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import type { z } from "zod";
 import { api } from "../../api/client";
 import { Hint, LaadFout } from "../../componenten/blok";

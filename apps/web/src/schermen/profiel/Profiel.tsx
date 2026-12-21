@@ -3,12 +3,10 @@
  * tweestapsverificatie met herstelcodes, e-mailadres wijzigen en actieve sessies.
  */
 import {
-  BEELDTYPEN,
   CLUBROL_LABEL,
   DIPLOMA,
   DIPLOMA_LABEL,
   DIPLOMA_TOELICHTING_MAX,
-  MAX_BESTAND,
   type Diploma,
   type IkAntwoord,
   type SessieAntwoord,
@@ -26,10 +24,10 @@ import {
   IconMail,
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import { api, ApiFout, foutmelding } from "../../api/client";
-import { Bijsnijden } from "../../componenten/bijsnijden";
+import { uitsnedeQuery, useFotokeuze } from "../../componenten/bijsnijden";
 import { ICOON, MeldingFout, TekstVeld, WachtwoordVeld } from "../../componenten/formulier";
 import { Herstelcodes } from "../../componenten/herstelcodes";
 import { Paneel } from "../../componenten/paneel";
@@ -139,8 +137,6 @@ export function Profiel({ ik }: { ik: IkAntwoord }) {
 function EigenFoto({ ik }: { ik: IkAntwoord }) {
   const qc = useQueryClient();
   const toast = useToast();
-  const invoer = useRef<HTMLInputElement>(null);
-  const [bijsnijden, setBijsnijden] = useState<{ bestand: File; url: string; breedte: number; hoogte: number } | null>(null);
   const klaar = (nieuw: IkAntwoord, melding: string) => {
     qc.setQueryData(IK_SLEUTEL, nieuw);
     toast(melding);
@@ -148,9 +144,9 @@ function EigenFoto({ ik }: { ik: IkAntwoord }) {
   const fout = (x: unknown) => toast(x instanceof ApiFout ? (x.veld("bestand") ?? foutmelding(x)) : "Er ging iets mis. Probeer het opnieuw.", "fout");
   const upload = useMutation({
     mutationFn: ({ bestand, uitsnede }: { bestand: File; uitsnede?: Uitsnede }) =>
-      api<IkAntwoord>(`/v1/auth/profielfoto${uitsnede ? `?x=${uitsnede.x}&y=${uitsnede.y}&grootte=${uitsnede.grootte}` : ""}`, { methode: "PUT", bestand }),
+      api<IkAntwoord>(`/v1/auth/profielfoto${uitsnedeQuery(uitsnede)}`, { methode: "PUT", bestand }),
     onSuccess: (nieuw) => {
-      sluitBijsnijden();
+      keuze.sluit();
       klaar(nieuw, "Profielfoto opgeslagen");
     },
     onError: fout,
@@ -160,29 +156,12 @@ function EigenFoto({ ik }: { ik: IkAntwoord }) {
     onSuccess: (nieuw) => klaar(nieuw, "Profielfoto verwijderd"),
     onError: fout,
   });
-  const sluitBijsnijden = () => {
-    if (bijsnijden) URL.revokeObjectURL(bijsnijden.url);
-    setBijsnijden(null);
-  };
-  const gekozen = (bestand: File | undefined) => {
-    if (invoer.current) invoer.current.value = "";
-    if (!bestand) return;
-    if (!(BEELDTYPEN.profielfoto as readonly string[]).includes(bestand.type)) return toast("Kies een foto als PNG of JPG.", "fout");
-    if (bestand.size > MAX_BESTAND.profielfoto) return toast("Deze foto is groter dan 2 MB. Kies een kleinere foto.", "fout");
-    const url = URL.createObjectURL(bestand);
-    const img = new Image();
-    img.onload = () => {
-      if (img.naturalWidth === img.naturalHeight) {
-        URL.revokeObjectURL(url);
-        upload.mutate({ bestand });
-      } else setBijsnijden({ bestand, url, breedte: img.naturalWidth, hoogte: img.naturalHeight });
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      toast("Deze foto kan niet worden gelezen. Kies een andere foto.", "fout");
-    };
-    img.src = url;
-  };
+  const keuze = useFotokeuze({
+    kicker: "Mijn profiel",
+    bezig: upload.isPending,
+    bijUpload: (bestand, uitsnede) => upload.mutate({ bestand, uitsnede }),
+    bijFout: (m) => toast(m, "fout"),
+  });
   const foto = ik.account.profielfoto;
   const bezig = upload.isPending || verwijderen.isPending;
   return (
@@ -195,30 +174,17 @@ function EigenFoto({ ik }: { ik: IkAntwoord }) {
           aria-label={foto ? "Andere profielfoto kiezen" : "Profielfoto uploaden"}
           title={foto ? "Andere foto" : "Foto uploaden"}
           disabled={bezig}
-          onClick={() => invoer.current?.click()}
+          onClick={keuze.kies}
         >
           <IconCamera {...ICOON} size={18} />
         </button>
       </span>
-      <input ref={invoer} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => gekozen(e.target.files?.[0])} />
       {foto && (
         <button type="button" className="lhv-knop--kaal lhv-tekstlink" style={{ color: "inherit", fontSize: 13 }} disabled={bezig} onClick={() => verwijderen.mutate()}>
           Foto verwijderen
         </button>
       )}
-      {bijsnijden && (
-        <Bijsnijden
-          {...bijsnijden}
-          rond
-          kicker="Mijn profiel"
-          titel="Profielfoto bijsnijden"
-          uitleg="De foto wordt vierkant en verschijnt rond, in zwart-wit. Versleep het vak naar het deel dat je wilt gebruiken."
-          knop="Foto opslaan"
-          bezig={upload.isPending}
-          bijSluiten={sluitBijsnijden}
-          bijKlaar={(uitsnede) => upload.mutate({ bestand: bijsnijden.bestand, uitsnede })}
-        />
-      )}
+      {keuze.elementen}
     </div>
   );
 }

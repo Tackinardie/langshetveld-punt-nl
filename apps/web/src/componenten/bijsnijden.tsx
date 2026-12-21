@@ -2,8 +2,8 @@
  * Vierkant bijsnijden vóór het uploaden (B6): het logo in Huisstijl (S30) en de eigen profielfoto (S21).
  * De API snijdt bij met het gekozen vak; dit scherm kiest alleen het vak.
  */
-import type { Uitsnede } from "@langshetveld/shared";
-import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
+import { BEELDTYPEN, MAX_BESTAND, type Uitsnede } from "@langshetveld/shared";
+import { useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Venster } from "./venster";
 
 /** Beginvak: het grootste vierkant in het midden. */
@@ -121,3 +121,66 @@ export function Bijsnijden({
     </Venster>
   );
 }
+
+/**
+ * Een profielfoto kiezen (S16, S19, S21): controleert type en grootte, en laat een foto die niet vierkant
+ * is eerst bijsnijden. `kies` opent de bestandskeuze; `elementen` hoort ergens in het scherm te staan.
+ * Roep `sluit` aan na een geslaagde upload.
+ */
+export function useFotokeuze(o: {
+  kicker: string;
+  bezig: boolean;
+  bijUpload: (bestand: File, uitsnede?: Uitsnede) => void;
+  bijFout: (melding: string) => void;
+}): { kies: () => void; sluit: () => void; elementen: ReactNode } {
+  const invoer = useRef<HTMLInputElement>(null);
+  const [keuze, setKeuze] = useState<{ bestand: File; url: string; breedte: number; hoogte: number } | null>(null);
+  const sluit = () => {
+    if (keuze) URL.revokeObjectURL(keuze.url);
+    setKeuze(null);
+  };
+  const gekozen = (bestand: File | undefined) => {
+    if (invoer.current) invoer.current.value = "";
+    if (!bestand) return;
+    if (!(BEELDTYPEN.profielfoto as readonly string[]).includes(bestand.type)) return o.bijFout("Kies een foto als PNG of JPG.");
+    if (bestand.size > MAX_BESTAND.profielfoto) return o.bijFout("Deze foto is groter dan 2 MB. Kies een kleinere foto.");
+    const url = URL.createObjectURL(bestand);
+    const img = new Image();
+    img.onload = () => {
+      if (img.naturalWidth === img.naturalHeight) {
+        URL.revokeObjectURL(url);
+        o.bijUpload(bestand);
+      } else setKeuze({ bestand, url, breedte: img.naturalWidth, hoogte: img.naturalHeight });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      o.bijFout("Deze foto kan niet worden gelezen. Kies een andere foto.");
+    };
+    img.src = url;
+  };
+  return {
+    kies: () => invoer.current?.click(),
+    sluit,
+    elementen: (
+      <>
+        <input ref={invoer} type="file" accept="image/png,image/jpeg" hidden onChange={(e) => gekozen(e.target.files?.[0])} />
+        {keuze && (
+          <Bijsnijden
+            {...keuze}
+            rond
+            kicker={o.kicker}
+            titel="Profielfoto bijsnijden"
+            uitleg="De foto wordt vierkant en verschijnt rond, in zwart-wit. Versleep het vak naar het deel dat je wilt gebruiken."
+            knop="Foto opslaan"
+            bezig={o.bezig}
+            bijSluiten={sluit}
+            bijKlaar={(uitsnede) => o.bijUpload(keuze.bestand, uitsnede)}
+          />
+        )}
+      </>
+    ),
+  };
+}
+
+/** Het uitsnedevak als query voor de API (B6). */
+export const uitsnedeQuery = (u?: Uitsnede) => (u ? `?x=${u.x}&y=${u.y}&grootte=${u.grootte}` : "");
