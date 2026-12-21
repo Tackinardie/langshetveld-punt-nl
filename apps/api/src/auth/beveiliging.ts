@@ -214,7 +214,7 @@ export async function tweestapStarten(omg: AuthOmgeving, accountId: string): Pro
   return alsAuth(omg.pool, accountId, async (db) => {
     const a = (await accountBijId(db, accountId))!;
     await db.execute(sql`update account set tweestap_nieuw_geheim = ${versleutel(omg.ring, geheim)} where id = ${accountId}`);
-    return { geheim, otpauth: otpauthAdres(geheim, a.email) };
+    return { geheim, otpauth: otpauthAdres(geheim, a.email, omg.tweestapUitgever) };
   });
 }
 
