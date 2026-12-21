@@ -1,0 +1,123 @@
+Voornaam;Tussenvoegsel;Achternaam;Geboortedatum;Geslacht;KNVB-relatienummer;Voorkeursvoet;Team;Rugnummer
+Ruben;;Yilmaz;20-09-2019;M;TEST0001;rechts;JO8-1;
+Joep;;Dekker;01-10-2019;M;TEST0002;rechts;JO8-1;
+Joep;;Bakker;27-11-2019;M;TEST0003;rechts;JO8-1;
+Siem;van den;Berg;12-07-2019;M;TEST0004;beide;JO8-1;
+Hidde;;Smit;18-09-2019;M;TEST0005;rechts;JO8-1;
+Sem;;Kok;12-08-2019;M;TEST0006;rechts;JO8-1;
+Bram;van der;Heijden;17-10-2019;M;TEST0007;links;JO8-1;
+Jurre;;Prins;16-09-2019;M;TEST0008;rechts;JO8-1;
+Jesse;;Jansen;23-09-2018;M;TEST0009;links;JO9-1;1
+Kian;de;Groot;16-04-2018;M;TEST0010;links;JO9-1;2
+Kian;;Verhoeven;09-09-2018;M;TEST0011;rechts;JO9-1;3
+Liv;van der;Heijden;07-05-2018;V;TEST0012;links;JO9-1;4
+Boaz;;Maas;16-06-2018;M;TEST0013;beide;JO9-1;5
+Boaz;;Hoekstra;25-08-2018;M;TEST0014;links;JO9-1;6
+Jens;de;Graaf;15-02-2018;M;TEST0015;rechts;JO9-1;7
+Joep;;Vos;14-12-2018;M;TEST0016;rechts;JO9-1;8
+Dex;;Kok;04-04-2018;M;TEST0017;links;JO9-1;9
+Daan;;Smit;01-08-2017;M;TEST0018;rechts;JO10-1;1
+Femke;;Peters;08-02-2017;V;TEST0019;rechts;JO10-1;2
+Sara;;Pinas;12-03-2017;V;TEST0020;rechts;JO10-1;3
+Jesse;;Verhoeven;08-08-2017;M;TEST0021;rechts;JO10-1;4
+Tess;;Vermeulen;22-03-2017;V;TEST0022;beide;JO10-1;5
+Nova;;Vermeulen;13-03-2017;V;TEST0023;rechts;JO10-1;6
+Mees;;Jacobs;03-01-2017;M;TEST0024;links;JO10-1;7
+Sem;;Hoekstra;16-06-2017;M;TEST0025;rechts;JO10-1;8
+Dex;van;Beek;19-10-2017;M;TEST0026;links;JO10-1;9
+Morris;;Hendriks;14-10-2016;M;TEST0027;rechts;JO11-1;1
+Levi;;Koster;13-01-2016;M;TEST0028;rechts;JO11-1;2
+Finn;;Kramer;18-01-2016;M;TEST0029;rechts;JO11-1;3
+Kian;ter;Horst;01-03-2016;M;TEST0030;rechts;JO11-1;4
+Morris;;Mulder;06-11-2016;M;TEST0031;links;JO11-1;5
+Olivier;van der;Heijden;18-07-2016;M;TEST0032;links;JO11-1;6
+Stijn;;Vos;12-03-2016;M;TEST0033;rechts;JO11-1;7
+Jurre;;Dijkstra;15-03-2016;M;TEST0034;rechts;JO11-1;8
+Joep;de;Boer;17-09-2016;M;TEST0035;links;JO11-1;9
+Gijs;van;Leeuwen;01-02-2016;M;TEST0036;links;JO11-1;10
+Jurre;;Verhoeven;26-11-2016;M;TEST0037;rechts;JO11-1;11
+Ravi;;Koster;22-10-2016;M;TEST0038;links;JO11-2;1
+Wout;;Prins;24-04-2016;M;TEST0039;rechts;JO11-2;2
+Mees;;Brouwer;04-07-2016;M;TEST0040;rechts;JO11-2;3
+Milan;;Kramer;21-02-2016;M;TEST0041;rechts;JO11-2;4
+Lucas;;Brouwer;09-02-2016;M;TEST0042;rechts;JO11-2;5
+Roos;;Bakker;02-02-2016;V;TEST0043;rechts;JO11-2;6
+Ravi;de;Graaf;25-08-2016;M;TEST0044;rechts;JO11-2;7
+Mats;de;Graaf;20-04-2016;M;TEST0045;rechts;JO11-2;8
+Youssef;;Hoekstra;22-05-2016;M;TEST0046;rechts;JO11-2;9
+Julia;van der;Heijden;01-05-2016;V;TEST0047;rechts;JO11-2;10
+Bram;;Smits;25-07-2014;M;TEST0048;rechts;JO13-1;1
+Niek;van der;Meer;07-09-2014;M;TEST0049;rechts;JO13-1;2
+Lucas;;Öztürk;04-02-2014;M;TEST0050;rechts;JO13-1;3
+Stijn;de;Vries;14-10-2014;M;TEST0051;rechts;JO13-1;4
+Daniël;;Jacobs;08-07-2014;M;TEST0052;rechts;JO13-1;5
+Milan;;Verhoeven;01-11-2014;M;TEST0053;links;JO13-1;6
+Siem;de;Groot;08-01-2014;M;TEST0054;rechts;JO13-1;7
+Jurre;;Brouwer;11-03-2014;M;TEST0055;beide;JO13-1;8
+Milan;;Koster;02-11-2014;M;TEST0056;links;JO13-1;9
+Hidde;;Pinas;17-12-2014;M;TEST0057;rechts;JO13-1;10
+Tijn;;Willems;02-04-2014;M;TEST0058;rechts;JO13-1;11
+Mats;;Kok;26-04-2014;M;TEST0059;rechts;JO13-1;12
+Hidde;;Peters;12-06-2014;M;TEST0060;rechts;JO13-1;13
+Jasmijn;;Willems;26-11-2014;V;TEST0061;rechts;MO13-1;1
+Lotte;;Pinas;14-03-2014;V;TEST0062;rechts;MO13-1;2
+Yara;;Maas;23-07-2014;V;TEST0063;links;MO13-1;3
+Tess;;Smits;12-09-2014;V;TEST0064;links;MO13-1;4
+Ilse;;Meijer;01-09-2014;V;TEST0065;rechts;MO13-1;5
+Anouk;van;Dijk;13-07-2014;V;TEST0066;rechts;MO13-1;6
+Nova;;Meijer;03-03-2014;V;TEST0067;links;MO13-1;7
+Jasmijn;;Brouwer;10-01-2014;V;TEST0068;links;MO13-1;8
+Lotte;;Dijkstra;10-09-2014;V;TEST0069;rechts;MO13-1;9
+Liv;;Peters;24-11-2014;V;TEST0070;rechts;MO13-1;10
+Roos;van den;Berg;26-09-2014;V;TEST0071;rechts;MO13-1;11
+Lotte;de;Graaf;18-03-2014;V;TEST0072;rechts;MO13-1;12
+Julian;van;Rijn;23-11-2012;M;TEST0073;links;JO15-1;1
+Levi;;Kok;10-04-2012;M;TEST0074;rechts;JO15-1;2
+Jesse;;Meijer;11-08-2012;M;TEST0075;rechts;JO15-1;3
+Daniël;;Brouwer;20-05-2012;M;TEST0076;rechts;JO15-1;4
+Kian;van;Vliet;04-09-2012;M;TEST0077;rechts;JO15-1;5
+Boaz;;El Amrani;12-02-2012;M;TEST0078;rechts;JO15-1;6
+Dex;;Smits;09-11-2012;M;TEST0079;rechts;JO15-1;7
+Senna;;Hoekstra;18-06-2012;M;TEST0080;rechts;JO15-1;8
+Milan;;Peters;26-08-2012;M;TEST0081;rechts;JO15-1;9
+Ravi;;Vermeulen;27-10-2012;M;TEST0082;rechts;JO15-1;10
+Joep;;Prins;22-12-2012;M;TEST0083;rechts;JO15-1;11
+Hidde;de;Boer;11-05-2012;M;TEST0084;links;JO15-1;12
+Niek;;Pinas;09-04-2012;M;TEST0085;rechts;JO15-1;13
+Wout;de;Boer;09-05-2012;M;TEST0086;rechts;JO15-1;14
+Mats;de;Vries;18-12-2010;M;TEST0087;rechts;JO17-1;1
+Hidde;;Meijer;22-08-2010;M;TEST0088;beide;JO17-1;2
+Senna;van den;Berg;21-06-2010;M;TEST0089;rechts;JO17-1;3
+Milan;;Bakker;09-09-2010;M;TEST0090;links;JO17-1;4
+Hidde;;El Amrani;21-10-2010;M;TEST0091;rechts;JO17-1;5
+Kian;van der;Meer;01-01-2010;M;TEST0092;links;JO17-1;6
+Olivier;de;Graaf;01-04-2010;M;TEST0093;links;JO17-1;7
+Youssef;;Smit;18-12-2010;M;TEST0094;rechts;JO17-1;8
+Mees;de;Groot;11-04-2010;M;TEST0095;beide;JO17-1;9
+Lucas;;Smits;03-10-2010;M;TEST0096;rechts;JO17-1;10
+Mees;de;Vries;09-07-2010;M;TEST0097;rechts;JO17-1;11
+Kian;van;Rijn;22-06-2010;M;TEST0098;rechts;JO17-1;12
+Kian;;Brouwer;16-06-2010;M;TEST0099;links;JO17-1;13
+Dex;;Mulder;01-08-2010;M;TEST0100;links;JO17-1;14
+Boaz;;Peters;12-05-2010;M;TEST0101;rechts;JO17-1;15
+Mats;;Smits;07-10-2005;M;TEST0102;rechts;Heren 1;1
+Levi;;Kramer;22-09-2000;M;TEST0103;rechts;Heren 1;2
+Stijn;;Willems;20-02-2006;M;TEST0104;links;Heren 1;3
+Teun;van;Vliet;11-11-2002;M;TEST0105;rechts;Heren 1;4
+Milan;;Brouwer;28-09-1996;M;TEST0106;rechts;Heren 1;5
+Mees;;Yilmaz;07-01-2000;M;TEST0107;rechts;Heren 1;6
+Julian;;Hendriks;26-05-1997;M;TEST0108;links;Heren 1;7
+Wout;ter;Horst;27-06-2005;M;TEST0109;rechts;Heren 1;8
+Mats;;Verhoeven;20-12-2004;M;TEST0110;rechts;Heren 1;9
+Wout;de;Groot;24-03-1996;M;TEST0111;rechts;Heren 1;10
+Noah;van;Rijn;28-01-2006;M;TEST0112;rechts;Heren 1;11
+Milan;;Mulder;09-09-1998;M;TEST0113;rechts;Heren 1;12
+Boaz;;Bos;06-12-1996;M;TEST0114;rechts;Heren 1;13
+Thijs;;Vermeulen;21-10-1996;M;TEST0115;rechts;Heren 1;14
+Sem;;Smits;08-09-2002;M;TEST0116;rechts;Heren 1;15
+Luuk;van;Beek;22-12-2002;M;TEST0117;rechts;Heren 1;16
+Teun;de;Groot;23-09-2016;M;TEST0118;rechts;;
+Emma;;Jansen;04-06-2015;V;TEST0119;rechts;;
+Siem;van der;Meer;25-01-2013;M;TEST0120;rechts;;
+Sven;;Smit;14-11-2011;M;TEST0121;rechts;;
+Lucas;;Dekker;08-11-2015;M;TEST0122;beide;;
