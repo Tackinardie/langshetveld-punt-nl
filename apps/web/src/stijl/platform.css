@@ -19,6 +19,9 @@
 .lhv-uitzonderingen { display: flex; flex-direction: column; gap: var(--ruimte-3); }
 .lhv-uitzondering { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-4); padding-bottom: var(--ruimte-3); border-bottom: 1px solid var(--lijn); }
 .lhv-uitzondering .lhv-segment button { white-space: nowrap; }
+/* De naam mag over twee regels lopen; de keuzeknoppen krimpen niet en staan dus overal even breed rechts. */
+.lhv-uitzondering > :first-child { flex: 1; min-width: 0; }
+.lhv-uitzondering > .lhv-segment { flex-shrink: 0; }
 .lhv-uitzondering:last-child { border-bottom: 0; padding-bottom: 0; }
 
 /* P03 */
