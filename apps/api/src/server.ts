@@ -1,12 +1,12 @@
 import { bouwApp, maakOpslag } from "./app.js";
 import { verwerkImporten } from "./import/verwerking.js";
 import { leesConfig } from "./config.js";
-import { maakPool } from "./db/verbinding.js";
+import { API_TIJDSLIMIETEN, maakPool } from "./db/verbinding.js";
 import { smtpVerzender } from "./mail/verzender.js";
 import { verstuurWachtrij } from "./mail/wachtrij.js";
 
 const config = leesConfig();
-const pool = config.DATABASE_URL ? maakPool(config.DATABASE_URL, config.DATABASE_CA) : undefined;
+const pool = config.DATABASE_URL ? maakPool(config.DATABASE_URL, config.DATABASE_CA, undefined, API_TIJDSLIMIETEN) : undefined;
 const verzender = config.SMTP_URL ? smtpVerzender(config.SMTP_URL, config.MAIL_AFZENDER) : undefined;
 
 /** Besluit A7: de verzender kijkt elke 10 seconden en direct nadat een mail is klaargezet. */

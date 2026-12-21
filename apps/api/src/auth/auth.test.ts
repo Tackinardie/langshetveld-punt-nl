@@ -492,4 +492,62 @@ describe.skipIf(!TEST_DATABASE_URL)("inlogmodule (stap 2)", () => {
     await tdb.beheerDb.execute(sql`update sessie set verloopt_op = now() - interval '1 second' where account_id = ${accountId}`);
     expect((await b.get("/v1/auth/ik")).statusCode).toBe(401);
   });
+
+  describe("sessieduur van beheeraccounts (A3: 30 minuten zonder gebruik, uiterlijk 12 uur)", () => {
+    async function ingelogd(email: string, p: { clubrol?: "geen" | "technisch_coordinator"; platform?: boolean } = {}) {
+      const { accountId } = await maakActiefAccount(tdb.beheerDb, {
+        email,
+        wachtwoord: WACHTWOORD,
+        ...(p.clubrol ? { clubId: oostkade.clubId, clubrol: p.clubrol } : {}),
+      });
+      if (p.platform) await tdb.beheerDb.execute(sql`update account set is_platformbeheerder = true where id = ${accountId}`);
+      const b = browser();
+      expect((await b.post("/v1/auth/inloggen", { email, wachtwoord: WACHTWOORD })).statusCode).toBe(200);
+      const stil = (interval: string) =>
+        tdb.beheerDb.execute(sql`update sessie set laatst_gebruikt_op = now() - ${interval}::interval where account_id = ${accountId}`);
+      const minutenGeldig = async () =>
+        (
+          await tdb.beheer.query<{ m: number }>(
+            "select round(extract(epoch from verloopt_op - now()) / 60)::int as m from sessie where account_id = $1",
+            [accountId],
+          )
+        ).rows[0]!.m;
+      return { accountId, b, stil, minutenGeldig };
+    }
+
+    it("een beheeraccount krijgt een sessie van 30 minuten die bij gebruik opschuift", async () => {
+      const { b, stil, minutenGeldig } = await ingelogd("tc.kort@voorbeeld.nl", { clubrol: "technisch_coordinator" });
+      expect(await minutenGeldig()).toBe(30);
+      await stil("20 minutes");
+      expect((await b.get("/v1/auth/ik")).statusCode).toBe(200);
+      expect(await minutenGeldig()).toBe(30);
+    });
+
+    it("na 30 minuten zonder gebruik vervalt de sessie van een beheeraccount", async () => {
+      const { b, stil } = await ingelogd("platform.kort@voorbeeld.nl", { platform: true });
+      await stil("31 minutes");
+      expect((await b.get("/v1/auth/ik")).statusCode).toBe(401);
+      expect((await b.get("/v1/auth/ik")).statusCode).toBe(401);
+    });
+
+    it("uiterlijk 12 uur na het inloggen, ook bij gebruik", async () => {
+      const { accountId, b } = await ingelogd("tc.lang@voorbeeld.nl", { clubrol: "technisch_coordinator" });
+      await tdb.beheerDb.execute(sql`update sessie set aangemaakt_op = now() - interval '12 hours 1 minute' where account_id = ${accountId}`);
+      expect((await b.get("/v1/auth/ik")).statusCode).toBe(401);
+    });
+
+    it("een gewoon staflid houdt 14 dagen", async () => {
+      const { b, stil, minutenGeldig } = await ingelogd("coach.lang@voorbeeld.nl", { clubrol: "geen" });
+      await stil("2 hours");
+      expect((await b.get("/v1/auth/ik")).statusCode).toBe(200);
+      expect(await minutenGeldig()).toBe(14 * 24 * 60);
+    });
+
+    it("een nieuwe beheerrol geldt direct in een lopende sessie", async () => {
+      const { accountId, b, stil } = await ingelogd("wordt.beheerder@voorbeeld.nl");
+      await tdb.beheerDb.execute(sql`update account set is_platformbeheerder = true where id = ${accountId}`);
+      await stil("31 minutes");
+      expect((await b.get("/v1/auth/ik")).statusCode).toBe(401);
+    });
+  });
 });

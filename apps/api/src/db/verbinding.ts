@@ -30,8 +30,19 @@ export function sslInstellingen(ca?: string): pg.PoolConfig["ssl"] {
   return ca ? { ca, rejectUnauthorized: true, checkServerIdentity: () => undefined } : undefined;
 }
 
-export function maakPool(databaseUrl: string, ca?: string, max?: number): pg.Pool {
-  return new pg.Pool({ connectionString: databaseUrl, ssl: sslInstellingen(ca), max });
+/**
+ * Vangnetten voor de API (niet voor migraties en de nachtelijke taak): één vraag duurt hoogstens 30 seconden,
+ * op een slot wachten hoogstens 10 seconden, en een transactie die 5 minuten stilstaat wordt afgebroken.
+ * Zo houdt één vastgelopen verzoek geen rij op slot voor alle volgende.
+ */
+export const API_TIJDSLIMIETEN = {
+  statement_timeout: 30_000,
+  lock_timeout: 10_000,
+  idle_in_transaction_session_timeout: 300_000,
+} satisfies Partial<pg.PoolConfig>;
+
+export function maakPool(databaseUrl: string, ca?: string, max?: number, extra: Partial<pg.PoolConfig> = {}): pg.Pool {
+  return new pg.Pool({ connectionString: databaseUrl, ssl: sslInstellingen(ca), max, ...extra });
 }
 
 async function inTransactie<T>(
