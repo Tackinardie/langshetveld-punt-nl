@@ -156,10 +156,12 @@ export async function kernVan(db: Database, b: B, seizoen: Seizoen): Promise<Ker
       }
     }
 
-    // Clubprofiel (S30): geen logo of geen clubkleuren, als die in de versie zitten.
-    const c = (await db.execute<{ logo: string | null; kleur_1: string | null }>(sql`select logo, kleur_1 from club where id = huidige_club()`)).rows[0]!;
+    // Clubprofiel (S30): geen logo of geen clubkleuren, als die in de versie zitten. Eén eigen kleur is
+    // genoeg: wie kleur 1 bewust op standaard laat en alleen kleur 2 of 3 kiest, heeft clubkleuren ingesteld.
+    const c = (await db.execute<{ logo: string | null; kleuren: boolean }>(sql`
+      select logo, ${heeftKleuren} as kleuren from club where id = huidige_club()`)).rows[0]!;
     if (b.functies.has("huisstijl.logo") && !c.logo) voeg("clubprofiel_onvolledig", { id: null, naam: "Logo", toelichting: "nog geen logo ingesteld" });
-    if (b.functies.has("huisstijl.kleuren") && !c.kleur_1) voeg("clubprofiel_onvolledig", { id: null, naam: "Clubkleuren", toelichting: "nog geen clubkleuren ingesteld" });
+    if (b.functies.has("huisstijl.kleuren") && !c.kleuren) voeg("clubprofiel_onvolledig", { id: null, naam: "Clubkleuren", toelichting: "nog geen clubkleuren ingesteld" });
   }
 
   const verlopen = u.rows.filter((x) => x.status === "verlopen").length;
@@ -175,11 +177,14 @@ export async function kernVan(db: Database, b: B, seizoen: Seizoen): Promise<Ker
   };
 }
 
+/** Signaal en checklist: de club heeft minstens één eigen kleur (de andere blijven standaard). */
+const heeftKleuren = sql`coalesce(kleur_1, kleur_2, kleur_3) is not null`;
+
 async function checklistVan(db: Database, b: B, seizoen: Seizoen): Promise<OverzichtAntwoord["checklist"]> {
   if (b.rol !== "clubbeheerder") return null;
   const r = (
     await db.execute<{ verborgen: boolean; huisstijl: boolean; logo: boolean; kleuren: boolean; teams: boolean; spelers: boolean; staf: boolean }>(sql`
-      select c.welkomstchecklist_verborgen as verborgen, c.logo is not null as logo, c.kleur_1 is not null as kleuren,
+      select c.welkomstchecklist_verborgen as verborgen, c.logo is not null as logo, ${heeftKleuren} as kleuren,
         exists (select 1 from team where seizoen_id = ${seizoen.id}::uuid) as teams,
         exists (select 1 from speler) as spelers,
         exists (select 1 from uitnodiging) as staf

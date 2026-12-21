@@ -192,6 +192,18 @@ describe.skipIf(!TEST_DATABASE_URL)("Overzicht (S06)", () => {
     expect((await tc.put(`${basis}/overzicht/checklist`, { verborgen: true })).statusCode).toBe(403);
     expect((await cb.put(`${basis}/overzicht/checklist`, { verborgen: true })).statusCode).toBe(200);
     expect((await overzicht()).checklist).toBeNull();
+
+    // Alleen clubkleur 2 instellen is genoeg; kleur 1 blijft standaard (S30). Met een logo erbij is de
+    // stap Huisstijl klaar: geen signaal meer, en met alle stappen klaar verdwijnt de checklist.
+    await db().execute(sql`update club set welkomstchecklist_verborgen = false, kleur_2 = '#1B4D8C' where id = ${waterkant.clubId}::uuid`);
+    const k = await overzicht();
+    expect(soort(k, "clubprofiel_onvolledig")!.regels.map((x) => x.naam)).toEqual(["Logo"]);
+    expect(k.checklist!.stappen[0]).toEqual({ stap: "huisstijl", klaar: false });
+    await db().execute(sql`update club set logo = 'test/logo.png' where id = ${waterkant.clubId}::uuid`);
+    const af = await overzicht();
+    expect(soort(af, "clubprofiel_onvolledig")).toBeUndefined();
+    expect(af.checklist).toBeNull();
+    await db().execute(sql`update club set welkomstchecklist_verborgen = true, kleur_2 = null, logo = null where id = ${waterkant.clubId}::uuid`);
   });
 
   it("laat een technisch coördinator alleen zijn bereik zien, zonder privacy- en clubsignalen", async () => {
