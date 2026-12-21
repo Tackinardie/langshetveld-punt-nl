@@ -21,6 +21,7 @@ Vastgesteld op 14 en 15 december 2026.
 
 Keuzes die bij het bouwen zijn gemaakt binnen de besluiten hierboven. Ze wijken niet af van de specificatie, tenzij dat erbij staat.
 
+- **Naam in de authenticator-app.** De uitgever van de tweestapscode is in productie `langshetveld.nl`, op test `langshetveld.nl (test)` en lokaal `langshetveld.nl (lokaal)`, zodat codes van test en productie in de app uit elkaar te houden zijn (21 december 2026). Bestaande koppelingen houden hun oude naam; die kun je in de authenticator-app zelf hernoemen.
 - **Tussenstadium bij tweestap.** Na een goed wachtwoord krijgt de browser een sessie in de fase tweestap, 10 minuten geldig, die alleen toegang geeft tot het invoeren van de code. Een geslaagde inlog (die de teller terugzet, A4) wordt pas vastgelegd na de tweede stap, zodat het herhalen van het wachtwoord de teller voor codes niet terugzet.
 - **S34, 5 foute codes.** S34 noemde "15 minuten geblokkeerd"; volgens A4 punt 1 tellen codes in dezelfde teller als wachtwoorden, dus geldt de oplopende wachttijd van S01. De tekst van S34 is daarop aangepast.
 - **Huidig wachtwoord in S21.** Wachtwoord wijzigen, tweestap uitzetten, nieuwe herstelcodes maken en e-mailadres wijzigen vragen het huidige wachtwoord. Een fout telt mee voor de blokkade, zodat iemand met een overgenomen sessie het wachtwoord niet kan raden.

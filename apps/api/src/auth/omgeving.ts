@@ -5,6 +5,7 @@ import type pg from "pg";
 import type { Config } from "../config.js";
 import type { Opslag } from "../opslag/opslag.js";
 import { leesSleutelring, type Sleutelring } from "./geheimen.js";
+import { tweestapUitgever } from "./tweestap.js";
 
 export type AuthOmgeving = {
   pool: pg.Pool;
@@ -12,6 +13,8 @@ export type AuthOmgeving = {
   herstelSleutel: Buffer;
   /** Adres van de front-end, voor links in e-mails. */
   appUrl: string;
+  /** Naam in de authenticator-app (A8c); zonder waarde "langshetveld.nl". */
+  tweestapUitgever?: string;
   /** Na elke klaargezette mail: de verzender direct laten kijken (in tests leeg). */
   naMail?: () => void;
   /** De privé bucket (T5, B6). */
@@ -28,6 +31,7 @@ export function maakAuthOmgeving(pool: pg.Pool, config: Config, opslag: Opslag, 
     ring: leesSleutelring(config.TWEESTAP_SLEUTELS),
     herstelSleutel,
     appUrl: config.APP_URL.replace(/\/$/, ""),
+    tweestapUitgever: tweestapUitgever(config.OMGEVING),
     naMail,
     opslag,
   };

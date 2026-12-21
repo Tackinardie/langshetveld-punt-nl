@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { codeVoor, controleerCode, maakTweestapGeheim, otpauthAdres, tijdvak } from "./tweestap.js";
+import { codeVoor, controleerCode, maakTweestapGeheim, otpauthAdres, tijdvak, tweestapUitgever } from "./tweestap.js";
 
 describe("tweestapscode (TOTP, besluit A8c)", () => {
   const geheim = maakTweestapGeheim();
@@ -22,5 +22,15 @@ describe("tweestapscode (TOTP, besluit A8c)", () => {
     expect(controleerCode(geheim, "12345", null, nu)).toBeNull();
     expect(controleerCode(geheim, "abcdef", null, nu)).toBeNull();
     expect(otpauthAdres(geheim, "sanne@voorbeeld.nl")).toMatch(/^otpauth:\/\/totp\/langshetveld\.nl:sanne%40voorbeeld\.nl\?/);
+  });
+});
+
+describe("uitgever in de authenticator-app", () => {
+  it("noemt de omgeving buiten productie", () => {
+    expect(tweestapUitgever("prod")).toBe("langshetveld.nl");
+    expect(tweestapUitgever("test")).toBe("langshetveld.nl (test)");
+    const adres = otpauthAdres(maakTweestapGeheim(), "sanne@voorbeeld.nl", tweestapUitgever("test"));
+    expect(adres).toMatch(/^otpauth:\/\/totp\/langshetveld\.nl%20\(test\):sanne%40voorbeeld\.nl\?/);
+    expect(adres).toContain("issuer=langshetveld.nl%20(test)");
   });
 });

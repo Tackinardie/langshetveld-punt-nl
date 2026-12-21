@@ -6,9 +6,14 @@ import { Secret, TOTP } from "otpauth";
 
 const PERIODE = 30;
 
-function totp(geheim: string, label = "langshetveld.nl"): TOTP {
+/** De naam in de authenticator-app; buiten productie met de omgeving erbij, zodat test en productie uit elkaar te houden zijn. */
+export function tweestapUitgever(omgeving: "lokaal" | "test" | "prod"): string {
+  return omgeving === "prod" ? "langshetveld.nl" : `langshetveld.nl (${omgeving})`;
+}
+
+function totp(geheim: string, label = "langshetveld.nl", uitgever = "langshetveld.nl"): TOTP {
   return new TOTP({
-    issuer: "langshetveld.nl",
+    issuer: uitgever,
     label,
     algorithm: "SHA1",
     digits: 6,
@@ -23,8 +28,8 @@ export function maakTweestapGeheim(): string {
 }
 
 /** Voor de QR-code en de handmatige sleutel in S04. */
-export function otpauthAdres(geheim: string, email: string): string {
-  return totp(geheim, email).toString();
+export function otpauthAdres(geheim: string, email: string, uitgever = "langshetveld.nl"): string {
+  return totp(geheim, email, uitgever).toString();
 }
 
 export function tijdvak(tijd: number): number {
