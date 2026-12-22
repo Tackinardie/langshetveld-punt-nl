@@ -1162,7 +1162,7 @@ Fase 1 is af als de fictieve pilotclub v.v. De Waterkant (2.6) zonder hulp van o
 - [ ] De rechtenmatrix is per rol automatisch getest op de API
 - [ ] De vier kernflows uit hoofdstuk 6 zijn end-to-end getest met de voorbeeldclub
 - [ ] Een import van 500 spelers verloopt foutloos, zowel uit CSV als uit Excel
-- [ ] Verwerkersovereenkomst en privacyverklaring zijn beschikbaar
+- [ ] Verwerkersovereenkomst en privacyverklaring zijn beschikbaar (verschoven naar fase 2, besluit J8 in `09-juridische-teksten.md`)
 - [ ] De pilotclub De Waterkant is met de voorbeelddata uit 2.6 (18 teams, 320 spelers, 45 stafleden) zelfstandig ingericht
 
 **Open vragen fase 1.**
