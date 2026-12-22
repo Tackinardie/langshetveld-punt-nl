@@ -119,6 +119,11 @@ jobs:
             --endpoint-url https://s3.nl-ams.scw.cloud --region nl-ams
           aws s3 sync apps/web/dist s3://$WEB_BUCKET --delete --acl public-read \
             --endpoint-url https://s3.nl-ams.scw.cloud --region nl-ams
+          # index.html wijst naar de bestanden van deze versie en mag niet in een cache blijven hangen:
+          # niet elke server van Edge Services leegt zijn cache direct.
+          aws s3 cp apps/web/dist/index.html s3://$WEB_BUCKET/index.html --acl public-read \
+            --cache-control "no-cache" --content-type "text/html; charset=utf-8" \
+            --endpoint-url https://s3.nl-ams.scw.cloud --region nl-ams
 
       # Een nieuwe waarde voor web_versie leegt de cache van Edge Services, zodat index.html van deze
       # versie wordt geserveerd (de oude bestanden zijn net uit de bucket verwijderd).
