@@ -57,7 +57,7 @@ Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 22 december 
 | De vier kernflows end-to-end getest met de voorbeeldclub | ○ alleen per scherm en per API-onderdeel getest; zie de acceptatietest hieronder |
 | Import van 500 spelers foutloos uit CSV en Excel | ✓ 500 spelers uit CSV in de test; Excel apart getest |
 | Verwerkersovereenkomst en privacyverklaring beschikbaar | → verschoven naar [fase 2](fase-2.md) (besluit J8); concepten staan in [docs/juridisch](../juridisch/README.md) |
-| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ bezig op test: stap 1 tot en met 3 van de acceptatietest klaar, 4 bezig |
+| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ bezig op test: stap 1 tot en met 4 van de acceptatietest klaar, 5 is aan de beurt |
 
 ## Acceptatietest voor Gate 1
 
@@ -79,11 +79,11 @@ Daarbij de vier prestatie-eisen (⏱) meten met 1.000 spelers en 2 jaar logboek.
 | 1 | ✓ KNVB-standaard 2026-2027 gepubliceerd; De Waterkant aangemaakt |
 | 2 | ✓ Geactiveerd met tweestapsverificatie; welkomstchecklist afgerond |
 | 3 | ✓ Spelers geïmporteerd uit `docs/testdata/spelers-de-waterkant-320.csv`, teams gemaakt en een aantal spelers zonder team ingedeeld (S25) |
-| 4 | ◐ Eén coach uitgenodigd en geactiveerd; de overige staf nog te doen |
-| 5 | ○ Als laatste doen: na activeren is 2026-2027 afgesloten en alleen-lezen |
+| 4 | ✓ Staf uitgenodigd via S29 en S20 en accounts geactiveerd; een extra rol geeft een geactiveerd account een melding (E02) en een open uitnodiging geen tweede mail (D2) |
+| 5 | ○ Aan de beurt: de wizard (S10) binnen 15 minuten. Activeren (S09) als laatste, na stap 6: daarna is 2026-2027 afgesloten en alleen-lezen |
 | 6 | ○ |
 
-Gevonden en opgelost tijdens de test (pull requests 43–57): CORS voor wijzigen en verwijderen, menu's in tabellen, standaardwaarden bij een nieuwe KNVB-regel, uitlijning van uitzonderingen, beheersessie verloopt na 30 minuten (A3), e-mailadres van een niet-geactiveerde clubbeheerder wijzigen (B13), melding clubkleuren, Mijn profiel in de clubkleuren, profielfoto van het eigen account en bijsnijden bij staf en spelers, foto uploaden bij staf, dubbele focusrand bij keuzelijsten, rechten van de nachtelijke taak.
+Gevonden en opgelost tijdens de test (pull requests 43–65): CORS voor wijzigen en verwijderen, menu's in tabellen, standaardwaarden bij een nieuwe KNVB-regel, uitlijning van uitzonderingen, beheersessie verloopt na 30 minuten (A3), e-mailadres van een niet-geactiveerde clubbeheerder wijzigen (B13), melding clubkleuren, Mijn profiel in de clubkleuren, profielfoto van het eigen account en bijsnijden bij staf en spelers, foto uploaden bij staf, dubbele focusrand bij keuzelijsten, rechten van de nachtelijke taak, wachtscherm staf licht in plaats van donker (S33).
 
 ## Open punten
 
