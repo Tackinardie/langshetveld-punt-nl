@@ -51,3 +51,13 @@ Wie niet is ingelogd, komt bij elke ingang eerst op Inloggen (S01) en daarna op 
 2. **Domein in productie.** Productie staat nu ingesteld op `app.langshetveld.nl`. Voor een openbare website ligt `langshetveld.nl` voor de hand. Te besluiten vóór de eerste productie-uitrol.
 3. **Juridische pagina's.** De voet linkt naar de privacyverklaring en gebruiksvoorwaarden; die teksten volgen in fase 2 (besluit J8).
 4. **Vindbaarheid.** De pagina wordt in de browser opgebouwd. Voor goede vindbaarheid in zoekmachines kan de tekst later vooraf worden meegeleverd.
+
+## Bij het hervatten
+
+De website is op 22 december 2026 voorlopig afgerond en wordt weer opgepakt zodra de applicatie verder is. Dan in elk geval:
+
+- Teksten en standen bijwerken in `apps/web/src/site/inhoud.ts`: wat "in ontwikkeling" of "later" heet en inmiddels werkt, en de ingang voor coaches en trainers.
+- De proefwedstrijd en de verkleinde beheermodule vergelijken met de echte schermen.
+- De opening bekijken op een echte telefoon en een oudere laptop; tot nu toe alleen nagebootst.
+- Inloggen vanaf de website testen met een echt account, ook met meerdere rollen.
+- De open punten hierboven afhandelen vóór de website openbaar wordt.
