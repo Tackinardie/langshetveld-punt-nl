@@ -56,7 +56,7 @@ Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 22 december 
 | Rechtenmatrix per rol automatisch getest op de API | ✓ rechtentests per onderdeel |
 | De vier kernflows end-to-end getest met de voorbeeldclub | ○ alleen per scherm en per API-onderdeel getest; zie de acceptatietest hieronder |
 | Import van 500 spelers foutloos uit CSV en Excel | ✓ 500 spelers uit CSV in de test; Excel apart getest |
-| Verwerkersovereenkomst en privacyverklaring beschikbaar | ○ teksten ontbreken |
+| Verwerkersovereenkomst en privacyverklaring beschikbaar | ◐ concepten in [docs/juridisch](../juridisch/README.md); juridische toets en plaatsing in de app nog te doen |
 | De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ bezig op test: stap 1 tot en met 3 van de acceptatietest klaar, 4 bezig |
 
 ## Acceptatietest voor Gate 1
@@ -91,7 +91,7 @@ Gevonden en opgelost tijdens de test (pull requests 43–57): CORS voor wijzigen
 | --- | --- | --- | --- |
 | 1 | ✓ Uitrol inrichten (state-bucket, API-sleutels, GitHub-omgevingen, `UITROL_AAN`); zie [stappenplan](../uitrol.md), deel A | E11 | Martijn |
 | 2 | ◐ Mailpakket en DNS: klaar voor test (SPF, DKIM en DMARC op pass); `SMTP_URL` voor productie en de verzendlimiet van mijn.host nog open | E11 | Martijn |
-| 3 | Teksten van gebruiksvoorwaarden, privacyverklaring en verwerkersovereenkomst | E01 | Martijn |
+| 3 | ◐ Teksten van gebruiksvoorwaarden, clubovereenkomst, privacyverklaring en verwerkersovereenkomst: [concepten](../juridisch/README.md) klaar; invulplekken en [juridische toets](../juridisch/vragen-jurist.md) nog open, daarna plaatsen in de app | E01 | Martijn, jurist |
 | 4 | ✓ Aparte databasegebruiker voor de API en migraties in de uitrolworkflow | E11 | bouw |
 | 5 | ✓ Profielfoto van het eigen account (API en S21; bij S02 via Mijn profiel) | E01, E11 | bouw |
 | 6 | ✓ Clublogo inline in e-mails (B6e) | E11 | bouw |
@@ -102,3 +102,5 @@ Gevonden en opgelost tijdens de test (pull requests 43–57): CORS voor wijzigen
 | 11 | Prestatie-eisen meten (S06, S14, S22, S10) | E02, E06, E08, E04 | bouw, op de testomgeving |
 | 12 | ◐ Acceptatietest Gate 1 met De Waterkant: bezig, zie de stand hierboven | alle | Martijn met een testgebruiker |
 | 13 | ✓ Uitrol afmaken voor test: container, eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; productie volgt in [stappenplan](../uitrol.md), deel D | E11 | bouw |
+| 14 | [Verschillen](../juridisch/verschillen.md) tussen de juridische teksten en de applicatie, groep A (V1–V6, V8, V9, V11, V13, V14, V18): vóór er echte gegevens van een club in staan | E01, E06, E08, E10, E11 | bouw; V18 Martijn |
+| 15 | Verschillen groep B (V7, V10, V12, V15–V17) | E01, E07, E08, E10, E11 | bouw, deels na advies van de jurist |
