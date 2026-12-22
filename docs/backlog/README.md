@@ -40,7 +40,7 @@ Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdo
 | [E08](E08-privacy-en-logboek.md) | Privacy en logboek | S22, S23, S32 | 3 | ✓ (prestatie niet gemeten) |
 | [E09](E09-analyse.md) | Analyse | S28 | 1 | ✓ fase 1; tabbladen van fase 2 open |
 | [E10](E10-platformbeheer.md) | Platformbeheer | P01, P02, P03 | 3 | ✓ |
-| [E11](E11-back-end-en-techniek.md) | Back-end, e-mails en techniek | API-01–08, E01–E05 | 8 | ◐ test draait; productie en beveiligingstest open |
+| [E11](E11-back-end-en-techniek.md) | Back-end, e-mails en techniek | API-01–08, E01–E05 | 8 | ◐ test draait; productie open |
 
 Afwijkingen (◐) zijn kleine verschillen met het ontwerp of de specificatie, meestal omdat de API een gegeven niet levert. Ze zijn bij de bouw gemeld en vastgelegd; geen ervan blokkeert de pilot.
 
@@ -98,7 +98,7 @@ Gevonden en opgelost tijdens de test (pull requests 43–57): CORS voor wijzigen
 | 7 | ✓ OpenAPI-schema's voor de inlogroutes | E11 | bouw |
 | 8 | ✓ Bestanden zonder verwijzing opruimen in de bucket | E11 | bouw |
 | 9 | ✓ Bereik van de technisch coördinator als lichting in de context (S05, bovenbalk) | E01 | bouw |
-| 10 | Beveiligingstest van het inlogdeel (T2, A8j) | E11 | extern, vóór de pilot |
+| 10 | → Externe beveiligingstest van het inlogdeel (T2, A8j): buiten scope, op zijn vroegst na fase 4 (besluit van 22 december 2026) | E11 | – |
 | 11 | Prestatie-eisen meten (S06, S14, S22, S10) | E02, E06, E08, E04 | bouw, op de testomgeving |
 | 12 | ◐ Acceptatietest Gate 1 met De Waterkant: bezig, zie de stand hierboven | alle | Martijn met een testgebruiker |
 | 13 | ✓ Uitrol afmaken voor test: container, eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; productie volgt in [stappenplan](../uitrol.md), deel D | E11 | bouw |

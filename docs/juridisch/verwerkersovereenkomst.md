@@ -131,7 +131,6 @@ Bewaard antwoord tegen dubbele invoer: 24 uur, opgeruimd bij de eerstvolgende na
 - `[NOG NIET WAAR: V1]` Versleuteling van opgeslagen gegevens in database, back-ups en bestandsopslag.
 - `[NOG NIET WAAR: V12]` Beperking van netwerktoegang tot de database.
 - `[NOG NIET WAAR: V14]` Back-up van bestanden en een geteste herstelprocedure.
-- Externe beveiligingstest van het inlogdeel (backlog, open punt 10).
 
 ## Bijlage 3. Subverwerkers
 

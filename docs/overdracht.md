@@ -43,7 +43,7 @@ Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
 - [ ] Gate 1: de acceptatietest uit `docs/backlog/README.md` eerst zelf op test doorlopen, daarna met de pilotclub.
 - [x] Juridische teksten: concepten klaar (22 december 2026) in `docs/juridisch/`, besluiten J1–J8 in `docs/requirements/09-juridische-teksten.md`. Invullen, juridische toets en plaatsing in de app zijn verschoven naar fase 2 (besluit J8, `docs/backlog/fase-2.md`).
 - [ ] Tijdens de pilot alleen fictieve gegevens van spelers en contactpersonen: er is nog geen verwerkersovereenkomst (`docs/backlog/fase-2.md`, Tijdens de pilot).
-- [ ] Aanvragen voor productie (doorlooptijd): de externe beveiligingstest van het inlogdeel.
+- Vervallen als voorwaarde: de externe beveiligingstest van het inlogdeel is buiten scope, op zijn vroegst na fase 4 (besluit van 22 december 2026).
 - [x] Tweestapsverificatie aangezet op het Scaleway-account.
 - [x] Google Cloud opgeheven.
 
@@ -61,7 +61,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *API (stap 3):* E01 en E02 klaarzetten bij uitnodigen (S20, S29, P02) met de sjablonen; ✓ routes voor platformbeheer achter `is_platformbeheerder`; de werkplek bij een rol (Beheer of coach-app) en S33 bepaalt de front-end met `GET /v1/auth/ik`.
    - *Nachtelijke taken:* ✓ `ruimInloggegevensOp` (A8h) zit in de nachtelijke taak.
    - *Uitrol:* `APP_URL` en `SMTP_URL` in Terraform zodra domein en mailpakket bekend zijn; de API-databasegebruiker ook lid maken van `langshetveld_auth`.
-   - *Voor de pilot:* beveiligingstest van het inlogdeel (T2, A8j).
+   - *Buiten scope:* externe beveiligingstest van het inlogdeel (T2, A8j), op zijn vroegst na fase 4.
 3. **API per onderdeel.** ✓ Klaar (15 december 2026). Besluiten B1–B12 in `docs/requirements/06-api.md`; volgorde volgens B1: fundament en Club, Seizoenen, Teams, Spelers, Staf, Privacy en logboek, Analyse, Overzicht, Platformbeheer. Platformbeheer is op verzoek van Martijn vóór Analyse en Overzicht gebouwd; Analyse blijft in fase 1.
    - *Fundament en Club:* ✓ gebouwd (pull request van 15 december 2026): rechtenmatrix in `packages/shared/src/rechten.ts`, foutstructuur, versiecontrole, `Idempotency-Key`, logboek, seizoenkeuze, OpenAPI op `GET /v1/openapi.json`; routes in `apps/api/src/api/club` voor S07, S08, S26, S27, S30 (zonder logo), S31.
    - *Seizoenen:* ✓ gebouwd: S09 (lijst met aantallen, einddatum, activeren met E01/E02 voor geplande uitnodigingen, verwijderen) en S10 (wizard met concept, voorstellen per stap en aanmaken).
