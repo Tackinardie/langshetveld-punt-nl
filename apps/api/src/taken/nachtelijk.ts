@@ -7,8 +7,9 @@
  * - sleutels tegen dubbele invoer ouder dan 24 uur (B5d);
  * - afgelopen beschikbaarheid uit een vorig seizoen (D4);
  * - spelersfoto's 30 dagen nadat de club ze heeft uitgezet (S31);
- * - importconcepten en de regels voor ongedaan maken na 24 uur (S17, B7).
- * Daarna, voor het hele platform, de bewaartermijnen van de inlogmodule (A8h).
+ * - importconcepten en de regels voor ongedaan maken na 24 uur (S17, B7);
+ * - bestanden in de bucket waar niets meer naar verwijst, vanaf een dag oud (B6f).
+ * Daarna, voor het hele platform, de profielfoto's zonder verwijzing en de bewaartermijnen van de inlogmodule (A8h).
  * Bestanden gaan pas uit de bucket nadat de transactie is gelukt.
  */
 import { sql } from "drizzle-orm";
@@ -17,12 +18,14 @@ import { ruimIdempotentieOp } from "../api/idempotentie.js";
 import { log } from "../api/logboek.js";
 import { anonimiseerSpeler } from "../api/privacy.js";
 import { anonimiseerDatum, vandaagNL } from "../api/bewaartermijn.js";
-import { ruimInloggegevensOp } from "../auth/opschonen.js";
+import { profielfotosInGebruik, ruimInloggegevensOp } from "../auth/opschonen.js";
 import { alsClub, alsTaak, type Database } from "../db/verbinding.js";
 import type { Opslag } from "../opslag/opslag.js";
 
 export const FOTOS_WEG_NA_DAGEN = 30;
 export const IMPORT_BEWAREN_UUR = 24;
+/** Een bestand staat even in de bucket vóór de verwijzing is opgeslagen; jongere bestanden blijven daarom staan. */
+export const VERWEESD_NA_UUR = 24;
 
 export type Verslag = {
   clubs: number;
@@ -47,6 +50,20 @@ export async function nachtelijkeTaak(pool: pg.Pool, opslag: Opslag, logger: Log
         logger("Bestand niet verwijderd", { sleutel: s, fout: String(f) });
       }
     }
+  };
+  /**
+   * Verwijdert bestanden onder een map waar niets naar verwijst: resten van een mislukte upload of verwijdering.
+   * De verwijzingen worden ná de lijst gelezen; lukt een van beide niet, dan gaat er niets weg.
+   */
+  const ruimVerweesdeOp = async (map: string, inGebruik: () => Promise<string[]>) => {
+    const grens = Date.now() - VERWEESD_NA_UUR * 3_600_000;
+    const oud = (await opslag.lijst(map)).filter((b) => b.geschrevenOp.getTime() < grens);
+    if (!oud.length) return;
+    const gebruikt = new Set(await inGebruik());
+    const weg = oud.filter((b) => !gebruikt.has(b.sleutel)).map((b) => b.sleutel);
+    if (weg.length) logger("Bestanden zonder verwijzing", { map, aantal: weg.length });
+    tel("verweesd", weg.length);
+    await ruimBestandenOp(weg);
   };
   const probeer = async (club: string | undefined, onderdeel: string, werk: () => Promise<void>) => {
     try {
@@ -131,10 +148,25 @@ export async function nachtelijkeTaak(pool: pg.Pool, opslag: Opslag, logger: Log
       });
       await ruimBestandenOp(bestanden);
     });
+
+    await probeer(clubId, "bestanden zonder verwijzing", () =>
+      ruimVerweesdeOp(`clubs/${clubId}/`, () =>
+        inClub(async (db) =>
+          (
+            await db.execute<{ sleutel: string }>(sql`
+              select logo as sleutel from club where id = huidige_club() and logo is not null
+              union all select profielfoto from speler where profielfoto is not null
+              union all select plattegrond_achtergrond from accommodatie where plattegrond_achtergrond is not null
+              union all select bestand from spelerimport where bestand is not null`)
+          ).rows.map((r) => r.sleutel),
+        ),
+      ),
+    );
   }
 
   await probeer(undefined, "inloggegevens", async () => {
     for (const [naam, n] of Object.entries(await ruimInloggegevensOp(pool))) tel(naam, n);
   });
+  await probeer(undefined, "profielfoto's zonder verwijzing", () => ruimVerweesdeOp("accounts/", () => profielfotosInGebruik(pool)));
   return verslag;
 }

@@ -7,6 +7,13 @@ import { sql } from "drizzle-orm";
 import type pg from "pg";
 import { alsAuthVoorMail } from "../db/verbinding.js";
 
+/** Sleutels van alle profielfoto's in gebruik, voor het opruimen van de bucket (B6f). */
+export async function profielfotosInGebruik(pool: pg.Pool): Promise<string[]> {
+  return alsAuthVoorMail(pool, async (db) =>
+    (await db.execute<{ sleutel: string }>(sql`select profielfoto as sleutel from account where profielfoto is not null`)).rows.map((r) => r.sleutel),
+  );
+}
+
 export async function ruimInloggegevensOp(pool: pg.Pool): Promise<Record<string, number>> {
   return alsAuthVoorMail(pool, async (db) => {
     const tel = async (q: ReturnType<typeof sql>) => (await db.execute(q)).rowCount ?? 0;

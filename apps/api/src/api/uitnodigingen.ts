@@ -7,9 +7,10 @@ import { CLUBROL_LABEL, TEAMROL_LABEL, type Clubrol, type Teamrol } from "@langs
 import { sql } from "drizzle-orm";
 import { hashSleutel, maakSleutel } from "../auth/geheimen.js";
 import type { Database } from "../db/verbinding.js";
-import type { Afzenderclub } from "../mail/opmaak.js";
+import { metLogo, type Afzenderclub } from "../mail/opmaak.js";
 import { e01Uitnodiging, e02NieuweRol, type Mailrol } from "../mail/sjablonen.js";
-import { zetInWachtrij } from "../mail/wachtrij.js";
+import { leesLogo, zetInWachtrij } from "../mail/wachtrij.js";
+import type { Opslag } from "../opslag/opslag.js";
 import { log } from "./logboek.js";
 import { naamVan, teamnaamKolommen, type Teamnaamrij } from "./teamnaam.js";
 
@@ -19,11 +20,11 @@ export const UITNODIGING_GELDIG_DAGEN = 14;
 export const uitnodigingslink = (appUrl: string, sleutel: string) => `${appUrl}/uitnodiging/${sleutel}`;
 
 async function afzenderclub(db: Database): Promise<Afzenderclub> {
-  const r = await db.execute<{ naam: string; korte_naam: string | null; kleur_1: string | null; kleur_2: string | null; kleur_3: string | null }>(
-    sql`select naam, korte_naam, kleur_1, kleur_2, kleur_3 from club where id = huidige_club()`,
+  const r = await db.execute<{ naam: string; korte_naam: string | null; logo: string | null; kleur_1: string | null; kleur_2: string | null; kleur_3: string | null }>(
+    sql`select naam, korte_naam, logo, kleur_1, kleur_2, kleur_3 from club where id = huidige_club()`,
   );
   const c = r.rows[0]!;
-  return { naam: c.naam, korteNaam: c.korte_naam, kleur1: c.kleur_1, kleur2: c.kleur_2, kleur3: c.kleur_3 };
+  return { naam: c.naam, korteNaam: c.korte_naam, kleur1: c.kleur_1, kleur2: c.kleur_2, kleur3: c.kleur_3, logo: c.logo };
 }
 
 /** De naam van wie verstuurt (het staflid uit de context); zonder staflid is dat platformbeheer (P02, B12). */
@@ -162,7 +163,7 @@ export async function planMelding(db: Database, staflidId: string, seizoenId: st
 /** S20: het voorbeeld van E01 zoals de persoon hem zou krijgen, met een voorbeeldlink. */
 export async function voorbeeldActivatie(
   db: Database,
-  p: { appUrl: string; voornaam: string; rollen: Mailrol[]; boodschap: string | null },
+  p: { appUrl: string; voornaam: string; rollen: Mailrol[]; boodschap: string | null; opslag: Opslag },
 ) {
   const geldigTot = new Date(Date.now() + UITNODIGING_GELDIG_DAGEN * 24 * 3600 * 1000);
   const mail = e01Uitnodiging({
@@ -174,7 +175,10 @@ export async function voorbeeldActivatie(
     url: uitnodigingslink(p.appUrl, "voorbeeld"),
     geldigTot,
   });
-  return { onderwerp: mail.onderwerp, html: mail.html, tekst: mail.tekst };
+  // Het voorbeeld staat in de browser: het logo als data-link in plaats van als bijlage.
+  const logo = await leesLogo(mail.logo, p);
+  const html = logo ? metLogo(mail.html, `data:image/png;base64,${logo.toString("base64")}`) : mail.html;
+  return { onderwerp: mail.onderwerp, html, tekst: mail.tekst };
 }
 
 /**

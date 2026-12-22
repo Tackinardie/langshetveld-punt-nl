@@ -55,15 +55,30 @@ describe.skipIf(!TEST_DATABASE_URL)("uitrol: database klaarzetten", () => {
   });
 
   it("de nachtelijke taak draait als api-gebruiker, zonder eigen rechten (zoals op test en productie)", async () => {
-    await maakTestclub(tdb.beheerDb, "v.v. De Waterkant", "Riverdam", "Waterkant");
+    const club = await maakTestclub(tdb.beheerDb, "v.v. De Waterkant", "Riverdam", "Waterkant");
+    // Bestanden zonder verwijzing gaan na een dag weg; wat in gebruik of net geüpload is, blijft staan.
+    const opslag = geheugenOpslag();
+    const gisteren = new Date(Date.now() - 25 * 3_600_000);
+    const map = `clubs/${club.clubId}`;
+    const gebruikt = [`${map}/logo/a.png`, `${map}/spelers/b.jpg`, `${map}/plattegrond/c.jpg`, `${map}/importen/d.csv`, `accounts/${club.accountId}/e.jpg`];
+    const verweesd = [`${map}/logo/oud.png`, `accounts/${club.accountId}/oud.jpg`];
+    for (const k of [...gebruikt, ...verweesd]) opslag.bestanden.set(k, { inhoud: Buffer.from("x"), type: "image/png", geschrevenOp: gisteren });
+    await opslag.schrijf(`${map}/logo/net.png`, Buffer.from("x"), "image/png");
+    await tdb.beheer.query("update club set logo = $2, profielfotos_spelers = true where id = $1", [club.clubId, gebruikt[0]]);
+    await tdb.beheer.query("update speler set profielfoto = $2, foto_toestemming = true where id = $1", [club.spelerId, gebruikt[1]]);
+    await tdb.beheer.query("insert into accommodatie (club_id, naam, plattegrond_achtergrond) values ($1, 'Sportpark Test', $2)", [club.clubId, gebruikt[2]]);
+    await tdb.beheer.query("insert into spelerimport (club_id, bestandsnaam, bestand) values ($1, 'd.csv', $2)", [club.clubId, gebruikt[3]]);
+    await tdb.beheer.query("update account set profielfoto = $2 where id = $1", [club.accountId, gebruikt[4]]);
     const url = new URL(tdb.url);
     url.username = gebruiker;
     url.password = wachtwoord;
     const pool = maakPool(url.toString());
     try {
-      const verslag = await nachtelijkeTaak(pool, geheugenOpslag());
+      const verslag = await nachtelijkeTaak(pool, opslag);
       expect(verslag.fouten).toEqual([]);
       expect(verslag.clubs).toBe(1);
+      expect(verslag.tellers.verweesd).toBe(2);
+      expect([...opslag.bestanden.keys()].sort()).toEqual([...gebruikt, `${map}/logo/net.png`].sort());
     } finally {
       await pool.end();
     }

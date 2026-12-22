@@ -2,7 +2,7 @@
  * S33 Wachtscherm voor staf zonder beheerrol: de coach-app volgt in fase 2. Toont de rollen bij de
  * gekozen club, met Mijn profiel en Uitloggen. Altijd in het donkere thema van de coach-app.
  */
-import { CLUBROL_LABEL, TEAMROL_LABEL, type ClubcontextAntwoord } from "@langshetveld/shared";
+import { CLUBROL_LABEL, tcBereik, TEAMROL_LABEL, type ClubcontextAntwoord } from "@langshetveld/shared";
 import { IconHourglassHigh, IconUserCircle } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate } from "react-router";
@@ -62,7 +62,7 @@ export function Wachtscherm() {
                     {c.clubrol !== "geen" && (
                       <div className="lhv-rolregel" style={{ borderColor: "var(--lijn)" }}>
                         <span className="lhv-rolregel__naam">{CLUBROL_LABEL[c.clubrol]}</span>
-                        {c.tcHeleClub && <span>Hele club</span>}
+                        {tcBereik(c) && <span>{tcBereik(c)}</span>}
                       </div>
                     )}
                     {c.teamrollen.map((t) => (

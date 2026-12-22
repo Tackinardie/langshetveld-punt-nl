@@ -7,6 +7,7 @@ const club = (id: string, clubrol: Clubcontext["clubrol"], teamrollen: Clubconte
   club: { id: `club-${id}`, naam: "v.v. De Waterkant", korteNaam: "Waterkant", logo: null, kleur1: null, kleur2: null, kleur3: null },
   clubrol,
   tcHeleClub: false,
+  tcLichtingen: [],
   teamrollen,
   tweestapVerplichtStaf: false,
 });

@@ -3,7 +3,6 @@
  * tweestapsverificatie met herstelcodes, e-mailadres wijzigen en actieve sessies.
  */
 import {
-  CLUBROL_LABEL,
   DIPLOMA,
   DIPLOMA_LABEL,
   DIPLOMA_TOELICHTING_MAX,
@@ -34,6 +33,7 @@ import { Paneel } from "../../componenten/paneel";
 import { Skelet } from "../../componenten/skelet";
 import { useToast } from "../../componenten/toast";
 import { IK_SLEUTEL, useUitloggen } from "../../sessie/sessie";
+import { clubrolLabel } from "../toegang/Contextkeuze";
 
 const datumLang = new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "long", year: "numeric" });
 const tijd = new Intl.DateTimeFormat("nl-NL", { hour: "2-digit", minute: "2-digit" });
@@ -69,7 +69,7 @@ export function Profiel({ ik }: { ik: IkAntwoord }) {
   const [paneel, setPaneel] = useState<Paneelsoort>(null);
   const rollen = ik.contexten.flatMap((c) => [
     ...(c.clubrol !== "geen"
-      ? [{ sleutel: `${c.staflidId}:club`, label: c.clubrol === "technisch_coordinator" && c.tcHeleClub ? `${CLUBROL_LABEL[c.clubrol]} · Hele club` : CLUBROL_LABEL[c.clubrol], club: c.club.naam, werkplek: "beheer" as const }]
+      ? [{ sleutel: `${c.staflidId}:club`, label: clubrolLabel(c)!, club: c.club.naam, werkplek: "beheer" as const }]
       : []),
     ...c.teamrollen.map((t) => ({ sleutel: `${c.staflidId}:${t.teamId}:${t.rol}`, label: t.label, club: c.club.naam, werkplek: "coach_app" as const })),
   ]);

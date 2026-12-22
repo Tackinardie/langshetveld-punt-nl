@@ -40,7 +40,7 @@ Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdo
 | [E08](E08-privacy-en-logboek.md) | Privacy en logboek | S22, S23, S32 | 3 | ✓ (prestatie niet gemeten) |
 | [E09](E09-analyse.md) | Analyse | S28 | 1 | ✓ fase 1; tabbladen van fase 2 open |
 | [E10](E10-platformbeheer.md) | Platformbeheer | P01, P02, P03 | 3 | ✓ |
-| [E11](E11-back-end-en-techniek.md) | Back-end, e-mails en techniek | API-01–08, E01–E05 | 8 | ◐ test draait; clublogo in mail, OpenAPI inlogroutes, opruimen bucket en beveiligingstest open |
+| [E11](E11-back-end-en-techniek.md) | Back-end, e-mails en techniek | API-01–08, E01–E05 | 8 | ◐ test draait; productie en beveiligingstest open |
 
 Afwijkingen (◐) zijn kleine verschillen met het ontwerp of de specificatie, meestal omdat de API een gegeven niet levert. Ze zijn bij de bouw gemeld en vastgelegd; geen ervan blokkeert de pilot.
 
@@ -52,7 +52,7 @@ Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 22 december 
 | --- | --- |
 | Alle 38 schermen ontworpen in de states uit 2.4 en goedgekeurd | ✓ ontworpen in claude.ai; goedgekeurd per deel via de pull requests |
 | Alle schermen gebouwd, op tablet (landschap en portret) en computer | ✓ stap 5, deel 1–9 |
-| Alle API-resources gebouwd, gedocumenteerd en getest | ◐ gebouwd en getest; OpenAPI zonder de inlogroutes |
+| Alle API-resources gebouwd, gedocumenteerd en getest | ✓ gebouwd en getest; OpenAPI inclusief de inlogroutes |
 | Rechtenmatrix per rol automatisch getest op de API | ✓ rechtentests per onderdeel |
 | De vier kernflows end-to-end getest met de voorbeeldclub | ○ alleen per scherm en per API-onderdeel getest; zie de acceptatietest hieronder |
 | Import van 500 spelers foutloos uit CSV en Excel | ✓ 500 spelers uit CSV in de test; Excel apart getest |
@@ -94,10 +94,10 @@ Gevonden en opgelost tijdens de test (pull requests 43–57): CORS voor wijzigen
 | 3 | Teksten van gebruiksvoorwaarden, privacyverklaring en verwerkersovereenkomst | E01 | Martijn |
 | 4 | ✓ Aparte databasegebruiker voor de API en migraties in de uitrolworkflow | E11 | bouw |
 | 5 | ✓ Profielfoto van het eigen account (API en S21; bij S02 via Mijn profiel) | E01, E11 | bouw |
-| 6 | Clublogo inline in e-mails (B6e) | E11 | bouw |
-| 7 | OpenAPI-schema's voor de inlogroutes | E11 | bouw |
-| 8 | Bestanden zonder verwijzing opruimen in de bucket | E11 | bouw |
-| 9 | Bereik van de technisch coördinator als lichting in de context (S05, bovenbalk) | E01 | bouw |
+| 6 | ✓ Clublogo inline in e-mails (B6e) | E11 | bouw |
+| 7 | ✓ OpenAPI-schema's voor de inlogroutes | E11 | bouw |
+| 8 | ✓ Bestanden zonder verwijzing opruimen in de bucket | E11 | bouw |
+| 9 | ✓ Bereik van de technisch coördinator als lichting in de context (S05, bovenbalk) | E01 | bouw |
 | 10 | Beveiligingstest van het inlogdeel (T2, A8j) | E11 | extern, vóór de pilot |
 | 11 | Prestatie-eisen meten (S06, S14, S22, S10) | E02, E06, E08, E04 | bouw, op de testomgeving |
 | 12 | ◐ Acceptatietest Gate 1 met De Waterkant: bezig, zie de stand hierboven | alle | Martijn met een testgebruiker |

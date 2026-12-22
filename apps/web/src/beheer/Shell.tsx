@@ -3,7 +3,7 @@
  * bovenbalk met clublogo, contextwisselaar en seizoenkiezer, en de seizoenbanner. Platformbeheer heeft
  * een eigen band en menubalk (BEH-ID-09 tot en met 11).
  */
-import { CLUBROL_LABEL, type Actie, type ClubcontextAntwoord, type IkAntwoord, type SeizoenenAntwoord } from "@langshetveld/shared";
+import { type Actie, type ClubcontextAntwoord, type IkAntwoord, type SeizoenenAntwoord } from "@langshetveld/shared";
 import {
   IconBallFootball,
   IconBook2,
@@ -26,7 +26,7 @@ import { ICOON, MeldingFout } from "../componenten/formulier";
 import { Keuzemenu } from "../componenten/keuzemenu";
 import { SkeletBlok } from "../componenten/skelet";
 import { GeenToegangBeheer, Telefoon } from "../schermen/toegang/GeenToegang";
-import { optiesVan } from "../schermen/toegang/Contextkeuze";
+import { clubrolLabel, optiesVan } from "../schermen/toegang/Contextkeuze";
 import {
   bestemming,
   geldigeKeuze,
@@ -171,7 +171,7 @@ function BeheerShell({ children }: { children: ReactNode }) {
   // Signalen van Overzicht als stip in de menubalk (Could, deel 2); dezelfde gegevens als Overzicht.
   const overzicht = useOverzicht(false);
   const stippen = menustippen(overzicht.data?.signalen ?? []);
-  const rol = context.clubrol === "geen" ? "" : CLUBROL_LABEL[context.clubrol];
+  const rol = clubrolLabel(club) ?? "";
   const volledig = useMatch("/beheer/seizoenen/nieuw");
   const naarCoachApp = () => {
     zetKeuze({ staflidId: club.staflidId, werkplek: "coach_app" });

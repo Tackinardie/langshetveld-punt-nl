@@ -13,6 +13,9 @@ import { sql } from "drizzle-orm";
 import type pg from "pg";
 import { logboek, uitgaandeMail } from "../db/schema/index.js";
 import { alsAuthVoorMail, alsClub, type Database } from "../db/verbinding.js";
+import { logoVoorMail } from "../opslag/beeld.js";
+import type { Opslag } from "../opslag/opslag.js";
+import { metLogo } from "./opmaak.js";
 import type { Mail } from "./sjablonen.js";
 import type { Verzender } from "./verzender.js";
 
@@ -31,6 +34,7 @@ export async function zetInWachtrij(
     onderwerp: mail.onderwerp,
     html: mail.html,
     tekst: mail.tekst,
+    logo: mail.logo,
     clubId: extra.clubId ?? null,
     uitnodigingId: extra.uitnodigingId ?? null,
   });
@@ -51,11 +55,30 @@ type Rij = {
   onderwerp: string;
   html: string;
   tekst: string;
+  logo: string | null;
   pogingen: number;
   aangemaakt_op: Date;
 };
 
 export type Verzendresultaat = { verstuurd: number; mislukt: number; opgegeven: number; limietBereikt: boolean };
+
+/**
+ * Het clublogo voor in de mail (B6e). Is het intussen vervangen of niet te lezen, dan gaat de mail gewoon weg
+ * met de initialen van de club: een logo mag een uitnodiging nooit tegenhouden.
+ */
+export async function leesLogo(
+  sleutel: string | null,
+  opties: { opslag?: Opslag; log?: (bericht: string, gegevens?: object) => void },
+): Promise<Buffer | null> {
+  if (!sleutel || !opties.opslag) return null;
+  try {
+    const inhoud = await opties.opslag.lees(sleutel);
+    return inhoud ? await logoVoorMail(inhoud) : null;
+  } catch (fout) {
+    opties.log?.("Clublogo niet in de e-mail gezet", { fout: String(fout) });
+    return null;
+  }
+}
 
 /**
  * Verstuurt wat klaarstaat, tot het maximum per uur of tot `maxPerRonde`. Veilig bij meerdere
@@ -64,7 +87,7 @@ export type Verzendresultaat = { verstuurd: number; mislukt: number; opgegeven: 
 export async function verstuurWachtrij(
   pool: pg.Pool,
   verzender: Verzender,
-  opties: { maxPerUur: number; maxPerRonde?: number; log?: (bericht: string, gegevens?: object) => void },
+  opties: { maxPerUur: number; maxPerRonde?: number; opslag?: Opslag; log?: (bericht: string, gegevens?: object) => void },
 ): Promise<Verzendresultaat> {
   const resultaat: Verzendresultaat = { verstuurd: 0, mislukt: 0, opgegeven: 0, limietBereikt: false };
   const maxPerRonde = opties.maxPerRonde ?? 50;
@@ -80,7 +103,7 @@ export async function verstuurWachtrij(
         return false;
       }
       const rijen = await db.execute<Rij>(sql`
-        select id, soort, club_id, uitnodiging_id, afzender_naam, ontvanger, onderwerp, html, tekst, pogingen, aangemaakt_op
+        select id, soort, club_id, uitnodiging_id, afzender_naam, ontvanger, onderwerp, html, tekst, logo, pogingen, aangemaakt_op
         from uitgaande_mail
         where volgende_poging_op <= now()
         order by aangemaakt_op
@@ -89,13 +112,15 @@ export async function verstuurWachtrij(
       const mail = rijen.rows[0];
       if (!mail) return false;
 
+      const logo = await leesLogo(mail.logo, opties);
       try {
         await verzender.verstuur({
           afzenderNaam: mail.afzender_naam,
           aan: mail.ontvanger,
           onderwerp: mail.onderwerp,
-          html: mail.html,
+          html: logo ? metLogo(mail.html) : mail.html,
           tekst: mail.tekst,
+          ...(logo ? { logo } : {}),
         });
         await db.execute(sql`delete from uitgaande_mail where id = ${mail.id}`);
         await db.execute(sql`

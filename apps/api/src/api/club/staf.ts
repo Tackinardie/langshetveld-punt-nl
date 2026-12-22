@@ -241,7 +241,7 @@ export async function stafroutes(app: FastifyInstance, omg: AuthOmgeving) {
     },
     async (req) =>
       inClub(pool, req, async (db) =>
-        voorbeeldActivatie(db, { appUrl: omg.appUrl, voornaam: req.body.voornaam, rollen: await mailrollenVoor(db, req.body), boodschap: req.body.boodschap }),
+        voorbeeldActivatie(db, { appUrl: omg.appUrl, voornaam: req.body.voornaam, rollen: await mailrollenVoor(db, req.body), boodschap: req.body.boodschap, opslag: omg.opslag }),
       ),
   );
 

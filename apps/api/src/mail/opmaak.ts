@@ -12,6 +12,8 @@ export type Afzenderclub = {
   kleur1?: string | null;
   kleur2?: string | null;
   kleur3?: string | null;
+  /** Sleutel van het logo in de bucket; de verzender zet het bij het versturen inline in de mail (B6e). */
+  logo?: string | null;
 };
 
 export type Mailinhoud = {
@@ -68,7 +70,25 @@ export function opKleur(achtergrond: string): string {
   return l > 0.4 ? DONKER : LICHT;
 }
 
-/** Initialen voor het clublogo zolang er geen logo als bestand is (D10m): bijv. "WK". */
+/**
+ * De plek van het clublogo in de kop. In de klaargezette mail staan daar de initialen; heeft de club een
+ * logo, dan vervangt metLogo ze bij het versturen. De tekens < en > uit invoer zijn altijd ge-escapet, dus
+ * tekst van een gebruiker kan deze markering niet namaken.
+ */
+const LOGO_BEGIN = "<!--clublogo-->";
+const LOGO_EIND = "<!--/clublogo-->";
+export const LOGO_CID = "clublogo@langshetveld.nl";
+
+/** Zet het logo op de plek van de initialen; `bron` is `cid:…` in een mail of een data-link in het voorbeeld (S20). */
+export function metLogo(html: string, bron: string = `cid:${LOGO_CID}`): string {
+  const van = html.indexOf(LOGO_BEGIN);
+  const tot = html.indexOf(LOGO_EIND);
+  if (van < 0 || tot < van) return html;
+  const img = `<img src="${escape(bron)}" width="44" height="44" alt="" style="display:block;width:44px;height:44px;border:0">`;
+  return html.slice(0, van) + img + html.slice(tot + LOGO_EIND.length);
+}
+
+/** Initialen voor een club zonder logo (D10m), en als het logo bij het versturen niet te lezen is: bijv. "WK". */
 export function clubInitialen(club: Afzenderclub): string {
   if (club.korteNaam && club.korteNaam.length <= 3) return club.korteNaam.toUpperCase();
   const woorden = club.naam
@@ -91,7 +111,7 @@ export function bouwMail(m: Mailinhoud): { html: string; tekst: string } {
     `<p style="margin:0 0 16px 0;font-size:16px;line-height:25px;${stijl}">${opmaak(tekst)}</p>`;
 
   const logo = m.club
-    ? `<td width="44" style="padding-right:12px"><div style="width:44px;height:44px;line-height:44px;border-radius:50%;background:${k1};color:${opKleur(k1)};box-shadow:inset 0 0 0 2px ${k3};text-align:center;font-family:${FONT_KOP};font-weight:800;font-size:17px">${escape(clubInitialen(m.club))}</div></td>`
+    ? `<td width="44" style="padding-right:12px">${LOGO_BEGIN}<div style="width:44px;height:44px;line-height:44px;border-radius:50%;background:${k1};color:${opKleur(k1)};box-shadow:inset 0 0 0 2px ${k3};text-align:center;font-family:${FONT_KOP};font-weight:800;font-size:17px">${escape(clubInitialen(m.club))}</div>${LOGO_EIND}</td>`
     : "";
 
   const lijst = m.lijst?.length

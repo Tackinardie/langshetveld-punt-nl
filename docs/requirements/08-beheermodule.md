@@ -62,7 +62,7 @@ Vastgesteld op 20 december 2026.
 
 - S02 verlopen link: zonder datum van verlopen en naam van de clubbeheerder, want de API geeft alleen de toestand van de link. De tekst noemt "de clubbeheerder".
 - S02 en S21: een profielfoto uploaden kan nog niet; daar is nog geen API voor. S02 zegt dat het later via Mijn profiel kan; S21 toont de initialen.
-- S05 en de bovenbalk tonen bij een technisch coördinator het bereik alleen als "Hele club", niet de lichting (zoals "Onderbouw"): dat staat nog niet in de context van de API.
+- S05, de bovenbalk, de beheerband, Mijn profiel en het wachtscherm tonen bij een technisch coördinator het bereik: "Hele club" of de namen van de lichtingen (zoals "Onderbouw").
 - S33 toont het seizoen alleen bij de eerst gekozen club.
 - S35 Telefoon: zonder de knop "Link naar mijn e-mail sturen" (daar is geen API voor).
 - Gebruiksvoorwaarden en privacyverklaring zijn nog lege pagina's met "volgt vóór de livegang".
