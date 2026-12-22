@@ -46,7 +46,7 @@ Afwijkingen (◐) zijn kleine verschillen met het ontwerp of de specificatie, me
 
 ## Definition of Done fase 1
 
-Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 21 december 2026.
+Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 22 december 2026.
 
 | Punt | Stand |
 | --- | --- |
@@ -57,7 +57,7 @@ Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 21 december 
 | De vier kernflows end-to-end getest met de voorbeeldclub | ○ alleen per scherm en per API-onderdeel getest; zie de acceptatietest hieronder |
 | Import van 500 spelers foutloos uit CSV en Excel | ✓ 500 spelers uit CSV in de test; Excel apart getest |
 | Verwerkersovereenkomst en privacyverklaring beschikbaar | ○ teksten ontbreken |
-| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ bezig op test: stap 1 en 2 van de acceptatietest klaar, 3 en 4 deels |
+| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ bezig op test: stap 1 tot en met 3 van de acceptatietest klaar, 4 bezig |
 
 ## Acceptatietest voor Gate 1
 
@@ -72,18 +72,18 @@ Voorstel voor de test met een testgebruiker in de rol van clubbeheerder, op de t
 
 Daarbij de vier prestatie-eisen (⏱) meten met 1.000 spelers en 2 jaar logboek.
 
-**Stand op 21 december 2026** (testomgeving, door Martijn als clubbeheerder):
+**Stand op 22 december 2026** (testomgeving, door Martijn als clubbeheerder):
 
 | Stap | Stand |
 | --- | --- |
 | 1 | ✓ KNVB-standaard 2026-2027 gepubliceerd; De Waterkant aangemaakt |
 | 2 | ✓ Geactiveerd met tweestapsverificatie; welkomstchecklist afgerond |
-| 3 | ◐ 122 spelers geïmporteerd uit `docs/testdata/spelers-de-waterkant.csv`, 10 teams gemaakt; 320 spelers en indelen in S25 nog te doen |
+| 3 | ✓ Spelers geïmporteerd uit `docs/testdata/spelers-de-waterkant-320.csv`, teams gemaakt en een aantal spelers zonder team ingedeeld (S25) |
 | 4 | ◐ Eén coach uitgenodigd en geactiveerd; de overige staf nog te doen |
 | 5 | ○ Als laatste doen: na activeren is 2026-2027 afgesloten en alleen-lezen |
 | 6 | ○ |
 
-Gevonden en opgelost tijdens de test (pull requests 43–53): CORS voor wijzigen en verwijderen, menu's in tabellen, standaardwaarden bij een nieuwe KNVB-regel, uitlijning van uitzonderingen, beheersessie verloopt na 30 minuten (A3), e-mailadres van een niet-geactiveerde clubbeheerder wijzigen (B13), melding clubkleuren, Mijn profiel in de clubkleuren, profielfoto van het eigen account en bijsnijden bij staf en spelers, foto uploaden bij staf.
+Gevonden en opgelost tijdens de test (pull requests 43–57): CORS voor wijzigen en verwijderen, menu's in tabellen, standaardwaarden bij een nieuwe KNVB-regel, uitlijning van uitzonderingen, beheersessie verloopt na 30 minuten (A3), e-mailadres van een niet-geactiveerde clubbeheerder wijzigen (B13), melding clubkleuren, Mijn profiel in de clubkleuren, profielfoto van het eigen account en bijsnijden bij staf en spelers, foto uploaden bij staf, dubbele focusrand bij keuzelijsten, rechten van de nachtelijke taak.
 
 ## Open punten
 

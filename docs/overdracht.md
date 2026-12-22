@@ -39,11 +39,11 @@ Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
 - [x] A7 DNS voor test en `dns_klaar = true`, 21 december 2026: `https://test.langshetveld.nl` en `https://api.test.langshetveld.nl` met certificaten van Let's Encrypt (beheerd door Scaleway).
 - [x] Deel C1: `platformbeheer@langshetveld.nl` geactiveerd met tweestapsverificatie (21 december 2026). In de authenticator-app heten nieuwe koppelingen op test `langshetveld.nl (test)`.
 - [x] Deel C2–C3 (21 december 2026): KNVB-standaard 2026-2027 gepubliceerd, De Waterkant aangemaakt, uitnodigingsmail in Gmail met SPF, DKIM (domein langshetveld.nl) en DMARC op `pass`. Onderweg hersteld: CORS voor PATCH/PUT/DELETE, menu's in tabellen, uitlijning van uitzonderingen; nieuw: sessie van beheeraccounts 30 minuten (A3), tijdslimieten van de API (T12), adres van een niet-geactiveerde clubbeheerder wijzigen (B13), uitgever van de tweestapscode per omgeving.
-- [ ] Deel C4: op 22 december 2026 in Scaleway onder *Serverless Jobs* controleren dat de nachtelijke taak is geslaagd.
+- [x] Deel C4: nachtelijke taak op test geslaagd. De eerste run (21 december 2026) faalde op ontbrekende rechten; hersteld in pull request 57.
 - [ ] Gate 1: de acceptatietest uit `docs/backlog/README.md` eerst zelf op test doorlopen, daarna met de pilotclub.
 - [ ] Aanvragen voor productie (doorlooptijd): juridische teksten en de externe beveiligingstest van het inlogdeel.
-- [ ] Tweestapsverificatie aanzetten op het Scaleway-account.
-- [ ] Google Cloud: aangemaakte projecten en factuuraccount opheffen.
+- [x] Tweestapsverificatie aangezet op het Scaleway-account.
+- [x] Google Cloud opgeheven.
 
 **Werkplek.** Vanaf de uitrol werkt Martijn ook lokaal met Claude Code (desktopapp), omdat de cloudsessie de logboeken van GitHub Actions, de Scaleway-API en het DNS niet kan bereiken. Lokaal nodig: Node 22 met pnpm (`corepack enable`), Docker, `gh`, `scw` en Terraform. Groter bouwwerk mag in de cloud blijven; beide werken via branches en pull requests.
 
