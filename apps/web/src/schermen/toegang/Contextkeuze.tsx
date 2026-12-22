@@ -3,7 +3,7 @@
  * voor platformbeheerders, platformbeheer. De keuze geldt voor dit tabblad (V4); met "Onthoud mijn
  * keuze" ook voor een volgende keer (A8g).
  */
-import { CLUBROL_LABEL, type Clubcontext, type IkAntwoord } from "@langshetveld/shared";
+import { CLUBROL_LABEL, tcBereik, type Clubcontext, type IkAntwoord } from "@langshetveld/shared";
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { api, ApiFout } from "../../api/client";
@@ -18,7 +18,8 @@ type Optie = { sleutel: string; label: string; werkplek: "beheer" | "coach_app" 
 export function clubrolLabel(c: Clubcontext): string | null {
   if (c.clubrol === "geen") return null;
   const label = CLUBROL_LABEL[c.clubrol];
-  return c.clubrol === "technisch_coordinator" && c.tcHeleClub ? `${label} · Hele club` : label;
+  const bereik = tcBereik(c);
+  return bereik ? `${label} · ${bereik}` : label;
 }
 
 /** De keuzes per club, in de volgorde van S05: eerst de clubrol, dan de teamrollen. */

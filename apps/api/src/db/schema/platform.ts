@@ -327,6 +327,8 @@ export const uitgaandeMail = pgTable(
     onderwerp: varchar("onderwerp", { length: 200 }).notNull(),
     html: text("html").notNull(),
     tekst: text("tekst").notNull(),
+    /** Sleutel van het clublogo in de bucket; bij het versturen inline in de mail (B6e). */
+    logo: text("logo"),
     pogingen: integer("pogingen").notNull().default(0),
     volgendePogingOp: timestamp("volgende_poging_op", { withTimezone: true }).notNull().defaultNow(),
     laatsteFout: text("laatste_fout"),

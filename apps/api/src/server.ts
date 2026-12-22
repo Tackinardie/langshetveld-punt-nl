@@ -9,6 +9,8 @@ const config = leesConfig();
 const pool = config.DATABASE_URL ? maakPool(config.DATABASE_URL, config.DATABASE_CA, undefined, API_TIJDSLIMIETEN) : undefined;
 const verzender = config.SMTP_URL ? smtpVerzender(config.SMTP_URL, config.MAIL_AFZENDER) : undefined;
 
+const opslag = maakOpslag(config);
+
 /** Besluit A7: de verzender kijkt elke 10 seconden en direct nadat een mail is klaargezet. */
 let bezig = false;
 let nogEens = false;
@@ -24,6 +26,7 @@ async function verstuur(): Promise<void> {
       nogEens = false;
       await verstuurWachtrij(pool, verzender, {
         maxPerUur: config.MAIL_MAX_PER_UUR,
+        opslag,
         log: (bericht, gegevens) => app.log.warn(gegevens ?? {}, bericht),
       });
     } while (nogEens);
@@ -35,7 +38,6 @@ async function verstuur(): Promise<void> {
 }
 
 /** Besluit B7: imports op de achtergrond, net als de mail: elke 10 seconden en direct na het starten. */
-const opslag = maakOpslag(config);
 let importBezig = false;
 let importNogEens = false;
 async function importeer(): Promise<void> {

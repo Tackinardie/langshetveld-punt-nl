@@ -4,12 +4,14 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { sql } from "drizzle-orm";
+import sharp from "sharp";
 import type pg from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import * as s from "../db/schema/index.js";
 import { alsAuth, alsClub, alsPlatform, maakPool } from "../db/verbinding.js";
 import { NepVerzender } from "../mail/verzender.js";
 import { verstuurWachtrij, zetInWachtrij } from "../mail/wachtrij.js";
+import { geheugenOpslag } from "../opslag/opslag.js";
 import { e03WachtwoordHerstellen } from "../mail/sjablonen.js";
 import { maakActiefAccount } from "../test/auth.js";
 import { maakTestclub, type Testclub } from "../test/clubs.js";
@@ -132,6 +134,25 @@ describe.skipIf(!TEST_DATABASE_URL)("rechten van de inlogmodule", () => {
       expect(over.rows).toEqual([{ ontvanger: "ontvanger2@voorbeeld.nl" }]);
       await tdb.beheer.query("delete from mailteller");
       expect(await verstuurWachtrij(pool, verzender, { maxPerUur: 2 })).toMatchObject({ verstuurd: 1, limietBereikt: false });
+    });
+
+    it("zet het clublogo in de mail; is het weg, dan gaat de mail met de initialen (B6e)", async () => {
+      const opslag = geheugenOpslag();
+      const logo = `clubs/${waterkant.clubId}/logo/logo.png`;
+      await opslag.schrijf(logo, await sharp({ create: { width: 512, height: 512, channels: 4, background: "#1E4FA0" } }).png().toBuffer(), "image/png");
+      const club = { naam: "v.v. De Waterkant", logo };
+      for (const [aan, sleutel] of [["met@voorbeeld.nl", logo], ["weg@voorbeeld.nl", "clubs/x/logo/weg.png"]] as const) {
+        const m = e03WachtwoordHerstellen({ club: { ...club, logo: sleutel }, voornaam: "Kees", url: "https://x/y" });
+        await alsAuth(pool, null, (db) => zetInWachtrij(db, m, aan));
+      }
+      const verzender = new NepVerzender();
+      expect(await verstuurWachtrij(pool, verzender, { maxPerUur: 100, opslag })).toMatchObject({ verstuurd: 2, mislukt: 0 });
+      const [met, weg] = verzender.berichten;
+      expect(met!.html).toContain("cid:clublogo");
+      expect(await sharp(met!.logo).metadata()).toMatchObject({ width: 132, height: 132, format: "png" });
+      expect(weg!.logo).toBeUndefined();
+      expect(weg!.html).not.toContain("cid:");
+      await tdb.beheer.query("delete from mailteller");
     });
 
     it("probeert bij een storing later opnieuw en geeft na 24 uur op, met een regel in het logboek", async () => {

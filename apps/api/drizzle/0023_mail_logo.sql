@@ -1,0 +1,1 @@
+ALTER TABLE "uitgaande_mail" ADD COLUMN "logo" text;

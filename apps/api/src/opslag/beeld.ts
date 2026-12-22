@@ -91,6 +91,11 @@ export async function verwerkLogo(inhoud: Buffer, uitsnede?: Uitsnede): Promise<
   }, "PNG, JPG of SVG");
 }
 
+/** Het opgeslagen clublogo klein voor in een e-mail (B6e): 44 px op het scherm, drie keer zo groot voor scherpe schermen. */
+export async function logoVoorMail(inhoud: Buffer): Promise<Buffer> {
+  return sharp(inhoud, { limitInputPixels: MAX_PIXELS }).resize(132, 132, { fit: "inside" }).png({ compressionLevel: 9 }).toBuffer();
+}
+
 /** Profielfoto: PNG of JPG; 400 × 400 px, in zwart-wit (B6c). */
 export async function verwerkProfielfoto(inhoud: Buffer, uitsnede?: Uitsnede): Promise<Beeld> {
   const soort = herkenBeeld(inhoud);

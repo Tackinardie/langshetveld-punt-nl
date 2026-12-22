@@ -1,7 +1,7 @@
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import swagger from "@fastify/swagger";
-import Fastify from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import type pg from "pg";
 import { clubroutes } from "./api/club/index.js";
@@ -94,7 +94,11 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
   let omg: AuthOmgeving | undefined;
   if (afh.pool) {
     omg = { ...maakAuthOmgeving(afh.pool, config, afh.opslag ?? maakOpslag(config), afh.naMail), naImport: afh.naImport };
-    registreerAuthRoutes(app, omg, config);
+    const o = omg;
+    // Als plugin ná swagger, zodat de inlogroutes in de specificatie komen; skip-override: vereisSessie blijft
+    // beschikbaar voor de clubroutes en platformroutes hieronder.
+    const inlogroutes = async (a: FastifyInstance) => registreerAuthRoutes(a, o, config);
+    void app.register(Object.assign(inlogroutes, { [Symbol.for("skip-override")]: true }));
     registreerClubroutes(app, omg, clubroutes(omg));
     registreerPlatformroutes(app, omg);
   }

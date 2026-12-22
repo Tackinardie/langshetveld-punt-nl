@@ -11,6 +11,8 @@ export type Mail = {
   onderwerp: string;
   html: string;
   tekst: string;
+  /** Sleutel van het clublogo in de bucket, of null (B6e). */
+  logo: string | null;
 };
 
 /** Een rol in een mail: bijv. { rol: "Trainer", bij: "JO10-1" } of { rol: "Clubbeheerder" }. */
@@ -52,7 +54,7 @@ function voetClub(club: Afzenderclub | null, reden: string): string {
 }
 
 function maak(soort: MailSoort, club: Afzenderclub | null, onderwerp: string, inhoud: Parameters<typeof bouwMail>[0]): Mail {
-  return { soort, afzendernaam: afzendernaam(club), onderwerp, ...bouwMail(inhoud) };
+  return { soort, afzendernaam: afzendernaam(club), onderwerp, ...bouwMail(inhoud), logo: club?.logo ?? null };
 }
 
 /** E01: uitnodiging voor een nieuw account (S20, S29, P02). Geldig 14 dagen. */

@@ -3,6 +3,7 @@
  * Een andere maildienst (bijv. Scaleway Transactional Email) is een andere SMTP_URL.
  */
 import nodemailer from "nodemailer";
+import { LOGO_CID } from "./opmaak.js";
 
 export type UitgaandBericht = {
   afzenderNaam: string;
@@ -10,6 +11,8 @@ export type UitgaandBericht = {
   onderwerp: string;
   html: string;
   tekst: string;
+  /** Clublogo als PNG, in de HTML te gebruiken als cid:LOGO_CID (B6e). */
+  logo?: Buffer;
 };
 
 export interface Verzender {
@@ -32,6 +35,9 @@ export function smtpVerzender(smtpUrl: string, mailAfzender: string): Verzender 
         subject: b.onderwerp,
         html: b.html,
         text: b.tekst,
+        ...(b.logo
+          ? { attachments: [{ filename: "clublogo.png", content: b.logo, contentType: "image/png", cid: LOGO_CID, contentDisposition: "inline" as const }] }
+          : {}),
       });
     },
   };

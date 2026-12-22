@@ -7,7 +7,6 @@
  * - Foutmeldingen zijn algemeen (A8i); de melding zegt nooit of een e-mailadres bestaat.
  */
 import {
-  eigenGegevensWijzigen as eigenGegevensSchema,
   FOUTMELDING,
   MAX_BESTAND,
   uitsnedeQuery,
@@ -41,6 +40,7 @@ import {
 import { alsAuth } from "../db/verbinding.js";
 import { verwerkProfielfoto } from "../opslag/beeld.js";
 import { registreerUploadtypen, ruweInhoud, vervangBestand } from "../opslag/upload.js";
+import { antwoord, invoer, maakBeschrijver } from "./documentatie.js";
 import { inloggen, tweestapInvoeren, type Inlogresultaat, type Verzoekgegevens } from "./inloggen.js";
 import type { AuthOmgeving } from "./omgeving.js";
 import { SESSIE_MAXIMAAL_MS, APPARAAT_ONTHOUDEN_MS, sessieBijSleutel } from "./sessies.js";
@@ -65,11 +65,6 @@ export function cookienamen(config: Config): Cookienamen {
     ? { sessie: "__Host-sessie", apparaat: "__Host-apparaat" }
     : { sessie: "sessie", apparaat: "apparaat" };
 }
-
-const email = z.string().trim().min(3).max(254).email();
-const sleutel = z.string().min(20).max(100);
-const wachtwoordInvoer = z.string().min(1).max(1024);
-const naam = (max: number) => z.string().trim().min(1).max(max);
 
 function verzoek(req: FastifyRequest): Verzoekgegevens {
   return { ip: req.ip || null, apparaat: beschrijfApparaat(req.headers["user-agent"]) };
@@ -103,6 +98,7 @@ function geblokkeerd(reply: FastifyReply, tot: Date) {
 
 export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, config: Config): void {
   const namen = cookienamen(config);
+  const beschrijf = maakBeschrijver(config.NODE_ENV === "test");
   const cookie = { httpOnly: true, secure: config.COOKIE_SECURE, sameSite: "lax" as const, path: "/" };
 
   function zetSessie(reply: FastifyReply, waarde: string) {
@@ -156,25 +152,15 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
 
   // --- S01 en S34 ---------------------------------------------------------------------------------
 
-  app.post("/v1/auth/inloggen", async (req, reply) => {
-    const b = lees(z.object({ email, wachtwoord: wachtwoordInvoer }), req, reply);
+  app.post("/v1/auth/inloggen", { ...beschrijf("Inloggen met e-mailadres en wachtwoord (S01); zet de sessiecookie", { body: invoer.inloggen, goed: { 200: antwoord.inlogstap }, fouten: [400, 401, 429] }) }, async (req, reply) => {
+    const b = lees(invoer.inloggen, req, reply);
     if (!b) return;
     const r = await inloggen(omg, { ...b, apparaatSleutel: req.cookies[namen.apparaat], ...verzoek(req) });
     return inlogantwoord(reply, r);
   });
 
-  app.post("/v1/auth/tweestap", async (req, reply) => {
-    const b = lees(
-      z
-        .object({
-          code: z.string().max(20).optional(),
-          herstelcode: z.string().max(20).optional(),
-          onthouden: z.boolean().default(true),
-        })
-        .refine((x) => !!x.code !== !!x.herstelcode),
-      req,
-      reply,
-    );
+  app.post("/v1/auth/tweestap", { ...beschrijf("Tweestapscode of herstelcode invoeren (S34)", { body: invoer.tweestap, goed: { 200: antwoord.inlogstap }, fouten: [400, 401, 429] }) }, async (req, reply) => {
+    const b = lees(invoer.tweestap, req, reply);
     if (!b) return;
     const sessie = req.cookies[namen.sessie];
     if (!sessie) return reply.code(401).send({ fout: "terug_naar_inloggen" });
@@ -186,13 +172,13 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     return inlogantwoord(reply, r, MELDING_CODE_ONJUIST);
   });
 
-  app.post("/v1/auth/uitloggen", { preHandler: vereisSessie({ ookZonderTweestap: true }) }, async (req, reply) => {
+  app.post("/v1/auth/uitloggen", { ...beschrijf("Uitloggen op dit apparaat", { goed: { 204: antwoord.leeg }, fouten: [401] }), preHandler: vereisSessie({ ookZonderTweestap: true }) }, async (req, reply) => {
     await uitloggen(omg, req.sessie!.accountId, req.sessie!.id);
     wisSessie(reply);
     return reply.code(204).send();
   });
 
-  app.post("/v1/auth/overal-uitloggen", { preHandler: vereisSessie() }, async (req, reply) => {
+  app.post("/v1/auth/overal-uitloggen", { ...beschrijf("Uitloggen op alle apparaten; onthouden apparaten worden vergeten (S21)", { goed: { 204: antwoord.leeg }, fouten: [401, 403] }), preHandler: vereisSessie() }, async (req, reply) => {
     await overalUitloggen(omg, req.sessie!.accountId);
     wisSessie(reply);
     reply.clearCookie(namen.apparaat, cookie);
@@ -201,19 +187,19 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
 
   // --- S05 en S21 ---------------------------------------------------------------------------------
 
-  app.get("/v1/auth/ik", { preHandler: vereisSessie({ ookZonderTweestap: true }) }, async (req) =>
+  app.get("/v1/auth/ik", { ...beschrijf("Het eigen account met rollen per club (S05, S21)", { goed: { 200: antwoord.ik }, fouten: [401] }), preHandler: vereisSessie({ ookZonderTweestap: true }) }, async (req) =>
     ik(omg, req.sessie!.accountId),
   );
 
-  app.put("/v1/auth/keuze", { preHandler: vereisSessie() }, async (req, reply) => {
-    const b = lees(z.union([z.object({ staflidId: z.string().uuid() }), z.object({ platform: z.literal(true) })]), req, reply);
+  app.put("/v1/auth/keuze", { ...beschrijf("De gekozen club of platformbeheer onthouden (S05)", { body: invoer.keuze, goed: { 204: antwoord.leeg }, fouten: [400, 401, 403, 404] }), preHandler: vereisSessie() }, async (req, reply) => {
+    const b = lees(invoer.keuze, req, reply);
     if (!b) return;
     const gelukt = await kiesContext(omg, req.sessie!.accountId, b);
     return gelukt ? reply.code(204).send() : reply.code(404).send({ fout: "niet_gevonden" });
   });
 
-  app.patch("/v1/auth/ik", { preHandler: vereisSessie() }, async (req, reply) => {
-    const b = lees(eigenGegevensSchema, req, reply);
+  app.patch("/v1/auth/ik", { ...beschrijf("Eigen gegevens wijzigen (S21)", { body: invoer.eigenGegevens, goed: { 200: antwoord.ik }, fouten: [400, 401, 403] }), preHandler: vereisSessie() }, async (req, reply) => {
+    const b = lees(invoer.eigenGegevens, req, reply);
     if (!b) return;
     await eigenGegevensWijzigen(omg, req.sessie!.accountId, b);
     return ik(omg, req.sessie!.accountId);
@@ -223,7 +209,7 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
   // uploadtypen, zoals in de clubroutes. De foto hoort bij het account (D1): een map per account.
   void app.register(async (upload) => {
     registreerUploadtypen(upload);
-    upload.put("/v1/auth/profielfoto", { preHandler: vereisSessie(), bodyLimit: MAX_BESTAND.profielfoto }, async (req, reply) => {
+    upload.put("/v1/auth/profielfoto", { ...beschrijf("Eigen profielfoto uploaden (S21): ruwe inhoud als image/png of image/jpeg, met het uitsnedevak in de query", { querystring: uitsnedeQuery, goed: { 200: antwoord.ik }, fouten: [400, 401, 403, 413, 415, 422] }), preHandler: vereisSessie(), bodyLimit: MAX_BESTAND.profielfoto }, async (req, reply) => {
       const q = uitsnedeQuery.safeParse(req.query);
       if (!q.success) return reply.code(400).send({ fout: "ongeldig", melding: FOUTMELDING.ongeldig, velden: veldfoutenUitZod(q.error.issues) });
       const { x, y, grootte } = q.data;
@@ -233,37 +219,33 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
       await vervangBestand(omg.opslag, req, { sleutel, beeld }, async () => ({ antwoord: null, oud: await eigenProfielfotoZetten(omg, accountId, sleutel) }));
       return ik(omg, accountId);
     });
-    upload.delete("/v1/auth/profielfoto", { preHandler: vereisSessie() }, async (req) => {
+    upload.delete("/v1/auth/profielfoto", { ...beschrijf("Eigen profielfoto verwijderen (S21)", { goed: { 200: antwoord.ik }, fouten: [401, 403] }), preHandler: vereisSessie() }, async (req) => {
       const accountId = req.sessie!.accountId;
       await vervangBestand(omg.opslag, req, null, async () => ({ antwoord: null, oud: await eigenProfielfotoZetten(omg, accountId, null) }));
       return ik(omg, accountId);
     });
   });
 
-  app.delete("/v1/auth/sessies/:id", { preHandler: vereisSessie() }, async (req, reply) => {
+  app.delete("/v1/auth/sessies/:id", { ...beschrijf("Eén ander apparaat uitloggen (S21)", { goed: { 204: antwoord.leeg }, fouten: [401, 403, 404] }), preHandler: vereisSessie() }, async (req, reply) => {
     const id = z.string().uuid().safeParse((req.params as { id?: string }).id);
     const gelukt = id.success && (await sessieUitloggen(omg, req.sessie!.accountId, req.sessie!.id, id.data));
     return gelukt ? reply.code(204).send() : reply.code(404).send({ fout: "niet_gevonden" });
   });
 
-  app.get("/v1/auth/sessies", { preHandler: vereisSessie() }, async (req) =>
+  app.get("/v1/auth/sessies", { ...beschrijf("Actieve sessies van het account (S21)", { goed: { 200: antwoord.sessies }, fouten: [401, 403] }), preHandler: vereisSessie() }, async (req) =>
     sessies(omg, req.sessie!.accountId, req.sessie!.id),
   );
 
   // --- S02 uitnodiging ----------------------------------------------------------------------------
 
-  app.post("/v1/auth/uitnodiging", async (req, reply) => {
-    const b = lees(z.object({ sleutel }), req, reply);
+  app.post("/v1/auth/uitnodiging", { ...beschrijf("Uitnodiging bekijken met de sleutel uit de e-mail (S02)", { body: invoer.sleutel, goed: { 200: antwoord.uitnodiging }, fouten: [400] }) }, async (req, reply) => {
+    const b = lees(invoer.sleutel, req, reply);
     if (!b) return;
     return uitnodigingBekijken(omg, b.sleutel);
   });
 
-  app.post("/v1/auth/uitnodiging/activeren", async (req, reply) => {
-    const b = lees(
-      z.object({ sleutel, voornaam: naam(40), achternaam: naam(60), wachtwoord: wachtwoordInvoer, akkoord: z.boolean() }),
-      req,
-      reply,
-    );
+  app.post("/v1/auth/uitnodiging/activeren", { ...beschrijf("Account activeren; daarna ingelogd (S02)", { body: invoer.activeren, goed: { 200: antwoord.inlogstap }, fouten: [400, 404, 410, 422] }) }, async (req, reply) => {
+    const b = lees(invoer.activeren, req, reply);
     if (!b) return;
     const r = await activeren(omg, { ...b, ...verzoek(req) });
     switch (r.soort) {
@@ -282,8 +264,8 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     }
   });
 
-  app.post("/v1/auth/uitnodiging/aanvragen", async (req, reply) => {
-    const b = lees(z.object({ sleutel }), req, reply);
+  app.post("/v1/auth/uitnodiging/aanvragen", { ...beschrijf("Nieuwe uitnodiging vragen bij een verlopen link (S02)", { body: invoer.sleutel, goed: { 202: antwoord.status }, fouten: [400, 404, 409] }) }, async (req, reply) => {
+    const b = lees(invoer.sleutel, req, reply);
     if (!b) return;
     const r = await nieuweUitnodigingAanvragen(omg, b.sleutel);
     if (r === "onbekend") return reply.code(404).send({ fout: "onbekend" });
@@ -293,21 +275,21 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
 
   // --- S03 wachtwoord vergeten ----------------------------------------------------------------------
 
-  app.post("/v1/auth/wachtwoord-vergeten", async (req, reply) => {
-    const b = lees(z.object({ email }), req, reply);
+  app.post("/v1/auth/wachtwoord-vergeten", { ...beschrijf("Herstellink aanvragen (S03); het antwoord is altijd gelijk", { body: invoer.wachtwoordVergeten, goed: { 202: antwoord.melding }, fouten: [400] }) }, async (req, reply) => {
+    const b = lees(invoer.wachtwoordVergeten, req, reply);
     if (!b) return;
     await wachtwoordVergeten(omg, b.email);
     return reply.code(202).send({ melding: "Als dit adres bij ons bekend is, ontvang je een e-mail" });
   });
 
-  app.post("/v1/auth/wachtwoord-herstel", async (req, reply) => {
-    const b = lees(z.object({ sleutel }), req, reply);
+  app.post("/v1/auth/wachtwoord-herstel", { ...beschrijf("Herstellink controleren (S03)", { body: invoer.sleutel, goed: { 200: antwoord.status }, fouten: [400] }) }, async (req, reply) => {
+    const b = lees(invoer.sleutel, req, reply);
     if (!b) return;
     return { status: await herstellinkBekijken(omg, b.sleutel) };
   });
 
-  app.post("/v1/auth/wachtwoord-herstel/instellen", async (req, reply) => {
-    const b = lees(z.object({ sleutel, wachtwoord: wachtwoordInvoer }), req, reply);
+  app.post("/v1/auth/wachtwoord-herstel/instellen", { ...beschrijf("Nieuw wachtwoord instellen met de herstellink (S03)", { body: invoer.wachtwoordInstellen, goed: { 200: antwoord.inlogstap }, fouten: [400, 410, 422] }) }, async (req, reply) => {
+    const b = lees(invoer.wachtwoordInstellen, req, reply);
     if (!b) return;
     const r = await wachtwoordHerstellen(omg, { ...b, apparaatSleutel: req.cookies[namen.apparaat], ...verzoek(req) });
     if (r.soort === "verlopen") return reply.code(410).send({ fout: "verlopen" });
@@ -323,8 +305,8 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
       ? geblokkeerd(reply, r.tot)
       : reply.code(401).send({ fout: "huidig_onjuist", melding: "Je huidige wachtwoord klopt niet", ...(r.resterend <= 2 ? { resterend: r.resterend } : {}) });
 
-  app.post("/v1/auth/wachtwoord", { preHandler: vereisSessie() }, async (req, reply) => {
-    const b = lees(z.object({ huidig: wachtwoordInvoer, nieuw: wachtwoordInvoer }), req, reply);
+  app.post("/v1/auth/wachtwoord", { ...beschrijf("Wachtwoord wijzigen (S21)", { body: invoer.wachtwoordWijzigen, goed: { 204: antwoord.leeg }, fouten: [400, 401, 403, 422, 429] }), preHandler: vereisSessie() }, async (req, reply) => {
+    const b = lees(invoer.wachtwoordWijzigen, req, reply);
     if (!b) return;
     const r = await wachtwoordWijzigen(omg, { accountId: req.sessie!.accountId, sessieId: req.sessie!.id, ...b, ...verzoek(req) });
     if (r.soort === "gewijzigd") return reply.code(204).send();
@@ -332,12 +314,12 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     return huidigeFout(reply, r);
   });
 
-  app.post("/v1/auth/tweestap/instellen", { preHandler: vereisSessie({ ookZonderTweestap: true }) }, async (req) =>
+  app.post("/v1/auth/tweestap/instellen", { ...beschrijf("Tweestapsverificatie starten: geheim voor de QR-code (S04)", { goed: { 200: antwoord.tweestapGeheim }, fouten: [401] }), preHandler: vereisSessie({ ookZonderTweestap: true }) }, async (req) =>
     tweestapStarten(omg, req.sessie!.accountId),
   );
 
-  app.post("/v1/auth/tweestap/bevestigen", { preHandler: vereisSessie({ ookZonderTweestap: true }) }, async (req, reply) => {
-    const b = lees(z.object({ code: z.string().max(20) }), req, reply);
+  app.post("/v1/auth/tweestap/bevestigen", { ...beschrijf("Tweestapsverificatie bevestigen met de eerste code; geeft herstelcodes (S04)", { body: invoer.code, goed: { 200: antwoord.herstelcodes }, fouten: [400, 401, 409, 422] }), preHandler: vereisSessie({ ookZonderTweestap: true }) }, async (req, reply) => {
+    const b = lees(invoer.code, req, reply);
     if (!b) return;
     const r = await tweestapBevestigen(omg, { accountId: req.sessie!.accountId, code: b.code, apparaat: verzoek(req).apparaat });
     if (r.soort === "niet_gestart") return reply.code(409).send({ fout: "niet_gestart" });
@@ -345,8 +327,8 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     return { herstelcodes: r.herstelcodes };
   });
 
-  app.post("/v1/auth/tweestap/uitzetten", { preHandler: vereisSessie() }, async (req, reply) => {
-    const b = lees(z.object({ wachtwoord: wachtwoordInvoer }), req, reply);
+  app.post("/v1/auth/tweestap/uitzetten", { ...beschrijf("Tweestapsverificatie uitzetten, als die niet verplicht is (S21)", { body: invoer.wachtwoord, goed: { 204: antwoord.leeg }, fouten: [400, 401, 403, 409, 429] }), preHandler: vereisSessie() }, async (req, reply) => {
+    const b = lees(invoer.wachtwoord, req, reply);
     if (!b) return;
     const r = await tweestapUitzetten(omg, { accountId: req.sessie!.accountId, ...b, ...verzoek(req) });
     if (r.soort === "uitgezet") return reply.code(204).send();
@@ -354,8 +336,8 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     return huidigeFout(reply, r);
   });
 
-  app.post("/v1/auth/herstelcodes", { preHandler: vereisSessie() }, async (req, reply) => {
-    const b = lees(z.object({ wachtwoord: wachtwoordInvoer }), req, reply);
+  app.post("/v1/auth/herstelcodes", { ...beschrijf("Nieuwe herstelcodes maken; de oude vervallen (S21)", { body: invoer.wachtwoord, goed: { 200: antwoord.herstelcodes }, fouten: [400, 401, 403, 409, 429] }), preHandler: vereisSessie() }, async (req, reply) => {
+    const b = lees(invoer.wachtwoord, req, reply);
     if (!b) return;
     const r = await nieuweHerstelcodes(omg, { accountId: req.sessie!.accountId, ...b, ...verzoek(req) });
     if (r.soort === "gemaakt") return { herstelcodes: r.herstelcodes };
@@ -363,8 +345,8 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     return huidigeFout(reply, r);
   });
 
-  app.post("/v1/auth/email", { preHandler: vereisSessie() }, async (req, reply) => {
-    const b = lees(z.object({ nieuwEmail: email, wachtwoord: wachtwoordInvoer }), req, reply);
+  app.post("/v1/auth/email", { ...beschrijf("E-mailadres wijzigen; geldt pas na bevestigen (S21)", { body: invoer.emailWijzigen, goed: { 202: antwoord.status }, fouten: [400, 401, 403, 409, 429] }), preHandler: vereisSessie() }, async (req, reply) => {
+    const b = lees(invoer.emailWijzigen, req, reply);
     if (!b) return;
     const r = await emailWijzigen(omg, { accountId: req.sessie!.accountId, ...b, ...verzoek(req) });
     if (r.soort === "verstuurd") return reply.code(202).send({ status: "verstuurd" });
@@ -375,13 +357,13 @@ export function registreerAuthRoutes(app: FastifyInstance, omg: AuthOmgeving, co
     return huidigeFout(reply, r);
   });
 
-  app.delete("/v1/auth/email", { preHandler: vereisSessie() }, async (req, reply) => {
+  app.delete("/v1/auth/email", { ...beschrijf("Wijziging van het e-mailadres annuleren (S21)", { goed: { 204: antwoord.leeg }, fouten: [401, 403] }), preHandler: vereisSessie() }, async (req, reply) => {
     await emailWijzigingAnnuleren(omg, req.sessie!.accountId);
     return reply.code(204).send();
   });
 
-  app.post("/v1/auth/email/bevestigen", async (req, reply) => {
-    const b = lees(z.object({ sleutel }), req, reply);
+  app.post("/v1/auth/email/bevestigen", { ...beschrijf("Nieuw e-mailadres bevestigen met de link uit de e-mail (S21)", { body: invoer.sleutel, goed: { 200: antwoord.status }, fouten: [400, 409, 410] }) }, async (req, reply) => {
+    const b = lees(invoer.sleutel, req, reply);
     if (!b) return;
     const r = await emailBevestigen(omg, b.sleutel);
     if (r === "bevestigd") return { status: r };

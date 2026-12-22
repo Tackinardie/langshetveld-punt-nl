@@ -25,11 +25,11 @@ Acceptatiecriteria
 
 ## US-11.03 OpenAPI-specificatie (API-06)
 
-- Adres: `GET /v1/openapi.json`, gemaakt uit de zod-schema's · status ◐
+- Adres: `GET /v1/openapi.json`, gemaakt uit de zod-schema's · status ✓
 
 Acceptatiecriteria
 - ✓ De specificatie wordt automatisch gemaakt voor de beheerroutes.
-- ○ De inlogroutes (`/v1/auth/…`) hebben nog geen schema's in de specificatie.
+- ✓ Ook de inlogroutes (`/v1/auth/…`) staan in de specificatie.
 
 ## US-11.04 E-mails E01–E05 (API-03, 7.9)
 
@@ -42,18 +42,18 @@ Als ontvanger wil ik duidelijke e-mails in de stijl van mijn club.
 Acceptatiecriteria
 - ✓ Vijf sjablonen met platte-tekstversie, link ook als tekst, clubstijl of stijl van langshetveld.nl.
 - ✓ Mailwachtrij met verzending vanuit een vast afzenderadres.
-- ○ Het clublogo staat nog niet inline in de e-mail (B6e).
+- ✓ Het clublogo staat inline in de e-mail (B6e); zonder logo de initialen.
 - ✓ Verzenden op test via het mailpakket; SPF, DKIM en DMARC op pass.
 - ○ Verzenden in productie: `SMTP_URL` voor productie (actie Martijn, uitrol deel D).
 
 ## US-11.05 Bestanden en opslag (API-07)
 
-- Code: `apps/api/src/opslag/` · tests `apps/api/src/opslag/opslag.test.ts`, `apps/api/src/api/bestanden.test.ts` · status ◐
+- Code: `apps/api/src/opslag/` · tests `apps/api/src/opslag/opslag.test.ts`, `apps/api/src/api/bestanden.test.ts` · status ✓
 
 Acceptatiecriteria
 - ✓ Logo, profielfoto's van spelers en staf en de achtergrond van de plattegrond uploaden, bijsnijden en verwijderen (S3, lokaal MinIO).
 - ✓ Profielfoto van het eigen account (S21); bijsnijden ook bij staf (S19) en spelers (S16).
-- ○ Bestanden in de bucket zonder verwijzing opruimen.
+- ✓ De nachtelijke taak ruimt bestanden zonder verwijzing op, vanaf een dag oud.
 
 ## US-11.06 Nachtelijke taak (API-04)
 

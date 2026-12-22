@@ -88,13 +88,13 @@ Als gebruiker met rollen bij meer clubs of teams wil ik kiezen in welke club en 
 
 - Ontwerp: `toegang/Toegang-Contextkeuze.jpg`
 - Adres: `/kiezen` · code `Contextkeuze.tsx`, `auth/clubcontext.ts`
-- Status: ◐
+- Status: ✓
 
 Acceptatiecriteria
 - ✓ Kaart per club met rollen en werkplek (Beheer of Coach-app); platformbeheerder ziet een kaart Platformbeheer.
 - ✓ Keuze onthouden; altijd bereikbaar via de contextwisselaar; wisselen zonder opnieuw in te loggen.
 - ✓ De gekozen club geldt per tabblad (V4).
-- ◐ Bij een technisch coördinator staat het bereik als "Hele club" en niet de lichting: de context van de API kent de lichting nog niet.
+- ✓ Bij een technisch coördinator staat het bereik erbij: "Hele club" of de namen van de lichtingen.
 
 ## US-01.07 Mijn profiel (S21)
 

@@ -21,10 +21,18 @@ export const clubcontext = z.object({
   }),
   clubrol: z.enum(CLUBROL),
   tcHeleClub: z.boolean(),
+  /** Technisch coördinator met een deel van de club: de namen van de lichtingen. */
+  tcLichtingen: z.array(z.string()),
   teamrollen: z.array(teamrolcontext),
   tweestapVerplichtStaf: z.boolean(),
 });
 export type Clubcontext = z.infer<typeof clubcontext>;
+
+/** Het bereik van een technisch coördinator in woorden: "Hele club" of "Onderbouw, Middenbouw"; anders null. */
+export function tcBereik(c: Pick<Clubcontext, "clubrol" | "tcHeleClub" | "tcLichtingen">): string | null {
+  if (c.clubrol !== "technisch_coordinator") return null;
+  return c.tcHeleClub ? "Hele club" : c.tcLichtingen.join(", ") || null;
+}
 
 export const ikAntwoord = z.object({
   account: z.object({
