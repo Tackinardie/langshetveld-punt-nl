@@ -31,7 +31,7 @@ export function EmailBevestigen() {
         ) : (
           <MeldingFout titel={fout.message} />
         ))}
-      <Link to="/" className="lhv-knop lhv-knop--primair" style={{ alignSelf: "flex-start" }}>
+      <Link to="/start" className="lhv-knop lhv-knop--primair" style={{ alignSelf: "flex-start" }}>
         Naar langshetveld.nl
       </Link>
     </Toegang>

@@ -19,7 +19,9 @@ export function Toegang({
     <div className="lhv lhv-app" data-theme="beheer" style={stijl}>
       <div className="lhv-toegang">
         <div className="lhv-toegang__beeld">
-          <img src={logo} width={230} height={37} alt="langshetveld.nl" style={{ position: "relative" }} />
+          <a href="/" aria-label="langshetveld.nl, naar de website" style={{ position: "relative", alignSelf: "flex-start" }}>
+            <img src={logo} width={230} height={37} alt="" style={{ display: "block" }} />
+          </a>
           <div style={{ position: "relative" }}>
             <h2 className="lhv-toegang__titel">
               Alles van je club,

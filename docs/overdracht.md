@@ -44,6 +44,7 @@ Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
 - [x] Juridische teksten: concepten klaar (22 december 2026) in `docs/juridisch/`, besluiten J1–J8 in `docs/requirements/09-juridische-teksten.md`. Invullen, juridische toets en plaatsing in de app zijn verschoven naar fase 2 (besluit J8, `docs/backlog/fase-2.md`).
 - [ ] Tijdens de pilot alleen fictieve gegevens van spelers en contactpersonen: er is nog geen verwerkersovereenkomst (`docs/backlog/fase-2.md`, Tijdens de pilot).
 - Vervallen als voorwaarde: de externe beveiligingstest van het inlogdeel is buiten scope, op zijn vroegst na fase 4 (besluit van 22 december 2026).
+- [ ] Mailbox `info@langshetveld.nl` aanmaken bij mijn.host: het contactadres op de website (`docs/requirements/10-website.md`).
 - [x] Tweestapsverificatie aangezet op het Scaleway-account.
 - [x] Google Cloud opgeheven.
 
@@ -87,6 +88,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Deel 8:* ✓ gebouwd: S28 Analyse (filterbalk die onthouden wordt, Bezetting met tegels, teamtabel en leeftijdsopbouw, Doorstroom met doorklikken naar spelers, export, de tabbladen van fase 2 en de slotpagina buiten de versie).
    - *Deel 9:* ✓ gebouwd: P01 Clubs (kerncijfers, actief en gearchiveerd, abonnement met uitzonderingen, archiveren en heractiveren, uitnodiging opnieuw versturen), P02 Club toevoegen en P03 KNVB-standaarden (concept voorbereiden, regels bewerken, publiceren). Daarmee is stap 5 klaar. Volgende stap: 6.
    - *Nog open:* gebruiksvoorwaarden en privacyverklaring in de app plaatsen, in fase 2 na de juridische toets (besluit J8). De verschillen tussen de teksten en de applicatie staan in `docs/juridisch/verschillen.md`; V3, V4, V5 en V11 zijn opgelost, de rest volgt na de pilot in fase 2 (besluit J7, `docs/backlog/fase-2.md`). (De eigen profielfoto staat sinds 21 december 2026 op Mijn profiel, S21; bij activeren (S02) verwijst de tekst daarnaar.)
+   - *Website:* ✓ gebouwd (22 december 2026): openbare website op `/`, met per rol een ingang; de app begint op `/start`. De opening is een 3D-scène (three.js). Op besluit van Martijn (22 december 2026) voorlopig afgerond; we gaan verder als de applicatie verder is. Opzet, keuzes, open punten en wat er dan te doen is in `docs/requirements/10-website.md`.
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
    - ✓ Klaar (20 december 2026), besluit V6: `docs/backlog/` met elf epics en 46 user stories voor fase 1, per story de status en verwijzingen naar ontwerp, code en tests, de Definition of Done, een voorstel voor de acceptatietest van Gate 1 en de lijst met open punten.
    - *Volgende:* de uitrol inrichten volgens `docs/uitrol.md` (deel A klaar; deel B: punten 1, 3, 4 en 5 gebouwd, punt 2 eigen domeinen volgt) en daarna de acceptatietest met De Waterkant. Een backlog voor fase 2 en 3 zodra de schermen van de coach-app zijn ontworpen.
