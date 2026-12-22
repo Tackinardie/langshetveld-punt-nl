@@ -3,7 +3,10 @@
  *
  * Bewust niet in het overzicht: gegevens van andere personen. Bij de logboekregels die een staflid
  * zelf heeft geschreven staan daarom alleen tijd, actie en soort object, zonder de gewijzigde waarden
- * (die gaan over spelers of andere stafleden).
+ * (die gaan over spelers of andere stafleden). Bij een wissel of assist staat de andere speler er niet bij.
+ *
+ * Een staflid krijgt hier wat onder de club valt. Voor sessies, inlogpogingen en het akkoord met de
+ * voorwaarden is langshetveld.nl zelf verantwoordelijk (besluit J1); die ziet de club niet.
  */
 import {
   CLUBROL_LABEL,
@@ -49,6 +52,85 @@ async function logboekOver(db: Database, kolom: "speler_id" | "staflid_id", id: 
     Kanaal: x.kanaal,
     Wijzigingen: wijzigingTekst(x.wijzigingen),
   }));
+}
+
+/** Eerdere en lopende privacyverzoeken van deze persoon (S23). */
+async function verzoekenVan(db: Database, soort: "speler" | "staflid", id: string): Promise<Item[]> {
+  const r = await db.execute<{ soort: string; ingediend_door: string; ontvangen: string; status: string; afgehandeld: string | null; uitkomst: string | null }>(sql`
+    select soort, ingediend_door, ontvangen_op::text as ontvangen, status, ${lokaleTijd("afgehandeld_op")} as afgehandeld, uitkomst
+    from privacyverzoek where persoonsoort = ${soort} and persoon_id = ${id}::uuid order by ontvangen_op, aangemaakt_op`);
+  return r.rows.map((v) => ({
+    Soort: leesbaar(v.soort),
+    "Ingediend door": leesbaar(v.ingediend_door),
+    Ontvangen: v.ontvangen,
+    Status: leesbaar(v.status),
+    Afgehandeld: v.afgehandeld,
+    Uitkomst: v.uitkomst,
+  }));
+}
+
+/** Een waarde uit een keuzelijst als gewone tekst: "gele_kaart" wordt "gele kaart". */
+const leesbaar = (waarde: string): string => waarde.replaceAll("_", " ");
+
+/** Selecties, gebeurtenissen en aanwezigheid van een speler (stap 4). */
+async function wedstrijdenEnTrainingen(db: Database, id: string) {
+  const teamjoin = sql`join team t on t.club_id = x.club_id and t.id = x.team_id
+    left join veteranencategorie v on v.club_id = t.club_id and v.id = t.veteranencategorie_id`;
+  const selecties = await db.execute<Teamnaamrij & { aanvang: string; tegenstander: string; basis: boolean; vak: number | null; rugnummer: number | null }>(sql`
+    select ${lokaleTijd("x.aanvang")} as aanvang, x.tegenstander, ${teamnaamKolommen}, ws.basis, ws.vak, ws.rugnummer
+    from wedstrijdspeler ws join wedstrijd x on x.club_id = ws.club_id and x.id = ws.wedstrijd_id ${teamjoin}
+    where ws.speler_id = ${id}::uuid order by x.aanvang, x.id`);
+  const gebeurtenissen = await db.execute<
+    Teamnaamrij & { aanvang: string; tegenstander: string; soort: string; eigen: string | null; periode: number | null; seconde: number | null; tweede: boolean; toelichting: string | null; ingetrokken: boolean }
+  >(sql`
+    select ${lokaleTijd("x.aanvang")} as aanvang, x.tegenstander, ${teamnaamKolommen}, g.soort, gs.naam as eigen, g.periode, g.seconde,
+      g.speler_id is distinct from ${id}::uuid as tweede, g.toelichting,
+      exists (select 1 from gebeurtenis i where i.club_id = g.club_id and i.verwijst_naar = g.id and i.soort = 'ingetrokken') as ingetrokken
+    from gebeurtenis g join wedstrijd x on x.club_id = g.club_id and x.id = g.wedstrijd_id ${teamjoin}
+    left join gebeurtenissoort gs on gs.club_id = g.club_id and gs.id = g.gebeurtenissoort_id
+    where ${id}::uuid in (g.speler_id, g.tweede_speler_id) order by x.aanvang, x.id, g.periode, g.seconde, g.volgnummer`);
+  const aanwezig = await db.execute<Teamnaamrij & { soort: string; datum: string; status: string; reden: string | null }>(sql`
+    select x.soort, x.datum, ${teamnaamKolommen}, x.status, x.reden
+    from (
+      select a.club_id, tr.team_id, 'training' as soort, tr.datum::text as datum, a.status, a.reden
+      from aanwezigheid a join training tr on tr.club_id = a.club_id and tr.id = a.training_id where a.speler_id = ${id}::uuid
+      union all
+      select a.club_id, w.team_id, 'wedstrijd', to_char(w.aanvang at time zone 'Europe/Amsterdam', 'YYYY-MM-DD'), a.status, a.reden
+      from aanwezigheid a join wedstrijd w on w.club_id = a.club_id and w.id = a.wedstrijd_id where a.speler_id = ${id}::uuid
+    ) x ${teamjoin} order by x.datum, x.soort`);
+  const rol = (g: { soort: string; tweede: boolean }): string | null =>
+    g.soort === "wissel" ? (g.tweede ? "erin" : "eruit") : g.tweede ? (g.soort === "doelpunt_voor" ? "assist" : "tweede speler") : null;
+  return [
+    {
+      titel: "Wedstrijdselecties",
+      items: selecties.rows.map((x) => ({
+        Wedstrijd: x.aanvang,
+        Team: naamVan(x),
+        Tegenstander: x.tegenstander,
+        Opstelling: x.basis ? "basis" : "wissel",
+        Vak: x.vak,
+        Rugnummer: x.rugnummer,
+      })),
+    },
+    {
+      titel: "Gebeurtenissen in wedstrijden",
+      items: gebeurtenissen.rows.map((g) => ({
+        Wedstrijd: g.aanvang,
+        Team: naamVan(g),
+        Tegenstander: g.tegenstander,
+        Gebeurtenis: g.eigen ?? leesbaar(g.soort),
+        Rol: rol(g),
+        Periode: g.periode,
+        Minuut: g.seconde === null ? null : Math.floor(g.seconde / 60) + 1,
+        Toelichting: g.toelichting,
+        Ingetrokken: g.ingetrokken,
+      })),
+    },
+    {
+      titel: "Aanwezigheid",
+      items: aanwezig.rows.map((a) => ({ Datum: a.datum, Soort: a.soort, Team: naamVan(a), Status: leesbaar(a.status), Reden: a.reden })),
+    },
+  ];
 }
 
 async function clubnaam(db: Database): Promise<string> {
@@ -131,6 +213,8 @@ export async function gegevensSpeler(db: Database, id: string): Promise<Gegevens
       },
       { titel: "Contactpersonen", items: contacten.rows.map((c) => ({ Naam: c.naam, Relatie: c.relatie, "E-mailadres": c.email, Telefoon: c.telefoon })) },
       { titel: "Beschikbaarheid", items: beschikbaar.rows.map((b) => ({ Soort: b.soort, Van: b.van, Tot: b.tot })) },
+      ...(await wedstrijdenEnTrainingen(db, id)),
+      { titel: "Privacyverzoeken", items: await verzoekenVan(db, "speler", id) },
       { titel: "Logboek", items: await logboekOver(db, "speler_id", id) },
     ],
   };
@@ -215,6 +299,7 @@ export async function gegevensStaflid(db: Database, id: string): Promise<Gegeven
         titel: "Uitnodigingen",
         items: uitnodigingen.rows.map((u) => ({ "E-mailadres": u.email, Soort: u.soort, Status: u.status, Verstuurd: u.verstuurd, Verloopt: u.verloopt })),
       },
+      { titel: "Privacyverzoeken", items: await verzoekenVan(db, "staflid", id) },
       { titel: "Logboek over deze persoon", items: await logboekOver(db, "staflid_id", id) },
       {
         titel: "Logboek: handelingen van deze persoon",

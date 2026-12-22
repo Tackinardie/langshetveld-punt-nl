@@ -10,3 +10,10 @@ Besluiten bij de concepten voor de gebruiksvoorwaarden, clubovereenkomst, privac
 | J4 | Melden van een datalek | Aan de club zonder onredelijke vertraging, uiterlijk 48 uur na ontdekking | De club houdt tijd voor haar eigen meldplicht; haalbaar voor een kleine organisatie | Vraagt een vervanger bij afwezigheid en een vaste werkwijze |
 | J5 | Opzet van de voorwaarden | Twee losse documenten: gebruiksvoorwaarden voor iedereen met een account, en een clubovereenkomst voor de club als klant | Een vrijwillige trainer sluit geen contract over prijs en aansprakelijkheid | Eén document meer dan open punt 3 noemde. De clubovereenkomst wordt buiten de app gesloten |
 | J6 | Minimumleeftijd staf | Een account als staflid is alleen voor personen van 18 jaar of ouder | Staf ziet namen, geboortejaren en blessurestatus van jeugdspelers | De app vraagt geen leeftijd; de club bewaakt dit. Assistenten van 16 en 17 jaar werken zonder account |
+
+## Keuzes bij het oplossen van de verschillen
+
+- V3: het IP-adres blijft in de technische logs staan, omdat het nodig is om misbruik te onderzoeken. Zoektermen, ingevoerde waarden en e-mailadressen niet.
+- V4: het overzicht van een staflid bevat alleen wat onder de club valt. Sessies, inlogpogingen en akkoord horen bij langshetveld.nl (J1), dus een clubbeheerder ziet die niet.
+- V5: "geblesseerd" wordt bij anonimiseren "afgemeld" en verdwijnt niet, zodat de aanwezigheidscijfers van het team blijven kloppen.
+- V11: biedt de mailserver geen TLS aan, dan blijft de mail in de wachtrij en vervalt hij na 24 uur, zoals bij elke storing.

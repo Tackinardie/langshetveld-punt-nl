@@ -13,6 +13,7 @@ import { sql } from "drizzle-orm";
 import type pg from "pg";
 import { logboek, uitgaandeMail } from "../db/schema/index.js";
 import { alsAuthVoorMail, alsClub, type Database } from "../db/verbinding.js";
+import { foutregel } from "../logging.js";
 import { logoVoorMail } from "../opslag/beeld.js";
 import type { Opslag } from "../opslag/opslag.js";
 import { metLogo } from "./opmaak.js";
@@ -75,7 +76,7 @@ export async function leesLogo(
     const inhoud = await opties.opslag.lees(sleutel);
     return inhoud ? await logoVoorMail(inhoud) : null;
   } catch (fout) {
-    opties.log?.("Clublogo niet in de e-mail gezet", { fout: String(fout) });
+    opties.log?.("Clublogo niet in de e-mail gezet", { fout: foutregel(fout) });
     return null;
   }
 }
@@ -128,7 +129,7 @@ export async function verstuurWachtrij(
           on conflict (uur) do update set aantal = mailteller.aantal + 1`);
         resultaat.verstuurd += 1;
       } catch (fout) {
-        const melding = fout instanceof Error ? fout.message : String(fout);
+        const melding = foutregel(fout);
         const pogingen = mail.pogingen + 1;
         if (Date.now() - new Date(mail.aangemaakt_op).getTime() >= MAIL_OPGEVEN_NA_MS) {
           await db.execute(sql`delete from uitgaande_mail where id = ${mail.id}`);

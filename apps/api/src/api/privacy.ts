@@ -3,8 +3,10 @@
  * zoals het logboek en de privacyverzoeken ze tonen.
  *
  * Anonimiseren van een speler wist naam, KNVB-relatienummer, foto en toestemming, contactpersonen,
- * beschikbaarheid en de importregels (daarin staan namen). Geboortejaar, geslacht en de teamhistorie
- * blijven, zodat team- en wedstrijdcijfers blijven kloppen. Volledig verwijderen haalt ook de speler zelf
+ * beschikbaarheid en de importregels (daarin staan namen). Ook weg: blessures en notities bij wedstrijden,
+ * de toelichting bij zijn andere gebeurtenissen en de reden van een afmelding; "geblesseerd" bij de
+ * aanwezigheid wordt "afgemeld". Geboortejaar, geslacht en de teamhistorie blijven, zodat team- en
+ * wedstrijdcijfers blijven kloppen. Volledig verwijderen haalt ook de speler zelf
  * weg, met zijn teamhistorie. In beide gevallen worden de waarden in het logboek gewist (D6).
  *
  * Een staflid wordt "Voormalig staflid": rollen, clubrol, bereik en uitnodigingen gaan weg en de
@@ -75,6 +77,11 @@ export async function anonimiseerSpeler(db: Database, spelerId: string, kanaal: 
   await db.execute(sql`delete from contactpersoon where speler_id = ${spelerId}::uuid`);
   await db.execute(sql`delete from beschikbaarheid where speler_id = ${spelerId}::uuid`);
   await db.execute(sql`delete from spelerimport_regel where speler_id = ${spelerId}::uuid`);
+  // Geen gezondheidsgegevens en geen vrije tekst over een geanonimiseerde speler.
+  await db.execute(sql`select gebeurtenissen_anonimiseer_speler(${spelerId}::uuid)`);
+  await db.execute(sql`
+    update aanwezigheid set reden = null, status = case when status = 'geblesseerd' then 'afgemeld' else status end
+    where speler_id = ${spelerId}::uuid and (reden is not null or status = 'geblesseerd')`);
   await db.execute(sql`
     update speler set voornaam = null, tussenvoegsel = null, achternaam = null, knvb_relatienummer = null,
       profielfoto = null, foto_toestemming = null, foto_toestemming_datum = null, foto_toestemming_door = null,

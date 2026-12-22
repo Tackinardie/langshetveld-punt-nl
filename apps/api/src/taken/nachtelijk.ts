@@ -16,6 +16,7 @@ import { sql } from "drizzle-orm";
 import type pg from "pg";
 import { ruimIdempotentieOp } from "../api/idempotentie.js";
 import { log } from "../api/logboek.js";
+import { foutregel } from "../logging.js";
 import { anonimiseerSpeler } from "../api/privacy.js";
 import { anonimiseerDatum, vandaagNL } from "../api/bewaartermijn.js";
 import { profielfotosInGebruik, ruimInloggegevensOp } from "../auth/opschonen.js";
@@ -47,7 +48,7 @@ export async function nachtelijkeTaak(pool: pg.Pool, opslag: Opslag, logger: Log
         await opslag.verwijder(s);
         tel("bestanden", 1);
       } catch (f) {
-        logger("Bestand niet verwijderd", { sleutel: s, fout: String(f) });
+        logger("Bestand niet verwijderd", { sleutel: s, fout: foutregel(f) });
       }
     }
   };
@@ -69,8 +70,8 @@ export async function nachtelijkeTaak(pool: pg.Pool, opslag: Opslag, logger: Log
     try {
       await werk();
     } catch (f) {
-      verslag.fouten.push({ club, onderdeel, fout: f instanceof Error ? f.message : String(f) });
-      logger("Onderdeel mislukt", { club, onderdeel, fout: String(f) });
+      verslag.fouten.push({ club, onderdeel, fout: foutregel(f) });
+      logger("Onderdeel mislukt", { club, onderdeel, fout: foutregel(f) });
     }
   };
 

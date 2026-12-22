@@ -262,7 +262,7 @@ export function gevolgen(soort: "anonimiseren" | "verwijderen", persoon: "speler
   if (persoon === "speler") {
     return soort === "anonimiseren"
       ? {
-          weg: ['Naam: wordt "Geanonimiseerde speler"', "Contactpersonen en noodcontacten", "Profielfoto en toestemming", "KNVB-relatienummer", "Beschikbaarheid"],
+          weg: ['Naam: wordt "Geanonimiseerde speler"', "Contactpersonen en noodcontacten", "Profielfoto en toestemming", "KNVB-relatienummer", "Beschikbaarheid, blessures en vrije tekst bij wedstrijden en trainingen"],
           blijft: ["Geboortejaar en geslacht", "Teamhistorie, zonder naam", "Wedstrijd- en teamcijfers kloppen daardoor"],
         }
       : {

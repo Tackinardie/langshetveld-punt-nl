@@ -7,7 +7,7 @@ import { verstuurWachtrij } from "./mail/wachtrij.js";
 
 const config = leesConfig();
 const pool = config.DATABASE_URL ? maakPool(config.DATABASE_URL, config.DATABASE_CA, undefined, API_TIJDSLIMIETEN) : undefined;
-const verzender = config.SMTP_URL ? smtpVerzender(config.SMTP_URL, config.MAIL_AFZENDER) : undefined;
+const verzender = config.SMTP_URL ? smtpVerzender(config.SMTP_URL, config.MAIL_AFZENDER, { zonderTls: config.OMGEVING === "lokaal" }) : undefined;
 
 const opslag = maakOpslag(config);
 
