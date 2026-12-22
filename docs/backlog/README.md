@@ -56,7 +56,7 @@ Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 22 december 
 | Rechtenmatrix per rol automatisch getest op de API | ✓ rechtentests per onderdeel |
 | De vier kernflows end-to-end getest met de voorbeeldclub | ○ alleen per scherm en per API-onderdeel getest; zie de acceptatietest hieronder |
 | Import van 500 spelers foutloos uit CSV en Excel | ✓ 500 spelers uit CSV in de test; Excel apart getest |
-| Verwerkersovereenkomst en privacyverklaring beschikbaar | ◐ concepten in [docs/juridisch](../juridisch/README.md); juridische toets en plaatsing in de app nog te doen |
+| Verwerkersovereenkomst en privacyverklaring beschikbaar | → verschoven naar [fase 2](fase-2.md) (besluit J8); concepten staan in [docs/juridisch](../juridisch/README.md) |
 | De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ bezig op test: stap 1 tot en met 3 van de acceptatietest klaar, 4 bezig |
 
 ## Acceptatietest voor Gate 1
@@ -91,7 +91,7 @@ Gevonden en opgelost tijdens de test (pull requests 43–57): CORS voor wijzigen
 | --- | --- | --- | --- |
 | 1 | ✓ Uitrol inrichten (state-bucket, API-sleutels, GitHub-omgevingen, `UITROL_AAN`); zie [stappenplan](../uitrol.md), deel A | E11 | Martijn |
 | 2 | ◐ Mailpakket en DNS: klaar voor test (SPF, DKIM en DMARC op pass); `SMTP_URL` voor productie en de verzendlimiet van mijn.host nog open | E11 | Martijn |
-| 3 | ◐ Teksten van gebruiksvoorwaarden, clubovereenkomst, privacyverklaring en verwerkersovereenkomst: [concepten](../juridisch/README.md) klaar; invulplekken en [juridische toets](../juridisch/vragen-jurist.md) nog open, daarna plaatsen in de app | E01 | Martijn, jurist |
+| 3 | → Teksten van gebruiksvoorwaarden, clubovereenkomst, privacyverklaring en verwerkersovereenkomst: [concepten](../juridisch/README.md) klaar. Invullen, juridische toets en plaatsen in de app: verschoven naar [fase 2](fase-2.md) (besluit J8) | E01 | Martijn, jurist |
 | 4 | ✓ Aparte databasegebruiker voor de API en migraties in de uitrolworkflow | E11 | bouw |
 | 5 | ✓ Profielfoto van het eigen account (API en S21; bij S02 via Mijn profiel) | E01, E11 | bouw |
 | 6 | ✓ Clublogo inline in e-mails (B6e) | E11 | bouw |

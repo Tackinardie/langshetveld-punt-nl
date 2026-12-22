@@ -1,6 +1,20 @@
-# Fase 2: privacy en beveiliging
+# Fase 2: privacy, beveiliging en juridische teksten
 
 Besluit J7 (22 december 2026): de open [verschillen](../juridisch/verschillen.md) tussen de juridische teksten en de applicatie worden niet meer in fase 1 opgelost, maar na de pilot, als onderdeel van fase 2. V3, V4, V5 en V11 zijn in fase 1 al opgelost. De uitleg per nummer staat in de verschillenlijst; hier staat wat klaar betekent. De stories van de coach-app komen erbij zodra de schermen zijn ontworpen.
+
+## Juridische teksten afronden
+
+Besluit J8 (22 december 2026). In deze volgorde, vóór de eerste club met echte persoonsgegevens:
+
+| Nr | Punt | Klaar als | Wie |
+| --- | --- | --- | --- |
+| JT1 | Invulplekken | bedrijfsgegevens, contactadressen, prijzen en verzekering staan in de [concepten](../juridisch/README.md) | Martijn |
+| JT2 | Overeenkomsten met leveranciers | verwerkersovereenkomsten met Scaleway en mijn.host zijn geregeld en de locaties bevestigd (V2, V18) | Martijn |
+| JT3 | Juridische toets | de [vragenlijst](../juridisch/vragen-jurist.md) is met een jurist besproken en de teksten zijn aangepast | Martijn, jurist |
+| JT4 | Teksten en app gelijk | geen `[NOG NIET WAAR]` meer: het punt is gebouwd of de zin is aangepast | bouw |
+| JT5 | Plaatsing | gebruiksvoorwaarden en privacyverklaring staan in de app; clubovereenkomst en verwerkersovereenkomst kunnen worden getekend | bouw |
+
+## Verschillen oplossen
 
 | Nr | Punt | Klaar als | Epic | Wie |
 | --- | --- | --- | --- | --- |
@@ -21,8 +35,10 @@ Besluit J7 (22 december 2026): de open [verschillen](../juridisch/verschillen.md
 
 ## Tijdens de pilot
 
-De app doet deze dingen dan nog niet. Daarom:
+De juridische teksten zijn dan nog concept en de app doet bovenstaande dingen nog niet. Daarom:
 
-- Teksten die een pilotclub krijgt, beloven ze niet. Elke zin met `[NOG NIET WAAR: V…]` in [docs/juridisch](../juridisch/README.md) wordt voor de pilot aangepast of geschrapt.
-- Werken met echte gegevens van spelers betekent dat V1, V8, V14 en V18 op dat moment een bekend risico zijn. Bespreek dit met de jurist en de pilotclub (vraag 2 in [vragen-jurist.md](../juridisch/vragen-jurist.md)).
-- V1 wordt later meer werk: versleuteling geldt niet vanzelf voor bestanden die er al staan.
+- **Alleen fictieve gegevens van spelers en contactpersonen**, zoals die van v.v. De Waterkant. Zonder gesloten verwerkersovereenkomst mag een club geen echte persoonsgegevens laten verwerken (AVG art. 28).
+- Wil een club toch met echte gegevens werken, dan eerst JT1 tot en met JT5 en minstens V1, V8, V14 en V18.
+- Ook testgebruikers hebben een account met hun eigen naam en e-mailadres. Houd die groep klein, vertel hun wat er wordt bewaard en verwijder de accounts na de pilot.
+- De concepten gaan niet naar een club.
+- V1 wordt later meer werk als er al bestanden staan: versleuteling geldt daar niet vanzelf voor.

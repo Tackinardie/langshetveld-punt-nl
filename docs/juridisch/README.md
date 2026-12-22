@@ -1,6 +1,6 @@
 # Juridische teksten (concept)
 
-**Status: concept van 22 december 2026, niet juridisch getoetst.** Deze teksten zijn geen juridisch advies, staan niet in de app en mogen nog niet met een club worden gesloten. Eerst de toets door een jurist, daarna plaatsing.
+**Status: concept van 22 december 2026, niet juridisch getoetst.** Deze teksten zijn geen juridisch advies, staan niet in de app en mogen nog niet met een club worden gesloten. Invullen, de toets door een jurist en plaatsing volgen in [fase 2](../backlog/fase-2.md) (besluit J8).
 
 | Document | Voor wie | Wat |
 | --- | --- | --- |
@@ -11,7 +11,7 @@
 | [Verschillen met de applicatie](verschillen.md) | Martijn en de bouw | waar tekst, eisen en werking uiteenlopen |
 | [Vragen voor de jurist](vragen-jurist.md) | de jurist | wat getoetst of besloten moet worden |
 
-De besluiten J1–J7 achter de teksten staan in [09-juridische-teksten.md](../requirements/09-juridische-teksten.md).
+De besluiten J1–J8 achter de teksten staan in [09-juridische-teksten.md](../requirements/09-juridische-teksten.md).
 
 ## Hoe je de teksten leest
 
