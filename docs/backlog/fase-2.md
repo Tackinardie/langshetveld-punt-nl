@@ -33,6 +33,14 @@ Besluit J8 (22 december 2026). In deze volgorde, vóór de eerste club met echte
 | V17 | Bewaartermijn van privacyverzoeken | termijn gekozen en in de nachtelijke taak | E08 | jurist, bouw |
 | V18 | Locatie van de mail bij mijn.host | verwerking binnen de EU schriftelijk bevestigd, of overgestapt | E11 | Martijn |
 
+## Eigen controle van het inlogdeel
+
+Besluit van 22 december 2026, nu de externe beveiligingstest buiten scope is. Onderdeel van stap B2 in de [roadmap](../roadmap.html), vóór de eerste productie-uitrol. Dit vervangt geen onafhankelijke test.
+
+| Nr | Punt | Klaar als | Epic | Wie |
+| --- | --- | --- | --- | --- |
+| IC1 | Inlogdeel nalopen op bekende aanvalsmethoden, op de testomgeving | inloggen en blokkade, tweestapsverificatie en herstelcodes, wachtwoord vergeten, uitnodigingen, sessies, CSRF en toegang tot andere clubs zijn gecontroleerd; bevindingen staan in een kort verslag en ernstige zijn opgelost | E01, E11 | Claude, Martijn beoordeelt |
+
 ## Tijdens de pilot
 
 De juridische teksten zijn dan nog concept en de app doet bovenstaande dingen nog niet. Daarom:

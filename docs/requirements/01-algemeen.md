@@ -48,6 +48,7 @@ Fase 1 is verder uitgewerkt in Fase 1 – Back-end en beheer.
 - Wedstrijdprogrammering, scheidsrechterzaken en officieel digitaal wedstrijdformulier
 - GPS- of wearable-data
 - Registratie van de VOG (verklaring omtrent het gedrag) van stafleden
+- Externe beveiligingstest van het inlogdeel; op zijn vroegst na fase 4
 
 **Versies van het platform.** langshetveld.nl wordt per club aangeboden in drie versies (vastgesteld 13 december 2026). Later worden dit betaalde abonnementen per club. In fase 1 is alles daarvoor ingericht (tabblad Fase 1, 4.12), maar krijgen alle clubs nog alle functies.
 
@@ -360,6 +361,15 @@ De eerste publieke versie (MVP) bevat alle Must-requirements uit fase 1 tot en m
 
 Elke fase wordt eerst getest bij een of meer pilotclubs; pas na een geslaagde gate start de volgende fase breed. Data per mijlpaal leggen we vast zodra team, budget en pilotclubs bekend zijn.
 
+**Volgorde binnen fase 2 en 3** (vastgesteld op 22 december 2026, uitgewerkt in de [roadmap](../roadmap.html)).
+
+- **Fase 2, spoor A (de app):** schermen ontwerpen, fundament van de app, programma en selectie, opstelling, trainingen en aanwezigheid, wedstrijd achteraf invullen, speeltijd en spelersprofiel, teamdashboard.
+- **Fase 2, spoor B (klaar voor echte gegevens), tegelijk met spoor A:** juridische teksten en jurist, privacy en beveiliging, productie live. Beide sporen zijn klaar vóór Gate 2.
+- **Fase 3:** schermen ontwerpen, wedstrijd openen, offline werken, klok en doelpunten, wissels, kaarten en blessures, proef langs het veld.
+- De Should- en Could-eisen van een fase zijn geen voorwaarde voor de gate en volgen op basis van de pilot.
+
+Nog open: de invulling van Gate 2 en Gate 3.
+
 **Prioriteringsregels.**
 
 - **Must**: zonder deze functie is het platform niet bruikbaar of niet AVG-proof.
@@ -401,3 +411,5 @@ Elke fase wordt eerst getest bij een of meer pilotclubs; pas na een geslaagde ga
 | 13 dec 2026 | Inloggen alleen met e-mail en wachtwoord. |
 | 13 dec 2026 | Beheermodule licht en rustig, coach-app donker en game-achtig; maximaal drie clubkleuren, tekstkleur niet instelbaar. |
 | 13 dec 2026 | Het platform komt in drie versies per club, later als betaald abonnement per club. Fase 1 richt dit volledig in, maar alle clubs krijgen dan nog alle functies. |
+| 22 dec 2026 | Volgorde van de stappen binnen fase 2 en 3 vastgesteld, zie hoofdstuk 10 en de roadmap. |
+| 22 dec 2026 | De externe beveiligingstest van het inlogdeel valt buiten scope en komt op zijn vroegst na fase 4. Hij is geen voorwaarde meer voor de pilot of productie; T2 en A8j zijn aangepast. Gevolg: productie start met echte gegevens zonder onafhankelijke toets van het inloggen. In plaats daarvan komt er in fase 2 een eigen controle van het inlogdeel, vóór productie (IC1 in `docs/backlog/fase-2.md`). |

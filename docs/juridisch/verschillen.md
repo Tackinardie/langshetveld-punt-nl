@@ -23,7 +23,7 @@ Stand van 22 december 2026, op basis van de code en `infra/terraform`. De nummer
 | --- | --- | --- | --- |
 | V7 | Accounts zonder rol en stafgegevens blijven onbeperkt staan (J3) | `taken/nachtelijk.ts` | Opruimen na 12 maanden in de nachtelijke taak, vóór de eerste 12 maanden om zijn |
 | V10 | De app vraagt of meldt niets over de minimumleeftijd van 18 jaar (J6) | S02, S20 | Eén zin bij uitnodigen en activeren |
-| V12 | De database heeft een openbaar adres zonder beperking op IP-adres. TLS en een sterk wachtwoord beschermen hem wel | `infra/terraform/main.tf` | Privénetwerk of toegangsregels onderzoeken; meenemen in de beveiligingstest |
+| V12 | De database heeft een openbaar adres zonder beperking op IP-adres. TLS en een sterk wachtwoord beschermen hem wel | `infra/terraform/main.tf` | Privénetwerk of toegangsregels onderzoeken |
 | V15 | "Anoniem" is mogelijk te sterk. Geboortejaar, geslacht, posities, team, rugnummer en wedstrijden blijven; in een klein team is iemand daaraan te herkennen. Dan blijft de AVG gelden | `api/privacy.ts` | Voorleggen aan de jurist; eventueel meer velden wissen |
 | V16 | De regels na afloop van een abonnement werken niet automatisch. Een club wordt niet alleen-lezen na 30 dagen; na archiveren kan niemand meer inloggen, terwijl BE-CLB-05 alleen-lezen noemt | `api/platform/index.ts` | Bouwen vóór de eerste betaalde club, tot dan met de hand |
 | V17 | Privacyverzoeken hebben geen bewaartermijn. De uitkomst is vrije tekst en kan een naam bevatten, ook na anonimiseren | `db/schema/privacy.ts` | Termijn kiezen na advies van de jurist |

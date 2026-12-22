@@ -91,4 +91,4 @@ Acceptatiecriteria
 - ✓ De KNVB-standaard 2026-2027 gepubliceerd via P03.
 - ✓ Beheersessie verloopt na 30 minuten zonder activiteit (A3); tijdslimieten op databaseverzoeken (T12).
 - ○ Productieomgeving (uitrol deel D), met besluit over `min_scale` (T11).
-- ○ Beveiligingstest van het inlogdeel vóór de pilot (T2, A8j).
+- → Externe beveiligingstest van het inlogdeel (T2, A8j): buiten scope, op zijn vroegst na fase 4 (besluit van 22 december 2026).

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<title>Roadmap langshetveld.nl</title>
+<meta name="claude:search" content="Roadmap van langshetveld.nl, een platform voor coaches in het amateurvoetbal. Toont op een voetbalveld vier fasen met drie gates, en daaronder per fase de bouwstappen in volgorde, wat al klaar is, wie aan zet is en welke besluiten nodig zijn. Groen veld, lichte en donkere banden. Ook wel: planning, releaseplan, productroadmap.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#EDEEF1,#1c1c1f);--hoog:light-dark(#F8F9FA,#28282d);--ink:light-dark(#161618,#EDEEF1);--zacht:light-dark(#555A6D,#A9AEBD);--lijn:light-dark(#C9CCD4,#3b3c45);--gras:#1F6B3A;--limoen:#C8F03C;--merk:light-dark(#1F6B3A,#C8F03C);--op-merk:light-dark(#EDEEF1,#161618)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(20px,calc((100vw - 1240px)/2))}
+.coach{--bg:#161618;--hoog:#242428;--ink:#EDEEF1;--zacht:#A9AEBD;--lijn:#3b3c45;--merk:#C8F03C;--op-merk:#161618;background:var(--bg);color:var(--ink)}
+.coach+.coach{border-top:1px solid var(--lijn)}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,52px)}h2{font-size:clamp(32px,4vw,44px)}h3{font-size:24px}
+p{margin:0}.in{max-width:68ch;margin-top:12px;font-size:17px}
+.top{padding-top:32px;padding-bottom:36px}
+nav{display:flex;gap:4px 22px;margin-top:18px;overflow-x:auto}
+nav a{flex:none;color:var(--ink);padding:10px 0;min-height:44px;font-weight:500;text-underline-offset:5px;text-decoration-color:var(--merk);text-decoration-thickness:2px}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* veld */
+.veld{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--gras);color:#fff;margin-top:20px;border:10px solid var(--gras);outline:0}
+.zone{position:relative;padding:26px 58px 30px 58px;min-height:330px;border:solid #ffffffd9;border-width:2px 0 2px 2px}
+.zone:first-child{padding-left:24px}.zone:last-child{border-right-width:2px;padding-right:22px}
+.zone:nth-child(even){background:#26774350}
+.zone h3{font-size:30px;margin:2px 0 10px}.zone small{font-size:15px;font-weight:600}
+.zone p+p{margin-top:12px}
+.nu{display:inline-block;background:var(--limoen);color:#161618;font-weight:600;padding:4px 10px;margin-top:14px;border-radius:2px}
+.gate{position:absolute;z-index:1;right:-45px;top:50%;translate:0 -50%;width:88px;height:88px;border-radius:50%;border:2px solid #fff;background:var(--gras);display:grid;place-content:center;text-align:center;font:800 21px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
+.zijlijn{height:10px;background:linear-gradient(90deg,var(--limoen) 23.5%,light-dark(#b9bdc7,#45464f) 23.5%);margin-top:8px}
+.bij{color:var(--zacht);font-size:15px;margin-top:10px;max-width:100ch}
+/* banen */
+.kop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 48px;align-items:end;margin-bottom:28px}
+.kop p{font-size:17px;max-width:60ch}
+.baan{margin-top:30px}
+.baan>h3{margin-bottom:4px}.baan>p{color:var(--zacht);max-width:80ch}
+ol{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:26px 0;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+li{position:relative;padding:24px 22px 0 0}
+li::before{content:"";position:absolute;left:0;right:0;top:7px;height:3px;background:var(--lijn)}
+li::after{content:"";position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--zacht)}
+li.ok::before{background:var(--merk)}li.ok::after{background:var(--merk);border-color:var(--merk)}
+li.bezig::after{background:var(--limoen);border-color:var(--ink)}
+li b{display:block;font-size:18px;line-height:1.25;margin-bottom:6px}
+li b i{font:500 15px "IBM Plex Mono",monospace;color:var(--zacht);margin-right:7px}
+li p{font-size:15.5px;line-height:1.45}
+li p+p{margin-top:8px;color:var(--zacht);font-size:14.5px}
+li p strong{color:var(--ink);font-weight:600}
+code{font:400 13px/1.5 "IBM Plex Mono",monospace;color:var(--zacht);display:block;margin-top:8px}
+.poort{margin-top:36px;background:var(--gras);color:#fff;padding:22px 26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:center}
+.poort h3{font-size:34px}.poort p{max-width:85ch}
+.later{margin-top:36px;border-top:1px solid var(--lijn);padding-top:22px}
+.later>p{color:var(--zacht);margin-top:4px;max-width:80ch}
+ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px 32px}
+ul li{padding:0;font-size:15.5px}ul li::before,ul li::after{content:none}ul b{font-size:17px;margin-bottom:2px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin-top:24px}
+th,td{text-align:left;vertical-align:top;padding:13px 20px 13px 0;border-bottom:1px solid var(--lijn)}
+th{font-weight:600;color:var(--zacht);font-size:15px}td:first-child{font-weight:600}
+@media(max-width:1020px){
+.veld{grid-template-columns:minmax(0,1fr)}
+.zone,.zone:first-child,.zone:last-child{min-height:0;padding:44px 20px 52px;border-width:2px 2px 0}.zone:first-child{padding-top:22px}.zone:last-child{border-bottom-width:2px;padding-bottom:24px}
+.gate{right:auto;left:50%;top:auto;bottom:-36px;translate:-50% 0;width:72px;height:72px;font-size:17px}
+.zijlijn{display:none}.kop{grid-template-columns:minmax(0,1fr)}
+ol{grid-template-columns:minmax(0,1fr);gap:0}
+li{padding:0 0 26px 34px}li::before{left:7px;right:auto;top:3px;bottom:-3px;width:3px;height:auto}li:last-child::before{content:none}li::after{top:3px}
+ul{gap:0 32px}ul li{padding:0 0 16px}
+.poort{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:15px}thead{display:none}tr{display:grid;padding-block:12px;border-bottom:1px solid var(--lijn)}td{border:0;padding:2px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="band top">
+<h1>Eerst Gate 1 halen, dan de coach‑app</h1>
+<p class="in">Fase 1 is gebouwd en wordt nu getest. Daarna komt de coach-app: eerst op de tablet, dan live langs het veld op de telefoon. Een volgende fase start pas breed na een geslaagde gate, een test met een pilotclub.</p>
+<div class="veld">
+<section class="zone"><small>Fase 1</small><h3>Beheer</h3><p>De club richt seizoen, teams, spelers en staf in.</p><p>Tablet en computer</p><span class="nu">Nu: acceptatietest</span><div class="gate">Gate<br>1</div></section>
+<section class="zone"><small>Fase 2</small><h3>Coach‑app tablet</h3><p>De coach bereidt wedstrijden en trainingen voor en kijkt terug.</p><p>Eerste echte spelersgegevens</p><div class="gate">Gate<br>2</div></section>
+<section class="zone"><small>Fase 3</small><h3>Live op telefoon</h3><p>De staf legt de wedstrijd vast langs de lijn, ook zonder internet.</p><p>Compleet voor de eerste publieke versie</p><div class="gate">Gate<br>3</div></section>
+<section class="zone"><small>Fase 4</small><h3>Uitbreiden</h3><p>Ouderportaal, wachtlijst, koppelingen en meer analyse.</p><p>Volgorde kiezen we later</p></section>
+</div>
+<div class="zijlijn"></div>
+<p class="bij">Stand van 22 december 2026. De fasen, gates, inhoud en volgorde zijn vastgesteld. De invulling van Gate 2 en 3 is nog een voorstel. Er staan geen datums in, omdat die nog niet zijn vastgesteld.</p>
+<nav aria-label="Onderdelen"><a href="#fase-1">Fase 1</a><a href="#fase-2">Fase 2</a><a href="#fase-3">Fase 3</a><a href="#fase-4">Fase 4</a><a href="#besluiten">Jouw besluiten</a></nav>
+</header>
+
+<main>
+<section class="band" id="fase-1" style="background:var(--hoog);--bg:var(--hoog)">
+<div class="kop"><h2>Fase 1: de basis staat, de proef op de som loopt</h2><p>Alles wat de coach-app straks nodig heeft, rust op deze laag: wie hoort bij welke club, welk team en welke rol.</p></div>
+<div class="baan"><h3>Gebouwd</h3><ol id="f1a" style="--n:5"></ol></div>
+<div class="baan"><h3>Nog te doen tot Gate 1</h3><p>Alleen met fictieve spelers van v.v. De Waterkant.</p><ol id="f1b" style="--n:5"></ol></div>
+<div class="poort"><h3>Gate 1</h3><p>Een testgebruiker richt De Waterkant zonder hulp volledig in: 18 teams, 320 spelers en 45 stafleden.</p></div>
+</section>
+
+<section class="band coach" id="fase-2">
+<div class="kop"><h2>Fase 2: de coach‑app op de tablet</h2><p>Twee sporen lopen naast elkaar. Ze moeten allebei klaar zijn vóór Gate 2, want coaches testen dan met hun eigen team en dus met echte kinderen in het systeem.</p></div>
+<div class="baan"><h3>Spoor A: de app bouwen</h3><p>Eerst ontwerpen, daarna in de volgorde waarin een coach werkt: programma, opstelling, training, terugkijken.</p><ol id="f2a" style="--n:4"></ol></div>
+<div class="baan"><h3>Spoor B: klaar voor echte gegevens</h3><p>Begin hier meteen mee. De jurist heeft een doorlooptijd die wij niet in de hand hebben.</p><ol id="f2b" style="--n:3"></ol></div>
+<div class="poort"><h3>Gate 2</h3><p>Voorstel: coaches van een pilotclub bereiden met hun eigen team een paar weken wedstrijden en trainingen voor, vullen uitslag en wissels na afloop in en vinden de speeltijd terug.</p></div>
+<div class="later"><h3>Verdieping van fase 2</h3><p>Geen voorwaarde voor de gate. De feedback uit de pilot bepaalt wat het eerst komt.</p><ul id="f2c"></ul></div>
+</section>
+
+<section class="band coach" id="fase-3">
+<div class="kop"><h2>Fase 3: live langs het veld</h2><p>De telefoon doet één ding goed: vastleggen wat er gebeurt, in hoogstens twee tikken. Offline werken komt daarom vóór de knoppen; achteraf inbouwen is veel duurder.</p></div>
+<ol id="f3a" style="--n:3"></ol>
+<div class="poort"><h3>Gate 3</h3><p>Voorstel: een nieuwe coach registreert zonder uitleg een hele wedstrijd, ook zonder verbinding, en alles staat daarna compleet op de tablet. Daarmee is de eerste publieke versie compleet.</p></div>
+<div class="later"><h3>Verdieping van fase 3</h3><p>Volgt per release, op basis van de pilot.</p><ul id="f3c"></ul></div>
+</section>
+
+<section class="band" id="fase-4">
+<div class="kop"><h2>Fase 4: uitbreiden</h2><p>Nog geen vaste volgorde. Die kiezen we na Gate 3, met wat clubs dan het meest missen.</p></div>
+<ul id="f4"></ul>
+<p class="bij">Buiten scope, op zijn vroegst na fase 4: een externe beveiligingstest van het inloggen.</p>
+</section>
+
+<section class="band" id="besluiten" style="background:var(--hoog)">
+<div class="kop"><h2>Deze besluiten zijn aan jou</h2><p>Gesorteerd op het moment waarop het werk erop gaat wachten.</p></div>
+<table><thead><tr><th>Uiterlijk</th><th>Besluit</th><th>Waarom dan</th></tr></thead><tbody id="b"></tbody></table>
+</section>
+</main>
+<script>{
+const stap=(id,pre,rij)=>document.getElementById(id).innerHTML=rij.map(([t,d,x,c,s],i)=>`<li class="${s||''}"><b>${pre?`<i>${pre}${i+1}</i>`:''}${t}</b><p>${d}</p>${x?`<p>${x}</p>`:''}${c?`<code>${c}</code>`:''}</li>`).join('');
+const W=(w)=>`<strong>Wie:</strong> ${w}`, K=k=>`<strong>Al klaar:</strong> ${k}`;
+stap('f1a','',[
+['Datamodel en inloggen','Gegevens strikt gescheiden per club, tweestapsverificatie, uitnodigingen per e-mail.','','','ok'],
+['API voor beheer','Club, seizoenen, teams, spelers, staf, privacy, logboek en analyse.','','','ok'],
+['Datalaag voor de coach-app','Wedstrijden, opstellingen, trainingen, aanwezigheid en berekende speeltijd. Alleen de schermen ontbreken.','','BE-EVT-01 t/m 07','ok'],
+['Beheermodule','38 schermen voor clubbeheerder, technisch coördinator en platformbeheer.','','S01–S35, P01–P03','ok'],
+['Testomgeving','Draait op test.langshetveld.nl, met e-mail en een nachtelijke opruimtaak.','','','ok']]);
+stap('f1b','1.',[
+['Staf uitnodigen','Eén coach is uitgenodigd en geactiveerd. De overige staf van De Waterkant volgt.',W('jij, op test'),'Acceptatietest, stap 4','bezig'],
+['Controleren en meten','Overzicht, Analyse en logboek nalopen. Snelheid meten met 1.000 spelers en 2 jaar logboek.',W('jij controleert, Claude meet'),'Acceptatietest, stap 6'],
+['Nieuw seizoen','Seizoen voorbereiden en activeren. Bewust als laatste: daarna is 2026-2027 alleen-lezen.',W('jij, op test'),'Acceptatietest, stap 5'],
+['Bevindingen oplossen','Wat de test oplevert, herstellen vóórdat iemand anders ermee werkt.',W('Claude')],
+['Test met de pilotclub','Dezelfde test, nu door iemand die het systeem niet kent.',W('jij en een testgebruiker')]]);
+stap('f2a','A',[
+['Schermen ontwerpen','Alle tabletschermen in de donkere, game-achtige stijl, met De Waterkant als voorbeeld. Daarna de backlog.',W('jij en Claude'),'LF-01 t/m 06, LF-10'],
+['Fundament van de app','Startscherm met tegels, teamkeuze, wisselen met beheer en installeren op het beginscherm.',K('inloggen, contextkeuze en rechten per teamrol'),'LF-01, LF-02, TECH-05'],
+['Programma en selectie','Wedstrijden aanmaken en de selectie kiezen uit wie beschikbaar is, met spelerskaarten.',K('API'),'TAB-WVB-01, 02, LF-03'],
+['Opstelling op het veld','Spelers naar hun positie slepen, met een formatie die past bij de spelvorm.',K('opslag van formatie en vakken'),'TAB-WVB-03, LF-04'],
+['Trainingen en aanwezigheid','Kalender met vaste en losse trainingen, en per speler aanwezig, afgemeld, afwezig of geblesseerd.',K('API, inclusief de reeks uit vaste trainingen'),'TAB-TRN-01, 02'],
+['Wedstrijd achteraf invullen','Doelpunten, wissels en kaarten invoeren en corrigeren. Zolang de telefoon er niet is, komen de cijfers hiervandaan.',K('API en rekenregels'),'TAB-ANA-02, 03'],
+['Speeltijd en spelersprofiel','Per speler speeltijd, basisplaatsen, opkomst en doelpunten over het seizoen.',K('speeltijd per team; het profiel over meer teams nog niet'),'TAB-WVB-05, TAB-ONT-01'],
+['Teamdashboard','Resultaten, doelsaldo, doelpunten per periode en opkomst in één beeld.','','TAB-ANA-01']]);
+stap('f2b','B',[
+['Teksten en jurist','Bedrijfsgegevens en prijzen invullen, afspraken met Scaleway en mijn.host, daarna de juridische toets.',W('jij en de jurist'),'JT1–JT3, V2, V18'],
+['Privacy en beveiliging','Eerst versleuteling, back-up en herstel, toestemming van ouders en akkoord op voorwaarden. Daarna een eigen controle van het inloggen en de overige punten.',W('Claude; V8 en V9 na de jurist'),'V1, V8, V9, V14, IC1, dan de rest'],
+['Productie live','Teksten in de app, eigen omgeving voor echte clubs, eerste release.',W('Claude bouwt, jij keurt goed'),'JT4, JT5, uitrol deel D']]);
+stap('f3a','3.',[
+['Schermen ontwerpen','Grote knoppen, scorebalk zoals op tv, tijdlijn en een lichte modus voor fel zonlicht.',W('jij en Claude'),'LF-07, LF-09'],
+['Wedstrijd openen','Eerstvolgende wedstrijd direct vanaf het startscherm, met de opstelling van de tablet.',K('API'),'TEL-VW-01, 02, TEL-OVR-02'],
+['Offline werken','Alles staat eerst op de telefoon en gaat vanzelf naar de server zodra er verbinding is.',K('synchronisatie aan de kant van de server'),'TEL-SYN-02, NFR-OFF-01, 02'],
+['Klok en doelpunten','Start, rust en einde. Doelpunt met één tik, scorer later in te vullen, 10 seconden om ongedaan te maken.',K('rekenregels voor de stand'),'TEL-LIVE-01, 02, 09, 10'],
+['Wissels, kaarten en blessures','Speler eruit, speler erin, ook doorlopend bij de jeugd. De speeltijd loopt mee.',K('berekening van speeltijd'),'TEL-LIVE-03, 04, 06'],
+['Proef langs het veld','Testen in regen, zon en zonder bereik: één hand, binnen 200 ms bevestigd. Daarna corrigeren op de tablet.',W('jij en een paar coaches'),'NFR-PRF-01, NFR-GEB-01, 03, TEL-SYN-04']]);
+const los=(id,r)=>document.getElementById(id).innerHTML=r.map(([t,d,c])=>`<li><b>${t}</b>${d}${c?`<code>${c}</code>`:''}</li>`).join('');
+los('f2c',[
+['Wisselschema vooraf','Met verwachte speeltijd per speler.','TAB-WVB-04'],
+['Beoordelingen en notities','Ontwikkeling per speler, ook over seizoenen.','TAB-ONT-02 t/m 04, LF-05'],
+['Doelen en evaluaties','Aandachtspunten per wedstrijd, evaluatie per training.','TAB-WVB-06, TAB-TRN-05'],
+['Oefeningen','Training samenstellen uit een clubbibliotheek, met tekening.','TAB-TRN-03, 04'],
+['Analyse voor de technisch coördinator','Ranglijst, speeltijd, aanwezigheid, resultaten en ontwikkeling in de beheermodule.','TAB-ANA-05, S28'],
+['Export en agenda','PDF, CSV en een agenda-feed. Wedstrijden in de veldbezetting.','TAB-ANA-04, INT-03, S07']]);
+los('f3c',[
+['Samen registreren','Twee toestellen, één wedstrijd, dubbele meldingen samengevoegd.','TEL-SYN-01'],
+['Signaal bij speeltijd','Zien wie achterloopt op het wisselschema.','TEL-LIVE-05'],
+['Eigen snelknoppen','Bijvoorbeeld schot, corner of balverovering.','TEL-LIVE-07'],
+['Uitslag delen','Samenvatting als tekst of afbeelding, bijvoorbeeld via WhatsApp.','TEL-SYN-03, INT-04'],
+['Snel starten en afvinken','Opstelling binnen een minuut, aanwezigheid bij de training.','TEL-VW-03, TEL-OVR-01'],
+['Spraakmemo','Notitie bij een moment in de wedstrijd.','TEL-LIVE-08']]);
+los('f4',[
+['Spelers- en ouderportaal','Eigen speeltijd en vrijgegeven evaluaties inzien, beschikbaarheid doorgeven.',''],
+['Wachtlijst','Kinderen zonder plek per leeftijd, naast de vrije plekken in teams.','TAB-ANA-06'],
+['Koppelingen','Sportlink en KNVB-data. Een publieke API voor clubwebsites staat ook op de lijst.','INT-02, INT-05'],
+['Geavanceerde analyses','Nog uit te werken, op basis van de gegevens uit fase 2 en 3.','']]);
+document.getElementById('b').innerHTML=[
+['Vóór stap A2','Beheer en coach-app in één app of in twee?','Bepaalt de opzet van het fundament (T4).'],
+['Vóór stap B1','Prijzen per versie en de staffel per aantal teams','Ze horen in de clubovereenkomst die naar de jurist gaat.'],
+['Vóór stap B3','API altijd aan in productie?','Voorstel is ja, anders wacht de eerste bezoeker ongeveer 30 seconden (T11).'],
+['Vóór de beoordelingen','Welk beoordelingskader is standaard, en hoeveel mag een club aanpassen?','Het scherm en de opslag hangen ervan af.'],
+['Vóór stap 3.1','Welke beperkingen van web-apps op de iPhone accepteren we?','Raakt meldingen en opslag, en dus offline werken.'],
+['Vóór de publieke versie','Wie geeft support, vooral in het weekend?','Wedstrijden zijn op zaterdag en zondag.'],
+['Vóór de publieke versie','Mag een coach zonder club zelf starten?','Nu is de club altijd de klant.'],
+['Vóór het ouderportaal','Vanaf welke leeftijd logt een speler zelf in, en wat zien ouders?','Bepaalt rechten en toestemming.']
+].map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+}</script>
+</body></html>

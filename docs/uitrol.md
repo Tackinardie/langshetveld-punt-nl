@@ -147,7 +147,7 @@ Deze punten pak ik op na A5, in twee pull requests: eerst 1, 3, 4 en 5, daarna 2
 Productie komt pas na:
 
 - de teksten van gebruiksvoorwaarden, privacyverklaring en verwerkersovereenkomst (gepland in fase 2, besluit J8; tot dan geen echte persoonsgegevens);
-- de externe beveiligingstest van het inlogdeel;
+- de eigen controle van het inlogdeel (IC1 in `docs/backlog/fase-2.md`);
 - een geslaagde Gate 1.
 
 Dan:
