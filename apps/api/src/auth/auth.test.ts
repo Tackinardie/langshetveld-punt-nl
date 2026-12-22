@@ -286,13 +286,13 @@ describe.skipIf(!TEST_DATABASE_URL)("inlogmodule (stap 2)", () => {
       // Met een deel van de club staan de lichtingen in de context (S05), alleen de eigen.
       expect(ik.contexten[0].tcLichtingen).toEqual([]);
       const lichtingen = (
-        await tdb.beheer.query("insert into lichting (club_id, naam) values ($1, 'Onderbouw'), ($1, 'Bovenbouw'), ($1, 'Senioren') returning id, naam", [oostkade.clubId])
+        await tdb.beheer.query("insert into lichting (club_id, naam) values ($1, 'Junioren'), ($1, 'Aspiranten'), ($1, 'Oudste jeugd') returning id, naam", [oostkade.clubId])
       ).rows;
       await tdb.beheer.query("update staflid set tc_hele_club = false where club_id = $1 and account_id = $2", [oostkade.clubId, accountId]);
-      for (const l of lichtingen.filter((x) => x.naam !== "Senioren")) {
+      for (const l of lichtingen.filter((x) => x.naam !== "Oudste jeugd")) {
         await tdb.beheer.query("insert into staflid_lichting (club_id, staflid_id, lichting_id) values ($1, $2, $3)", [oostkade.clubId, ik.contexten[0].staflidId, l.id]);
       }
-      expect((await b.get("/v1/auth/ik")).json().contexten[0]).toMatchObject({ tcHeleClub: false, tcLichtingen: ["Bovenbouw", "Onderbouw"] });
+      expect((await b.get("/v1/auth/ik")).json().contexten[0]).toMatchObject({ tcHeleClub: false, tcLichtingen: ["Aspiranten", "Junioren"] });
 
       expect((await b.verzoek("PUT", "/v1/auth/keuze", { staflidId: w.id })).statusCode).toBe(204);
       expect((await b.get("/v1/auth/ik")).json().laatsteKeuze).toEqual({ staflidId: w.id });
