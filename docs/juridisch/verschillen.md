@@ -2,9 +2,9 @@
 
 Stand van 22 december 2026, op basis van de code en `infra/terraform`. De nummers V1–V18 komen terug in de concepten. Opgeloste punten staan onderaan.
 
-**Advies:** los groep A op vóór er echte gegevens van een club in staan. Groep B kan daarna, als de tekst intussen klopt.
+**Besluit J7 (22 december 2026):** de open punten worden na de pilot opgelost, als onderdeel van [fase 2](../backlog/fase-2.md). Het advies was om groep A op te lossen vóór er echte gegevens van een club in staan; die indeling blijft staan als volgorde van belang. Tot die tijd mogen de teksten deze punten niet beloven.
 
-## A. Oplossen vóór echte gegevens
+## A. Fase 2, eerst
 
 | Nr | Verschil | Waar | Voorstel |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ Stand van 22 december 2026, op basis van de code en `infra/terraform`. De nummer
 | V14 | **Herstel is niet uitgewerkt.** Er is geen procedure om na terugzetten van een back-up personen opnieuw te anonimiseren. Van bestanden is geen back-up en een hersteltest (TECH-06) is niet vastgelegd | `infra/terraform`, `docs/uitrol.md` | Herstelprocedure schrijven en testen |
 | V18 | **Verwerking bij mijn.host kan buiten de EU vallen.** mijn.host noemt als subverwerkers onder meer een serverleverancier in Londen en AI-diensten voor supportvragen (Anthropic, VS). Logs tot 12 maanden. Waar onze mail staat, is niet bekend. NFR-PRV-07 vraagt verwerking binnen de EU | [mijn.host/trust](https://mijn.host/trust) | Verwerkersovereenkomst sluiten en de locatie schriftelijk laten bevestigen; anders overstappen (T6 maakt dat mogelijk) |
 
-## B. Daarna
+## B. Fase 2, daarna
 
 | Nr | Verschil | Waar | Voorstel |
 | --- | --- | --- | --- |

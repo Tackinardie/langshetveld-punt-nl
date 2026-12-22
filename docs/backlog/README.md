@@ -6,7 +6,7 @@ Fase 1 (back-end en beheermodule) is gebouwd. Deze backlog beschrijft wat er is 
 2. **Acceptatietest** met de pilotclub: de criteria zijn een afvinklijst voor Gate 1.
 3. **Restpunten**: wat nog openstaat staat onderaan in één lijst.
 
-Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdown in de repo. Een backlog voor fase 2 en 3 (coach-app) volgt zodra daarvoor schermontwerpen zijn. Zie `docs/requirements/08-beheermodule.md`, Besluiten.
+Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdown in de repo. Een backlog voor fase 2 en 3 (coach-app) volgt zodra daarvoor schermontwerpen zijn. De punten over privacy en beveiliging die na de pilot volgen, staan al in [fase-2.md](fase-2.md). Zie `docs/requirements/08-beheermodule.md`, Besluiten.
 
 ## Leeswijzer
 
@@ -102,5 +102,4 @@ Gevonden en opgelost tijdens de test (pull requests 43–57): CORS voor wijzigen
 | 11 | Prestatie-eisen meten (S06, S14, S22, S10) | E02, E06, E08, E04 | bouw, op de testomgeving |
 | 12 | ◐ Acceptatietest Gate 1 met De Waterkant: bezig, zie de stand hierboven | alle | Martijn met een testgebruiker |
 | 13 | ✓ Uitrol afmaken voor test: container, eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; productie volgt in [stappenplan](../uitrol.md), deel D | E11 | bouw |
-| 14 | ◐ [Verschillen](../juridisch/verschillen.md) tussen de juridische teksten en de applicatie, groep A: V3, V4, V5 en V11 opgelost; V1, V2, V6, V8, V9, V13, V14 en V18 nog open. Vóór er echte gegevens van een club in staan | E01, E06, E08, E10, E11 | bouw; V18 Martijn |
-| 15 | Verschillen groep B (V7, V10, V12, V15–V17) | E01, E07, E08, E10, E11 | bouw, deels na advies van de jurist |
+| 14 | ✓ [Verschillen](../juridisch/verschillen.md) V3, V4, V5 en V11 tussen de juridische teksten en de applicatie. De andere veertien vallen niet meer onder fase 1 (besluit J7) en staan in [fase 2](fase-2.md) | E08, E11 | bouw |

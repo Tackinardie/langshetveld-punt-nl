@@ -11,7 +11,7 @@
 | [Verschillen met de applicatie](verschillen.md) | Martijn en de bouw | waar tekst, eisen en werking uiteenlopen |
 | [Vragen voor de jurist](vragen-jurist.md) | de jurist | wat getoetst of besloten moet worden |
 
-De besluiten J1–J6 achter de teksten staan in [09-juridische-teksten.md](../requirements/09-juridische-teksten.md).
+De besluiten J1–J7 achter de teksten staan in [09-juridische-teksten.md](../requirements/09-juridische-teksten.md).
 
 ## Hoe je de teksten leest
 

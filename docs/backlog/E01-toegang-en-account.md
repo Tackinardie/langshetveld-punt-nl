@@ -38,7 +38,7 @@ Acceptatiecriteria
 - ✓ Link al gebruikt: naar S01 met de melding "Deze uitnodiging is al gebruikt".
 - ◐ Verlopen link zonder datum en naam van de clubbeheerder: de API geeft alleen de toestand van de link.
 - ◐ Profielfoto: niet bij activeren maar daarna via Mijn profiel (S21); de pagina zegt dat.
-- ○ Akkoord met gebruiksvoorwaarden en privacyverklaring: de pagina's bestaan, de teksten zijn concept ([docs/juridisch](../juridisch/README.md)). Na de juridische toets ook de versie van het akkoord bewaren en voor de privacyverklaring geen akkoord meer vragen (V9).
+- ○ Akkoord met gebruiksvoorwaarden en privacyverklaring: de pagina's bestaan, de teksten zijn concept ([docs/juridisch](../juridisch/README.md)). De versie van het akkoord bewaren en voor de privacyverklaring geen akkoord meer vragen volgt in [fase 2](fase-2.md) (V9).
 
 ## US-01.03 Wachtwoord vergeten (S03)
 
