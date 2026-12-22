@@ -46,7 +46,7 @@ Wie niet is ingelogd, komt bij elke ingang eerst op Inloggen (S01) en daarna op 
 
 ## Open punten
 
-1. **Contactadres.** "Club aanmelden" opent een e-mail aan `info@langshetveld.nl`. Bestaat dat adres niet, dan moet het worden aangemaakt of vervangen (`CONTACT` in `apps/web/src/site/inhoud.ts`).
+1. **Contactadres.** Besluit van Martijn (22 december 2026): het adres is `info@langshetveld.nl`. Martijn maakt de mailbox aan bij mijn.host; die moet werken vóór de website openbaar wordt.
 2. **Domein in productie.** Productie staat nu ingesteld op `app.langshetveld.nl`. Voor een openbare website ligt `langshetveld.nl` voor de hand. Te besluiten vóór de eerste productie-uitrol.
 3. **Juridische pagina's.** De voet linkt naar de privacyverklaring en gebruiksvoorwaarden; die teksten volgen in fase 2 (besluit J8).
 4. **Vindbaarheid.** De pagina wordt in de browser opgebouwd. Voor goede vindbaarheid in zoekmachines kan de tekst later vooraf worden meegeleverd.

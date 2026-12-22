@@ -44,6 +44,7 @@ Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
 - [x] Juridische teksten: concepten klaar (22 december 2026) in `docs/juridisch/`, besluiten J1–J8 in `docs/requirements/09-juridische-teksten.md`. Invullen, juridische toets en plaatsing in de app zijn verschoven naar fase 2 (besluit J8, `docs/backlog/fase-2.md`).
 - [ ] Tijdens de pilot alleen fictieve gegevens van spelers en contactpersonen: er is nog geen verwerkersovereenkomst (`docs/backlog/fase-2.md`, Tijdens de pilot).
 - Vervallen als voorwaarde: de externe beveiligingstest van het inlogdeel is buiten scope, op zijn vroegst na fase 4 (besluit van 22 december 2026).
+- [ ] Mailbox `info@langshetveld.nl` aanmaken bij mijn.host: het contactadres op de website (`docs/requirements/10-website.md`).
 - [x] Tweestapsverificatie aangezet op het Scaleway-account.
 - [x] Google Cloud opgeheven.
 
