@@ -128,10 +128,10 @@ void main(){ vec3 vak=vec3(9.,7.,11.); vec3 val=vec3(.5,-5.2,.25)*(.75+.5*fract(
   vec3 r=normalize(p-cameraPosition); float g=0.;
   for(int i=0;i<2;i++) g+=uAan[i]*pow(max(dot(r,normalize(uLamp[i]-cameraPosition)),0.),7.);
   g+=(uAan.z+uAan.w)*.07;
-  vA=g*smoothstep(.5,1.6,a)*smoothstep(6.5,3.,a)*step(0.,p.y)*(1.-uHoog); vU=position.y;
-  p+=z*position.x*(.0007+a*.00045)+as*position.y*(.10+.16*fract(aZaad.y*5.3));
+  vA=g*smoothstep(1.,2.4,a)*smoothstep(6.5,3.,a)*step(0.,p.y)*(1.-uHoog); vU=position.y;
+  p+=z*position.x*(.0005+a*.00034)+as*position.y*(.07+.11*fract(aZaad.y*5.3));
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
-export const REGEN_F = /* glsl */ `varying float vA; varying float vU; void main(){ gl_FragColor=vec4(vec3(.72,.86,1.)*vA*.55*sin(clamp(vU,0.,1.)*3.1416),1.); }`;
+export const REGEN_F = /* glsl */ `varying float vA; varying float vU; void main(){ gl_FragColor=vec4(vec3(.72,.86,1.)*vA*.27*sin(clamp(vU,0.,1.)*3.1416),1.); }`;
 
 export const DRUP_V = /* glsl */ `
 ${GEDEELD}

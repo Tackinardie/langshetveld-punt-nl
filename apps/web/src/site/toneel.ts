@@ -239,7 +239,7 @@ export function maakToneel(doek: HTMLCanvasElement, kop: HTMLElement, kleuren: K
   const regenVorm = bewaar(new THREE.InstancedBufferGeometry());
   regenVorm.setAttribute("position", new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, -1, 0.5, 0, 1, 0.5, 0, -1, 1, 0, 1, 1, 0], 3));
   regenVorm.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4, 3, 5, 4]);
-  regenVorm.setAttribute("aZaad", new THREE.InstancedBufferAttribute(Float32Array.from({ length: (telefoon ? 1500 : 3600) * 3 }, kans), 3));
+  regenVorm.setAttribute("aZaad", new THREE.InstancedBufferAttribute(Float32Array.from({ length: (telefoon ? 600 : 1400) * 3 }, kans), 3));
   const regen = zet(new THREE.Mesh(regenVorm, mat(glsl.REGEN_V, glsl.REGEN_F, { ...GLOEI, side: THREE.DoubleSide })));
   regen.renderOrder = 5;
 
