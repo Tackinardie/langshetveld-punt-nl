@@ -1,6 +1,7 @@
 /**
  * S33 Wachtscherm voor staf zonder beheerrol: de coach-app volgt in fase 2. Toont de rollen bij de
- * gekozen club, met Mijn profiel en Uitloggen. Altijd in het donkere thema van de coach-app.
+ * gekozen club, met Mijn profiel en Uitloggen. Licht en in de clubkleuren, zoals Mijn profiel en de
+ * e-mails (besluit 22 december 2026); het donkere thema begint pas bij de coach-app zelf.
  */
 import { CLUBROL_LABEL, tcBereik, TEAMROL_LABEL, type ClubcontextAntwoord } from "@langshetveld/shared";
 import { IconHourglassHigh, IconUserCircle } from "@tabler/icons-react";
@@ -27,7 +28,7 @@ export function Wachtscherm() {
   if (ik.data?.tweestapInstellenVereist) return <Navigate to="/tweestap-instellen" replace />;
 
   return (
-    <div className="lhv lhv-app" data-theme="coach" style={clubkleuren(club?.club)}>
+    <div className="lhv lhv-app" data-theme="beheer" style={clubkleuren(club?.club)}>
       <div className="lhv-telefoon" style={{ maxWidth: 560, margin: "0 auto" }}>
         {club && (
           <div style={{ display: "flex", alignItems: "center", gap: "var(--ruimte-3)", padding: "var(--ruimte-4) var(--ruimte-5)", borderBottom: "1px solid var(--lijn)" }}>
@@ -41,12 +42,12 @@ export function Wachtscherm() {
           ) : (
             <>
               <span
-                style={{ display: "inline-flex", width: 64, height: 64, alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "var(--kleur-2)", color: "var(--kleur-3)" }}
+                style={{ display: "inline-flex", width: 64, height: 64, alignItems: "center", justifyContent: "center", borderRadius: "50%", background: "var(--kleur-2)", color: "var(--op-kleur-2)" }}
               >
                 <IconHourglassHigh {...ICOON} className="lhv-ico lhv-ico--32" />
               </span>
               <h1>
-                Je account <span style={{ color: "var(--kleur-3)" }}>is klaar</span>
+                Je account <span className="lhv-paginakop__accent">is klaar</span>
               </h1>
               <p style={{ margin: 0, color: "var(--inkt-zacht)", lineHeight: "24px" }}>
                 {club
