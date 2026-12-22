@@ -30,7 +30,7 @@ import { z } from "zod";
 import type { AuthOmgeving } from "../../auth/omgeving.js";
 import type { Database } from "../../db/verbinding.js";
 import { linkOfNull, verwijderStil, type Opslag } from "../../opslag/opslag.js";
-import { anonimiseerDatum } from "../bewaartermijn.js";
+import { anonimiseerDatum, vandaagNL } from "../bewaartermijn.js";
 import { inClub } from "../beheer.js";
 import { ApiFout, nietGevonden, veldFout } from "../fout.js";
 import { gegevensPdf, gegevensSpeler, gegevensStaflid } from "../gegevensoverzicht.js";
@@ -466,7 +466,7 @@ export async function privacyroutes(app: FastifyInstance, omg: AuthOmgeving) {
         const res = await db.execute<{ id: string; naam: string; geboortejaar: number; vertrekdatum: string; anonimiseer_op: string; binnen30: boolean }>(sql`
           select sp.id, ${spelernaam("sp")} as naam, sp.geboortejaar, sp.vertrekdatum::text,
             ${anonimiseerDatum("sp", c.rows[0]!.termijn)}::text as anonimiseer_op,
-            ${anonimiseerDatum("sp", c.rows[0]!.termijn)} <= current_date + 30 as binnen30
+            ${anonimiseerDatum("sp", c.rows[0]!.termijn)} <= ${vandaagNL} + 30 as binnen30
           from speler sp where sp.status = 'vertrokken'
           order by ${anonimiseerDatum("sp", c.rows[0]!.termijn)}, sp.achternaam, sp.voornaam`);
         const items = res.rows.map((x) => ({
