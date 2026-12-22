@@ -122,7 +122,7 @@ Als staflid zonder clubrol wil ik zien dat mijn account klaar is, zolang de coac
 - Status: ◐
 
 Acceptatiecriteria
-- ✓ Donkere stijl zonder menubalk; titel "Je account is klaar"; rollen per club.
+- ✓ Lichte stijl in de clubkleuren (besluit 22 december 2026; het ontwerp was donker), zonder menubalk; titel "Je account is klaar"; rollen per club.
 - ✓ Na activeren en bij elke keer inloggen; een link naar `/beheer/` toont S35.
 - ◐ Het seizoen staat alleen bij de eerst gekozen club.
 
