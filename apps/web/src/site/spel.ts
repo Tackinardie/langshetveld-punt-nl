@@ -1,5 +1,5 @@
 /** Het spel op het veld van de website: 8 tegen 8, volledig bepaald door de tijd (dus zonder toestand). */
-import { meng, VELD, vloei } from "./camera";
+import { meng, VELD, vloei } from "./veldmaat";
 
 export type Veldspeler = { nr: number; naam: string; x: number; y: number; minuten: number; keeper?: boolean };
 

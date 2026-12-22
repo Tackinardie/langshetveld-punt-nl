@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { camera, projectie, standVan, VELD } from "./camera";
+import { bovenaanzicht, standVan, VELD, zichtVan } from "./veldmaat";
 import { begin, bekijk, PERIODE_SECONDEN, verder, type Demo } from "./demo";
 
 const tik = (d: Demo, n: number) => Array.from({ length: n }).reduce<Demo>((x) => verder(x, { doe: "tik" }), d);
@@ -37,28 +37,23 @@ describe("Proefwedstrijd op de website", () => {
   });
 });
 
-describe("Camera", () => {
-  it("begint langs de lijn en eindigt met het hele veld in beeld", () => {
+describe("Opening", () => {
+  it("begint in het gras en eindigt boven het veld", () => {
     expect(standVan(0)).toBe(0);
     expect(standVan(1)).toBe(2);
-    for (const [b, h] of [[1440, 900], [390, 844]] as const) {
-      const p = projectie(camera(1, b, h, h * 0.6));
-      for (const x of [-VELD.lengte / 2, VELD.lengte / 2])
-        for (const y of [0, VELD.breedte]) {
-          const [sx, sy] = p.punt([x, y, 0])!;
-          expect(sx).toBeGreaterThan(0);
-          expect(sx).toBeLessThan(b);
-          expect(sy).toBeGreaterThan(0);
-          expect(sy).toBeLessThan(h);
-        }
-    }
+    expect(zichtVan(0)).toEqual([1, 0, 0]);
+    expect(zichtVan(1)).toEqual([0, 1, 0]);
+    expect(zichtVan(2)).toEqual([0, 0, 1]);
   });
 
-  it("snijdt een vlak af dat achter de camera doorloopt", () => {
-    const p = projectie(camera(0, 1440, 900, 500));
-    expect(p.punt([0, -20, 0])).toBeNull();
-    const v = p.vlak([[-9, -20, 0], [9, -20, 0], [9, 20, 0], [-9, 20, 0]]);
-    expect(v.length).toBeGreaterThanOrEqual(4);
-    expect(v.flat().every(Number.isFinite)).toBe(true);
+  it("toont van boven het hele veld, op een breed en op een staand scherm", () => {
+    for (const [b, h] of [[1440, 900], [390, 844]] as const) {
+      const o = bovenaanzicht(b, h, h * 1.32);
+      const [breed, hoog] = o.staand ? [VELD.breedte, VELD.lengte] : [VELD.lengte, VELD.breedte];
+      expect(o.x - (breed / 2) * o.perMeter).toBeGreaterThan(0);
+      expect(o.x + (breed / 2) * o.perMeter).toBeLessThan(b);
+      expect(o.y - (hoog / 2) * o.perMeter).toBeGreaterThan(72);
+      expect(o.y + (hoog / 2) * o.perMeter).toBeLessThan(h);
+    }
   });
 });

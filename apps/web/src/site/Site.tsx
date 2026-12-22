@@ -8,12 +8,11 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { IkAntwoord } from "@langshetveld/shared";
 import { api } from "../api/client";
 import logoDonker from "../beeld/logo-donker.svg";
-import logoLicht from "../beeld/logo-licht.svg";
 import { clubkleuren } from "../componenten/club";
 import { Beheerbeeld, type Beeld } from "./Beheerbeeld";
 import { AANMELDEN, CONTACT, FUNCTIES, PALETTEN, PRIVACY, ROLLEN, ROUTE, STAPPEN, VERSIES, VRAGEN, type Palet } from "./inhoud";
 import { Proefwedstrijd } from "./Proefwedstrijd";
-import type { Kleuren } from "./tekenen";
+import type { Kleuren } from "./toneel";
 import { Veld } from "./Veld";
 import "./site.css";
 
@@ -42,7 +41,7 @@ function kleurenVan(p: Palet): { stijl: CSSProperties; kleuren: Kleuren } {
   const s = { ...clubkleuren(PALETTEN[0]), ...clubkleuren(p) } as Record<string, string>;
   return {
     stijl: s as CSSProperties,
-    kleuren: { k1: s["--kleur-1"]!, k2: s["--kleur-2"]!, k3: s["--kleur-3"]!, op1: s["--op-kleur-1"]!, op2: s["--op-kleur-2"]!, op3: s["--op-kleur-3"]! },
+    kleuren: { accent: s["--kleur-3"]!, opAccent: s["--op-kleur-3"]! },
   };
 }
 
@@ -53,9 +52,8 @@ export function Site() {
   const [rolId, setRolId] = useState(ROLLEN[0]!.id);
   const { stijl, kleuren } = useMemo(() => kleurenVan(palet), [palet]);
   const opening = useRef<HTMLElement>(null);
-  const tekst = useRef<HTMLDivElement>(null);
+  const kop = useRef<HTMLHeadingElement>(null);
   const rol = ROLLEN.find((r) => r.id === rolId)!;
-  const logoOpAccent = kleuren.op3 === "#161618" ? logoLicht : logoDonker;
   const inloggen = naam ? { href: "/start", tekst: "Naar je werkplek" } : { href: "/inloggen", tekst: "Inloggen" };
 
   useEffect(() => {
@@ -69,7 +67,7 @@ export function Site() {
       </a>
       <header className="site-balk">
         <a href="#top" aria-label="langshetveld.nl, naar boven">
-          <img src={logoOpAccent} width={230} height={37} alt="" />
+          <img src={logoDonker} width={230} height={37} alt="" />
         </a>
         <nav aria-label="Website">
           <a href="#proberen">Langs de lijn</a>
@@ -84,11 +82,11 @@ export function Site() {
       </header>
 
       <main id="top">
-        <section className="site-opening" ref={opening} aria-label="langshetveld.nl">
+        <section className="site-opening" data-toneel="laadt" ref={opening} aria-label="langshetveld.nl">
           <div className="site-opening__beeld">
-            <Veld opening={opening} tekst={tekst} kleuren={kleuren} />
-            <div className="site-moment site-moment--start" data-moment="" ref={tekst}>
-              <h1>
+            <Veld opening={opening} kop={kop} kleuren={kleuren} />
+            <div className="site-moment site-moment--start" data-moment="">
+              <h1 ref={kop}>
                 <span>Jij coacht.</span> <span>Wij houden</span> <span>het bij.</span>
               </h1>
               <div className="site-moment__rij">

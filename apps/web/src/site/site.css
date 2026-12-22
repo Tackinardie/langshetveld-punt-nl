@@ -34,8 +34,9 @@ body:has(.site) { overflow-x: clip; }
 /* --- Balk --- */
 .site-balk {
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 28px; height: 72px;
-  padding: 0 max(20px, calc((100vw - 1400px) / 2)); background: var(--kleur-3); color: var(--op-kleur-3);
+  padding: 0 max(20px, calc((100vw - 1400px) / 2)); background: rgba(7,10,12,.82); backdrop-filter: blur(14px); color: #EDEEF1;
 }
+.site-balk .site-knop { background: var(--kleur-3); border-color: var(--kleur-3); color: var(--op-kleur-3) !important; }
 .site-balk > a:first-child { display: flex; }
 .site-balk nav { display: flex; gap: 26px; margin-left: auto; }
 .site-balk nav a { padding: 12px 0; font-weight: 600; font-size: 16px; text-decoration: none; }
@@ -43,13 +44,25 @@ body:has(.site) { overflow-x: clip; }
 .site-balk .site-knop { min-height: 44px; padding: 0 20px; }
 
 /* --- Opening: het beeld blijft staan terwijl je van de zijlijn omhoog scrolt --- */
-.site-opening { position: relative; height: 380vh; margin-top: -72px; background: var(--gras); }
+.site-opening { position: relative; height: 380vh; margin-top: -72px; background: #05080A; }
 .site-opening__beeld { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .site-veld { position: absolute; inset: 0; width: 100%; height: 100%; }
 .site-moment { position: absolute; opacity: var(--zicht, 0); }
 .site-moment[data-weg] { visibility: hidden; }
-.site-moment--start { --zicht: 1; top: clamp(84px, 11svh, 124px); left: max(20px, calc((100vw - 1400px) / 2)); right: max(20px, calc((100vw - 1400px) / 2)); color: var(--op-kleur-3); }
-.site h1 { font-size: min(12vw, 21svh, 190px); line-height: .82; letter-spacing: -.012em; }
+.site-moment--start { --zicht: 1; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; top: clamp(88px, 11.5svh, 124px); bottom: clamp(24px, 5svh, 56px); pointer-events: none; left: max(20px, calc((100vw - 1400px) / 2)); right: max(20px, calc((100vw - 1400px) / 2)); color: #EDEEF1; }
+.site-moment--start a { pointer-events: auto; }
+.site-moment--start .site-knop:not(.site-knop--lijn) { background: var(--kleur-3); border-color: var(--kleur-3); color: var(--op-kleur-3) !important; }
+/* De kop staat als letters op het veld; in de pagina blijft hij leesbaar voor schermlezers en zoekmachines. */
+/* Donker verloop onder de tekst, zodat die leesbaar blijft op het gras. */
+.site-moment--start::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: calc(-1 * clamp(24px, 5svh, 56px)); width: 100vw; height: 44svh; transform: translateX(-50%); background: linear-gradient(to top, rgba(3,6,7,.92), rgba(3,6,7,.72) 38%, transparent); }
+.site-opening h1 { align-self: flex-start; }
+.site-opening[data-toneel="laadt"] h1 { opacity: .12; }
+.site-opening[data-toneel="aan"] h1 { color: transparent; }
+.site-opening[data-toneel="uit"] .site-opening__beeld { background: #05080A url("../beeld/opening.webp") 78% 0 / cover no-repeat; }
+.site-opening[data-toneel="uit"] h1 span:not(:first-child) { color: var(--kleur-3); }
+.site-opening .site-veld { opacity: 0; transition: opacity .5s; }
+.site-opening[data-toneel="aan"] .site-veld { opacity: 1; }
+.site h1 { font-size: min(14vw, 23svh, 250px); line-height: .82; letter-spacing: -.012em; }
 .site h1 span { white-space: nowrap; }
 .site h1 span:first-child { display: block; }
 .site-moment__rij { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 36px; margin-top: clamp(16px, 2.6svh, 28px); }
@@ -314,6 +327,7 @@ body:has(.site) { overflow-x: clip; }
   .site-opening { height: auto; }
   .site-opening__beeld { position: relative; height: auto; }
   .site-veld { height: 100vh; }
-  .site-moment--start { position: relative; top: 0; padding-top: 100px; margin-bottom: max(0px, calc(100vh - 520px)); left: 0; right: 0; margin-inline: max(20px, calc((100vw - 1400px) / 2)); }
+  .site-moment--start::before { bottom: 0; }
+  .site-moment--start { position: relative; top: 0; bottom: auto; min-height: 100vh; padding: 100px 0 40px; left: 0; right: 0; margin-inline: max(20px, calc((100vw - 1400px) / 2)); }
   .site-moment--paneel, .site-moment--boven { position: relative; inset: auto; transform: none; width: 100%; min-width: 0; padding: 48px var(--zij); clip-path: none; }
 }

@@ -6,7 +6,7 @@ De openbare website, gebouwd op 22 december 2026 in `apps/web/src/site`. Nieuwe 
 
 | Onderdeel | Wat |
 | --- | --- |
-| Opening | Een getekend veld van v.v. De Waterkant. Tijdens het scrollen stijgt het beeld van de zijlijn naar het overzicht van boven: van registreren naar inzicht |
+| Opening | Een 3D-scène op een avondveld: de lampen gaan aan, het regent, een bal ligt in nat gras en de kop staat als metershoge letters op het veld. Bij het scrollen vertrekt de bal, loopt er een ring van 60 minuten vol (speeltijd) en eindigt het beeld recht boven het veld met de opstelling (overzicht). Letters, bal en ring kleuren mee met de gekozen clubkleur |
 | Neem de telefoon even over | Proefwedstrijd: de bezoeker legt doelpunten en wissels vast en ziet de speeltijd meelopen. Voorbeeld van de coach-app, met de vermelding dat die in ontwikkeling is |
 | De club op orde | Verkleinde beheermodule (overzicht, teams, bezetting) en een clubkleurkiezer die de hele pagina kleurt |
 | In vier passes begonnen | Van aanmelden tot een actief seizoen |
@@ -33,15 +33,16 @@ Wie niet is ingelogd, komt bij elke ingang eerst op Inloggen (S01) en daarna op 
 
 - **WS1 Adres.** `/` is de website. Wat `/` eerst deed (doorsturen naar inloggen of de werkplek) staat nu op `/start`.
 - **WS2 Los geladen.** De website en de app zijn aparte delen van dezelfde front-end, zodat een bezoeker de beheermodule niet ophaalt. Er is geen extra hosting nodig.
-- **WS3 Zelf getekend.** Het veld is een eigen tekening op een canvas, zonder 3D-bibliotheek, foto's of externe diensten. Geen cookies en geen statistieken, dus geen cookiemelding.
+- **WS3 Eigen 3D-scène.** Op verzoek van Martijn (22 december 2026) is het getekende veld vervangen door een filmische opening, met de open bibliotheek three.js. Alles wordt op het apparaat zelf berekend: geen foto's, video, 3D-modellen of externe diensten. Geen cookies en geen statistieken, dus geen cookiemelding. De scène laadt los van de pagina en tekent met minder pixels als een apparaat het niet bijhoudt. Kan een apparaat geen 3D tonen, dan staat er een stilstaand beeld (`beeld/opening.webp`) met de gewone kop.
 - **WS4 Eigen rekenregels.** De proefwedstrijd gebruikt `wedstrijdregels` uit `packages/shared`, dezelfde als het platform. Spelers staan op rugnummer, niet op speeltijd (LF-10).
-- **WS5 Beperk beweging.** Met die instelling staat het veld stil en staan de drie teksten van de opening onder elkaar.
+- **WS5 Beperk beweging.** Met die instelling is de opening één stilstaand beeld en staan de drie teksten onder elkaar.
 - **WS6 Eerlijk over de stand.** Bij alles wat nog niet werkt, staat dat het in ontwikkeling is of later komt. De website noemt geen punten uit `docs/juridisch/verschillen.md` als afgerond.
 
 ## Afwijkingen van ontwerp en design system
 
 - S01: het logo op de inlogschermen is een link naar de website.
-- Grotere koppen (tot 216 px) en bewegingen langer dan 400 ms: de website is een etalage, geen werkscherm.
+- De balk bovenaan de website is donker in plaats van in de accentkleur, zodat hij bij de avondscène past.
+- Grotere koppen (tot 250 px) en bewegingen langer dan 400 ms: de website is een etalage, geen werkscherm.
 - Rondingen groter dan 4 px alleen bij afgebeelde voorwerpen (telefoon, laptop, toegangspas).
 
 ## Open punten
