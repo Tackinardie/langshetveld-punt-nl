@@ -64,6 +64,7 @@ Vastgesteld op 20 december 2026.
 - S02 en S21: een profielfoto uploaden kan nog niet; daar is nog geen API voor. S02 zegt dat het later via Mijn profiel kan; S21 toont de initialen.
 - S05, de bovenbalk, de beheerband, Mijn profiel en het wachtscherm tonen bij een technisch coördinator het bereik: "Hele club" of de namen van de lichtingen (zoals "Onderbouw").
 - S33 toont het seizoen alleen bij de eerst gekozen club.
+- S33 is licht en in de clubkleuren; het ontwerp was donker (besluit 22 december 2026, zie fase 1, S33).
 - S35 Telefoon: zonder de knop "Link naar mijn e-mail sturen" (daar is geen API voor).
 - Gebruiksvoorwaarden en privacyverklaring zijn nog lege pagina's met "volgt vóór de livegang".
 - Tellers in de menubalk (Could) komen met Overzicht en Staf in deel 2 en 6.

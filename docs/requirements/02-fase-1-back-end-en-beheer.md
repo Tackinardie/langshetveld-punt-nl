@@ -539,7 +539,7 @@ Drie staten: mail verstuurd ("Als dit adres bij ons bekend is, ontvang je een e-
 | --- | --- |
 | Rol | Staf zonder clubrol (coach, trainer, assistent, teammanager), alleen in fase 1 |
 | Doel | Laten zien dat het account klaar is, zolang de coach-app er nog niet is (BEH-ID-14) |
-| Weergave | Donkere stijl van de coach-app (BEH-ID-01), zonder menubalk en zonder beheerband; clublogo en clubnaam bovenaan |
+| Weergave | Licht, in de clubkleuren, zoals Mijn profiel (S21) en de e-mails; zonder menubalk en zonder beheerband; clublogo en clubnaam bovenaan. Besluit 22 december 2026: het ontwerp was donker (BEH-ID-01), maar zonder coach-app was de sprong van een lichte e-mail naar een donker scherm en terug naar een licht profiel verwarrend. Het donkere thema begint bij de coach-app in fase 2 |
 | Inhoud | Titel "Je account is klaar"; tekst "De coach-app voor \[clubnaam\] komt binnenkort beschikbaar."; blok "Jouw rollen" met teams en rollen (bijv. "Coach JO11-2"); bij rollen in meerdere clubs per club een blok |
 | Acties | Mijn profiel (S21); Uitloggen |
 | Acceptatie | Staf zonder clubrol komt na activeren en bij elke keer inloggen op dit scherm; een link naar /beheer/ toont S35 |
