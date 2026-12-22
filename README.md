@@ -107,7 +107,7 @@ Eigen authenticatie in de API (T2), volgens de besluiten A1–A8 in [docs/requir
 |---|---|
 | `TWEESTAP_SLEUTELS` | `nummer:sleutel` (32 bytes, base64), meerdere gescheiden door komma's; de eerste versleutelt. Vervangen: nieuwe sleutel vooraan, oude laten staan |
 | `HERSTELCODE_SLEUTEL` | 32 bytes, base64; geheime sleutel voor de hash van herstelcodes |
-| `SMTP_URL` | `smtp://gebruiker:wachtwoord@host:587`; verplicht in productie, in de testomgeving blijven mails zonder SMTP in de wachtrij |
+| `SMTP_URL` | `smtp://gebruiker:wachtwoord@host:587`; buiten lokaal moet de server TLS aanbieden; verplicht in productie, in de testomgeving blijven mails zonder SMTP in de wachtrij |
 | `APP_URL` | adres van de front-end, voor links in mails en de `Origin`-controle |
 | `MAIL_AFZENDER`, `MAIL_MAX_PER_UUR` | standaard `langshetveld.nl <noreply@langshetveld.nl>` en 100 |
 

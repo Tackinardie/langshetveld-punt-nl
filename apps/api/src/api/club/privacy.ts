@@ -232,7 +232,7 @@ function vereisOpen(v: { status: string }) {
 export async function privacyroutes(app: FastifyInstance, omg: AuthOmgeving) {
   const { pool, opslag } = omg;
   const r = app.withTypeProvider<ZodTypeProvider>();
-  const ruimOp = (sleutel: string | null) => verwijderStil(opslag, sleutel, (f) => app.log.warn({ fout: f }, "bestand niet verwijderd"));
+  const ruimOp = (sleutel: string | null) => verwijderStil(opslag, sleutel, (f) => app.log.warn({ err: f }, "bestand niet verwijderd"));
 
   // --- S22 Logboek -------------------------------------------------------------------------------
 

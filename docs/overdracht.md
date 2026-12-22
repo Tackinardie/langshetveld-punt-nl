@@ -42,7 +42,7 @@ Stand van de uitrol op 20 december 2026 (stappenplan `docs/uitrol.md`):
 - [x] Deel C4: nachtelijke taak op test geslaagd. De eerste run (21 december 2026) faalde op ontbrekende rechten; hersteld in pull request 57.
 - [ ] Gate 1: de acceptatietest uit `docs/backlog/README.md` eerst zelf op test doorlopen, daarna met de pilotclub.
 - [ ] Juridische teksten: concepten klaar (22 december 2026) in `docs/juridisch/`, besluiten J1–J6 in `docs/requirements/09-juridische-teksten.md`. Nog te doen: bedrijfsgegevens en andere invulplekken aanvullen, `vragen-jurist.md` met een jurist doornemen en de verwerkersovereenkomsten met Scaleway en mijn.host regelen, met bevestiging van de locaties.
-- [ ] In de Scaleway-console nagaan: versleuteling van database, back-ups en buckets, en de regio van de back-ups (V1 en V2 in `docs/juridisch/verschillen.md`).
+- [ ] Vóór de pilot: de teksten voor de pilotclub nalopen, zodat ze niets beloven wat pas in fase 2 komt (besluit J7, `docs/backlog/fase-2.md`).
 - [ ] Aanvragen voor productie (doorlooptijd): de externe beveiligingstest van het inlogdeel.
 - [x] Tweestapsverificatie aangezet op het Scaleway-account.
 - [x] Google Cloud opgeheven.
@@ -86,7 +86,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
    - *Deel 7:* ✓ gebouwd: S22 Logboek (filters, detail, export, import ongedaan maken), S23 Privacyverzoeken (nieuw verzoek, inzage en export, afhandelen, anonimiseren of verwijderen met de naam overgetypt) en S32 Bewaartermijnen.
    - *Deel 8:* ✓ gebouwd: S28 Analyse (filterbalk die onthouden wordt, Bezetting met tegels, teamtabel en leeftijdsopbouw, Doorstroom met doorklikken naar spelers, export, de tabbladen van fase 2 en de slotpagina buiten de versie).
    - *Deel 9:* ✓ gebouwd: P01 Clubs (kerncijfers, actief en gearchiveerd, abonnement met uitzonderingen, archiveren en heractiveren, uitnodiging opnieuw versturen), P02 Club toevoegen en P03 KNVB-standaarden (concept voorbereiden, regels bewerken, publiceren). Daarmee is stap 5 klaar. Volgende stap: 6.
-   - *Nog open:* gebruiksvoorwaarden en privacyverklaring in de app plaatsen, pas na de juridische toets. De verschillen tussen de teksten en de applicatie staan in `docs/juridisch/verschillen.md`; groep A oplossen vóór er echte gegevens in staan. (De eigen profielfoto staat sinds 21 december 2026 op Mijn profiel, S21; bij activeren (S02) verwijst de tekst daarnaar.)
+   - *Nog open:* gebruiksvoorwaarden en privacyverklaring in de app plaatsen, pas na de juridische toets. De verschillen tussen de teksten en de applicatie staan in `docs/juridisch/verschillen.md`; V3, V4, V5 en V11 zijn opgelost, de rest volgt na de pilot in fase 2 (besluit J7, `docs/backlog/fase-2.md`). (De eigen profielfoto staat sinds 21 december 2026 op Mijn profiel, S21; bij activeren (S02) verwijst de tekst daarnaar.)
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
    - ✓ Klaar (20 december 2026), besluit V6: `docs/backlog/` met elf epics en 46 user stories voor fase 1, per story de status en verwijzingen naar ontwerp, code en tests, de Definition of Done, een voorstel voor de acceptatietest van Gate 1 en de lijst met open punten.
    - *Volgende:* de uitrol inrichten volgens `docs/uitrol.md` (deel A klaar; deel B: punten 1, 3, 4 en 5 gebouwd, punt 2 eigen domeinen volgt) en daarna de acceptatietest met De Waterkant. Een backlog voor fase 2 en 3 zodra de schermen van de coach-app zijn ontworpen.

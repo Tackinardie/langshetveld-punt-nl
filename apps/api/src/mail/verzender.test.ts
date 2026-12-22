@@ -38,7 +38,7 @@ const mail = { afzenderNaam: "v.v. De Waterkant via langshetveld.nl", aan: "kees
 describe("SMTP-verzender", () => {
   it("stuurt het clublogo inline mee, bij de HTML en niet als losse bijlage (B6e)", async () => {
     const { url, bericht } = await vangOp();
-    await smtpVerzender(url, "langshetveld.nl <noreply@langshetveld.nl>").verstuur({ ...mail, logo: Buffer.from("logo") });
+    await smtpVerzender(url, "langshetveld.nl <noreply@langshetveld.nl>", { zonderTls: true }).verstuur({ ...mail, logo: Buffer.from("logo") });
     expect(bericht()).toContain("multipart/related");
     expect(bericht()).not.toContain("multipart/mixed");
     expect(bericht()).toMatch(/Content-ID: <clublogo@langshetveld\.nl>/i);
@@ -46,9 +46,15 @@ describe("SMTP-verzender", () => {
     expect(bericht()).toContain(Buffer.from("logo").toString("base64"));
   });
 
+  it("verstuurt niets als de mailserver geen TLS aanbiedt", async () => {
+    const { url, bericht } = await vangOp();
+    await expect(smtpVerzender(url, "noreply@langshetveld.nl").verstuur(mail)).rejects.toThrow(/STARTTLS|TLS/i);
+    expect(bericht()).toBe("");
+  });
+
   it("zonder logo geen bijlage", async () => {
     const { url, bericht } = await vangOp();
-    await smtpVerzender(url, "noreply@langshetveld.nl").verstuur(mail);
+    await smtpVerzender(url, "noreply@langshetveld.nl", { zonderTls: true }).verstuur(mail);
     expect(bericht()).toContain("multipart/alternative");
     expect(bericht()).not.toMatch(/Content-ID/i);
   });

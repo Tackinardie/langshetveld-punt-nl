@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { maakPool } from "./db/verbinding.js";
+import { foutregel } from "./logging.js";
 import { geheugenOpslag, s3Opslag } from "./opslag/opslag.js";
 import { nachtelijkeTaak } from "./taken/nachtelijk.js";
 
@@ -40,7 +41,7 @@ try {
   schrijf("Nachtelijke taak klaar", verslag);
   process.exitCode = verslag.fouten.length ? 1 : 0;
 } catch (fout) {
-  schrijf("Nachtelijke taak mislukt", { fout: String(fout) });
+  schrijf("Nachtelijke taak mislukt", { fout: foutregel(fout) });
   process.exitCode = 1;
 } finally {
   await pool.end();

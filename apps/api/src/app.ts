@@ -11,6 +11,7 @@ import { registreerClubroutes } from "./auth/clubcontext.js";
 import { maakAuthOmgeving, type AuthOmgeving } from "./auth/omgeving.js";
 import { registreerAuthRoutes } from "./auth/routes.js";
 import type { Config } from "./config.js";
+import { logserializers } from "./logging.js";
 import { geheugenOpslag, s3Opslag, type Opslag } from "./opslag/opslag.js";
 
 export type Afhankelijkheden = {
@@ -22,6 +23,8 @@ export type Afhankelijkheden = {
   naImport?: () => void;
   /** De privé bucket; zonder opgave volgens de configuratie (in tests: in het geheugen). */
   opslag?: Opslag;
+  /** Alleen voor tests: vangt de logregels op. */
+  logstroom?: { write(regel: string): void };
 };
 
 /** T5, B6: Object Storage van Scaleway (lokaal MinIO), of in het geheugen zonder S3_BUCKET (alleen lokaal). */
@@ -40,7 +43,11 @@ export function maakOpslag(config: Config): Opslag {
 const VEILIGE_METHODES = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
-  const app = Fastify({ logger: config.NODE_ENV !== "test", trustProxy: config.TRUST_PROXY });
+  const logger =
+    config.NODE_ENV !== "test" || afh.logstroom
+      ? { serializers: logserializers, ...(afh.logstroom ? { stream: afh.logstroom } : {}) }
+      : false;
+  const app = Fastify({ logger, trustProxy: config.TRUST_PROXY });
   const frontend = new URL(config.APP_URL).origin;
 
   // B3: invoer en antwoorden als zod-schema's; daaruit ook de OpenAPI-specificatie (API-06).

@@ -28,6 +28,8 @@ type Logrij = {
 };
 type Verzoek = { id: string; persoon: { naam: string }; soort: string; status: string; signaal: boolean; uitersteDatum: string; uitgevoerdDoor: string | null; uitkomst: string | null };
 
+const SPELVORM = { spelvorm: 8, periodes: 2, minutenPerPeriode: 30, timeOut: true, wisselregel: "doorlopend", veldafmeting: "half" };
+
 const vandaag = () => new Date().toISOString().slice(0, 10);
 /** Datum in Nederlandse tijd, zoals de database rekent (bewaartermijn.ts); rond middernacht UTC scheelt dat een dag. */
 const datumNL = (ms: number) => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
@@ -171,7 +173,8 @@ describe.skipIf(!TEST_DATABASE_URL)("Privacy en logboek (S22, S23, S32)", () => 
       expect(j.statusCode, j.body).toBe(200);
       const o = j.json() as { club: string; onderdelen: { titel: string; items: Record<string, unknown>[] }[] };
       expect(o.club).toBe("v.v. De Waterkant");
-      expect(o.onderdelen.map((x) => x.titel)).toEqual(["Persoonsgegevens", "Teams", "Contactpersonen", "Beschikbaarheid", "Logboek"]);
+      expect(o.onderdelen.map((x) => x.titel)).toEqual(["Persoonsgegevens", "Teams", "Contactpersonen", "Beschikbaarheid", "Wedstrijdselecties", "Gebeurtenissen in wedstrijden", "Aanwezigheid", "Privacyverzoeken", "Logboek"]);
+      expect(o.onderdelen.find((x) => x.titel === "Privacyverzoeken")!.items[0]).toMatchObject({ Soort: "inzage", Status: "open" });
       expect(o.onderdelen[0]!.items[0]).toMatchObject({ Voornaam: "Daan", Achternaam: "Berg Waterkant", Geboortejaar: 2016 });
       expect(o.onderdelen[1]!.items[0]).toMatchObject({ Seizoen: "2026-2027", Team: "JO11-2", Rugnummer: 7 });
       expect(o.onderdelen[2]!.items[0]).toMatchObject({ Naam: "Ouder Waterkant" });
@@ -231,6 +234,68 @@ describe.skipIf(!TEST_DATABASE_URL)("Privacy en logboek (S22, S23, S32)", () => 
       expect((await logboek("?zoek=lotte")).items).toHaveLength(0);
       expect(((await cb.get(`${basis}/privacyverzoeken/personen?zoek=lotte`)).json() as { items: unknown[] }).items).toHaveLength(0);
       expect((await cb.post(`${basis}/privacyverzoeken`, { persoonsoort: "speler", persoonId: id, soort: "inzage", ingediendDoor: "persoon", ontvangenOp: vandaag() })).statusCode).toBe(409);
+    });
+
+    it("toont wedstrijden en aanwezigheid bij inzage en wist blessures en vrije tekst bij anonimiseren (V4, V5)", async () => {
+      const id = await nieuweSpeler("Femke");
+      const ander = await nieuweSpeler("Joris");
+      const club = { clubId: waterkant.clubId };
+      const [w] = await db()
+        .insert(s.wedstrijd)
+        .values({ ...club, teamId: waterkant.teamId, aanvang: new Date("2026-10-03T09:00:00Z"), tegenstander: "VV Rietlanden JO11-3", thuisUit: "thuis", soort: "competitie", ...SPELVORM })
+        .returning();
+      const [t] = await db()
+        .insert(s.training)
+        .values({ ...club, teamId: waterkant.teamId, datum: "2026-10-06", begintijd: "18:00", eindtijd: "19:00" })
+        .returning();
+      await db().insert(s.wedstrijdspeler).values({ ...club, wedstrijdId: w!.id, spelerId: id, basis: true, vak: 4, rugnummer: 11 });
+      const g = (soort: string, seconde: number, extra: Partial<typeof s.gebeurtenis.$inferInsert> = {}) => ({
+        ...club, wedstrijdId: w!.id, soort, periode: 1, seconde, tijdstip: new Date("2026-10-03T09:10:00Z"), toestel: "A", spelerId: id, ...extra,
+      });
+      await db()
+        .insert(s.gebeurtenis)
+        .values([
+          g("doelpunt_voor", 125, { toelichting: "Mooie goal van Femke" }),
+          g("blessure", 300),
+          g("notitie", 360, { toelichting: "Femke had last van haar enkel" }),
+          g("wissel", 420, { tweedeSpelerId: ander }),
+          g("notitie", 500, { spelerId: ander, toelichting: "Joris speelt sterk" }),
+        ]);
+      await db()
+        .insert(s.aanwezigheid)
+        .values([
+          { ...club, trainingId: t!.id, spelerId: id, status: "afgemeld", reden: "Naar de fysio" },
+          { ...club, wedstrijdId: w!.id, spelerId: id, status: "geblesseerd" },
+        ]);
+
+      const inzage = await nieuwVerzoek("speler", id, "inzage");
+      const o = (await cb.get(`${basis}/privacyverzoeken/${inzage.id}/gegevens`)).json() as { onderdelen: { titel: string; items: Record<string, unknown>[] }[] };
+      const deel = (titel: string) => o.onderdelen.find((x) => x.titel === titel)!.items;
+      expect(deel("Wedstrijdselecties")).toEqual([{ Wedstrijd: "2026-10-03 11:00", Team: "JO11-2", Tegenstander: "VV Rietlanden JO11-3", Opstelling: "basis", Vak: 4, Rugnummer: 11 }]);
+      expect(deel("Gebeurtenissen in wedstrijden").map((x) => [x.Gebeurtenis, x.Rol, x.Minuut, x.Toelichting])).toEqual([
+        ["doelpunt voor", null, 3, "Mooie goal van Femke"],
+        ["blessure", null, 6, null],
+        ["notitie", null, 7, "Femke had last van haar enkel"],
+        ["wissel", "eruit", 8, null],
+      ]);
+      expect(deel("Aanwezigheid").map((x) => [x.Soort, x.Status, x.Reden])).toEqual([
+        ["wedstrijd", "geblesseerd", null],
+        ["training", "afgemeld", "Naar de fysio"],
+      ]);
+      expect(JSON.stringify(o)).not.toContain("Joris");
+
+      const v = await nieuwVerzoek("speler", id, "anonimiseren");
+      const r = await cb.post(`${basis}/privacyverzoeken/${v.id}/anonimiseren`, { bevestiging: "Femke Jansen" });
+      expect(r.statusCode, r.body).toBe(200);
+      const na = await db().execute<{ soort: string; speler_id: string; toelichting: string | null }>(sql`
+        select soort, speler_id, toelichting from gebeurtenis where wedstrijd_id = ${w!.id}::uuid order by seconde`);
+      expect(na.rows).toEqual([
+        { soort: "doelpunt_voor", speler_id: id, toelichting: null },
+        { soort: "wissel", speler_id: id, toelichting: null },
+        { soort: "notitie", speler_id: ander, toelichting: "Joris speelt sterk" },
+      ]);
+      const a = await db().execute<{ status: string; reden: string | null }>(sql`select status, reden from aanwezigheid where speler_id = ${id}::uuid`);
+      expect(a.rows).toEqual([{ status: "afgemeld", reden: null }, { status: "afgemeld", reden: null }]);
     });
 
     it("verwijdert een speler volledig; het verzoek blijft met Verwijderde speler", async () => {

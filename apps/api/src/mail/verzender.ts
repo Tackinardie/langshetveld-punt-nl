@@ -24,8 +24,12 @@ export function afzenderAdres(mailAfzender: string): string {
   return /<([^>]+)>/.exec(mailAfzender)?.[1]?.trim() ?? mailAfzender.trim();
 }
 
-export function smtpVerzender(smtpUrl: string, mailAfzender: string): Verzender {
-  const transport = nodemailer.createTransport(smtpUrl);
+/**
+ * Buiten lokaal gaat mail alleen over een versleutelde verbinding (TLS) naar de mailserver: biedt de server
+ * geen STARTTLS aan, dan mislukt het versturen en blijft de mail in de wachtrij. Lokaal heeft Mailpit geen TLS.
+ */
+export function smtpVerzender(smtpUrl: string, mailAfzender: string, opties: { zonderTls?: boolean } = {}): Verzender {
+  const transport = nodemailer.createTransport({ url: smtpUrl, requireTLS: !opties.zonderTls });
   const adres = afzenderAdres(mailAfzender);
   return {
     async verstuur(b) {

@@ -31,7 +31,7 @@ We vragen niet om een BSN, woonadres of volledige geboortedatum. Een geboortedat
 
 **Kinderen.** Kinderen hebben zelf geen account. Voor een foto van een speler jonger dan 16 jaar is toestemming van een ouder of verzorger nodig. Die toestemming kan altijd worden ingetrokken via de club; de foto wordt dan verwijderd.
 
-**Hoe lang.** De club kiest of gegevens van een vertrokken speler na 1, 2 of 3 seizoenen (12 maanden per seizoen) worden geanonimiseerd; standaard is dat 2. Naam, foto, KNVB-relatienummer, contactpersonen en beschikbaarheid verdwijnen dan. Geboortejaar, geslacht, voetbalkenmerken en de team- en wedstrijdhistorie blijven zonder naam staan. `[NOG NIET WAAR: V5 en V15]`
+**Hoe lang.** De club kiest of gegevens van een vertrokken speler na 1, 2 of 3 seizoenen (12 maanden per seizoen) worden geanonimiseerd; standaard is dat 2. Naam, foto, KNVB-relatienummer, contactpersonen, beschikbaarheid, blessures en vrije tekst over de speler verdwijnen dan. Geboortejaar, geslacht, voetbalkenmerken en de team- en wedstrijdhistorie blijven zonder naam staan. `[JURIST: is dit anoniem genoeg? V15]`
 
 ## 3. Heb je een account?
 
@@ -46,7 +46,7 @@ Deze gegevens verwerken wij zelf:
 | Inlogpogingen: e-mailadres, IP-adres, tijdstip en resultaat | misbruik tegengaan | gerechtvaardigd belang: beveiliging | 30 dagen |
 | Eenmalige links voor wachtwoord of e-mailadres (alleen als hash) | je account herstellen of wijzigen | gerechtvaardigd belang: beveiliging | tot 30 dagen na gebruik of verlopen |
 | Laatst ingelogd, laatst gekozen club, moment van akkoord | de dienst laten werken en akkoord aantonen | uitvoeren van de afspraak met jou, gerechtvaardigd belang | zolang je account bestaat |
-| Technische logs: IP-adres, tijdstip en opgevraagd adres in de API | storingen en misbruik onderzoeken | gerechtvaardigd belang: beveiliging | [IN TE VULLEN: termijn, naar verwachting 7 dagen] `[NOG NIET WAAR: V3]` |
+| Technische logs: IP-adres, tijdstip en opgevraagd adres in de API, zonder zoektermen | storingen en misbruik onderzoeken | gerechtvaardigd belang: beveiliging | [IN TE VULLEN: termijn, naar verwachting 7 dagen] (V3) |
 
 Je krijgt alleen e-mails over uitnodigingen, rollen, inloggen en beveiliging. We sturen geen reclame.
 

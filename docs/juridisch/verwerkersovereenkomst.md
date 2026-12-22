@@ -49,7 +49,7 @@ langshetveld.nl verwerkt gegevens binnen de Europese Economische Ruimte. Doorgif
 
 ## 8. Rechten van betrokkenen
 
-1. De club handelt verzoeken van spelers, ouders en staf af. De app heeft daarvoor functies voor inzage, export, correctie, anonimiseren en verwijderen. `[NOG NIET WAAR: V4]`
+1. De club handelt verzoeken van spelers, ouders en staf af. De app heeft daarvoor functies voor inzage, export, correctie, anonimiseren en verwijderen. Verzoeken over het account handelt langshetveld.nl zelf af (V4).
 2. Krijgt langshetveld.nl zo'n verzoek, dan stuurt zij het binnen 5 werkdagen door en beantwoordt zij het niet zelf.
 3. Lukt iets niet met de app, dan helpt langshetveld.nl op verzoek.
 
@@ -98,7 +98,7 @@ langshetveld.nl verwerkt gegevens binnen de Europese Economische Ruimte. Doorgif
 | Spelers, ook minderjarig | naam, geboortejaar, geslacht, KNVB-relatienummer, voorkeursvoet en posities, status en vertrekdatum | tot anonimiseren: 1, 2 of 3 seizoenen (× 12 maanden) na vertrek, standaard 2, en nooit binnen 30 dagen nadat de speler op vertrokken is gezet |
 | Spelers | profielfoto en toestemming (ja of nee, datum, vastgelegd door) | foto direct weg bij verwijderen, intrekken of anonimiseren; 30 dagen nadat de club foto's uitzet |
 | Spelers | geblesseerd, geschorst of afwezig, met periode | afgelopen perioden worden verwijderd zodra een volgend seizoen is geactiveerd |
-| Spelers | teams, rugnummers, selecties, opstellingen, gebeurtenissen (doelpunt, wissel, kaart, blessure, notitie en andere), aanwezigheid met status en reden van afmelding | geen eigen termijn: blijft na anonimiseren staan zonder naam (V5, V15); bij volledig verwijderen gaat het weg, behalve doelpunten en wissels, die blijven zonder naam |
+| Spelers | teams, rugnummers, selecties, opstellingen, gebeurtenissen (doelpunt, wissel, kaart, blessure, notitie en andere), aanwezigheid met status en reden van afmelding | geen eigen termijn: blijft na anonimiseren staan zonder naam, blessures, notities en redenen (V15); bij volledig verwijderen gaat het weg, behalve doelpunten en wissels, die blijven zonder naam |
 | Contactpersonen en noodcontacten (hoogstens 2 per speler) | naam, relatie, e-mailadres, telefoonnummer | tot verwijderen door de club of anonimiseren van de speler |
 | Staf | clubrol en bereik, rollen per team, status, uitnodigingen met e-mailadres en persoonlijke boodschap, filterkeuzes in Analyse | tot anonimiseren of verwijderen door de club (V7) |
 | Staf en spelers | logboek: wie wat wanneer deed, met oude en nieuwe waarden | 2 jaar; waarden worden gewist bij anonimiseren of verwijderen |
@@ -118,7 +118,8 @@ Bewaard antwoord tegen dubbele invoer: 24 uur, opgeruimd bij de eerstvolgende na
 - Gegevens per club gescheiden in de database (row-level security); de applicatie heeft alleen de rechten van haar rol. De scheiding wordt automatisch getest.
 - Rechten per rol en per team, gecontroleerd in de API.
 - Logboek dat de applicatie niet kan wijzigen. Het bevat wijzigingen, exports en het openen van het detail van een speler (hoogstens één regel per uur per persoon). Het bekijken van lijsten, teams en aanwezigheid wordt niet vastgelegd.
-- Versleutelde verbinding (TLS) met de app, en met de database met controle van het certificaat.
+- Versleutelde verbinding (TLS) met de app, en met de database en de mailserver met controle van het certificaat. Zonder TLS verstuurt de app geen e-mail.
+- Technische logs zonder zoektermen, ingevoerde waarden en e-mailadressen; wel met IP-adres.
 - Bestanden in een privé bucket, te openen met links die hoogstens een uur werken. Foto's worden ontdaan van metadata zoals locatie.
 - Dagelijkse back-up van de database: 30 dagen bewaard in productie, 7 dagen op test.
 - Test en productie gescheiden; op test alleen fictieve gegevens.
@@ -128,7 +129,6 @@ Bewaard antwoord tegen dubbele invoer: 24 uur, opgeruimd bij de eerstvolgende na
 **Toe te voegen vóór productie**
 
 - `[NOG NIET WAAR: V1]` Versleuteling van opgeslagen gegevens in database, back-ups en bestandsopslag.
-- `[NOG NIET WAAR: V11]` Verplichte versleuteling bij het aanleveren van e-mail aan de mailserver.
 - `[NOG NIET WAAR: V12]` Beperking van netwerktoegang tot de database.
 - `[NOG NIET WAAR: V14]` Back-up van bestanden en een geteste herstelprocedure.
 - Externe beveiligingstest van het inlogdeel (backlog, open punt 10).
