@@ -2,7 +2,7 @@
 
 **Status: concept van 23 december 2026, ter besluit. Er wordt nog niets gebouwd.**
 
-Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. M1 (toegang met één clubsleutel), M3 (beperkte set persoonsgegevens), M4 (alleen herstelbaar beheer) en M5 (goedkeuring bij grotere wijzigingen, onbeperkt lezen) zijn besloten; M2 en M6 volgen uit M1. M7, M8 en M9 zijn nog open; de eisen gaan daar uit van het voorstel.
+Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. M1 (toegang met één clubsleutel), M3 (beperkte set persoonsgegevens), M4 (alleen herstelbaar beheer), M5 (goedkeuring bij grotere wijzigingen, onbeperkt lezen) en M7 (geldigheid als instelling) zijn besloten; M2 en M6 volgen uit M1. M8 en M9 zijn nog open; de eisen gaan daar uit van het voorstel.
 
 ## 1. Wat het is
 
@@ -30,7 +30,7 @@ Voorbeelden met v.v. De Waterkant:
 ## 3. Hoe het werkt
 
 1. **Aanzetten.** De clubbeheerder opent Club › AI-koppeling (S36), leest wat er wordt gedeeld en zet de koppeling aan.
-2. **Sleutel maken.** Hij kiest Lezen of Lezen en bewerken, bevestigt met zijn tweestapscode en krijgt de sleutel één keer te zien.
+2. **Sleutel maken.** Hij kiest Lezen of Lezen en bewerken en hoe lang de sleutel geldig is, bevestigt met zijn tweestapscode en krijgt de sleutel één keer te zien.
 3. **Uitgeven.** Hij vult het adres en de sleutel in zijn eigen AI-app in, of geeft ze aan iemand die hij vertrouwt.
 4. **Gebruiken.** De AI-app leest en wijzigt binnen het niveau van de sleutel. Grotere wijzigingen komen als voorstel in de beheermodule (S37), waar een clubbeheerder ze goedkeurt.
 5. **Stoppen.** De clubbeheerder vervangt de sleutel of zet de koppeling uit. Dat geldt direct voor iedereen die de sleutel gebruikt.
@@ -49,12 +49,12 @@ Wat de sleutel mag, is de doorsnede van: het gekozen niveau, de versie van de cl
 | M4 | Wat er bewerkt mag worden | Alleen herstelbaar beheer: spelers, teams, indeling, vaste trainingen en accommodaties, volgens de lijst in 5.2 (Martijn, 23 december 2026) | Staf uitnodigen en rollen toekennen blijft werk in de beheermodule, zodat niemand met de sleutel zichzelf of een ander toegang kan geven. Een uitbreiding van de lijst vraagt een nieuw besluit |
 | M5 | Goedkeuring van wijzigingen | Alleen grotere wijzigingen worden een voorstel dat een clubbeheerder goedkeurt (S37); de indeling staat in 5.2. Lezen vraagt nooit goedkeuring en kent geen andere beperking dan de gegevens uit 5.1 en 5.3 (Martijn, 23 december 2026) | Eén extra scherm. Om veel losse wijzigingen achter elkaar op te vangen, worden na 20 directe wijzigingen binnen een uur ook de volgende een voorstel (MCP-VST-06). Wie de sleutel heeft, kan alle beschikbare gegevens in korte tijd ophalen; het logboek legt dat vast |
 | M6 | Welke AI-apps (volgt uit M1) | Elke AI-app die MCP met een eigen sleutel ondersteunt; we testen met Claude | Met een sleutel is niet betrouwbaar vast te stellen welke app verbindt, dus een verplichte lijst vervalt |
+| M7 | Geldigheid van de sleutel | De clubbeheerder bepaalt dit zelf met een instelling in de beheermodule (S36). Onbeperkt is geen optie (Martijn, 23 december 2026). Keuzes: 30 dagen, 90 dagen (standaard), 180 dagen of 1 jaar | Een club die 1 jaar kiest, loopt langer risico bij een gelekte sleutel; S36 legt dat uit bij de keuze |
 
 ### Open
 
 | Nr | Onderwerp | Voorstel | Alternatief | Waarom dit voorstel |
 | --- | --- | --- | --- | --- |
-| M7 | Geldigheid van de sleutel | Uiterlijk 90 dagen; daarna maakt de clubbeheerder een nieuwe. Signaal op Overzicht vanaf 14 dagen vooraf | Een heel seizoen; of onbeperkt | Een gelekte of vergeten sleutel stopt vanzelf. Iedereen moet dan wel ongeveer vier keer per jaar de nieuwe sleutel invullen |
 | M8 | In welke versie | Topklasse, zoals de publieke API (INT-05). Tijdens de pilot heeft elke club het | In elke versie | Vraagt support en doorlopend onderhoud; past bij clubs met een technisch kader |
 | M9 | Plaats in fase 1 | Onderdeel van fase 1, gebouwd na stap 5 en 6 van de lopende acceptatietest, met een eigen teststap 7 vóór Gate 1 | Gate 1 eerst afronden zonder koppeling, en deze daarna leveren | Volgt de opdracht. Gevolg: Gate 1 schuift op met ontwerp, bouw en test van de koppeling |
 
@@ -141,7 +141,8 @@ Prioriteit volgens MoSCoW (M = must, S = should, C = could).
 | MCP-SLE-01 | De sleutel is willekeurig (256 bits) en heeft een herkenbaar begin, zodat een gelekte sleutel te vinden is. De database bewaart alleen een hash (zoals A2). | M |
 | MCP-SLE-02 | De sleutel is alleen direct na het maken te zien, met een kopieerknop. Kwijt betekent vervangen. | M |
 | MCP-SLE-03 | Aanzetten, een sleutel maken en vervangen vragen een geldige tweestapscode, ook in een lopende sessie. | M |
-| MCP-SLE-04 | De sleutel verloopt uiterlijk na 90 dagen (M7), met een signaal op Overzicht vanaf 14 dagen vooraf. | M |
+| MCP-SLE-04 | De clubbeheerder stelt de geldigheid in: 30 dagen, 90 dagen (standaard), 180 dagen of 1 jaar, gerekend vanaf het maken van de sleutel. Onbeperkt bestaat niet; de API weigert een langere duur. Vanaf 14 dagen voor het verlopen staat er een signaal op Overzicht. | M |
+| MCP-SLE-10 | Een kortere geldigheid geldt direct voor de huidige sleutel; is die daardoor al verlopen, dan vraagt S36 eerst om bevestiging. Een langere geldigheid geldt pas voor een nieuwe sleutel. | M |
 | MCP-SLE-05 | Elk verzoek controleert in de database of de sleutel, de koppeling en de club geldig zijn. Vervangen of uitzetten werkt dus vanaf het volgende verzoek. | M |
 | MCP-SLE-06 | De AI-app stuurt de sleutel alleen in de header `Authorization`. Een sleutel in het webadres wordt geweigerd. | M |
 | MCP-SLE-07 | De sleutel bepaalt de club; een andere club is ermee niet te bereiken. Hij werkt alleen op de MCP-server, niet op de gewone API of de beheermodule. | M |
@@ -181,7 +182,7 @@ Prioriteit volgens MoSCoW (M = must, S = should, C = could).
 | --- | --- | --- |
 | MCP-LOG-01 | Elke wijziging komt in het logboek met het nieuwe kanaal "AI-koppeling" en bij Wie "AI-koppeling (clubsleutel)". Bij een goedgekeurd voorstel staat de clubbeheerder die goedkeurde erbij. | M |
 | MCP-LOG-02 | Elk antwoord met spelersnamen geeft een logboekregel met het onderdeel, de filters en het aantal spelers. Het openen van één speler geeft een regel bij die speler. Dezelfde vraag binnen een uur geeft geen nieuwe regel. | M |
-| MCP-LOG-03 | Aan- en uitzetten, sleutel maken, vervangen en verlopen, het niveau wijzigen en voorstellen goedkeuren of afwijzen staan in het logboek, met de clubbeheerder die het deed. | M |
+| MCP-LOG-03 | Aan- en uitzetten, sleutel maken, vervangen en verlopen, het niveau en de geldigheid wijzigen en voorstellen goedkeuren of afwijzen staan in het logboek, met de clubbeheerder die het deed. | M |
 | MCP-LOG-04 | langshetveld.nl ontvangt en bewaart het gesprek met de AI niet. In technische logs staan geen invoer, antwoorden of sleutels. | M |
 | MCP-PRV-01 | Alleen gegevens uit 5.3 gaan naar de AI-app. Een automatische test bewaakt dit voor elke handeling. | M |
 | MCP-PRV-02 | Bij inzage en anonimiseren (S23) tellen ook logboekregels en open voorstellen van de koppeling mee. | M |
@@ -206,7 +207,7 @@ MCP-LOG-02 is strenger dan besluit B4, waar lijsten niet worden gelogd. Een lijs
 | **Misleiding via gegevens.** In een naam of ander tekstveld kan een opdracht aan de AI staan | Gegevens gaan als aparte velden mee, geen vrije notities; geen gevaarlijke handelingen; voorstellen bij grotere wijzigingen | Een AI-app kan nog een enkele, herstelbare wijziging doen die niet was gevraagd |
 | **De AI begrijpt het verkeerd** en wijzigt de verkeerde speler | Vaste id's, oude en nieuwe waarde in het antwoord, logboek, voorstellen | De gebruiker moet het antwoord controleren |
 | **Persoonsgegevens van kinderen bij een AI-aanbieder**, mogelijk buiten de EU | Standaard uit, minder gegevens, uitleg bij aanzetten, logboek | Wat eenmaal in de AI-app staat, kunnen wij niet terughalen of anonimiseren |
-| **De sleutel komt bij de verkeerde persoon**, bijvoorbeeld in een groepsapp | Eén keer tonen, korte geldigheid, minder gegevens en handelingen, direct vervangen, waarschuwing op S36 | Tot de sleutel is vervangen of verloopt, kan die persoon alles wat de sleutel mag |
+| **De sleutel komt bij de verkeerde persoon**, bijvoorbeeld in een groepsapp | Eén keer tonen, beperkte geldigheid, minder gegevens en handelingen, direct vervangen, waarschuwing op S36 | Tot de sleutel is vervangen of verloopt, kan die persoon alles wat de sleutel mag |
 | **Niet te achterhalen wie iets deed** | Clubbeheerder keurt grotere wijzigingen goed; logboek toont kanaal en tijdstip | Bij een directe wijziging of inzage is de persoon onbekend |
 | **Vertrokken beheerder houdt de sleutel** | Signaal op Overzicht, sleutel verloopt | De clubbeheerder moet de sleutel zelf vervangen |
 
@@ -236,8 +237,9 @@ Deze twee schermen moeten nog worden ontworpen, in de toestanden uit 2.4.
 | Doel | De koppeling beschikbaar stellen en de clubsleutel beheren |
 | Bereikbaar | Club › nieuw tabblad AI-koppeling |
 | Uit | Uitleg in gewone taal, lijst van gegevens die wel en niet worden gedeeld, knop "AI-koppeling aanzetten" met bevestiging |
-| Sleutel maken | Keuze Lezen of Lezen en bewerken; tweestapscode; daarna de sleutel met kopieerknop en de tekst "Je ziet deze sleutel maar één keer" |
+| Sleutel maken | Keuze Lezen of Lezen en bewerken; keuze van de geldigheid; tweestapscode; daarna de sleutel met kopieerknop en de tekst "Je ziet deze sleutel maar één keer" |
 | Aan | Het adres met kopieerknop en een korte uitleg voor Claude; niveau; gemaakt door en op; verloopt op; laatst gebruikt; link naar het logboek met filter op dit kanaal; knoppen Sleutel vervangen en Uitzetten |
+| Instelling Geldigheid | 30 dagen, 90 dagen (standaard), 180 dagen of 1 jaar, met de uitleg "Hoe korter, hoe kleiner het risico als de sleutel in verkeerde handen komt" |
 | Waarschuwing | "Wie deze sleutel heeft, ziet de spelers van de hele club. Deel hem alleen met wie dat mag, en vervang hem als iemand vertrekt." |
 | Niet in deze versie | Slotkaart volgens 2.4 |
 | Acceptatie | Na vervangen of uitzetten wordt het eerstvolgende verzoek met de oude sleutel geweigerd |
