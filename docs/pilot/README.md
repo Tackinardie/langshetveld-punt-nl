@@ -10,9 +10,9 @@ Draaiboek voor de begeleider. De tester krijgt alleen de [opdracht](opdracht-tes
 
 ## Vooraf klaarzetten
 
-- [ ] **Club aanmaken.** Platformbeheer › Club toevoegen: `v.v. De Waterkant Pilot`, plaats Riverdam. De bestaande club De Waterkant blijft zo ongemoeid; een clubnaam mag maar één keer voorkomen.
+- [ ] **Club aanmaken.** Platformbeheer › Club toevoegen: `v.v. Lindewaard`, plaats Lindewaard. Club en plaats zijn verzonnen. Deze test heeft een eigen club (besluit van Martijn, 23 december 2026), zodat v.v. De Waterkant ongemoeid blijft.
 - [ ] **Clubbeheerder.** Vul een verzonnen naam in en een `+`-adres van je eigen mailbox (`jouwnaam+pilot@…`), niet het adres van de tester. Zo staan er geen gegevens van de tester in de testomgeving. Open de uitnodiging zelf en geef de tester het apparaat met de activatiepagina. De link is 14 dagen geldig: maak de club dus kort voor de test aan.
-- [ ] **Bestanden** op het apparaat van de tester: `docs/testdata/spelers-de-waterkant-320.csv`, `docs/testdata/logo-de-waterkant.png` en `teams-en-staf.xlsx`. Dat laatste bestand bevat `+`-adressen van je eigen mailbox en staat daarom alleen lokaal in `docs/testdata/lokaal/`, niet in de openbare repo. Alle uitnodigingen voor de staf komen bij jou binnen.
+- [ ] **Bestanden** op het apparaat van de tester: `docs/testdata/spelers-lindewaard-320.csv`, `docs/testdata/logo-lindewaard.png` en `teams-en-staf.xlsx`. Dat laatste bestand bevat `+`-adressen van je eigen mailbox en staat daarom alleen lokaal in `docs/testdata/lokaal/`, niet in de openbare repo. Alle uitnodigingen voor de staf komen bij jou binnen.
 - [ ] **Authenticator-app** op een telefoon van de tester of van jou.
 - [ ] **Apparaat.** Een tablet of computer, geen telefoon. Gebruik een privévenster, zodat jouw eigen sessie niet in de weg zit.
 - [ ] **Vlak voor de start** <https://test.langshetveld.nl> openen. Na een stille periode duurt de eerste keer ongeveer 30 seconden; dat hoort bij de testomgeving.
@@ -83,7 +83,7 @@ Voorstel; Martijn beslist na de test:
 - Het nieuwe seizoen staat klaar binnen 15 minuten.
 - Er zijn geen blokkerende bevindingen meer open. Na een oplossing wordt alleen de betreffende opdracht overgedaan, het liefst door iemand anders.
 
-De testset heeft 21 teams, 320 spelers en 42 stafleden naast de clubbeheerder. De Definition of Done noemt 18 teams, 320 spelers en 45 stafleden; het verschil verandert de handelingen niet.
+De testset heeft dezelfde spelers en staf als die van De Waterkant: 21 teams, 320 spelers en 42 stafleden naast de clubbeheerder. De Definition of Done noemt De Waterkant met 18 teams, 320 spelers en 45 stafleden; het verschil verandert de handelingen niet.
 
 ## Na de test
 

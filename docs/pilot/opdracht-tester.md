@@ -12,13 +12,13 @@ Fijn dat je meedoet. Je test langshetveld.nl, een programma waarmee een voetbalc
 **Je krijgt erbij**
 
 - een tablet of computer met de uitnodigingsmail
-- `spelers-de-waterkant-320.csv`: de spelerslijst
+- `spelers-lindewaard-320.csv`: de spelerslijst
 - `teams-en-staf.xlsx`: de teams en de staf
-- `logo-de-waterkant.png`: het clublogo
+- `logo-lindewaard.png`: het clublogo
 
 Je hebt ook een authenticator-app op een telefoon nodig, bijvoorbeeld Google Authenticator of Microsoft Authenticator.
 
-**De situatie.** Je bent vanaf vandaag clubbeheerder van de verzonnen club v.v. De Waterkant Pilot in Riverdam. De club stapt over op langshetveld.nl en jij zet alles klaar.
+**De situatie.** Je bent vanaf vandaag clubbeheerder van de verzonnen club v.v. Lindewaard, uit het dorp Lindewaard. De club stapt over op langshetveld.nl en jij zet alles klaar.
 
 ## Deel 1: de club klaarzetten
 
@@ -28,11 +28,11 @@ Je hebt een uitnodiging gekregen. Zorg dat je kunt inloggen. Bedenk een nieuw wa
 
 ### Opdracht 2. De club herkenbaar maken
 
-Geef de club haar eigen logo en kleuren: blauw `#1E4FA0`, donkerblauw `#0E2350` en geel `#F2C230`.
+Geef de club haar eigen logo en kleuren: paars `#5B2A86`, donkerpaars `#2A1245` en geel `#F4D35E`.
 
 ### Opdracht 3. Het sportpark
 
-De club speelt op Sportpark De Kade, Kadeweg 12 in Riverdam. Er zijn drie velden:
+De club speelt op Sportpark De Linde, Lindelaan 12 in Lindewaard. Er zijn drie velden:
 
 | Veld | Ondergrond | Afmeting | Verlichting | Opdeling |
 | --- | --- | --- | --- | --- |
@@ -50,7 +50,7 @@ JO11-1 traint elke dinsdag van 18:00 tot 19:15 op een helft van Veld 2. Leg dat 
 
 ### Opdracht 5. De spelers
 
-Alle 320 spelers staan in `spelers-de-waterkant-320.csv`. Zorg dat ze in het programma staan, bij het juiste team.
+Alle 320 spelers staan in `spelers-lindewaard-320.csv`. Zorg dat ze in het programma staan, bij het juiste team.
 
 Een aantal spelers heeft nog geen team. Zoek uit wie dat zijn en geef er tien een passend team.
 
