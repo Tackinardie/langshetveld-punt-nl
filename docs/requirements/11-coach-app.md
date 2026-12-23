@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: concept van 23 december 2026. Stap A1 (schermen ontwerpen) is begonnen; er is nog niets gebouwd.
+Status: 23 december 2026. De stijl is goedgekeurd (CA1) en alle zestien schermen zijn ontworpen; de schermen buiten C01, C06 en C07 wachten nog op goedkeuring. Er is nog niets gebouwd.
 
 ## Uitgangspunten
 
@@ -24,24 +24,24 @@ Alleen de Must-eisen die nodig zijn voor Gate 2. Should en Could volgen op basis
 
 | Scherm | Inhoud | Eisen | Bouwstap | Ontwerp |
 | --- | --- | --- | --- | --- |
-| C01 Start | Tegels met de eerstvolgende actie, selectie, trainingen en statistieken | LF-02 | A2 | Voorstel |
-| C02 Teamkeuze en profielmenu | Wisselen van team, naar beheer, uitloggen | BEH-ID-05, 06 | A2 | Te doen |
-| C03 Op het beginscherm zetten | Uitleg per apparaat | TECH-05 | A2 | Te doen |
-| C04 Programma | Komende en gespeelde wedstrijden | TAB-WVB-01 | A3 | Te doen |
-| C05 Wedstrijd toevoegen of wijzigen | Ook afgelasten en verwijderen | TAB-WVB-01 | A3 | Te doen |
-| C06 Wedstrijd · Selectie | Spelerskaarten met beschikbaarheid, basis of wissel volgt in C07 | TAB-WVB-02, LF-03 | A3 | Voorstel |
-| C07 Wedstrijd · Opstelling | Veld, formatie, wisselspelers en speeltijd tot nu toe | TAB-WVB-03, 05, LF-04 | A4 | Voorstel |
-| C08 Trainingskalender | Vaste en losse trainingen, afgelasten | TAB-TRN-01 | A5 | Te doen |
-| C09 Training toevoegen of wijzigen | Losse training of één training uit de reeks | TAB-TRN-01 | A5 | Te doen |
-| C10 Training · Aanwezigheid | Aanwezig, afgemeld, afwezig of geblesseerd per speler | TAB-TRN-02 | A5 | Te doen |
-| C11 Wedstrijd · Verloop invullen | Doelpunten, wissels en kaarten na afloop invoeren en corrigeren | TAB-ANA-03 | A6 | Te doen |
-| C12 Wedstrijd · Verslag | Uitslag, tijdlijn, opstelling en speeltijd | TAB-ANA-02 | A6 | Te doen |
-| C13 Team | Alle spelers als kaart | LF-03 | A7 | Te doen |
-| C14 Spelersprofiel | Speeltijd, opkomst, doelpunten, assists, kaarten en posities | TAB-ONT-01 | A7 | Te doen |
-| C15 Speeltijd van het team | Speeltijd en basisplaatsen per speler over het seizoen | TAB-WVB-05 | A7 | Te doen |
-| C16 Teamdashboard | Resultaten, doelsaldo, doelpunten per periode en opkomst | TAB-ANA-01 | A8 | Te doen |
+| C01 Start | Tegels met de eerstvolgende actie, selectie, trainingen en statistieken | LF-02 | A2 | Stijl goedgekeurd |
+| C02 Teamkeuze en profielmenu | Wisselen van team, naar beheer, uitloggen | BEH-ID-05, 06 | A2 | Voorstel |
+| C03 Op het beginscherm zetten | Uitleg per apparaat | TECH-05 | A2 | Voorstel |
+| C04 Programma | Komende en gespeelde wedstrijden | TAB-WVB-01 | A3 | Voorstel |
+| C05 Wedstrijd toevoegen of wijzigen | Ook afgelasten en verwijderen | TAB-WVB-01 | A3 | Voorstel |
+| C06 Wedstrijd · Selectie | Spelerskaarten met beschikbaarheid, basis of wissel volgt in C07 | TAB-WVB-02, LF-03 | A3 | Stijl goedgekeurd |
+| C07 Wedstrijd · Opstelling | Veld, formatie, wisselspelers en speeltijd tot nu toe | TAB-WVB-03, 05, LF-04 | A4 | Stijl goedgekeurd |
+| C08 Trainingskalender | Vaste en losse trainingen, afgelasten | TAB-TRN-01 | A5 | Voorstel |
+| C09 Training toevoegen of wijzigen | Losse training of één training uit de reeks | TAB-TRN-01 | A5 | Voorstel |
+| C10 Training · Aanwezigheid | Aanwezig, afgemeld, afwezig of geblesseerd per speler | TAB-TRN-02 | A5 | Voorstel |
+| C11 Wedstrijd · Verloop invullen | Doelpunten, wissels en kaarten na afloop invoeren en corrigeren | TAB-ANA-03 | A6 | Voorstel |
+| C12 Wedstrijd · Verslag | Uitslag, tijdlijn, opstelling en speeltijd | TAB-ANA-02 | A6 | Voorstel |
+| C13 Team | Alle spelers als kaart | LF-03 | A7 | Voorstel |
+| C14 Spelersprofiel | Speeltijd, opkomst, doelpunten, assists, kaarten en posities | TAB-ONT-01 | A7 | Voorstel |
+| C15 Speeltijd van het team | Speeltijd en basisplaatsen per speler over het seizoen | TAB-WVB-05 | A7 | Voorstel |
+| C16 Teamdashboard | Resultaten, doelsaldo, doelpunten per periode en opkomst | TAB-ANA-01 | A8 | Voorstel |
 
-Elk scherm krijgt ook de verplichte toestanden: leeg, laden, fout, geen rechten, alleen inzien en Niet in deze versie waar dat past.
+Van elke verplichte toestand is één voorbeeld ontworpen, dat voor alle schermen geldt: leeg, laden, fout, alleen inzien, Niet in deze versie, niet opgeslagen, gewijzigd door een ander en een bevestiging. Geen toegang gebruikt S35.
 
 ## Formaties
 
@@ -60,10 +60,33 @@ De andere spelvormen (4, 6 en 9) volgen bij stap A4. Correctie: TAB-WVB-03 en `0
 - Een geblesseerde of afwezige speler staat in een aparte groep onderaan. De coach kan hem toch kiezen, want beschikbaarheid is een voorstel (D4).
 - Bij de opstelling staat de speeltijd per speler op volgorde van rugnummer, zodat het geen ranglijst wordt.
 
+- **Verloop invullen (C11) heeft geen knop Opslaan.** Elke gebeurtenis wordt direct bewaard, omdat de API een logboek van gebeurtenissen gebruikt (TECH-03). Wijzigen is intrekken en opnieuw vastleggen. De app legt begin en einde van de helften zelf vast. De coach vult de minuut binnen de helft in; de tijdlijn toont de doorlopende minuut.
+- **Terugkerende trainingen (C08, C09).** De vaste trainingen beheert de club in de beheermodule (S12); de trainer ziet ze in de kalender en kan er één wijzigen of afgelasten. "Elke week" bij een nieuwe training maakt losse trainingen tot een einddatum, los van de vaste reeks (TAB-TRN-01).
+- **Versies:** alleen trainingen toevoegen en wijzigen valt buiten Aftrap. De kalender, afgelasten, aanwezigheid, speeltijd, verslag en dashboard zitten in elke versie (functiecatalogus).
+- **Aanwezigheid (C10)** begint leeg. "Iedereen aanwezig" vult alles in, daarna zet de trainer de uitzonderingen.
+- **Speeltijd (C15)** toont een streep voor het gemiddelde, zodat verschillen zichtbaar zijn zonder ranglijst. De API levert de minste speeltijd bovenaan; de app sorteert op rugnummer (LF-10).
+- **Uitslagen** staan als thuis – uit, met eronder gewonnen, gelijk of verloren.
+
+## Wat de API nog mist
+
+De meeste schermen werken op de bestaande API. Nog te bouwen, bij de genoemde stap:
+
+| Voor | Ontbreekt | Stap |
+| --- | --- | --- |
+| C06, C13 | Voorkeurspositie en profielfoto bij de spelers van het team | A3 |
+| C01, C04 | Per wedstrijd of de selectie en de opstelling klaar zijn | A3 |
+| C14 | Speler over het seizoen: per wedstrijd de minuten, basis of wissel, doelpunten, assists en vak; aanwezigheid per training. Ook over meer teams | A7 |
+| C16 | Resultaten, doelsaldo en doelpunten per helft over alle gespeelde wedstrijden | A8 |
+
+## Besluiten
+
+| Nr. | Besluit | Datum |
+| --- | --- | --- |
+| CA1 | De stijl van C01, C06 en C07 is de basis voor alle schermen van de coach-app | 23 december 2026 |
+
 ## Open besluiten
 
 | Nr. | Besluit | Uiterlijk |
 | --- | --- | --- |
-| CA1 | Is de stijl van C01, C06 en C07 goed als basis voor de andere schermen? | Vóór de rest van A1 |
 | CA2 | Beheer en coach-app in één app met twee werkplekken, of in twee apps (T4)? | Vóór A2 |
 | CA3 | Invulling van Gate 2 | Vóór de pilot met coaches |
