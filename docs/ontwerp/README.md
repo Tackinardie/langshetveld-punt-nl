@@ -199,9 +199,9 @@ Alle getallen in de ontwerpen zijn voorbeeldgetallen van de fictieve club v.v. D
 | `Mail-E04-Bevestigen` | E04 E-mailadres bevestigen | [jpg](schermen/mails/Mail-E04-Bevestigen.jpg) · [html](bron/Mail-E04-Bevestigen.dc.html) |
 | `Mail-E05-Beveiliging` | E05 Beveiligingsmelding | [jpg](schermen/mails/Mail-E05-Beveiliging.jpg) · [html](bron/Mail-E05-Beveiliging.dc.html) |
 
-## S36–S37 AI-koppeling
+## S36–S37 MCP-koppeling
 
-Ontworpen op 23 december 2026 in deze repo en goedgekeurd door Martijn, nog niet overgenomen op het canvas. Voor deze schermen is deze map daarom de bron. De HTML opent direct in de browser. Specificatie: [10-ai-koppeling.md](../requirements/10-ai-koppeling.md).
+Ontworpen op 23 december 2026 in deze repo en goedgekeurd door Martijn, nog niet overgenomen op het canvas. De naam is daarna gewijzigd van AI-koppeling in MCP-koppeling (besluit M10); de afbeeldingen tonen de oude naam. Voor deze schermen is deze map daarom de bron. De HTML opent direct in de browser. Specificatie: [10-ai-koppeling.md](../requirements/10-ai-koppeling.md).
 
 | Scherm | Omschrijving | Afbeelding |
 |---|---|---|

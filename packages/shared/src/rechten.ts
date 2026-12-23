@@ -42,8 +42,8 @@ export const RECHTEN = {
   "club.logo": cb("Clubgegevens, huisstijl en instellingen wijzigen", "huisstijl.logo"),
   "club.kleuren": cb("Clubgegevens, huisstijl en instellingen wijzigen", "huisstijl.kleuren"),
   "abonnement.inzien": cb("Versie van de club (S07)"),
-  // AI-koppeling (S36): aan- en uitzetten, de clubsleutel en de instellingen
-  "aikoppeling.beheren": cb("AI-koppeling beheren", "koppeling.ai"),
+  // MCP-koppeling (S36): aan- en uitzetten, de clubsleutel en de instellingen
+  "aikoppeling.beheren": cb("MCP-koppeling beheren", "koppeling.ai"),
   // Accommodaties en velden (S08)
   "accommodatie.inzien": cb("Accommodaties en velden beheren"),
   "accommodatie.beheren": cb("Accommodaties en velden beheren"),

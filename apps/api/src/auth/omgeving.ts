@@ -21,7 +21,7 @@ export type AuthOmgeving = {
   opslag: Opslag;
   /** Na het starten van een import: de achtergrondtaak direct laten kijken (B7; in tests leeg). */
   naImport?: () => void;
-  /** De AI-koppeling (S36): het adres van de MCP-server en of langshetveld.nl haar voor een club toestaat (MCP-BEH-08). */
+  /** De MCP-koppeling (S36): het adres van de MCP-server en of langshetveld.nl haar voor een club toestaat (MCP-BEH-08). */
   aiKoppeling: { adres: string; beschikbaar: (clubId: string) => boolean };
 };
 

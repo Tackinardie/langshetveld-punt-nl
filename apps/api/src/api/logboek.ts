@@ -24,7 +24,7 @@ export type Logregel = {
    * beheermodule; de nachtelijke taak schrijft als systeem (D7).
    */
   kanaal?: "beheermodule" | "systeem" | "ai_koppeling";
-  /** Een korte toelichting zonder namen, bijvoorbeeld wat er via de AI-koppeling is gelezen. */
+  /** Een korte toelichting zonder namen, bijvoorbeeld wat er via de MCP-koppeling is gelezen. */
   referentie?: string | null;
 };
 

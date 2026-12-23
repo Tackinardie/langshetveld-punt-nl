@@ -56,7 +56,7 @@
 .lhv-schuif__baan { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--lijn-sterk); }
 .lhv-schuif__baan::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 40%; border-radius: 2px; background: var(--kleur-1); }
 .lhv-schuif__baan::after { content: ""; position: absolute; left: 40%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--vlak-basis); border: 2px solid var(--kleur-1); }
-/* S36 AI-koppeling */
+/* S36 MCP-koppeling */
 .lhv-instelling--onder { grid-template-columns: minmax(0, 1fr); gap: var(--ruimte-3); }
 .lhv-instelling--onder .lhv-segment { justify-self: start; }
 .lhv-aikoppeling__uit { display: flex; flex-direction: column; gap: var(--ruimte-5); max-width: 900px; }

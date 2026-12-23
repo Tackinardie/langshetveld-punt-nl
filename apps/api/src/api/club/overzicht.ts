@@ -146,7 +146,7 @@ export async function kernVan(db: Database, b: B, seizoen: Seizoen): Promise<Ker
       order by v.uiterste_datum`);
     for (const x of pv.rows) voeg("privacyverzoek_verloopt", { id: x.id, naam: x.naam, toelichting: `afhandelen vóór ${datumTekst(x.datum)}` });
 
-    // AI-koppeling (S36): vervangen na vertrek van een beheerder, en verlopen.
+    // MCP-koppeling (S36): vervangen na vertrek van een beheerder, en verlopen.
     for (const x of await signalenVanKoppeling(db, b.functies)) voeg(x.soort, x.regel);
 
     // Volgend seizoen (S09): het actieve seizoen eindigt binnen 60 dagen en er is geen seizoen in voorbereiding.

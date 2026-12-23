@@ -3,7 +3,7 @@ import { samenvatting } from "../privacy/regels";
 import { signaaldoel, signaaltekst } from "../overzicht/Overzicht";
 import { datumVoluit, gebruiktTekst, vandaagNL } from "./teksten";
 
-describe("AI-koppeling (S36)", () => {
+describe("MCP-koppeling (S36)", () => {
   const nu = new Date("2026-12-02T15:00:00Z");
 
   it("telt in Nederlandse dagen", () => {
@@ -18,8 +18,8 @@ describe("AI-koppeling (S36)", () => {
   });
 
   it("het signaal gaat naar het tabblad, en het logboek vat samen wat er is gelezen", () => {
-    expect(signaaltekst({ soort: "ai_sleutel_vervangen", aantal: 1 })).toBe("Vervang de sleutel van de AI-koppeling");
-    expect(signaaldoel("ai_sleutel_verloopt", null).pad).toBe("/beheer/club/ai-koppeling");
+    expect(signaaltekst({ soort: "ai_sleutel_vervangen", aantal: 1 })).toBe("Vervang de sleutel van de MCP-koppeling");
+    expect(signaaldoel("ai_sleutel_verloopt", null).pad).toBe("/beheer/club/mcp-koppeling");
     const wijzigingen = [
       { veld: "onderdeel", oud: null, nieuw: "Spelers" },
       { veld: "filters", oud: null, nieuw: ["seizoen 2026-2027", "zoekterm"] },

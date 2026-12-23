@@ -54,8 +54,8 @@ export const FOUTMELDING = {
   training_uit_reeks: "Deze training hoort bij de vaste trainingen van het team. Afgelasten kan wel.",
   ander_toestel: "Deze wedstrijd wordt al op een ander toestel geregistreerd. Samen registreren zit niet in de versie van jullie club.",
   ongedaan_maken_niet_mogelijk: "Deze import kan niet (meer) ongedaan worden gemaakt; dat kan tot 24 uur na afronden.",
-  ai_koppeling_niet_beschikbaar: "De AI-koppeling is nu niet beschikbaar. langshetveld.nl heeft haar uitgezet.",
-  ai_koppeling_staat_uit: "De AI-koppeling staat uit.",
+  ai_koppeling_niet_beschikbaar: "De MCP-koppeling is nu niet beschikbaar. langshetveld.nl heeft haar uitgezet.",
+  ai_koppeling_staat_uit: "De MCP-koppeling staat uit.",
   ai_sleutel_vervalt: "Met deze geldigheid is de sleutel direct verlopen. Bevestig dat eerst.",
   code_onjuist: "Deze code klopt niet. Wacht op een nieuwe code en probeer het opnieuw.",
   // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.

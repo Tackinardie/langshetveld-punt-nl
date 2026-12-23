@@ -197,6 +197,13 @@
       "when": 1798040847169,
       "tag": "0027_ai_koppeling_beveiliging",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798052714204,
+      "tag": "0028_mcp_koppeling_naam",
+      "breakpoints": true
     }
   ]
 }

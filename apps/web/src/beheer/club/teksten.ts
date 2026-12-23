@@ -31,7 +31,7 @@ export function datumTekst(d: string): string {
   return new Date(`${d}T12:00:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
 }
 
-// --- S36 AI-koppeling --------------------------------------------------------------------------------
+// --- S36 MCP-koppeling --------------------------------------------------------------------------------
 
 /** Vandaag in Nederland: de geldigheid van de clubsleutel telt in Nederlandse dagen. */
 export const vandaagNL = (nu = new Date()) => nu.toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });

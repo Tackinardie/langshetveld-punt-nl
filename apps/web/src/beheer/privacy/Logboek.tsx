@@ -218,7 +218,7 @@ export function Logboek() {
     door: null,
     soort: null,
     actie: null,
-    // Vanaf Club › AI-koppeling (S36): alleen wat via de koppeling is gelezen.
+    // Vanaf Club › MCP-koppeling (S36): alleen wat via de koppeling is gelezen.
     kanaal: LOGBOEK_KANAAL.find((x) => x === zoekParams.get("kanaal")) ?? null,
   });
   const [open, setOpen] = useState<Logboekrij | null>(null);

@@ -1,5 +1,5 @@
 /**
- * S36 AI-koppeling: aanzetten met akkoord en tweestapscode, de clubsleutel (één keer te zien), de geldigheid,
+ * S36 MCP-koppeling: aanzetten met akkoord en tweestapscode, de clubsleutel (één keer te zien), de geldigheid,
  * vervangen en uitzetten. Deel 1: de sleutel mag alleen lezen; bewerken en voorstellen (S37) volgen.
  */
 import {
@@ -52,7 +52,7 @@ function Slot() {
       </span>
       <div>
         <div className="lhv-mono lhv-slotblok__kicker">Niet in deze versie · zit in Topklasse</div>
-        <h2 className="lhv-slotblok__titel">AI-koppeling zit in Topklasse</h2>
+        <h2 className="lhv-slotblok__titel">MCP-koppeling zit in Topklasse</h2>
         <p className="lhv-slotblok__tekst">
           Vragen stellen over je club vanuit een AI-app, zoals Claude, hoort bij Topklasse. De huidige versie van de club staat bij Club, Gegevens.
         </p>
@@ -97,7 +97,7 @@ function Koppeling() {
     onSuccess: (nieuw) => {
       verwerk(nieuw);
       setOpen(null);
-      toast("AI-koppeling uitgezet");
+      toast("MCP-koppeling uitgezet");
     },
     onError: (e) => {
       setOpen(null);
@@ -112,7 +112,7 @@ function Koppeling() {
   return (
     <>
       {!k.beschikbaar && (
-        <Waarschuwing titel="De AI-koppeling is nu niet beschikbaar.">
+        <Waarschuwing titel="De MCP-koppeling is nu niet beschikbaar.">
           langshetveld.nl heeft haar uitgezet. {k.stand === "uit" ? "Aanzetten kan zolang niet." : "De clubsleutel werkt zolang niet."}
         </Waarschuwing>
       )}
@@ -156,8 +156,8 @@ function Koppeling() {
       {open?.soort === "sleutel" && <SleutelKlaar k={k} sleutel={open.sleutel} bijKlaar={() => setOpen(null)} />}
       {open?.soort === "uitzetten" && (
         <Venster
-          kicker="Club · AI-koppeling"
-          titel="AI-koppeling uitzetten?"
+          kicker="Club · MCP-koppeling"
+          titel="MCP-koppeling uitzetten?"
           bijSluiten={() => setOpen(null)}
           voet={
             <>
@@ -180,7 +180,7 @@ function Koppeling() {
       )}
       {open?.soort === "vervalt" && (
         <Venster
-          kicker="Club · AI-koppeling"
+          kicker="Club · MCP-koppeling"
           titel="Sleutel laten verlopen?"
           bijSluiten={() => setOpen(null)}
           voet={
@@ -250,7 +250,7 @@ function Kop({ id, titel, children }: { id: string; titel: string; children?: Re
 function Uit({ beschikbaar, bijAanzetten }: { beschikbaar: boolean; bijAanzetten: () => void }) {
   return (
     <section className="lhv-aikoppeling__uit" aria-labelledby="ai-uit">
-      <Kop id="ai-uit" titel="AI-koppeling">
+      <Kop id="ai-uit" titel="MCP-koppeling">
         <span className="lhv-status">Uit</span>
       </Kop>
       <p className="lhv-aikoppeling__inleiding">
@@ -283,7 +283,7 @@ function Uit({ beschikbaar, bijAanzetten }: { beschikbaar: boolean; bijAanzetten
       <div className="lhv-aikoppeling__actie">
         <button type="button" className="lhv-knop lhv-knop--primair" onClick={bijAanzetten} disabled={!beschikbaar}>
           <IconPlugConnected {...ICOON} />
-          AI-koppeling aanzetten
+          MCP-koppeling aanzetten
         </button>
         <span className="lhv-veld__hulp">Je kiest daarna hoe lang de sleutel geldig is.</span>
       </div>
@@ -385,7 +385,7 @@ function Voet({ bijUitzetten }: { bijUitzetten: () => void }) {
       </span>
       <button type="button" className="lhv-knop lhv-knop--gevaar" onClick={bijUitzetten}>
         <IconPlugConnectedX {...ICOON} />
-        AI-koppeling uitzetten
+        MCP-koppeling uitzetten
       </button>
     </div>
   );
@@ -445,7 +445,7 @@ function SleutelMaken({ k, bijSluiten, bijGemaakt }: { k: AiKoppeling; bijSluite
   const tot = datumVoluit(aiGeldigTot(vandaagNL(), dagen));
   return (
     <Venster
-      kicker="Club · AI-koppeling"
+      kicker="Club · MCP-koppeling"
       titel={vervangen ? "Sleutel vervangen?" : "Clubsleutel maken"}
       bijSluiten={bijSluiten}
       voet={
@@ -504,7 +504,7 @@ function SleutelMaken({ k, bijSluiten, bijGemaakt }: { k: AiKoppeling; bijSluite
 function SleutelKlaar({ k, sleutel, bijKlaar }: { k: AiKoppeling; sleutel: string; bijKlaar: () => void }) {
   return (
     <Venster
-      kicker="Club · AI-koppeling"
+      kicker="Club · MCP-koppeling"
       titel="Je clubsleutel is klaar"
       bijSluiten={() => undefined}
       voet={
