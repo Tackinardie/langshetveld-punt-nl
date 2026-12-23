@@ -1,0 +1,68 @@
+/** Club › AI-koppeling (S36): aanzetten, de clubsleutel, de instellingen en uitzetten. */
+import { aiKoppeling, aiKoppelingWijzigen, aiSleutelGemaakt, aiSleutelMaken } from "@langshetveld/shared";
+import type { FastifyInstance } from "fastify";
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
+import { controleerTweestapcode } from "../../auth/beveiliging.js";
+import type { AuthOmgeving } from "../../auth/omgeving.js";
+import { controleerSleutelMaken, leesKoppeling, maakClubsleutel, wijzigKoppeling, zetKoppelingUit } from "../aikoppeling.js";
+import { inClub } from "../beheer.js";
+import { ApiFout } from "../fout.js";
+import { clubParams } from "./params.js";
+
+export async function aikoppelingroutes(app: FastifyInstance, omg: AuthOmgeving) {
+  const { pool, aiKoppeling: ai } = omg;
+  const r = app.withTypeProvider<ZodTypeProvider>();
+  const tags = ["AI-koppeling"];
+  const config = { actie: "aikoppeling.beheren" } as const;
+
+  r.get(
+    "/ai-koppeling",
+    { config, schema: { tags, summary: "Stand van de AI-koppeling, zonder de sleutel (S36)", params: clubParams, response: { 200: aiKoppeling } } },
+    async (req) => inClub(pool, req, (db) => leesKoppeling(db, ai, req.params.clubId)),
+  );
+
+  r.post(
+    "/ai-koppeling/sleutel",
+    {
+      config: { ...config, geheimAntwoord: true },
+      schema: {
+        tags,
+        summary: "Clubsleutel maken of vervangen, met een tweestapscode; zet de koppeling zo nodig aan (S36). De sleutel staat alleen in dit antwoord",
+        params: clubParams,
+        body: aiSleutelMaken,
+        response: { 201: aiSleutelGemaakt },
+      },
+    },
+    async (req, reply) => {
+      const { code, ...keuze } = req.body;
+      const { clubId } = req.params;
+      // Eerst alles wat zonder code te controleren is: een code werkt maar één keer.
+      await inClub(pool, req, (db) => controleerSleutelMaken(db, ai, clubId, keuze.akkoord));
+      const c = await controleerTweestapcode(omg, { accountId: req.beheer!.accountId, code, ip: req.ip || null });
+      if (c.soort === "geblokkeerd") {
+        const wachtSeconden = Math.max(1, Math.ceil((c.tot.getTime() - Date.now()) / 1000));
+        void reply.header("retry-after", String(wachtSeconden));
+        throw new ApiFout(429, "geblokkeerd", { tot: c.tot.toISOString(), wachtSeconden });
+      }
+      if (c.soort === "onjuist") throw new ApiFout(422, "code_onjuist", c.resterend <= 2 ? { resterend: c.resterend } : {});
+      const nieuw = await inClub(pool, req, (db) => maakClubsleutel(db, ai, clubId, keuze));
+      omg.naMail?.();
+      return reply.code(201).header("cache-control", "no-store").send(nieuw);
+    },
+  );
+
+  r.patch(
+    "/ai-koppeling",
+    {
+      config,
+      schema: { tags, summary: "Niveau of geldigheid wijzigen; lager en korter gelden direct (S36)", params: clubParams, body: aiKoppelingWijzigen, response: { 200: aiKoppeling } },
+    },
+    async (req) => inClub(pool, req, (db) => wijzigKoppeling(db, ai, req.params.clubId, req.body)),
+  );
+
+  r.post(
+    "/ai-koppeling/uitzetten",
+    { config, schema: { tags, summary: "Koppeling uitzetten; de sleutel vervalt direct (S36)", params: clubParams, response: { 200: aiKoppeling } } },
+    async (req) => inClub(pool, req, (db) => zetKoppelingUit(db, ai, req.params.clubId)),
+  );
+}

@@ -40,7 +40,7 @@ type Logrij = { tijd: string; actie: string; objecttype: string; objectnaam: str
 async function logboekOver(db: Database, kolom: "speler_id" | "staflid_id", id: string): Promise<Item[]> {
   const r = await db.execute<Logrij>(sql`
     select ${lokaleTijd("l.tijd")} as tijd, l.actie, l.objecttype, l.objectnaam, l.kanaal, l.wijzigingen,
-      case when l.actor_staflid_id is null then 'Systeem' else ${staflidnaam("ast", "aa")} end as wie
+      case when l.actor_staflid_id is null and l.kanaal = 'ai_koppeling' then 'AI-koppeling (clubsleutel)' when l.actor_staflid_id is null then 'Systeem' else ${staflidnaam("ast", "aa")} end as wie
     from logboek l
     left join staflid ast on ast.id = l.actor_staflid_id left join account aa on aa.id = ast.account_id
     where l.${sql.raw(kolom)} = ${id}::uuid order by l.tijd, l.id`);

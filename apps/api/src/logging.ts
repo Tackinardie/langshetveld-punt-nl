@@ -5,13 +5,18 @@
  *   kan een naam in staan (?zoek=…).
  * - Een databasefout staat er met code, tabel en regel in; nooit met de ingevoerde waarden. Drizzle zet die
  *   achter "params:" in de melding, PostgreSQL in detail en soms in de melding zelf.
+ * - Een clubsleutel van de AI-koppeling wordt overal gemaskeerd (MCP-LOG-04).
  * - E-mailadressen in andere foutmeldingen (bijv. van de mailserver) worden gemaskeerd.
  */
+import { AI_SLEUTEL_BEGIN } from "@langshetveld/shared";
 import type { FastifyRequest } from "fastify";
 
 const E_MAIL = /[^\s<>"'(),;:]+@[^\s<>"'(),;:]+/g;
 
-export const zonderAdressen = (tekst: string): string => tekst.replace(E_MAIL, "[e-mailadres]");
+const CLUBSLEUTEL = new RegExp(`${AI_SLEUTEL_BEGIN}[^\\s/?&#"']*`, "gi");
+const zonderSleutel = (tekst: string): string => tekst.replace(CLUBSLEUTEL, "[clubsleutel]");
+
+export const zonderAdressen = (tekst: string): string => zonderSleutel(tekst).replace(E_MAIL, "[e-mailadres]");
 
 type Veiligefout = Record<string, unknown> & { type: string; message: string; stack: string };
 
@@ -47,6 +52,6 @@ export function foutregel(fout: unknown): string {
 }
 
 export const logserializers = {
-  req: (req: FastifyRequest) => ({ method: req.method, url: req.url.split("?", 1)[0], remoteAddress: req.ip }),
+  req: (req: FastifyRequest) => ({ method: req.method, url: zonderSleutel(req.url.split("?", 1)[0]!), remoteAddress: req.ip }),
   err: (fout: unknown) => veiligeFout(fout),
 };

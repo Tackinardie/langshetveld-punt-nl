@@ -39,7 +39,7 @@ const seizoenParams = clubParams.extend({ seizoenId: z.uuid() });
 
 type Rij = SeizoenKort & { versie: string };
 
-async function leesSeizoenen(db: Database, filter = sql`true`, voorWijzigen = false): Promise<Rij[]> {
+export async function leesSeizoenen(db: Database, filter = sql`true`, voorWijzigen = false): Promise<Rij[]> {
   const r = await db.execute<Rij>(sql`
     select id, naam, startdatum::text, einddatum::text, status, ${versieVan(sql`gewijzigd_op`)} as versie
     from seizoen where ${filter} order by startdatum desc ${voorWijzigen ? sql`for update` : sql``}`);

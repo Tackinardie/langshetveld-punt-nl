@@ -182,7 +182,7 @@ export const eigenLichtingen = (b: B) =>
     ? sql`true`
     : sql`l.status = 'actief' and exists (select 1 from staflid_lichting sl where sl.lichting_id = l.id and sl.staflid_id = huidig_staflid())`;
 
-async function groepVan(db: Database, b: B, seizoen: Seizoen, q: Omit<AnalyseQuery, "seizoen">): Promise<Groep> {
+export async function groepVan(db: Database, b: B, seizoen: Seizoen, q: Omit<AnalyseQuery, "seizoen">): Promise<Groep> {
   let lichting: Lichtingkeuze | null = null;
   let lichtingIds: string[] | null = null;
   if (q.lichting) {

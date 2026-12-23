@@ -210,6 +210,39 @@ export function e05Beveiligingsmelding(p: {
   });
 }
 
+/**
+ * MCP-SLE-08: variant van E05 aan alle clubbeheerders als er een nieuwe clubsleutel voor de AI-koppeling is.
+ * De sleutel zelf staat er niet in.
+ */
+export function e05Clubsleutel(p: {
+  club: Afzenderclub;
+  voornaam: string;
+  soort: "gemaakt" | "vervangen";
+  door: string;
+  tijd: Date;
+  niveau: string;
+  geldigTot: Date;
+}): Mail {
+  const wat = p.soort === "gemaakt" ? "Clubsleutel gemaakt" : "Clubsleutel vervangen";
+  return maak("E05", p.club, "Er is een nieuwe sleutel voor de AI-koppeling", {
+    club: p.club,
+    titel: "Nieuwe clubsleutel",
+    groet: `Hoi ${p.voornaam},`,
+    inleiding: [],
+    lijst: [
+      { links: wat, rechts: datumKort(p.tijd), klein: true },
+      { links: "Door", rechts: p.door, klein: true },
+      { links: "Wat de sleutel mag", rechts: p.niveau, klein: true },
+      { links: "Geldig tot en met", rechts: datumLang(p.geldigTot), klein: true },
+    ],
+    vervolg: [
+      `Met deze sleutel kan een AI-app, zoals Claude, gegevens van ${p.club.naam} lezen.${p.soort === "vervangen" ? " De oude sleutel werkt niet meer." : ""}`,
+    ],
+    waarschuwing: { vet: "Klopt dit niet?", tekst: "Zet de AI-koppeling uit in de beheermodule, bij Club." },
+    voet: voetClub(p.club, "Je krijgt deze e-mail omdat je clubbeheerder bent. Deze melding kun je niet uitzetten."),
+  });
+}
+
 function opsomming(delen: string[]): string {
   if (delen.length <= 1) return delen.join("");
   return `${delen.slice(0, -1).join(", ")} en ${delen.at(-1)}`;

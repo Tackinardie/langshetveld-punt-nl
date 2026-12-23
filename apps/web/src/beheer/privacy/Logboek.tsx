@@ -213,7 +213,14 @@ export function Logboek() {
   const vandaag = dagVan(new Date());
   const [zoek, setZoek] = useState("");
   const [zoekVertraagd, setZoekVertraagd] = useState("");
-  const [k, setK] = useState<Keuzes>({ periode: speler || staflid ? "alles" : "7", door: null, soort: null, actie: null, kanaal: null });
+  const [k, setK] = useState<Keuzes>({
+    periode: speler || staflid ? "alles" : "7",
+    door: null,
+    soort: null,
+    actie: null,
+    // Vanaf Club › AI-koppeling (S36): alleen wat via de koppeling is gelezen.
+    kanaal: LOGBOEK_KANAAL.find((x) => x === zoekParams.get("kanaal")) ?? null,
+  });
   const [open, setOpen] = useState<Logboekrij | null>(null);
   const { pad } = useClubpad();
   const meld = useMeldFout();

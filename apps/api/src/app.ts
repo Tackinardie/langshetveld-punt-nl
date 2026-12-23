@@ -6,6 +6,7 @@ import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from "fast
 import type pg from "pg";
 import { clubroutes } from "./api/club/index.js";
 import { registreerFoutafhandeling } from "./api/fout.js";
+import { MCP_PAD, registreerMcp } from "./mcp/server.js";
 import { registreerPlatformroutes } from "./api/platform/index.js";
 import { registreerClubroutes } from "./auth/clubcontext.js";
 import { maakAuthOmgeving, type AuthOmgeving } from "./auth/omgeving.js";
@@ -77,7 +78,8 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
 
   // A8f: een wijzigend verzoek moet een Origin van de eigen front-end hebben.
   app.addHook("onRequest", async (req, reply) => {
-    if (VEILIGE_METHODES.has(req.method)) return;
+    // De MCP-server heeft geen cookies, maar een sleutel in een header, en controleert Origin zelf (src/mcp).
+    if (VEILIGE_METHODES.has(req.method) || req.routeOptions.url === MCP_PAD) return;
     if (req.headers.origin !== frontend) {
       return reply.code(403).send({ fout: "origin", melding: "Dit verzoek komt niet van langshetveld.nl." });
     }
@@ -108,6 +110,7 @@ export function bouwApp(config: Config, afh: Afhankelijkheden = {}) {
     void app.register(Object.assign(inlogroutes, { [Symbol.for("skip-override")]: true }));
     registreerClubroutes(app, omg, clubroutes(omg));
     registreerPlatformroutes(app, omg);
+    registreerMcp(app, omg, frontend);
   }
 
   return app;

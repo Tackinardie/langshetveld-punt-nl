@@ -4,6 +4,7 @@ import type { AuthOmgeving } from "../../auth/omgeving.js";
 import { registreerUploadtypen } from "../../opslag/upload.js";
 import { analyseroutes } from "./analyse.js";
 import { overzichtroutes } from "./overzicht.js";
+import { aikoppelingroutes } from "./aikoppeling.js";
 import { accommodatieroutes } from "./accommodaties.js";
 import { gegevensroutes } from "./gegevens.js";
 import { importroutes } from "./importen.js";
@@ -24,6 +25,7 @@ export function clubroutes(omg: AuthOmgeving): FastifyPluginAsync {
     // B6: afbeeldingen komen als ruwe inhoud; alleen de uploadroutes lezen ze.
     registreerUploadtypen(app);
     await gegevensroutes(app, omg);
+    await aikoppelingroutes(app, omg);
     await accommodatieroutes(app, omg);
     await spelvormroutes(app, pool);
     await lichtingroutes(app, pool);

@@ -24,6 +24,8 @@ export async function maakTestclub(db: Database, naam: string, plaats: string, k
     .insert(s.abonnementUitzondering)
     .values({ clubId, functieCode: "analyse", stand: "aan", reden: "Proef met Analyse" });
 
+  await db.insert(s.aiKoppeling).values({ clubId });
+
   const [seizoen] = await db
     .insert(s.seizoen)
     .values({ clubId, naam: "2026-2027", startdatum: "2026-07-01", einddatum: "2027-06-30", status: "actief" })

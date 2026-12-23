@@ -30,3 +30,22 @@ export const hoofdletter = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export function datumTekst(d: string): string {
   return new Date(`${d}T12:00:00`).toLocaleDateString("nl-NL", { day: "numeric", month: "short", year: "numeric" });
 }
+
+// --- S36 AI-koppeling --------------------------------------------------------------------------------
+
+/** Vandaag in Nederland: de geldigheid van de clubsleutel telt in Nederlandse dagen. */
+export const vandaagNL = (nu = new Date()) => nu.toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
+
+/** "2 maart 2027", of zonder jaar "20 december". */
+export const datumVoluit = (dag: string, metJaar = true) =>
+  new Date(`${dag}T12:00:00Z`).toLocaleDateString("nl-NL", { timeZone: "UTC", day: "numeric", month: "long", ...(metJaar ? { year: "numeric" } : {}) });
+
+/** "2 december 2026 · laatst gebruikt vandaag om 14:20", of "Vandaag · nog niet gebruikt". */
+export function gebruiktTekst(s: { gemaaktDag: string; laatstGebruiktOp: string | null }, nu = new Date()): string {
+  const gemaakt = s.gemaaktDag === vandaagNL(nu) ? "Vandaag" : datumVoluit(s.gemaaktDag);
+  if (!s.laatstGebruiktOp) return `${gemaakt} · nog niet gebruikt`;
+  const d = new Date(s.laatstGebruiktOp);
+  const dag = vandaagNL(d);
+  const tijd = d.toLocaleTimeString("nl-NL", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit" });
+  return `${gemaakt} · laatst gebruikt ${dag === vandaagNL(nu) ? `vandaag om ${tijd}` : `op ${datumVoluit(dag)}`}`;
+}
