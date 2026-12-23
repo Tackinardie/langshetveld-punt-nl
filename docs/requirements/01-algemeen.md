@@ -204,7 +204,7 @@ De tablet is de werkplek voor de coach-app (coach, trainer, assistent en teamman
 | --- | --- | --- |
 | TAB-WVB-01 | Coach ziet het wedstrijdprogramma van het team en kan wedstrijden aanmaken of wijzigen. | M |
 | TAB-WVB-02 | Coach stelt de wedstrijdselectie samen op basis van beschikbaarheid. | M |
-| TAB-WVB-03 | Coach maakt een basisopstelling door spelers op een veldweergave te slepen, met formatie (bijv. 1-4-3-3, 1-3-2-3 bij 8-tegen-8). | M |
+| TAB-WVB-03 | Coach maakt een basisopstelling door spelers op een veldweergave te slepen, met formatie (bijv. 1-4-3-3, 1-3-1-3 bij 8-tegen-8). | M |
 | TAB-WVB-04 | Coach kan een wisselschema vooraf plannen, met verwachte speeltijd per speler. | S |
 | TAB-WVB-05 | Het systeem toont speeltijd en aantal basisplaatsen per speler over het seizoen, zodat eerlijke verdeling zichtbaar is. | M |
 | TAB-WVB-06 | Coach kan wedstrijddoelen of aandachtspunten per team en per speler vastleggen. | S |

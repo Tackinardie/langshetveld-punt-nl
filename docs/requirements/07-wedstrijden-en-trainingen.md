@@ -15,7 +15,7 @@ Ontwerp volgens besluit D9 (`04-datamodel.md`): de datalaag en de API voor wedst
 | Tabel | Inhoud | Eis |
 | --- | --- | --- |
 | `wedstrijd` | Team, aanvang (datum en tijd), tegenstander, thuis of uit, soort (competitie, beker, oefen), veld (eigen veld) of locatie (tekst, bij uit), status (gepland, bezig, gespeeld, afgelast), en de wedstrijdduur bij aanmaken overgenomen van het team (periodes, minuten, wisselregel, spelvorm), per wedstrijd aan te passen | BE-EVT-01, TAB-WVB-01 |
-| `wedstrijdspeler` | Selectie per wedstrijd: speler, geselecteerd ja/nee, basis of wissel, positie op het veld (vak in de formatie), rugnummer. De formatie (bijv. 1-3-2-3) staat bij de wedstrijd | TAB-WVB-02, 03, TEL-VW-02, 03 |
+| `wedstrijdspeler` | Selectie per wedstrijd: speler, geselecteerd ja/nee, basis of wissel, positie op het veld (vak in de formatie), rugnummer. De formatie (bijv. 1-3-1-3) staat bij de wedstrijd | TAB-WVB-02, 03, TEL-VW-02, 03 |
 | `gebeurtenis` | Wedstrijd, team, soort, periode, tijd in de periode (seconden), tijdstip op het toestel, toestel, ontvangen op, speler (optioneel), tweede speler (assist of wissel erin), toelichting (kort), en bij een correctie de gebeurtenis die wordt ingetrokken of vervangen | BE-EVT-03, 04, TEL-LIVE-01 t/m 09 |
 | `gebeurtenissoort` | Eigen soorten per club (naam, icoon, actief), naast de vaste soorten uit `packages/shared` | BE-EVT-06, TEL-LIVE-07 |
 | `training` | Team, datum, begin- en eindtijd, veld en deelveld, thema, status (gepland, afgelast; gehouden = verstreken en niet afgelast), afkomstig van een vaste training of los gepland | BE-EVT-02, TAB-TRN-01 |

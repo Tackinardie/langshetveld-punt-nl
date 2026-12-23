@@ -218,3 +218,13 @@ Ontworpen op 23 december 2026 in deze repo en goedgekeurd door Martijn, nog niet
 | `Voorstel-Verouderd` | S37 Gegevens intussen gewijzigd | [jpg](schermen/ai-koppeling/Voorstel-Verouderd.jpg) · [html](bron/Voorstel-Verouderd.dc.html) |
 | `Voorstel-Goedgekeurd` | S37 Goedgekeurd | [jpg](schermen/ai-koppeling/Voorstel-Goedgekeurd.jpg) · [html](bron/Voorstel-Goedgekeurd.dc.html) |
 | `Voorstel-Beoordelen-Portret` | S37 Voorstel beoordelen · portret | [jpg](schermen/ai-koppeling/Voorstel-Beoordelen-Portret.jpg) · [html](bron/Voorstel-Beoordelen-Portret.dc.html) |
+
+## C01–C16 Coach-app op tablet (fase 2)
+
+Voorstel van 23 december 2026, ontworpen in deze repo en nog niet goedgekeurd. De eerste drie schermen bepalen de stijl; de rest volgt daarna. Opmaak in `css/coach.css`, bovenop het thema `coach` van het design system. Specificatie en schermenlijst: [11-coach-app.md](../requirements/11-coach-app.md).
+
+| Scherm | Standaardpalet | De Waterkant | Portret |
+|---|---|---|---|
+| C01 Start | [jpg](schermen/coach-app/Coach-Start.jpg) · [html](bron/Coach-Start.dc.html) | [jpg](schermen/coach-app/Coach-Start-Waterkant.jpg) · [html](bron/Coach-Start-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Start-Portret.jpg) · [html](bron/Coach-Start-Portret.dc.html) |
+| C06 Wedstrijd · Selectie | [jpg](schermen/coach-app/Coach-Selectie.jpg) · [html](bron/Coach-Selectie.dc.html) | [jpg](schermen/coach-app/Coach-Selectie-Waterkant.jpg) · [html](bron/Coach-Selectie-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Selectie-Portret.jpg) · [html](bron/Coach-Selectie-Portret.dc.html) |
+| C07 Wedstrijd · Opstelling | [jpg](schermen/coach-app/Coach-Opstelling.jpg) · [html](bron/Coach-Opstelling.dc.html) | [jpg](schermen/coach-app/Coach-Opstelling-Waterkant.jpg) · [html](bron/Coach-Opstelling-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Opstelling-Portret.jpg) · [html](bron/Coach-Opstelling-Portret.dc.html) |
