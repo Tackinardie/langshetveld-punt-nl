@@ -2,7 +2,7 @@
 
 Zeven epics, één per bouwstap uit de [roadmap](../roadmap.html), in bouwvolgorde. Specificatie, ontwerpkeuzes en ontbrekende API-onderdelen: [11-coach-app.md](../requirements/11-coach-app.md). Ontwerpen: [overzicht C01–C16](../ontwerp/README.md). Alleen de Must-eisen; Should en Could volgen op basis van de pilot. Spoor B (privacy, juridisch, productie) staat in [fase-2.md](fase-2.md).
 
-E12 en E13 zijn gebouwd (✓, 23 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
+E12, E13 en E14 zijn gebouwd (✓, 23 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
 
 | Epic | Bouwstap | Schermen | Stories | Hangt af van |
 | --- | --- | --- | --- | --- |
@@ -77,14 +77,16 @@ Als coach wil ik spelers kiezen op basis van wie er kan.
 
 ## E14 Opstelling op het veld
 
-### US-14.01 Opstelling maken (C07)
+Gebouwd in stap A4. Code `apps/web/src/coach/wedstrijden/Opstelling.tsx` en `plaatsen.ts`, formaties `packages/shared/src/formaties.ts`; tests ernaast en in `apps/api/src/api/wedstrijden.test.ts`.
+
+### US-14.01 Opstelling maken (C07) ✓
 Als coach wil ik spelers naar hun plek slepen.
 - Slepen én tikken (speler, dan plek); wisselen met een bezette plek ruilt beide spelers.
 - Speeltijd en basisplaatsen van het seizoen staan ernaast in landschap; in portret staat de speeltijd bij de wissels.
 - Wie uit de selectie gaat, verdwijnt ook uit de opstelling.
 - Een onvolledige opstelling is op te slaan en als onvolledig te herkennen.
 
-### US-14.02 Formaties
+### US-14.02 Formaties ✓
 Als coach wil ik een formatie die past bij de spelvorm.
 - Formaties voor 4-, 6-, 8-, 9- en 11-tegen-… in `packages/shared`; een test bewaakt dat het aantal spelers klopt.
 - Bij een andere formatie blijven spelers staan, met zo min mogelijk verschuivingen.

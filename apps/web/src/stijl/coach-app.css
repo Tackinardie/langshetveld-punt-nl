@@ -69,8 +69,8 @@
 .lhv-coach .lhv-wrij__naam { overflow-wrap: anywhere; }
 .lhv-coach--portret .lhv-c2 .lhv-cblok { padding: 20px var(--ruimte-5); }
 
-/* Meldingen linksonder, boven het menu: rechtsboven staat hier de knop Opslaan. */
-body:has(.lhv-coach) .lhv-toasts { top: auto; right: auto; left: var(--ruimte-5); bottom: 96px; }
+/* Meldingen midden in de bovenbalk: daar bedekken ze geen knop, speler of wissel. */
+body:has(.lhv-coach) .lhv-toasts { top: 8px; right: auto; left: 50%; transform: translateX(-50%); }
 body:has(.lhv-coach) .lhv-toast { background: var(--vlak-hoog); color: var(--inkt); }
 
 /* C06 */
@@ -82,6 +82,33 @@ body:has(.lhv-coach) .lhv-toast { background: var(--vlak-hoog); color: var(--ink
 .lhv-coach .lhv-skaart[aria-pressed="true"] .lhv-skaart__nr { color: var(--accent-op-2, var(--kleur-3)); }
 .lhv-coach .lhv-skaart__foto { position: absolute; right: 28px; bottom: 0; width: 72px; height: 80px; object-fit: cover; filter: grayscale(1); }
 .lhv-coach .lhv-knop:disabled { opacity: .5; cursor: not-allowed; }
+
+/* C07: de hoogte volgt het scherm, zodat het veld en de wissels samen in beeld blijven om te slepen */
+.lhv-coach .lhv-opstelling > div { min-width: 0; }
+.lhv-coach .lhv-c-veld { height: clamp(340px, calc(100dvh - 415px), 440px); color: rgba(237, 238, 241, .45); }
+.lhv-coach--portret .lhv-c-veld { height: clamp(440px, calc(100dvh - 520px), 660px); }
+.lhv-coach--portret .lhv-opstelling { gap: var(--ruimte-5); }
+.lhv-coach .lhv-fiche { color: var(--inkt); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lhv-coach .lhv-fiche:disabled, .lhv-coach .lhv-bank button:disabled { cursor: default; opacity: 1; }
+.lhv-coach .lhv-fiche--leeg { cursor: pointer; }
+.lhv-coach .lhv-fiche--leeg i { background: rgba(15, 15, 17, .35); border: 2px dashed rgba(237, 238, 241, .7); }
+.lhv-coach .lhv-fiche--leeg span { background: none; font-weight: 500; font-size: 13px; }
+.lhv-coach .lhv-fiche--leeg.lhv-fiche--gekozen i { background: var(--kleur-3); }
+.lhv-coach .lhv-fiche--let span { display: inline-flex; align-items: center; gap: 4px; color: var(--aandacht-tekst); }
+.lhv-coach .lhv-opstelling__zij > h2:not(:has(+ .lhv-formaties)) { margin-bottom: var(--ruimte-5); }
+.lhv-coach .lhv-fiche--doel i { outline: 3px solid var(--inkt); outline-offset: 3px; }
+.lhv-coach .lhv-fiche--weg { opacity: .35; }
+.lhv-coach .lhv-fiche--sleep { position: fixed; z-index: 15; pointer-events: none; }
+.lhv-coach .lhv-bank { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); min-height: 56px; border-radius: var(--hoek-1); }
+.lhv-coach .lhv-bank > p { grid-column: 1 / -1; align-self: center; }
+.lhv-coach .lhv-bank--doel { outline: 2px solid var(--kleur-3); outline-offset: 6px; }
+.lhv-coach .lhv-bank button { color: var(--inkt); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lhv-coach .lhv-bank button[aria-pressed="true"] { background: var(--kleur-3); border-color: var(--kleur-3); color: var(--op-kleur-3); }
+.lhv-coach .lhv-bank button[aria-pressed="true"] small { color: inherit; }
+.lhv-coach .lhv-bank span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lhv-coach .lhv-bank .lhv-bank__let { color: var(--aandacht-tekst); }
+.lhv-coach .lhv-bank__kop { min-height: 32px; }
+.lhv-coach .lhv-bank__kop .lhv-knop { min-height: 48px; margin: -12px 0; }
 
 /* Overgang tussen de werkplekken (BEH-ID-06): hoogstens 400 ms, of direct bij "beperk beweging" */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 300ms; }

@@ -6,8 +6,9 @@ import { CoachOmgeving } from "./Shell";
 import { Volgt } from "./Volgt";
 import { Start } from "./start/Start";
 import { Programma } from "./wedstrijden/Programma";
+import { Opstelling } from "./wedstrijden/Opstelling";
 import { Selectie } from "./wedstrijden/Selectie";
-import { OpstellingVolgt, Wedstrijd } from "./wedstrijden/Wedstrijd";
+import { Wedstrijd } from "./wedstrijden/Wedstrijd";
 import { WedstrijdPaneel } from "./wedstrijden/WedstrijdPaneel";
 
 export const coachroutes: RouteObject[] = [
@@ -30,7 +31,7 @@ export const coachroutes: RouteObject[] = [
         children: [
           { index: true, element: <Navigate to="selectie" replace /> },
           { path: "selectie", element: <Selectie /> },
-          { path: "opstelling", element: <OpstellingVolgt /> },
+          { path: "opstelling", element: <Opstelling /> },
         ],
       },
       { path: "wedstrijden/:wedstrijdId/verloop", element: <Volgt titel="Verloop invullen" tekst="Hier vul je straks na afloop de doelpunten, wissels en kaarten in." /> },

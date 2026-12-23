@@ -21,7 +21,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate, useSearchParams } from "react-router";
 import { api } from "../api/client";
-import { TELEFOON, useMediaQuery } from "../beheer/useSchermbreedte";
+import { PORTRET, TELEFOON, useMediaQuery } from "../beheer/useSchermbreedte";
 import { Clublogo } from "../componenten/club";
 import { ICOON } from "../componenten/formulier";
 import { Keuzemenu } from "../componenten/keuzemenu";
@@ -33,7 +33,6 @@ import { Installeren, isGeinstalleerd } from "./Installeren";
 import { CoachContext, coachkleuren, rollabel, teamrecht, teamsVan, useCoach, type Coach } from "./omgeving";
 import { CoachTelefoon } from "./Telefoon";
 
-const PORTRET = "(max-width: 1099px)";
 
 const MENU = [
   { pad: "/coach", label: "Start", icoon: IconHome },

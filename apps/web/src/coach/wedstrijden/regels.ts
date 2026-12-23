@@ -1,5 +1,5 @@
 /** Regels voor het programma (C04), het wedstrijdformulier (C05) en de selectie (C06), los van de schermen. */
-import { MINUTEN_PER_PERIODE_MAX, MINUTEN_PER_PERIODE_MIN, type WedstrijdAntwoord, type Wedstrijdopties, type WedstrijdselectieAntwoord } from "@langshetveld/shared";
+import { formatiePast, MINUTEN_PER_PERIODE_MAX, MINUTEN_PER_PERIODE_MIN, type WedstrijdAntwoord, type Wedstrijdopties, type WedstrijdselectieAntwoord } from "@langshetveld/shared";
 import { eindeVan, lokaal, uitslag, veldKort } from "../start/regels";
 
 const DAG = 24 * 60 * 60 * 1000;
@@ -129,36 +129,42 @@ export function invoerVan(f: Formulier) {
 
 type Selectiespeler = Pick<WedstrijdselectieAntwoord["spelers"][number], "spelerId" | "basis" | "vak" | "rugnummer">;
 /** De versie van het moment waarop de coach begon: zo valt een wijziging van een ander altijd op (B5). */
-export type Concept = { versie: string; spelers: Selectiespeler[] };
+export type Concept = { versie: string; formatie: string | null; spelers: Selectiespeler[] };
+type Opgeslagen = Pick<WedstrijdselectieAntwoord, "versie" | "formatie" | "spelvorm"> & { spelers: Selectiespeler[] };
 
-const kaal = ({ spelerId, basis, vak, rugnummer }: Selectiespeler): Selectiespeler => ({ spelerId, basis, vak, rugnummer });
-export const conceptVan = (s: Pick<WedstrijdselectieAntwoord, "versie" | "spelers">): Concept => ({ versie: s.versie, spelers: s.spelers.map(kaal) });
+/** In de basis staan en een plek op het veld hebben is in de coach-app hetzelfde. */
+const kaal = ({ spelerId, vak, rugnummer }: Selectiespeler): Selectiespeler => ({ spelerId, basis: vak !== null, vak, rugnummer });
+export const conceptVan = (s: Opgeslagen): Concept => ({
+  versie: s.versie,
+  formatie: s.formatie && formatiePast(s.formatie, s.spelvorm) ? s.formatie : null,
+  spelers: s.spelers.map(kaal),
+});
 
 /**
  * Een speler erbij of eraf. Wie in de opgeslagen opstelling stond en per ongeluk uit de selectie ging,
- * krijgt zijn plek terug als die nog vrij is.
+ * krijgt zijn plek terug als die nog vrij is en de formatie niet is gewijzigd.
  */
-export function wissel(c: Concept, opgeslagen: Selectiespeler[], speler: { spelerId: string; rugnummer: number | null }): Concept {
+export function wissel(c: Concept, opgeslagen: Opgeslagen, speler: { spelerId: string; rugnummer: number | null }): Concept {
   if (c.spelers.some((x) => x.spelerId === speler.spelerId)) {
     return { ...c, spelers: c.spelers.filter((x) => x.spelerId !== speler.spelerId) };
   }
-  const eerder = opgeslagen.find((x) => x.spelerId === speler.spelerId);
-  const bezet = eerder?.vak != null && c.spelers.some((x) => x.vak === eerder.vak);
-  const erbij = eerder && !bezet ? kaal(eerder) : { spelerId: speler.spelerId, basis: false, vak: null, rugnummer: eerder?.rugnummer ?? speler.rugnummer };
+  const eerder = opgeslagen.spelers.find((x) => x.spelerId === speler.spelerId);
+  const vrij = conceptVan(opgeslagen).formatie === c.formatie && !c.spelers.some((x) => x.vak !== null && x.vak === eerder?.vak);
+  const erbij = eerder && vrij ? kaal(eerder) : { spelerId: speler.spelerId, basis: false, vak: null, rugnummer: eerder?.rugnummer ?? speler.rugnummer };
   return { ...c, spelers: [...c.spelers, erbij] };
 }
 
 /** Is de selectie anders dan opgeslagen? De volgorde van aantikken telt niet. */
-export function isGewijzigd(c: Concept | null, opgeslagen: Selectiespeler[]): boolean {
+export function isGewijzigd(c: Concept | null, opgeslagen: Opgeslagen): boolean {
   if (!c) return false;
-  const tekst = (l: Selectiespeler[]) => JSON.stringify(l.map(kaal).sort((a, b) => a.spelerId.localeCompare(b.spelerId)));
-  return tekst(c.spelers) !== tekst(opgeslagen);
+  const tekst = (x: Concept) => JSON.stringify([x.formatie, x.spelers.map(kaal).sort((a, b) => a.spelerId.localeCompare(b.spelerId))]);
+  return tekst(c) !== tekst(conceptVan(opgeslagen));
 }
 
 export type Kaart = WedstrijdselectieAntwoord["kandidaten"][number];
 
 /** Op rugnummer, nooit op prestaties (LF-10); zonder rugnummer achteraan op naam. */
-const opRugnummer = (a: Kaart, b: Kaart) => (a.rugnummer ?? 1000) - (b.rugnummer ?? 1000) || a.naam.localeCompare(b.naam, "nl");
+export const opRugnummer = (a: Pick<Kaart, "rugnummer" | "naam">, b: Pick<Kaart, "rugnummer" | "naam">) => (a.rugnummer ?? 1000) - (b.rugnummer ?? 1000) || a.naam.localeCompare(b.naam, "nl");
 
 /** De kaarten in groepen. Wie in de selectie staat maar niet (meer) in het team, blijft zichtbaar. */
 export function kaartgroepen(s: Pick<WedstrijdselectieAntwoord, "spelers" | "kandidaten">) {
@@ -172,6 +178,8 @@ export function kaartgroepen(s: Pick<WedstrijdselectieAntwoord, "spelers" | "kan
       .sort(opRugnummer),
   };
 }
+
+export const REDEN = { geblesseerd: "Geblesseerd", geschorst: "Geschorst", afwezig: "Afwezig" } as const;
 
 const POSITIE = { keeper: "Keeper", verdediger: "Verdediger", middenvelder: "Middenvelder", aanvaller: "Aanvaller" } as const;
 export const positielabel = (k: Pick<Kaart, "type" | "voorkeursposities">) =>

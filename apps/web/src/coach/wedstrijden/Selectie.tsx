@@ -1,27 +1,14 @@
 /** C06 Wedstrijd · Selectie: spelerskaarten op rugnummer; wie niet kan, staat apart en is toch te kiezen (D4). */
 import type { SeizoenSpeeltijd } from "@langshetveld/shared";
 import { IconAlertTriangle, IconCheck, IconEye } from "@tabler/icons-react";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "../../api/client";
 import { ICOON } from "../../componenten/formulier";
-import { useCoach } from "../omgeving";
-import { isJa } from "../start/regels";
-import { useClubpad } from "./gegevens";
-import { kaartgroepen, positielabel, wissel, type Kaart } from "./regels";
+import { useSpeeltijd } from "./gegevens";
+import { kaartgroepen, positielabel, REDEN, wissel, type Kaart } from "./regels";
 import { useWedstrijdscherm } from "./Wedstrijd";
 
-const REDEN = { geblesseerd: "Geblesseerd", geschorst: "Geschorst", afwezig: "Afwezig" } as const;
-
 export function Selectie() {
-  const { team, mag } = useCoach();
-  const basis = useClubpad();
   const { wedstrijd, opgeslagen, concept, wijzig, magWijzigen } = useWedstrijdscherm();
-  // De kerncijfers zijn een extra: lukt het laden niet, dan is kiezen nog steeds mogelijk.
-  const cijfers = useQuery({
-    queryKey: ["speeltijd", team.id],
-    queryFn: () => api<SeizoenSpeeltijd>(`${basis}/teams/${team.id}/speeltijd`),
-    enabled: isJa(mag("seizoen.speeltijd")),
-  });
+  const cijfers = useSpeeltijd();
   const { beschikbaar, nietBeschikbaar, buitenTeam } = kaartgroepen(opgeslagen);
   const gekozen = new Set(concept.spelers.map((s) => s.spelerId));
   const kaarten = (lijst: Kaart[]) => (
@@ -32,7 +19,7 @@ export function Selectie() {
           kaart={k}
           gekozen={gekozen.has(k.spelerId)}
           cijfers={cijfers.data}
-          bijKiezen={magWijzigen ? () => wijzig((c) => wissel(c, opgeslagen.spelers, k)) : undefined}
+          bijKiezen={magWijzigen ? () => wijzig((c) => wissel(c, opgeslagen, k)) : undefined}
         />
       ))}
     </div>

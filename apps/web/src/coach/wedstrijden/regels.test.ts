@@ -61,18 +61,24 @@ describe("selectie (C06)", () => {
   const k = (spelerId: string, rugnummer: number | null, p: Partial<Kaart> = {}): Kaart =>
     ({ spelerId, naam: spelerId, type: "vast", rugnummer, onbeschikbaar: null, voorkeursposities: [], profielfoto: null, ...p });
   const vol = (l: ReturnType<typeof speler>[]) => l.map((x) => ({ ...x, naam: "", voorkeursposities: [], profielfoto: null }));
+  const op = (...spelers: ReturnType<typeof speler>[]) => ({ versie: "7", formatie: "1-3-2-2", spelvorm: 8, spelers });
   it("eraf en er weer bij: de plek in de opstelling komt terug en er is niets gewijzigd", () => {
-    const opgeslagen = vol([speler("a", 1), speler("b")]);
-    const c = conceptVan({ versie: "7", spelers: opgeslagen });
-    const zonder = wissel(c, opgeslagen, { spelerId: "a", rugnummer: 1 });
+    const opgeslagen = op(speler("a", 1), speler("b"));
+    const zonder = wissel(conceptVan(opgeslagen), opgeslagen, { spelerId: "a", rugnummer: 1 });
     expect([zonder.spelers.length, zonder.versie, isGewijzigd(zonder, opgeslagen)]).toEqual([1, "7", true]);
     const terug = wissel(zonder, opgeslagen, { spelerId: "a", rugnummer: 1 });
     expect(isGewijzigd(terug, opgeslagen)).toBe(false);
+    expect(isGewijzigd({ ...terug, formatie: "1-3-1-3" }, opgeslagen)).toBe(true);
   });
-  it("is de plek intussen bezet, dan komt de speler er zonder plek bij", () => {
-    const opgeslagen = vol([speler("a", 1)]);
-    const c = wissel({ versie: "7", spelers: [speler("b", 1)] }, opgeslagen, { spelerId: "a", rugnummer: 9 });
-    expect(c.spelers[1]).toEqual({ spelerId: "a", basis: false, vak: null, rugnummer: 1 });
+  it("is de plek bezet of de formatie anders, dan komt de speler er zonder plek bij", () => {
+    const opgeslagen = op(speler("a", 1));
+    const zonderPlek = { spelerId: "a", basis: false, vak: null, rugnummer: 1 };
+    const a = { spelerId: "a", rugnummer: 9 };
+    expect(wissel({ ...conceptVan(op(speler("b", 1))) }, opgeslagen, a).spelers[1]).toEqual(zonderPlek);
+    expect(wissel({ versie: "7", formatie: "1-3-1-3", spelers: [] }, opgeslagen, a).spelers).toEqual([zonderPlek]);
+  });
+  it("een opgeslagen formatie die niet bij de spelvorm past, telt niet", () => {
+    expect(conceptVan({ ...op(), formatie: "1-3-2-3" }).formatie).toBeNull();
   });
   it("kaarten op rugnummer (LF-10); niet beschikbaar en van buiten het team apart", () => {
     const g = kaartgroepen({ kandidaten: [k("c", null), k("b", 10), k("a", 2), k("d", 5, { onbeschikbaar: "geblesseerd" })], spelers: vol([speler("a"), speler("x")]) });
