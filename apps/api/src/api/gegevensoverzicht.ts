@@ -19,6 +19,7 @@ import {
 import { sql } from "drizzle-orm";
 import PDFDocument from "pdfkit";
 import type { Database } from "../db/verbinding.js";
+import { voorstellenOver } from "./aivoorstel.js";
 import { nietGevonden } from "./fout.js";
 import { spelernaam, staflidnaam } from "./privacy.js";
 import { naamVan, teamnaamKolommen, type Teamnaamrij } from "./teamnaam.js";
@@ -215,6 +216,7 @@ export async function gegevensSpeler(db: Database, id: string): Promise<Gegevens
       { titel: "Beschikbaarheid", items: beschikbaar.rows.map((b) => ({ Soort: b.soort, Van: b.van, Tot: b.tot })) },
       ...(await wedstrijdenEnTrainingen(db, id)),
       { titel: "Privacyverzoeken", items: await verzoekenVan(db, "speler", id) },
+      { titel: "Voorstellen via de MCP-koppeling", items: (await voorstellenOver(db, id)).map((v) => ({ ...v })) },
       { titel: "Logboek", items: await logboekOver(db, "speler_id", id) },
     ],
   };

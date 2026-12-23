@@ -17,10 +17,12 @@ import {
   uitBeschikbaar,
   uitDeel,
   uitSeizoen,
+  uitVersie,
   uitVerwijzing,
 } from "../handeling.js";
 
-const DAG = ["", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"];
+/** Dag van de week, 1 = maandag. */
+export const DAG = ["", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag", "zondag"];
 
 const uitTeam = z.strictObject({
   id: z.string(),
@@ -35,6 +37,7 @@ const uitTeam = z.strictObject({
   overigeStaf: z.number().int(),
   trainingsdagen: z.array(z.string()),
   signalen: z.array(z.string()).describe("geen_coach, geen_spelers of te_weinig_spelers."),
+  versie: uitVersie,
 });
 
 type Teamoverzicht = Awaited<ReturnType<typeof overzichtVan>>[number];
@@ -52,6 +55,7 @@ const teamVan = (t: Teamoverzicht): z.input<typeof uitTeam> => ({
   overigeStaf: t.overigeStaf,
   trainingsdagen: t.trainingdagen.map((d) => DAG[d]!),
   signalen: t.signalen,
+  versie: t.versie,
 });
 
 export const teamsLijst = handeling({
@@ -85,6 +89,7 @@ const uitSelectiespeler = z.strictObject({
   voorkeursvoet: z.string().nullable(),
   beschikbaarheid: uitBeschikbaar,
   vastTeam: uitVerwijzing.nullable().describe("Bij een invaller: het eigen team."),
+  versie: uitVersie.describe("Van deze speler in dit team; stuur mee bij speler_in_team_wijzigen."),
 });
 
 const uitTraining = z.strictObject({
@@ -126,6 +131,7 @@ export const teamBekijken = handeling({
       voorkeursvoet: s.voorkeursvoet,
       beschikbaarheid: beschikbaarVan(s.onbeschikbaar),
       vastTeam: s.vastTeam ? { id: s.vastTeam.id, naam: s.vastTeam.naam } : null,
+      versie: s.versie,
     });
     const vast = metNaam(t.selectie.vast);
     const invallers = metNaam(t.selectie.invallers);
@@ -165,6 +171,7 @@ export const accommodatiesLijst = handeling({
         naam: z.string(),
         adres: z.string().nullable(),
         status: z.string(),
+        versie: uitVersie,
         velden: z.array(
           z.strictObject({
             id: z.string(),
@@ -173,6 +180,7 @@ export const accommodatiesLijst = handeling({
             afmeting: z.string(),
             verlichting: z.boolean(),
             deelvelden: z.array(z.string()),
+            versie: uitVersie,
           }),
         ),
       }),
@@ -187,9 +195,10 @@ export const accommodatiesLijst = handeling({
           naam: a.naam,
           adres: [[a.straat, a.huisnummer].filter(Boolean).join(" "), [a.postcode, a.plaats].filter(Boolean).join(" ")].filter(Boolean).join(", ") || null,
           status: a.status,
+          versie: a.versie,
           velden: velden
             .filter((v) => v.accommodatieId === a.id)
-            .map((v) => ({ id: v.id, naam: v.naam, ondergrond: v.ondergrond, afmeting: v.afmeting, verlichting: v.verlichting, deelvelden: [...deelveldletters(v.opdeling)] })),
+            .map((v) => ({ id: v.id, naam: v.naam, ondergrond: v.ondergrond, afmeting: v.afmeting, verlichting: v.verlichting, deelvelden: [...deelveldletters(v.opdeling)], versie: v.versie })),
         })),
       },
     };

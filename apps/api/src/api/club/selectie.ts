@@ -143,6 +143,45 @@ async function ledenInTeam(db: Database, teamId: string, spelerIds: string[], ve
   return spelerIds.map((id) => per.get(id)!);
 }
 
+/** Vast of invaller en het rugnummer wijzigen (S12). Ook voor de MCP-koppeling. */
+export async function wijzigSelectiespeler(db: Database, b: B, teamId: string, spelerId: string, body: z.output<typeof selectiespelerWijzigen>) {
+  const { team, seizoen } = await teamVoorWijzigen(db, b, teamId);
+  const [lid] = await ledenInTeam(db, team.id, [spelerId], "spelerId");
+  if (!lid) throw nietGevonden();
+  controleerVersie(lid, body.versie, await detailVan(db, team, seizoen));
+  const type = body.type ?? lid.type;
+  const rugnummer = body.rugnummer !== undefined ? body.rugnummer : lid.rugnummer;
+  const verhuisd: Verhuizing[] = [];
+  if (type === "vast" && lid.type === "invaller") {
+    const elders = (await vasteTeams(db, b, seizoen.id, [lid.speler_id])).get(lid.speler_id);
+    if (elders) {
+      if (!elders.binnen) throw new ApiFout(403, "buiten_bereik", { melding: VERPLAATSEN_BUITEN_BEREIK });
+      await beeindig(db, elders.lid_id, lid.speler_id, "verplaatst", naamVan(elders));
+      verhuisd.push({ spelerId: lid.speler_id, vanTeam: { id: elders.id, naam: naamVan(elders) } });
+    }
+  }
+  if (rugnummer !== null && rugnummer !== lid.rugnummer) {
+    const bezet = await db.execute(sql`
+      select 1 from teamlidmaatschap where team_id = ${team.id}::uuid and beeindigd_op is null
+        and rugnummer = ${rugnummer} and id <> ${lid.id}::uuid`);
+    if (bezet.rows.length) throw veldFout("rugnummer", "bestaat_al", `Rugnummer ${rugnummer} is al vergeven in dit team`);
+  }
+  const wijzigingen = verschillen({ type: lid.type, rugnummer: lid.rugnummer }, { type, rugnummer });
+  if (wijzigingen.length) {
+    await db.execute(sql`update teamlidmaatschap set type = ${type}, rugnummer = ${rugnummer} where id = ${lid.id}::uuid`);
+    await log(db, { actie: "gewijzigd", objecttype: "teamlidmaatschap", objectId: lid.id, objectnaam: naamVan(team), spelerId: lid.speler_id, wijzigingen });
+  }
+  return { team, seizoen, oud: lid, nieuw: { type, rugnummer }, verhuisd };
+}
+
+/** Spelers uit het team halen; ze blijven speler van de club (S12). Ook voor de MCP-koppeling. */
+export async function haalUitTeam(db: Database, b: B, teamId: string, spelerIds: string[]) {
+  const { team, seizoen } = await teamVoorWijzigen(db, b, teamId);
+  const leden = await ledenInTeam(db, team.id, spelerIds, "spelerIds");
+  for (const l of leden) await beeindig(db, l.id, l.speler_id, "uit_team_gehaald", naamVan(team));
+  return { team, seizoen, leden };
+}
+
 type Kandidaatrij = {
   id: string;
   voornaam: string | null;
@@ -243,32 +282,7 @@ export async function selectieroutes(app: FastifyInstance, pool: pg.Pool) {
     async (req) =>
       inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const { team, seizoen } = await teamVoorWijzigen(db, b, req.params.teamId);
-        const [lid] = await ledenInTeam(db, team.id, [req.params.spelerId], "spelerId");
-        if (!lid) throw nietGevonden();
-        controleerVersie(lid, req.body.versie, await detailVan(db, team, seizoen));
-        const type = req.body.type ?? lid.type;
-        const rugnummer = req.body.rugnummer !== undefined ? req.body.rugnummer : lid.rugnummer;
-        const verhuisd: Verhuizing[] = [];
-        if (type === "vast" && lid.type === "invaller") {
-          const elders = (await vasteTeams(db, b, seizoen.id, [lid.speler_id])).get(lid.speler_id);
-          if (elders) {
-            if (!elders.binnen) throw new ApiFout(403, "buiten_bereik", { melding: VERPLAATSEN_BUITEN_BEREIK });
-            await beeindig(db, elders.lid_id, lid.speler_id, "verplaatst", naamVan(elders));
-            verhuisd.push({ spelerId: lid.speler_id, vanTeam: { id: elders.id, naam: naamVan(elders) } });
-          }
-        }
-        if (rugnummer !== null && rugnummer !== lid.rugnummer) {
-          const bezet = await db.execute(sql`
-            select 1 from teamlidmaatschap where team_id = ${team.id}::uuid and beeindigd_op is null
-              and rugnummer = ${rugnummer} and id <> ${lid.id}::uuid`);
-          if (bezet.rows.length) throw veldFout("rugnummer", "bestaat_al", `Rugnummer ${rugnummer} is al vergeven in dit team`);
-        }
-        const wijzigingen = verschillen({ type: lid.type, rugnummer: lid.rugnummer }, { type, rugnummer });
-        if (wijzigingen.length) {
-          await db.execute(sql`update teamlidmaatschap set type = ${type}, rugnummer = ${rugnummer} where id = ${lid.id}::uuid`);
-          await log(db, { actie: "gewijzigd", objecttype: "teamlidmaatschap", objectId: lid.id, objectnaam: naamVan(team), spelerId: lid.speler_id, wijzigingen });
-        }
+        const { team, seizoen, verhuisd } = await wijzigSelectiespeler(db, b, req.params.teamId, req.params.spelerId, req.body);
         return { team: await actueelDetail(db, b, team.id, seizoen), verhuisd };
       }),
   );
@@ -282,9 +296,7 @@ export async function selectieroutes(app: FastifyInstance, pool: pg.Pool) {
     async (req) =>
       inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const { team, seizoen } = await teamVoorWijzigen(db, b, req.params.teamId);
-        const leden = await ledenInTeam(db, team.id, req.body.spelerIds, "spelerIds");
-        for (const l of leden) await beeindig(db, l.id, l.speler_id, "uit_team_gehaald", naamVan(team));
+        const { team, seizoen } = await haalUitTeam(db, b, req.params.teamId, req.body.spelerIds);
         return actueelDetail(db, b, team.id, seizoen);
       }),
   );

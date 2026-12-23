@@ -174,6 +174,74 @@ export async function bezettingVan(db: Database, accommodatieId: string, seizoen
   };
 }
 
+// --- Wijzigen: gedeeld door de routes en de MCP-koppeling (MCP-GEB-01) ------------------------------
+
+/** Accommodatie toevoegen (S08). */
+export async function maakAccommodatie(db: Database, b: z.output<typeof accommodatieAanmaken>): Promise<string> {
+  const n = await db.execute<{ id: string }>(sql`
+    insert into accommodatie (club_id, naam, straat, huisnummer, postcode, plaats)
+    values (huidige_club(), ${b.naam}, ${b.straat ?? null}, ${b.huisnummer ?? null}, ${b.postcode ?? null}, ${b.plaats ?? null})
+    returning id`);
+  const id = n.rows[0]!.id;
+  await log(db, { actie: "aangemaakt", objecttype: "accommodatie", objectId: id, objectnaam: b.naam });
+  return id;
+}
+
+/** Accommodatie wijzigen (S08); `actueel` geeft de gegevens bij een wijziging door iemand anders (B5). */
+export async function wijzigAccommodatie(db: Database, id: string, body: z.output<typeof accommodatieWijzigen>, actueel: () => Promise<unknown>) {
+  const { versie, ...nieuw } = body;
+  const [huidig] = await leesAccommodaties(db, sql`id = ${id}::uuid`, true);
+  if (!huidig) throw nietGevonden();
+  controleerVersie(huidig, versie, await actueel());
+  const w = alleenGewijzigd(huidig, nieuw);
+  if (Object.keys(w).length) {
+    await db.execute(sql`
+      update accommodatie set
+        naam = ${w.naam ?? huidig.naam}, straat = ${"straat" in w ? w.straat : huidig.straat},
+        huisnummer = ${"huisnummer" in w ? w.huisnummer : huidig.huisnummer},
+        postcode = ${"postcode" in w ? w.postcode : huidig.postcode}, plaats = ${"plaats" in w ? w.plaats : huidig.plaats}
+      where id = ${id}::uuid`);
+    await log(db, { actie: "gewijzigd", objecttype: "accommodatie", objectId: id, objectnaam: w.naam ?? huidig.naam, wijzigingen: verschillen(huidig, nieuw) });
+  }
+  return { oud: huidig, wijzigingen: verschillen(huidig, nieuw) };
+}
+
+/** Veld toevoegen (S08); het verschijnt linksboven op de plattegrond. */
+export async function maakVeld(db: Database, accommodatieId: string, b: z.output<typeof veldAanmaken>): Promise<string> {
+  const [a] = await leesAccommodaties(db, sql`id = ${accommodatieId}::uuid`);
+  if (!a) throw nietGevonden();
+  const n = await db.execute<{ id: string }>(sql`
+    insert into veld (club_id, accommodatie_id, naam, ondergrond, afmeting, verlichting, opdeling, positie_x, positie_y, draaiing)
+    values (huidige_club(), ${a.id}::uuid, ${b.naam}, ${b.ondergrond}, ${b.afmeting}, ${b.verlichting}, ${b.opdeling ?? "niet"}, 0, 0, 0)
+    returning id`);
+  const id = n.rows[0]!.id;
+  await log(db, { actie: "aangemaakt", objecttype: "veld", objectId: id, objectnaam: `${a.naam} · ${b.naam}` });
+  return id;
+}
+
+/** Veld wijzigen (S08). */
+export async function wijzigVeld(db: Database, accommodatieId: string, veldId: string, body: z.output<typeof veldWijzigen>) {
+  const { versie, ...nieuw } = body;
+  const [huidig] = await leesVelden(db, sql`id = ${veldId}::uuid and accommodatie_id = ${accommodatieId}::uuid`, true);
+  if (!huidig) throw nietGevonden();
+  controleerVersie(huidig, versie, veldVan(huidig));
+  const w = alleenGewijzigd(huidig, nieuw);
+  // S08: een opdeling met vaste trainingen kan niet weg; alleen deelvelden die blijven bestaan.
+  if (w.opdeling) {
+    const teams = await teamsMetTrainingen(db, [veldId], deelveldletters(w.opdeling));
+    if (teams.length) throw inGebruik(teams, "Een deelveld van dit veld");
+  }
+  if (Object.keys(w).length) {
+    const v = { ...huidig, ...w };
+    await db.execute(sql`
+      update veld set naam = ${v.naam}, ondergrond = ${v.ondergrond}, afmeting = ${v.afmeting},
+        verlichting = ${v.verlichting}, opdeling = ${v.opdeling}
+      where id = ${veldId}::uuid`);
+    await log(db, { actie: "gewijzigd", objecttype: "veld", objectId: veldId, objectnaam: v.naam, wijzigingen: verschillen(huidig, nieuw) });
+  }
+  return { oud: huidig, wijzigingen: verschillen(huidig, nieuw) };
+}
+
 const accParams = clubParams.extend({ accommodatieId: z.uuid() });
 const veldParams = accParams.extend({ veldId: z.uuid() });
 
@@ -198,13 +266,7 @@ export async function accommodatieroutes(app: FastifyInstance, omg: AuthOmgeving
     },
     async (req, reply) =>
       inClub(pool, req, async (db) => {
-        const b = req.body;
-        const n = await db.execute<{ id: string }>(sql`
-          insert into accommodatie (club_id, naam, straat, huisnummer, postcode, plaats)
-          values (huidige_club(), ${b.naam}, ${b.straat ?? null}, ${b.huisnummer ?? null}, ${b.postcode ?? null}, ${b.plaats ?? null})
-          returning id`);
-        const id = n.rows[0]!.id;
-        await log(db, { actie: "aangemaakt", objecttype: "accommodatie", objectId: id, objectnaam: b.naam });
+        const id = await maakAccommodatie(db, req.body);
         void reply.code(201);
         return await eenAccommodatie(opslag, db, id);
       }),
@@ -219,20 +281,7 @@ export async function accommodatieroutes(app: FastifyInstance, omg: AuthOmgeving
     async (req) =>
       inClub(pool, req, async (db) => {
         const id = req.params.accommodatieId;
-        const { versie, ...nieuw } = req.body;
-        const [huidig] = await leesAccommodaties(db, sql`id = ${id}::uuid`, true);
-        if (!huidig) throw nietGevonden();
-        controleerVersie(huidig, versie, await eenAccommodatie(opslag, db, id));
-        const w = alleenGewijzigd(huidig, nieuw);
-        if (Object.keys(w).length) {
-          await db.execute(sql`
-            update accommodatie set
-              naam = ${w.naam ?? huidig.naam}, straat = ${"straat" in w ? w.straat : huidig.straat},
-              huisnummer = ${"huisnummer" in w ? w.huisnummer : huidig.huisnummer},
-              postcode = ${"postcode" in w ? w.postcode : huidig.postcode}, plaats = ${"plaats" in w ? w.plaats : huidig.plaats}
-            where id = ${id}::uuid`);
-          await log(db, { actie: "gewijzigd", objecttype: "accommodatie", objectId: id, objectnaam: w.naam ?? huidig.naam, wijzigingen: verschillen(huidig, nieuw) });
-        }
+        await wijzigAccommodatie(db, id, req.body, () => eenAccommodatie(opslag, db, id));
         return eenAccommodatie(opslag, db, id);
       }),
   );
@@ -281,15 +330,7 @@ export async function accommodatieroutes(app: FastifyInstance, omg: AuthOmgeving
     },
     async (req, reply) =>
       inClub(pool, req, async (db) => {
-        const b = req.body;
-        const [a] = await leesAccommodaties(db, sql`id = ${req.params.accommodatieId}::uuid`);
-        if (!a) throw nietGevonden();
-        const n = await db.execute<{ id: string }>(sql`
-          insert into veld (club_id, accommodatie_id, naam, ondergrond, afmeting, verlichting, opdeling, positie_x, positie_y, draaiing)
-          values (huidige_club(), ${a.id}::uuid, ${b.naam}, ${b.ondergrond}, ${b.afmeting}, ${b.verlichting}, ${b.opdeling ?? "niet"}, 0, 0, 0)
-          returning id`);
-        const id = n.rows[0]!.id;
-        await log(db, { actie: "aangemaakt", objecttype: "veld", objectId: id, objectnaam: `${a.naam} · ${b.naam}` });
+        const id = await maakVeld(db, req.params.accommodatieId, req.body);
         const [v] = await leesVelden(db, sql`id = ${id}::uuid`);
         void reply.code(201);
         return veldVan(v!);
@@ -305,24 +346,7 @@ export async function accommodatieroutes(app: FastifyInstance, omg: AuthOmgeving
     async (req) =>
       inClub(pool, req, async (db) => {
         const { accommodatieId, veldId } = req.params;
-        const { versie, ...nieuw } = req.body;
-        const [huidig] = await leesVelden(db, sql`id = ${veldId}::uuid and accommodatie_id = ${accommodatieId}::uuid`, true);
-        if (!huidig) throw nietGevonden();
-        controleerVersie(huidig, versie, veldVan(huidig));
-        const w = alleenGewijzigd(huidig, nieuw);
-        // S08: een opdeling met vaste trainingen kan niet weg; alleen deelvelden die blijven bestaan.
-        if (w.opdeling) {
-          const teams = await teamsMetTrainingen(db, [veldId], deelveldletters(w.opdeling));
-          if (teams.length) throw inGebruik(teams, "Een deelveld van dit veld");
-        }
-        if (Object.keys(w).length) {
-          const v = { ...huidig, ...w };
-          await db.execute(sql`
-            update veld set naam = ${v.naam}, ondergrond = ${v.ondergrond}, afmeting = ${v.afmeting},
-              verlichting = ${v.verlichting}, opdeling = ${v.opdeling}
-            where id = ${veldId}::uuid`);
-          await log(db, { actie: "gewijzigd", objecttype: "veld", objectId: veldId, objectnaam: v.naam, wijzigingen: verschillen(huidig, nieuw) });
-        }
+        await wijzigVeld(db, accommodatieId, veldId, req.body);
         const [v] = await leesVelden(db, sql`id = ${veldId}::uuid`);
         return veldVan(v!);
       }),

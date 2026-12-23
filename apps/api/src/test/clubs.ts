@@ -25,6 +25,16 @@ export async function maakTestclub(db: Database, naam: string, plaats: string, k
     .values({ clubId, functieCode: "analyse", stand: "aan", reden: "Proef met Analyse" });
 
   await db.insert(s.aiKoppeling).values({ clubId });
+  await db.insert(s.aiVoorstel).values({
+    clubId,
+    handeling: "voorstel_teamindeling",
+    titel: `Oud voorstel ${kort}`,
+    status: "vervallen",
+    vervalreden: "verlopen",
+    vervaltOp: new Date("2026-08-01T10:00:00Z"),
+    afgehandeldOp: new Date("2026-08-01T10:00:00Z"),
+  });
+  await db.insert(s.aiWijziging).values({ clubId, direct: false, aanroep: `aanroep-${kort}` });
 
   const [seizoen] = await db
     .insert(s.seizoen)

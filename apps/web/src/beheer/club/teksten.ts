@@ -1,6 +1,6 @@
 /** Weergave van keuzelijsten uit 4.10 en S08 (spelvorm, speeltijd, veld), ook voor Teams in deel 4. */
 import type { z } from "zod";
-import type { spelvormWaarden } from "@langshetveld/shared";
+import type { AiVervalreden, AiVoorstelKort, AiVoorstelRegel, spelvormWaarden } from "@langshetveld/shared";
 
 export const VELDAFMETING_LABEL = { kwart: "Kwart veld 42 × 30 m", half: "Halve veld 64 × 42 m", heel: "Heel veld 105 × 68 m" } as const;
 export const VELDAFMETING_KORT = { kwart: "Kwart veld", half: "Halve veld", heel: "Heel veld" } as const;
@@ -49,3 +49,53 @@ export function gebruiktTekst(s: { gemaaktDag: string; laatstGebruiktOp: string 
   const tijd = d.toLocaleTimeString("nl-NL", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit" });
   return `${gemaakt} · laatst gebruikt ${dag === vandaagNL(nu) ? `vandaag om ${tijd}` : `op ${datumVoluit(dag)}`}`;
 }
+
+// --- S37 Voorstel beoordelen ----------------------------------------------------------------------------
+
+/** "vandaag 14:20", "gisteren 20:05" of "18 december 14:20"; met "om " ervoor in een lopende zin. */
+export function momentTekst(iso: string, voorTijd = "", nu = new Date()): string {
+  const d = new Date(iso);
+  const dag = vandaagNL(d);
+  const tijd = d.toLocaleTimeString("nl-NL", { timeZone: "Europe/Amsterdam", hour: "2-digit", minute: "2-digit" });
+  const gisteren = new Date(`${vandaagNL(nu)}T12:00:00Z`);
+  gisteren.setUTCDate(gisteren.getUTCDate() - 1);
+  const wanneer = dag === vandaagNL(nu) ? "vandaag" : dag === gisteren.toISOString().slice(0, 10) ? "gisteren" : datumVoluit(dag, false);
+  return `${wanneer} ${voorTijd}${tijd}`;
+}
+
+/** "30 december" */
+export const vervaltTekst = (iso: string) => datumVoluit(vandaagNL(new Date(iso)), false);
+
+export const VERVALREDEN_TEKST: Record<AiVervalreden, string> = {
+  verlopen: "Dit voorstel is vervallen: het is niet binnen 7 dagen beoordeeld.",
+  sleutel_vervangen: "Dit voorstel is vervallen: de clubsleutel is vervangen.",
+  uitgezet: "Dit voorstel is vervallen: de MCP-koppeling is uitgezet.",
+  niveau_lager: "Dit voorstel is vervallen: de clubsleutel mag alleen nog lezen.",
+  privacy: "Dit voorstel is vervallen: de gegevens van een speler zijn gewist.",
+};
+
+/** Onder de naam: "2018 · O9", met het veld erbij als dat niet uit Nu en Wordt blijkt. */
+export const regelSub = (r: Pick<AiVoorstelRegel, "object" | "toelichting" | "veld">) =>
+  [r.toelichting, r.object.soort === "speler" && ["Team", "Status", "Speler"].includes(r.veld) ? null : r.veld].filter(Boolean).join(" · ");
+
+/** De waarschuwing boven het voorstel, of niets. */
+export function letOpTekst(regels: Pick<AiVoorstelRegel, "object" | "letOp" | "wordt">[]): { titel: string; tekst: string } | null {
+  const met = regels.filter((r) => r.letOp);
+  if (met.length === 0) return null;
+  const n = met.length;
+  const pastNiet = met.every((r) => r.letOp!.label === "Past niet");
+  const titel = pastNiet
+    ? n === 1
+      ? "1 speler past niet bij het nieuwe team."
+      : `${n} spelers passen niet bij het nieuwe team.`
+    : n === 1
+      ? "Let op bij 1 wijziging."
+      : `Let op bij ${n} wijzigingen.`;
+  const eerste = met[0]!;
+  const wie = n === 1 ? `${eerste.object.naam}: ${eerste.letOp!.tekst}.` : "Ze staan hieronder bij Let op.";
+  return { titel, tekst: `${wie} Je kunt het voorstel wel goedkeuren.` };
+}
+
+/** "Vandaag 14:20 · vervalt 30 december" op S36. */
+export const voorstelTekst = (v: Pick<AiVoorstelKort, "gemaaktOp" | "vervaltOp">, nu = new Date()) =>
+  `${hoofdletter(momentTekst(v.gemaaktOp, "", nu))} · vervalt ${vervaltTekst(v.vervaltOp)}`;

@@ -19,6 +19,7 @@ import {
   uitBeschikbaar,
   uitDeel,
   uitSeizoen,
+  uitVersie,
   uitVerwijzing,
 } from "../handeling.js";
 
@@ -35,6 +36,7 @@ const uitSpeler = z.strictObject({
   voorkeursvoet: z.string().nullable(),
   beschikbaarheid: uitBeschikbaar,
   signalen: z.array(z.string()).describe("geen_team, past_niet (past niet in de leeftijdsklasse van het team) of mogelijk_dubbel."),
+  versie: uitVersie,
 });
 
 function spelerVan(r: ReturnType<typeof rijVan>): z.input<typeof uitSpeler> {
@@ -50,6 +52,7 @@ function spelerVan(r: ReturnType<typeof rijVan>): z.input<typeof uitSpeler> {
     voorkeursvoet: r.voorkeursvoet,
     beschikbaarheid: beschikbaarVan(r.onbeschikbaar),
     signalen: r.signalen,
+    versie: r.versie,
   };
 }
 

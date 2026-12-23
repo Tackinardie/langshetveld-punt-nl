@@ -27,6 +27,9 @@ import { HANDELINGEN } from "./handelingen/index.js";
 import { handelingenVoor } from "./server.js";
 import { maakPogingenrem, niveauMag, sleutelUitHeader } from "./toegang.js";
 
+/** Deel 1; bewerken en voorstellen staan in wijzigen.test.ts. */
+const LEZEN = HANDELINGEN.filter((h) => h.niveau === "lezen");
+
 const MODERN = "2026-07-28";
 const vandaagNL = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
 const dagen = (n: number) => aiGeldigTot(vandaagNL(), n);
@@ -68,6 +71,7 @@ describe("MCP-koppeling zonder database", () => {
         "aantal",
         "actieveTeams",
         "adres",
+        "afgehandeldOp",
         "afmeting",
         "begintijd",
         "behouden",
@@ -95,17 +99,22 @@ describe("MCP-koppeling zonder database", () => {
         "kerncijfers",
         "leeftijdscategorie",
         "leeftijdsopbouw",
+        "letOp",
         "lichting",
+        "link",
         "maxWissels",
         "meisjes",
+        "melding",
         "minutenPerPeriode",
         "naam",
         "naarAndereLichting",
         "nieuw",
         "niveau",
+        "object",
         "onbekend",
         "ondergrond",
         "openUitnodigingen",
+        "oud",
         "overigeStaf",
         "overlapt",
         "overlaptMet",
@@ -122,6 +131,7 @@ describe("MCP-koppeling zonder database", () => {
         "signaal",
         "signalen",
         "sleutel",
+        "soort",
         "speler",
         "spelers",
         "spelersMetTeam",
@@ -145,6 +155,7 @@ describe("MCP-koppeling zonder database", () => {
         "trainingen",
         "trainingsdagen",
         "type",
+        "uitgevoerd",
         "vanAndereLichting",
         "vandaag",
         "vastTeam",
@@ -154,23 +165,30 @@ describe("MCP-koppeling zonder database", () => {
         "velden",
         "vergelekenMet",
         "verlichting",
+        "verouderd",
         "verschil",
+        "versie",
         "vertrokken",
+        "vervaltOp",
+        "veteranencategorie",
         "volgende",
         "voorkeursvoet",
+        "voorstel",
         "vorigSeizoen",
+        "wijzigingen",
         "wisselregel",
       ]
     `);
   });
 
-  it("elke handeling heeft een geldige naam, een Nederlandse titel en beschrijving, en is alleen lezen", () => {
+  it("elke handeling heeft een geldige naam, een Nederlandse titel en beschrijving, en zegt of hij wijzigt (MCP-GEB-03)", () => {
     expect(new Set(HANDELINGEN.map((h) => h.naam)).size).toBe(HANDELINGEN.length);
     for (const h of HANDELINGEN) {
       expect(h.naam).toMatch(/^[a-z_]{1,64}$/);
       expect(h.beschrijving.length).toBeGreaterThan(40);
-      expect(h.niveau).toBe("lezen");
+      if (h.niveau === "lezen") expect(h.wijzigt).toBeUndefined();
     }
+    expect(HANDELINGEN.filter((h) => h.niveau === "bewerken" && !h.wijzigt).map((h) => h.naam)).toEqual(["voorstel_status"]);
   });
 
   it("een sleutel met Lezen krijgt geen handelingen met Bewerken (MCP-GEB-02)", () => {
@@ -362,8 +380,8 @@ describe.skipIf(!TEST_DATABASE_URL)("MCP-koppeling (S36)", () => {
       expect(x.rows).toEqual([]);
     });
 
-    it("kent alleen 30, 90, 180 en 365 dagen, en biedt bewerken nog niet aan (M7, deel 2)", async () => {
-      for (const extra of [{ geldigheidDagen: 366 }, { geldigheidDagen: 0 }, { niveau: "bewerken" }]) {
+    it("kent alleen 30, 90, 180 en 365 dagen (M7)", async () => {
+      for (const extra of [{ geldigheidDagen: 366 }, { geldigheidDagen: 0 }]) {
         expect((await cb.post(`${basis}/ai-koppeling/sleutel`, { akkoord: AI_AKKOORD_VERSIE, code: "123456", ...extra })).statusCode).toBe(400);
       }
       expect((await maakSleutel({ geldigheidDagen: 365 })).koppeling.sleutel!.geldigTot).toBe(dagen(365));
@@ -515,7 +533,7 @@ describe.skipIf(!TEST_DATABASE_URL)("MCP-koppeling (S36)", () => {
 
     it("naar bewerken kan niet op dezelfde sleutel; naar lezen geldt direct (MCP-BEH-06)", async () => {
       await maakSleutel();
-      expect((await cb.patch(`${basis}/ai-koppeling`, { versie: (await stand()).versie, niveau: "bewerken" })).statusCode).toBe(400);
+      expect((await cb.patch(`${basis}/ai-koppeling`, { versie: (await stand()).versie, niveau: "bewerken" })).statusCode).toBe(422);
       await db().execute(sql`update ai_koppeling set niveau = 'bewerken' where club_id = ${waterkant.clubId}::uuid`);
       const r = await cb.patch(`${basis}/ai-koppeling`, { versie: (await stand()).versie, niveau: "lezen" });
       expect(r.json().niveau).toBe("lezen");
@@ -572,7 +590,7 @@ describe.skipIf(!TEST_DATABASE_URL)("MCP-koppeling (S36)", () => {
       const r = await mcp(sleutel, "tools/list");
       expect(r.headers["mcp-session-id"]).toBeUndefined();
       const tools = r.json().result.tools as { name: string; title: string; annotations: { readOnlyHint: boolean }; inputSchema: { type: string }; outputSchema: { type: string } }[];
-      expect(tools.map((t) => t.name)).toEqual(HANDELINGEN.map((h) => h.naam));
+      expect(tools.map((t) => t.name)).toEqual(LEZEN.map((h) => h.naam));
       for (const t of tools) expect(t).toMatchObject({ title: expect.any(String), annotations: { readOnlyHint: true }, inputSchema: { type: "object" }, outputSchema: { type: "object" } });
       expect((await app.inject({ method: "GET", url: "/mcp", headers: { authorization: `Bearer ${sleutel}` } })).statusCode).toBe(405);
     });
@@ -591,7 +609,7 @@ describe.skipIf(!TEST_DATABASE_URL)("MCP-koppeling (S36)", () => {
         return JSON.parse(tekst).result;
       };
       expect(await oud("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1" } })).toMatchObject({ protocolVersion: "2025-11-25", serverInfo: { name: "langshetveld.nl" } });
-      expect((await oud("tools/list", {})).tools).toHaveLength(HANDELINGEN.length);
+      expect((await oud("tools/list", {})).tools).toHaveLength(LEZEN.length);
       expect((await oud("tools/call", { name: "club_context", arguments: {} })).structuredContent.club).toBe("v.v. De Waterkant");
     });
 
@@ -674,11 +692,11 @@ describe.skipIf(!TEST_DATABASE_URL)("MCP-koppeling (S36)", () => {
 
     it("geen enkel antwoord bevat gegevens die niet naar de AI-app mogen (MCP-PRV-01)", async () => {
       const { sleutel } = await maakSleutel();
-      expect(vragen(waterkant).map(([n]) => n)).toEqual(HANDELINGEN.map((h) => h.naam));
+      expect(vragen(waterkant).map(([n]) => n)).toEqual(LEZEN.map((h) => h.naam));
       // Signalen over uitnodigingen, privacyverzoeken en bewaartermijnen: alleen het aantal.
       await db().execute(sql`update uitnodiging set status = 'verstuurd', verloopt_op = now() - interval '1 day'`);
       await db().execute(sql`update privacyverzoek set ontvangen_op = current_date - 28`);
-      const verboden = /Ouder W|geblesseerd|2026-12-01|GEHEIM|geheim|@voorbeeld|0600000|foto|contact|lhv_club|token|versie"/i;
+      const verboden = /Ouder W|geblesseerd|2026-12-01|GEHEIM|geheim|@voorbeeld|0600000|foto|contact|lhv_club|token/i;
       for (const [naam, args] of vragen(waterkant)) {
         await goed(sleutel, naam, args);
         const r = await mcp(sleutel, "tools/call", { name: naam, arguments: args });
