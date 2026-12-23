@@ -1,6 +1,6 @@
 # AI-koppeling (MCP)
 
-**Status: besluiten M1 tot en met M9 vastgesteld op 23 december 2026. De schermen S36 en S37 zijn ontworpen en wachten op goedkeuring; er is nog niets gebouwd.**
+**Status: besluiten M1 tot en met M9 vastgesteld op 23 december 2026. De schermen S36 en S37 zijn ontworpen en door Martijn goedgekeurd; er is nog niets gebouwd.**
 
 Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. De bouw volgt na Gate 1 (M9).
 
@@ -280,9 +280,9 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 
 - [x] M1 tot en met M9 zijn besloten.
 - [ ] De nieuwe schermen, velden en rechten zijn bij de bouw verwerkt in de requirements van fase 1.
-- [ ] S36 en S37 zijn goedgekeurd (ontworpen op 23 december 2026).
+- [x] S36 en S37 zijn ontworpen en goedgekeurd (23 december 2026).
 - [ ] Alle Must-eisen zijn gebouwd en automatisch getest.
 - [ ] Acceptatietest op de testomgeving met De Waterkant: aanzetten, sleutel maken, verbinden vanuit Claude, een vraag stellen, één speler wijzigen, een voorstel goedkeuren, het logboek controleren en de sleutel vervangen.
 - [ ] De oude sleutel werkt aantoonbaar niet meer, en de sleutel van De Waterkant geeft niets van een andere club.
 
-**Volgorde.** Eerst goedkeuring van S36 en S37, dan Gate 1, daarna de bouw en de eigen acceptatietest.
+**Volgorde.** Eerst Gate 1, daarna de bouw en de eigen acceptatietest.

@@ -201,7 +201,7 @@ Alle getallen in de ontwerpen zijn voorbeeldgetallen van de fictieve club v.v. D
 
 ## S36–S37 AI-koppeling
 
-Ontworpen op 23 december 2026 in deze repo, nog niet goedgekeurd en nog niet overgenomen op het canvas. Voor deze schermen is deze map daarom de bron. De HTML opent direct in de browser. Specificatie: [10-ai-koppeling.md](../requirements/10-ai-koppeling.md).
+Ontworpen op 23 december 2026 in deze repo en goedgekeurd door Martijn, nog niet overgenomen op het canvas. Voor deze schermen is deze map daarom de bron. De HTML opent direct in de browser. Specificatie: [10-ai-koppeling.md](../requirements/10-ai-koppeling.md).
 
 | Scherm | Omschrijving | Afbeelding |
 |---|---|---|
