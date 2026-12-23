@@ -59,7 +59,7 @@
 .lhv-coach .lhv-paneel .lhv-veld__invoer { background: var(--vlak-basis); }
 .lhv-coach .lhv-segment { align-self: stretch; border: 0; border-radius: 0; overflow: visible; }
 .lhv-coach .lhv-segment button { justify-content: center; border: 1px solid var(--lijn-sterk); background: var(--vlak-basis); }
-.lhv-coach .lhv-segment button.lhv-segment--aan { background: var(--kleur-3); border-color: var(--kleur-3); color: var(--op-kleur-3); font-weight: 600; }
+.lhv-coach .lhv-segment button.lhv-segment--aan, .lhv-coach .lhv-segment button[aria-pressed="true"] { background: var(--kleur-3); border-color: var(--kleur-3); color: var(--op-kleur-3); font-weight: 600; }
 
 /* C04: een rij is een link; bij een lange naam breekt de tekst af */
 .lhv-coach a.lhv-wrij { color: var(--inkt); }
@@ -115,3 +115,19 @@ body:has(.lhv-coach) .lhv-toast { background: var(--vlak-hoog); color: var(--ink
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* C08 en C10 */
+:where(.lhv-coach) .lhv-cmaand { display: flex; align-items: center; }
+:where(.lhv-coach) .lhv-cmaand b { min-width: 136px; text-align: center; font-weight: 600; }
+:where(.lhv-coach) .lhv-kal__dag { color: var(--inkt); min-width: 0; }
+:where(.lhv-coach) .lhv-kal__dag--vandaag b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+.lhv-coach .lhv-kal__dag:focus-visible { outline-offset: -5px; }
+:where(.lhv-coach) .lhv-kal__item { max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
+:where(.lhv-coach) .lhv-cdagdeel + .lhv-cdagdeel { margin-top: var(--ruimte-6); }
+:where(.lhv-coach) .lhv-cdagdeel__knoppen { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+.lhv-coach .lhv-cdagdeel__knoppen .lhv-knop { justify-content: center; text-decoration: none; }
+/* Lange lijst: Opslaan blijft in beeld. */
+:where(.lhv-coach) .lhv-ckop--vast { position: sticky; top: 0; z-index: 2; padding: 4px 0; background: var(--vlak-basis); }
+.lhv-coach .lhv-aanw .lhv-segment { grid-auto-columns: auto; grid-template-columns: 1fr 1fr 1fr 1.15fr; }
+:where(.lhv-coach) .lhv-aanw__rij > span { min-width: 0; overflow-wrap: anywhere; }
+:where(.lhv-coach) .lhv-aanw__reden { grid-column: 3; min-height: 48px; width: 100%; padding: 0 12px; background: var(--vlak-basis); color: var(--inkt); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); font: inherit; font-size: 16px; }

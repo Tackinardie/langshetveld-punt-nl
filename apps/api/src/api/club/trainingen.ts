@@ -16,10 +16,13 @@ import {
   trainingAntwoord,
   trainingenlijst,
   trainingQuery,
+  trainingsopties,
   trainingWijzigen,
   teamrolMag,
   type Teamactie,
   type Teamrol,
+  type Trainingsopties,
+  weekdata,
   type TrainingAntwoord,
 } from "@langshetveld/shared";
 import { sql, type SQL } from "drizzle-orm";
@@ -168,19 +171,20 @@ async function leesAanwezigheid(db: Database, teamId: string, waar: SQL) {
     speler_id: string;
     naam: string;
     type: "vast" | "invaller" | null;
+    rugnummer: number | null;
     status: "aanwezig" | "afgemeld" | "afwezig_zonder_bericht" | "geblesseerd" | null;
     reden: string | null;
   }>(sql`
     with leden as (
-      select tl.speler_id, tl.type from teamlidmaatschap tl join speler sp on sp.club_id = tl.club_id and sp.id = tl.speler_id
+      select tl.speler_id, tl.type, tl.rugnummer from teamlidmaatschap tl join speler sp on sp.club_id = tl.club_id and sp.id = tl.speler_id
       where tl.team_id = ${teamId}::uuid and tl.beeindigd_op is null and sp.status = 'actief'
     ), vastgelegd as (select a.speler_id, a.status, a.reden from aanwezigheid a where ${waar})
-    select coalesce(l.speler_id, v.speler_id) as speler_id, ${spelernaam("sp")} as naam, l.type, v.status, v.reden
+    select coalesce(l.speler_id, v.speler_id) as speler_id, ${spelernaam("sp")} as naam, l.type, l.rugnummer, v.status, v.reden
     from leden l full join vastgelegd v on v.speler_id = l.speler_id
     left join speler sp on sp.id = coalesce(l.speler_id, v.speler_id)
     order by l.type desc nulls last, naam`);
   return {
-    spelers: r.rows.map((x) => ({ spelerId: x.speler_id, naam: x.naam, type: x.type, status: x.status, reden: x.reden })),
+    spelers: r.rows.map((x) => ({ spelerId: x.speler_id, naam: x.naam, type: x.type, rugnummer: x.rugnummer, status: x.status, reden: x.reden })),
   };
 }
 
@@ -254,7 +258,7 @@ export async function trainingroutes(app: FastifyInstance, pool: pg.Pool) {
     "/teams/:teamId/trainingskalender",
     {
       config: team("training.beheren"),
-      schema: { tags, summary: "Losse training plannen (TAB-TRN-01)", params: teamParams, body: trainingAanmaken, response: { 200: trainingAntwoord, 201: trainingAntwoord } },
+      schema: { tags, summary: "Losse training plannen, eenmalig of elke week tot een einddatum (TAB-TRN-01)", params: teamParams, body: trainingAanmaken, response: { 200: trainingAntwoord, 201: trainingAntwoord } },
     },
     async (req, reply) =>
       inClub(pool, req, async (db) => {
@@ -280,15 +284,43 @@ export async function trainingroutes(app: FastifyInstance, pool: pg.Pool) {
         }
         vereisWijzigbaar({ seizoen_status: tm.seizoen_status, team_status: tm.status });
         await controleerPlanning(db, { ...b, veldId: b.veldId ?? null, deelveld: b.deelveld ?? null }, tm);
-        const n = await db.execute<{ id: string }>(sql`
-          insert into training (id, club_id, team_id, datum, begintijd, eindtijd, veld_id, deelveld, thema)
-          values (coalesce(${b.id ?? null}::uuid, uuid_v7()), huidige_club(), ${req.params.teamId}::uuid, ${b.datum}::date,
-            ${b.begintijd}::time, ${b.eindtijd}::time, ${b.veldId ?? null}::uuid, ${b.deelveld ?? null}, ${b.thema ?? null})
-          returning id`);
-        const id = n.rows[0]!.id;
-        await log(db, { actie: "aangemaakt", objecttype: "training", objectId: id, objectnaam: b.datum });
+        if (b.wekelijksTot && b.wekelijksTot < b.datum) throw veldFout("wekelijksTot", "ongeldig", "De einddatum ligt voor de eerste training");
+        if (b.wekelijksTot && b.wekelijksTot > tm.einddatum) throw veldFout("wekelijksTot", "ongeldig", "Deze datum valt buiten het seizoen van het team");
+        // Elke week geeft losse trainingen. De eigen sleutel hoort bij de eerste; alles gaat in één transactie.
+        const ids: string[] = [];
+        for (const datum of weekdata(b.datum, b.wekelijksTot ?? b.datum)) {
+          const n = await db.execute<{ id: string }>(sql`
+            insert into training (id, club_id, team_id, datum, begintijd, eindtijd, veld_id, deelveld, thema)
+            values (coalesce(${ids.length ? null : (b.id ?? null)}::uuid, uuid_v7()), huidige_club(), ${req.params.teamId}::uuid, ${datum}::date,
+              ${b.begintijd}::time, ${b.eindtijd}::time, ${b.veldId ?? null}::uuid, ${b.deelveld ?? null}, ${b.thema ?? null})
+            returning id`);
+          ids.push(n.rows[0]!.id);
+          await log(db, { actie: "aangemaakt", objecttype: "training", objectId: n.rows[0]!.id, objectnaam: datum });
+        }
         reply.code(201);
-        return antwoordVan(db, id);
+        return antwoordVan(db, ids[0]!);
+      }),
+  );
+
+  r.get(
+    "/teams/:teamId/trainingsopties",
+    {
+      config: team("training.beheren"),
+      schema: { tags, summary: "Voor het plannen van een training: seizoen, velden met deelvelden en de vaste trainingen (C09)", params: teamParams, response: { 200: trainingsopties } },
+    },
+    async (req) =>
+      inClub(pool, req, async (db) => {
+        const t = await db.execute<{ seizoen_id: string }>(sql`select seizoen_id from team where id = ${req.params.teamId}::uuid`);
+        if (!t.rows[0]) throw nietGevonden();
+        await teamToegang(db, req, req.params.teamId);
+        const velden = await db.execute<Trainingsopties["velden"][number]>(sql`
+          select vd.id, vd.naam, ac.naam as accommodatie, vd.opdeling
+          from veld vd join accommodatie ac on ac.club_id = vd.club_id and ac.id = vd.accommodatie_id
+          where ac.status = 'actief' order by ac.naam, vd.naam`);
+        const vast = await db.execute<Trainingsopties["vasteTrainingen"][number]>(sql`
+          select dag, to_char(begintijd, 'HH24:MI') as begintijd, to_char(eindtijd, 'HH24:MI') as eindtijd, veld_id as "veldId", deelveld
+          from vaste_training where team_id = ${req.params.teamId}::uuid order by dag, begintijd`);
+        return { seizoen: seizoenKort(await kiesSeizoen(db, t.rows[0].seizoen_id)), velden: velden.rows, vasteTrainingen: vast.rows };
       }),
   );
 
@@ -326,7 +358,8 @@ export async function trainingroutes(app: FastifyInstance, pool: pg.Pool) {
           await controleerPlanning(db, m, t);
           await db.execute(sql`
             update training set datum = ${m.datum}::date, begintijd = ${m.begintijd}::time, eindtijd = ${m.eindtijd}::time,
-              veld_id = ${m.veldId}::uuid, deelveld = ${m.deelveld}, thema = ${m.thema}, aangepast = uit_reeks
+              veld_id = ${m.veldId}::uuid, deelveld = ${m.deelveld}, thema = ${m.thema}, aangepast = uit_reeks,
+              reeksdatum = case when uit_reeks and ${m.datum}::date <> datum then coalesce(reeksdatum, datum) else reeksdatum end
             where id = ${t.id}::uuid`);
           await log(db, { actie: "gewijzigd", objecttype: "training", objectId: t.id, objectnaam: m.datum, wijzigingen });
         }

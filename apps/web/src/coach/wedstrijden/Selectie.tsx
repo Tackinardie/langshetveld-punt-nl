@@ -101,7 +101,7 @@ function Spelerskaart({ kaart: k, gekozen, cijfers, bijKiezen }: { kaart: Kaart;
             <Cijfer n={Math.round(c.seconden / 60)} tekst="min" />
             <Cijfer n={c.doelpunten} tekst="doelp." />
             <Cijfer n={c.assists} tekst="assists" />
-            <Cijfer n={cijfers!.trainingen ? `${Math.round((100 * c.aanwezigTrainingen) / cijfers!.trainingen)}%` : "–"} tekst="opk." />
+            <Cijfer n={c.vastgelegdTrainingen ? `${Math.round((100 * c.aanwezigTrainingen) / c.vastgelegdTrainingen)}%` : "–"} tekst="opk." />
           </span>
         )
       )}

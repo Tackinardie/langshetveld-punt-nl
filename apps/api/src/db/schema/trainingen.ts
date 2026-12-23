@@ -54,6 +54,8 @@ export const training = pgTable(
     status: text("status").notNull().default("gepland"),
     uitReeks: boolean("uit_reeks").notNull().default(false),
     aangepast: boolean("aangepast").notNull().default(false),
+    /** De dag in de reeks waar deze training voor staat, als iemand haar naar een andere dag heeft verplaatst (W6). */
+    reeksdatum: date("reeksdatum"),
     ...technisch(),
   },
   (t) => [

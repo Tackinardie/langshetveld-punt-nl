@@ -8,7 +8,7 @@ import { eersteWedstrijd, lokaal, resultaten, stappen, trainingenVoorop, uitslag
 const w = (id: string, aanvang: string, p: Partial<WedstrijdAntwoord> = {}): WedstrijdAntwoord =>
   ({ id, aanvang, tegenstander: "SV Oostkade", thuisUit: "thuis", soort: "competitie", status: "gepland", stand: null, periodes: 2, minutenPerPeriode: 30, spelvorm: 8, ...p }) as WedstrijdAntwoord;
 const tr = (id: string, datum: string, p: Partial<TrainingAntwoord> = {}): TrainingAntwoord =>
-  ({ id, datum, begintijd: "17:30", eindtijd: "18:45", status: "gepland", vastgelegd: 0, ...p }) as TrainingAntwoord;
+  ({ id, datum, begintijd: "17:30", eindtijd: "18:45", status: "gepland", aanwezig: 0, vastgelegd: 0, ...p }) as TrainingAntwoord;
 const nu = Date.parse("2026-10-08T10:00:00Z");
 
 describe("startscherm: eerste wedstrijd (C01)", () => {
@@ -51,11 +51,11 @@ describe("startscherm: volgende stap", () => {
 
 describe("startscherm: trainingen en uitslagen", () => {
   it("de laatste training zonder aanwezigheid staat voorop, hoogstens drie regels", () => {
-    const items = [tr("1", "2026-10-05", { vastgelegd: 17 }), tr("2", "2026-10-07"), tr("3", "2026-10-12"), tr("4", "2026-10-14"), tr("5", "2026-10-19")];
+    const items = [tr("1", "2026-10-05", { aanwezig: 13, vastgelegd: 17 }), tr("2", "2026-10-07"), tr("3", "2026-10-12"), tr("4", "2026-10-14"), tr("5", "2026-10-19")];
     expect(trainingenVoorop(items, nu).map((t) => [t.training.id, t.invullen])).toEqual([["2", true], ["3", false], ["4", false]]);
   });
   it("ingevuld of afgelast vraagt niets", () => {
-    expect(trainingenVoorop([tr("1", "2026-10-07", { vastgelegd: 17 })], nu)).toEqual([]);
+    expect(trainingenVoorop([tr("1", "2026-10-07", { aanwezig: 13, vastgelegd: 17 })], nu)).toEqual([]);
     expect(trainingenVoorop([tr("1", "2026-10-07", { status: "afgelast" })], nu)).toEqual([]);
   });
   it("vergelijkt in Nederlandse tijd", () => {

@@ -218,6 +218,13 @@
       "when": 1798053098564,
       "tag": "0030_ai_voorstel_beveiliging",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798063289128,
+      "tag": "0031_training_reeksdatum",
+      "breakpoints": true
     }
   ]
 }

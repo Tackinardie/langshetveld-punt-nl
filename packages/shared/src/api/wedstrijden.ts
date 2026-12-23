@@ -251,6 +251,8 @@ export const seizoenSpeeltijd = z.object({
       rodeKaarten: z.number().int(),
       /** Gehouden trainingen waarbij de speler aanwezig was. */
       aanwezigTrainingen: z.number().int(),
+      /** Gehouden trainingen waarbij voor deze speler iets is ingevuld; hierover wordt de opkomst berekend. */
+      vastgelegdTrainingen: z.number().int(),
     }),
   ),
 });

@@ -144,6 +144,18 @@ describe.skipIf(!TEST_DATABASE_URL)("Trainingen en aanwezigheid (stap 4 deel 2)"
       expect(na.filter((t) => weekdag(t.datum) === 5).length).toBeGreaterThan(10);
     });
 
+    it("een verplaatste training telt voor de dag waar zij vandaan komt: die dag wordt niet opnieuw gevuld", async () => {
+      const vast = [{ dag: 2, begintijd: "17:30", eindtijd: "18:45", veldId: waterkant.veldId }];
+      await vasteTrainingen(vast);
+      const t = (await kalender()).filter((x) => x.uitReeks && !x.aangepast && x.status === "gepland" && weekdag(x.datum) === 2)[3]!;
+      const p = await b.trainer!.patch(`${basis}/trainingen/${t.id}`, { versie: t.versie, datum: plusDagen(t.datum, 1) });
+      expect(p.json()).toMatchObject({ datum: plusDagen(t.datum, 1), aangepast: true });
+      await vasteTrainingen([{ ...vast[0]!, eindtijd: "19:00" }]);
+      const na = await kalender();
+      expect(na.filter((x) => x.datum === t.datum)).toEqual([]);
+      expect(na.filter((x) => x.id === t.id)).toHaveLength(1);
+    });
+
     it("archiveren van het team haalt de onaangeroerde toekomstige trainingen weg", async () => {
       const [team] = await db()
         .insert(s.team)
@@ -195,6 +207,28 @@ describe.skipIf(!TEST_DATABASE_URL)("Trainingen en aanwezigheid (stap 4 deel 2)"
       expect(eerste.json()).toMatchObject({ id, thema: "Afronden", uitReeks: false, aangepast: false });
       const nogmaals = await losseTraining(b.coach!, { id, thema: "Afronden" });
       expect([nogmaals.statusCode, nogmaals.json().id]).toEqual([200, id]);
+    });
+
+    it("elke week tot een einddatum geeft losse trainingen, ook bij opnieuw versturen maar één keer (US-15.02)", async () => {
+      const id = randomUUID();
+      const begin = plusDagen(vandaag, 5);
+      const extra = { id, datum: begin, thema: "Extra keeperstraining", wekelijksTot: plusDagen(begin, 20) };
+      expect((await losseTraining(b.trainer!, extra)).statusCode).toBe(201);
+      expect((await losseTraining(b.trainer!, extra)).statusCode).toBe(200);
+      const gemaakt = (await kalender()).filter((t) => (t as unknown as { thema: string }).thema === extra.thema);
+      expect(gemaakt.map((t) => [t.datum, t.uitReeks])).toEqual([0, 7, 14].map((n) => [plusDagen(begin, n), false]));
+      for (const wekelijksTot of ["2027-08-01", vandaag]) {
+        expect((await losseTraining(b.trainer!, { datum: begin, wekelijksTot })).json().velden[0].veld).toBe("wekelijksTot");
+      }
+    });
+
+    it("de opties voor het formulier: velden, vaste trainingen en seizoen, alleen voor wie plant (C09)", async () => {
+      const pad = `${basis}/teams/${waterkant.teamId}/trainingsopties`;
+      const o = (await b.trainer!.get(pad)).json();
+      expect(o.velden.map((v: { id: string }) => v.id)).toContain(waterkant.veldId);
+      expect(o.seizoen.einddatum).toBe("2027-06-30");
+      expect(Array.isArray(o.vasteTrainingen)).toBe(true);
+      expect((await b.assistent!.get(pad)).statusCode).toBe(403);
     });
 
     it("een training uit de reeks kan niet weg, alleen worden afgelast; een losse wel", async () => {
@@ -271,10 +305,11 @@ describe.skipIf(!TEST_DATABASE_URL)("Trainingen en aanwezigheid (stap 4 deel 2)"
       const speeltijd = async () => {
         const sz = (await b.coach!.get(`${basis}/teams/${waterkant.teamId}/speeltijd`)).json() as {
           trainingen: number;
-          spelers: { spelerId: string; aanwezigTrainingen: number }[];
+          spelers: { spelerId: string; aanwezigTrainingen: number; vastgelegdTrainingen: number }[];
         };
         const per = new Map(sz.spelers.map((x) => [x.spelerId, x.aanwezigTrainingen]));
-        return { trainingen: sz.trainingen, daan: per.get(sp.daan!)!, noor: per.get(sp.noor!)! };
+        const noorVastgelegd = sz.spelers.find((x) => x.spelerId === sp.noor)!.vastgelegdTrainingen;
+        return { trainingen: sz.trainingen, daan: per.get(sp.daan!)!, noor: per.get(sp.noor!)!, noorVastgelegd };
       };
       const voor = await speeltijd();
       const t = (await losseTraining(b.coach!, { datum: plusDagen(vandaag, -1) })).json() as Training;
@@ -306,7 +341,7 @@ describe.skipIf(!TEST_DATABASE_URL)("Trainingen en aanwezigheid (stap 4 deel 2)"
       expect(weg.json().spelers.find((x: { spelerId: string }) => x.spelerId === sp.sem).status).toBeNull();
 
       // De speeltijd telt de gehouden training en de aanwezigheid mee; afgemeld telt niet.
-      expect(await speeltijd()).toEqual({ trainingen: voor.trainingen + 1, daan: voor.daan + 1, noor: voor.noor });
+      expect(await speeltijd()).toEqual({ trainingen: voor.trainingen + 1, daan: voor.daan + 1, noor: voor.noor, noorVastgelegd: voor.noorVastgelegd + 1 });
     });
 
     it("ook bij een wedstrijd; een afgelaste training niet", async () => {

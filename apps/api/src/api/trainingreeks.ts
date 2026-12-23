@@ -6,7 +6,8 @@
  * datum en begintijd, niet op de vaste training zelf. Per datum:
  * - een onaangeroerde training uit de reeks met dezelfde begintijd blijft en krijgt de nieuwe eindtijd en het veld;
  * - een training die iemand zelf heeft gewijzigd of afgelast, of met aanwezigheid of onderdelen, blijft altijd
- *   staan en telt voor een plek in de reeks (zodat er geen tweede training bij komt);
+ *   staan en telt voor een plek in de reeks (zodat er geen tweede training bij komt). Is zij naar een andere dag
+ *   verplaatst, dan telt zij voor de dag waar zij vandaan komt (reeksdatum);
  * - wat over is van de onaangeroerde trainingen verdwijnt; wat ontbreekt komt erbij.
  * Losse trainingen (niet uit de reeks) blijven buiten beschouwing.
  */
@@ -31,14 +32,14 @@ export async function planReeks(db: Database, teamId: string): Promise<{ toegevo
   ).rows;
   const bestaand = (
     await db.execute<Bestaand>(sql`
-      select tr.id, tr.datum::text as datum, to_char(tr.begintijd, 'HH24:MI') as begintijd, to_char(tr.eindtijd, 'HH24:MI') as eindtijd,
+      select tr.id, coalesce(tr.reeksdatum, tr.datum)::text as datum, to_char(tr.begintijd, 'HH24:MI') as begintijd, to_char(tr.eindtijd, 'HH24:MI') as eindtijd,
         tr.veld_id, tr.deelveld,
         (tr.aangepast or tr.status <> 'gepland'
           or exists (select 1 from aanwezigheid a where a.training_id = tr.id)
           or exists (select 1 from trainingsonderdeel o where o.training_id = tr.id)) as beschermd
       from training tr
-      where tr.team_id = ${teamId}::uuid and tr.uit_reeks and tr.datum >= current_date
-      order by tr.datum, tr.begintijd`)
+      where tr.team_id = ${teamId}::uuid and tr.uit_reeks and coalesce(tr.reeksdatum, tr.datum) >= current_date
+      order by 2, tr.begintijd`)
   ).rows;
 
   const perDatum = new Map<string, { gewenst: Plek[]; vrij: Bestaand[]; beschermd: Bestaand[] }>();
