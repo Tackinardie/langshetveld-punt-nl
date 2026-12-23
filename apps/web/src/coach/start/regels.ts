@@ -1,5 +1,5 @@
 /** Regels van het startscherm (C01): welke wedstrijd voorop staat en wat de coach als eerste moet doen. */
-import type { TrainingAntwoord, WedstrijdAntwoord, WedstrijdselectieAntwoord } from "@langshetveld/shared";
+import type { TrainingAntwoord, WedstrijdAntwoord } from "@langshetveld/shared";
 import type { Teamrecht } from "../omgeving";
 
 const MINUUT = 60_000;
@@ -28,11 +28,10 @@ export type Stap = { label: string; tekst: string; klaar: boolean };
 
 const aantal = (n: number, een: string, meer: string) => `${n} ${n === 1 ? een : meer}`;
 
-export function stappen(s: Pick<WedstrijdselectieAntwoord, "spelers" | "spelvorm">): Stap[] {
-  const opgesteld = s.spelers.filter((x) => x.basis && x.vak !== null).length;
+export function stappen({ selectie: { gekozen, opgesteld }, spelvorm }: Pick<WedstrijdAntwoord, "selectie" | "spelvorm">): Stap[] {
   return [
-    { label: "Selectie", klaar: s.spelers.length > 0, tekst: s.spelers.length ? `${aantal(s.spelers.length, "speler", "spelers")} gekozen` : "Nog niet gekozen" },
-    { label: "Opstelling", klaar: opgesteld >= s.spelvorm, tekst: opgesteld ? `${opgesteld} van ${s.spelvorm} op het veld` : "Nog niet gemaakt" },
+    { label: "Selectie", klaar: gekozen > 0, tekst: gekozen ? `${aantal(gekozen, "speler", "spelers")} gekozen` : "Nog niet gekozen" },
+    { label: "Opstelling", klaar: opgesteld >= spelvorm, tekst: opgesteld ? `${opgesteld} van ${spelvorm} op het veld` : "Nog niet gemaakt" },
   ];
 }
 
@@ -82,6 +81,7 @@ const deel = (opties: Intl.DateTimeFormatOptions) => (d: string) =>
   new Date(d.length === 10 ? `${d}T12:00:00Z` : d).toLocaleString("nl-NL", { timeZone: "Europe/Amsterdam", ...opties }).replace(".", "");
 export const dagkort = (d: string) => hoofdletter(deel({ weekday: "short" })(d));
 export const datum = deel({ day: "numeric", month: "long" });
+export const dagmaand = deel({ day: "numeric", month: "short" });
 export const klok = deel({ hour: "2-digit", minute: "2-digit" });
 
 /** "Sportpark De Kade – veld 2A" wordt "veld 2A": bij het eigen sportpark is het veld genoeg. */

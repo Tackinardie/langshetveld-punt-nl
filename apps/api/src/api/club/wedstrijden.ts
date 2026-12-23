@@ -20,6 +20,7 @@ import {
   wedstrijdAanmaken,
   wedstrijdAntwoord,
   wedstrijdlijst,
+  wedstrijdopties,
   wedstrijdQuery,
   wedstrijdselectieAntwoord,
   wedstrijdselectieOpslaan,
@@ -33,20 +34,23 @@ import {
 import { sql } from "drizzle-orm";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import type pg from "pg";
 import { z } from "zod";
+import type { AuthOmgeving } from "../../auth/omgeving.js";
 import type { Database } from "../../db/verbinding.js";
 import { inClub, teamToegang, type Teamtoegang } from "../beheer.js";
 import { ApiFout, nietGevonden, veldFout } from "../fout.js";
 import { log } from "../logboek.js";
-import { spelernaam } from "../privacy.js";
+import { spelernaam, staflidnaam } from "../privacy.js";
 import { kiesSeizoen, seizoenKort, vereisOpenSeizoen } from "../seizoen.js";
+import { leesSpelerskaarten } from "../spelerskaart.js";
 import { lijstParam } from "../sqlhulp.js";
 import { naamVan, teamnaamKolommen, type Teamnaamrij } from "../teamnaam.js";
 import { controleerVersie, verschillen, versieVan } from "../versie.js";
 import { clubParams } from "./params.js";
 
 const iso = (d: Date | string) => new Date(d).toISOString();
+
+type WedstrijdoptiesTeam = z.infer<typeof wedstrijdopties>["team"];
 
 type Wedstrijdrij = Teamnaamrij & {
   id: string;
@@ -70,6 +74,8 @@ type Wedstrijdrij = Teamnaamrij & {
   wisselregel: "doorlopend" | "maximaal";
   max_wissels: number | null;
   veldafmeting: "kwart" | "half" | "heel";
+  gekozen: number;
+  opgesteld: number;
   versie: string;
 };
 
@@ -79,7 +85,10 @@ async function leesWedstrijden(db: Database, filter: ReturnType<typeof sql>, voo
       w.aanvang, w.tegenstander, w.thuis_uit, w.soort, w.veld_id,
       case when vd.id is null then null else concat_ws(' – ', ac.naam, vd.naam) end as veld_naam,
       w.locatie, w.status, w.formatie, w.spelvorm, w.periodes, w.minuten_per_periode, w.time_out,
-      w.wisselregel, w.max_wissels, w.veldafmeting, ${versieVan(sql`w.gewijzigd_op`)} as versie
+      w.wisselregel, w.max_wissels, w.veldafmeting,
+      (select count(*)::int from wedstrijdspeler ws where ws.wedstrijd_id = w.id) as gekozen,
+      (select count(*)::int from wedstrijdspeler ws where ws.wedstrijd_id = w.id and ws.basis and ws.vak is not null) as opgesteld,
+      ${versieVan(sql`w.gewijzigd_op`)} as versie
     from wedstrijd w
     join team t on t.club_id = w.club_id and t.id = w.team_id
     join seizoen se on se.club_id = t.club_id and se.id = t.seizoen_id
@@ -145,6 +154,7 @@ function naarAntwoord(w: Wedstrijdrij, gebeurtenissen: Gebeurtenisregel[]): Weds
     formatie: w.formatie,
     status: w.status,
     stand: gebeurtenissen.length ? { voor: s.voor, tegen: s.tegen } : null,
+    selectie: { gekozen: w.gekozen, opgesteld: w.opgesteld },
     spelvorm: w.spelvorm,
     periodes: w.periodes,
     minutenPerPeriode: w.minuten_per_periode,
@@ -213,7 +223,8 @@ const soortParams = clubParams.extend({ soortId: z.uuid() });
 
 const SELECTIE_VERSIE_LEEG = "0";
 
-export async function wedstrijdroutes(app: FastifyInstance, pool: pg.Pool) {
+export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
+  const { pool, opslag } = omg;
   const r = app.withTypeProvider<ZodTypeProvider>();
   const tags = ["Wedstrijden"];
   const team = (teamactie: Teamactie) => ({ actie: "team", teamactie }) as const;
@@ -303,6 +314,29 @@ export async function wedstrijdroutes(app: FastifyInstance, pool: pg.Pool) {
   );
 
   r.get(
+    "/teams/:teamId/wedstrijdopties",
+    {
+      config: team("wedstrijd.beheren"),
+      schema: { tags, summary: "Voor het toevoegen van een wedstrijd: velden, seizoen en de spelvorm van het team (C05)", params: teamParams, response: { 200: wedstrijdopties } },
+    },
+    async (req) =>
+      inClub(pool, req, async (db) => {
+        const t = await db.execute<{ seizoen_id: string } & WedstrijdoptiesTeam>(sql`
+          select seizoen_id, spelvorm, periodes, minuten_per_periode as "minutenPerPeriode", time_out as "timeOut", wisselregel,
+            max_wissels as "maxWissels", veldafmeting
+          from team where id = ${req.params.teamId}::uuid`);
+        if (!t.rows[0]) throw nietGevonden();
+        await teamToegang(db, req, req.params.teamId);
+        const { seizoen_id, ...waarden } = t.rows[0];
+        const velden = await db.execute<{ id: string; naam: string; accommodatie: string }>(sql`
+          select vd.id, vd.naam, ac.naam as accommodatie
+          from veld vd join accommodatie ac on ac.club_id = vd.club_id and ac.id = vd.accommodatie_id
+          where ac.status = 'actief' order by ac.naam, vd.naam`);
+        return { seizoen: seizoenKort(await kiesSeizoen(db, seizoen_id)), team: waarden, velden: velden.rows };
+      }),
+  );
+
+  r.get(
     "/wedstrijden/:wedstrijdId",
     {
       config: team("wedstrijd.inzien"),
@@ -334,6 +368,12 @@ export async function wedstrijdroutes(app: FastifyInstance, pool: pg.Pool) {
         if (b.status === "gepland" && w.status !== "afgelast" && w.status !== "gepland") {
           throw veldFout("status", "ongeldig", "Een wedstrijd waarvoor al iets is geregistreerd, kan niet terug naar gepland");
         }
+        // Een opstelling past alleen bij haar eigen spelvorm; met een ingevuld verloop kan de spelvorm niet meer anders.
+        const andereSpelvorm = b.spelvorm !== undefined && b.spelvorm !== w.spelvorm;
+        if (andereSpelvorm && gebeurtenissen.length) {
+          throw veldFout("spelvorm", "ongeldig", "Van deze wedstrijd is het verloop al ingevuld; de spelvorm ligt vast");
+        }
+        if (andereSpelvorm && b.formatie === undefined) b.formatie = null;
         const wisselregel = b.wisselregel ?? w.wisselregel;
         const maxWissels = wisselregel === "maximaal" ? (b.maxWissels !== undefined ? b.maxWissels : w.max_wissels) : null;
         if (wisselregel === "maximaal" && maxWissels === null) throw veldFout("maxWissels", "verplicht");
@@ -364,6 +404,9 @@ export async function wedstrijdroutes(app: FastifyInstance, pool: pg.Pool) {
               spelvorm = ${m.spelvorm}, periodes = ${m.periodes}, minuten_per_periode = ${m.minutenPerPeriode},
               time_out = ${m.timeOut}, wisselregel = ${m.wisselregel}, max_wissels = ${m.maxWissels}, veldafmeting = ${m.veldafmeting}
             where id = ${w.id}::uuid`);
+          if (andereSpelvorm) {
+            await db.execute(sql`update wedstrijdspeler set basis = false, vak = null where wedstrijd_id = ${w.id}::uuid and basis`);
+          }
           await log(db, { actie: "gewijzigd", objecttype: "wedstrijd", objectId: w.id, objectnaam: m.tegenstander, wijzigingen });
         }
         return antwoordVan(db, w.id);
@@ -413,18 +456,27 @@ export async function wedstrijdroutes(app: FastifyInstance, pool: pg.Pool) {
       from teamlidmaatschap tl join speler sp on sp.club_id = tl.club_id and sp.id = tl.speler_id
       where tl.team_id = ${w.team_id}::uuid and tl.beeindigd_op is null and sp.status = 'actief'
       order by tl.type desc, naam`);
+    const op = await db.execute<{ op: string; door: string | null }>(sql`
+      select ws.gewijzigd_op as op, case when ws.gewijzigd_door is null then null else ${staflidnaam("st", "ac")} end as door
+      from wedstrijdspeler ws
+      left join staflid st on st.club_id = ws.club_id and st.id = ws.gewijzigd_door
+      left join account ac on ac.id = st.account_id
+      where ws.wedstrijd_id = ${w.id}::uuid order by ws.gewijzigd_op desc limit 1`);
+    const kaart = await leesSpelerskaarten(db, opslag, [...s.rows, ...k.rows].map((x) => x.speler_id));
     return {
       wedstrijdId: w.id,
       formatie: w.formatie,
       spelvorm: w.spelvorm,
-      spelers: s.rows.map((x) => ({ spelerId: x.speler_id, naam: x.naam, basis: x.basis, vak: x.vak, rugnummer: x.rugnummer })),
+      spelers: s.rows.map((x) => ({ spelerId: x.speler_id, naam: x.naam, basis: x.basis, vak: x.vak, rugnummer: x.rugnummer, ...kaart(x.speler_id) })),
       kandidaten: k.rows.map((x) => ({
         spelerId: x.speler_id,
         naam: x.naam,
         type: x.type,
         rugnummer: x.rugnummer,
         onbeschikbaar: x.onbeschikbaar,
+        ...kaart(x.speler_id),
       })),
+      opgeslagen: op.rows[0] ? { door: op.rows[0].door, op: iso(op.rows[0].op) } : null,
       versie: v.rows[0]?.versie ?? SELECTIE_VERSIE_LEEG,
     };
   }

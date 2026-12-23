@@ -1,5 +1,5 @@
 /** C01 Start: de eerstvolgende wedstrijd met de volgende stap, en tegels voor de andere onderdelen. */
-import type { Trainingenlijst, TeamspelersAntwoord, Wedstrijdlijst, WedstrijdselectieAntwoord } from "@langshetveld/shared";
+import type { Trainingenlijst, TeamspelersAntwoord } from "@langshetveld/shared";
 import { IconArrowRight, IconBallFootball, IconCalendar, IconChartBar, IconCheck, IconHome, IconMapPin, IconPlus, IconShirtSport } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -8,6 +8,7 @@ import { api } from "../../api/client";
 import { ICOON } from "../../componenten/formulier";
 import { useCoach } from "../omgeving";
 import { Laadmelding } from "../Shell";
+import { useWedstrijden } from "../wedstrijden/gegevens";
 import { dagkort, datum, eersteWedstrijd, isJa, klok, lokaal, resultaten, stappen, trainingenVoorop, uitslag, veldKort, volgendeActie } from "./regels";
 
 const SOORT = { competitie: "Competitie", beker: "Beker", oefen: "Oefenwedstrijd" } as const;
@@ -19,10 +20,7 @@ export function Start() {
   const nu = Date.now();
   const [van, tot] = [lokaal(nu - 8 * DAG).slice(0, 10), lokaal(nu + 28 * DAG).slice(0, 10)];
 
-  const wedstrijden = useQuery({
-    queryKey: ["wedstrijden", team.id],
-    queryFn: () => api<Wedstrijdlijst>(`${basis}/teams/${team.id}/wedstrijden`),
-  });
+  const wedstrijden = useWedstrijden();
   const trainingen = useQuery({
     queryKey: ["trainingen", team.id, van, tot],
     queryFn: () => api<Trainingenlijst>(`${basis}/teams/${team.id}/trainingskalender?van=${van}&tot=${tot}`),
@@ -32,14 +30,8 @@ export function Start() {
     queryFn: () => api<TeamspelersAntwoord>(`${basis}/teams/${team.id}/spelers`),
   });
   const eerste = wedstrijden.data ? eersteWedstrijd(wedstrijden.data.items, nu) : null;
-  const w = eerste?.wedstrijd;
-  const selectie = useQuery({
-    queryKey: ["selectie", w?.id],
-    queryFn: () => api<WedstrijdselectieAntwoord>(`${basis}/wedstrijden/${w!.id}/selectie`),
-    enabled: !!w,
-  });
 
-  const vragen = [wedstrijden, trainingen, spelers, ...(w ? [selectie] : [])];
+  const vragen = [wedstrijden, trainingen, spelers];
   if (vragen.some((v) => v.isError)) {
     return (
       <main className="lhv-cinhoud" id="inhoud">
@@ -47,7 +39,7 @@ export function Start() {
       </main>
     );
   }
-  if (!wedstrijden.data || !trainingen.data || !spelers.data || (w && !selectie.data)) return <Skelet />;
+  if (!wedstrijden.data || !trainingen.data || !spelers.data) return <Skelet />;
 
   const voorop = trainingenVoorop(trainingen.data.items, nu);
   const invullen = voorop.find((t) => t.invullen);
@@ -58,8 +50,8 @@ export function Start() {
     <main className="lhv-cinhoud lhv-start" id="inhoud">
       <section className="lhv-c-tegel lhv-c-tegel--groot" aria-label="Eerstvolgende wedstrijd">
         <Veldlijnen />
-        {eerste && w && selectie.data ? (
-          <GroteTegel eerste={eerste} selectie={selectie.data} />
+        {eerste ? (
+          <GroteTegel eerste={eerste} />
         ) : (
           <>
             <p style={{ fontWeight: 600, fontSize: 17 }}>{r.gespeeld ? team.naam : `Welkom bij ${team.naam}`}</p>
@@ -155,10 +147,10 @@ export function Start() {
   );
 }
 
-function GroteTegel({ eerste, selectie }: { eerste: NonNullable<ReturnType<typeof eersteWedstrijd>>; selectie: WedstrijdselectieAntwoord }) {
+function GroteTegel({ eerste }: { eerste: NonNullable<ReturnType<typeof eersteWedstrijd>> }) {
   const { mag } = useCoach();
   const { wedstrijd: w, naAfloop } = eerste;
-  const st = stappen(selectie);
+  const st = stappen(w);
   const actie = volgendeActie({
     id: w.id,
     naAfloop,

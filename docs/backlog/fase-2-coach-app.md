@@ -2,7 +2,7 @@
 
 Zeven epics, één per bouwstap uit de [roadmap](../roadmap.html), in bouwvolgorde. Specificatie, ontwerpkeuzes en ontbrekende API-onderdelen: [11-coach-app.md](../requirements/11-coach-app.md). Ontwerpen: [overzicht C01–C16](../ontwerp/README.md). Alleen de Must-eisen; Should en Could volgen op basis van de pilot. Spoor B (privacy, juridisch, productie) staat in [fase-2.md](fase-2.md).
 
-E12 is gebouwd (✓, 23 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
+E12 en E13 zijn gebouwd (✓, 23 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
 
 | Epic | Bouwstap | Schermen | Stories | Hangt af van |
 | --- | --- | --- | --- | --- |
@@ -54,19 +54,21 @@ Als coach wil ik de app als icoon op mijn tablet.
 
 ## E13 Programma en selectie
 
-### US-13.01 Programma (C04)
+Gebouwd in stap A3. Code `apps/web/src/coach/wedstrijden/`, API `apps/api/src/api/club/wedstrijden.ts` en `apps/api/src/api/spelerskaart.ts`; tests `apps/web/src/coach/wedstrijden/regels.test.ts` en `apps/api/src/api/wedstrijden.test.ts`. Het tabblad Opstelling volgt met E14, het verloop met E15.
+
+### US-13.01 Programma (C04) ✓
 Als coach wil ik alle wedstrijden van mijn team zien.
 - Komend en gespeeld, met per wedstrijd de volgende stap of de uitslag met gewonnen, gelijk of verloren.
 - Afgelaste wedstrijden staan doorgestreept.
 - API: per wedstrijd of selectie en opstelling klaar zijn.
 
-### US-13.02 Wedstrijd toevoegen, wijzigen, afgelasten (C05)
+### US-13.02 Wedstrijd toevoegen, wijzigen, afgelasten (C05) ✓
 Als coach of teammanager wil ik het programma bijhouden.
 - Wedstrijdduur en spelvorm komen van het team en zijn per wedstrijd aan te passen.
 - Thuis kies je een veld, uit vul je een locatie in.
 - Afgelasten vraagt bevestiging en is terug te draaien; verwijderen kan alleen zolang er niets is geregistreerd.
 
-### US-13.03 Selectie kiezen (C06)
+### US-13.03 Selectie kiezen (C06) ✓
 Als coach wil ik spelers kiezen op basis van wie er kan.
 - Spelerskaarten met rugnummer, positie en kerncijfers, op volgorde van rugnummer (LF-10).
 - Niet-beschikbare spelers staan apart met de reden (geblesseerd, geschorst of afwezig) en zijn toch te kiezen.

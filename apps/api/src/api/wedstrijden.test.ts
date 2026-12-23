@@ -198,6 +198,69 @@ describe.skipIf(!TEST_DATABASE_URL)("Wedstrijden (stap 4)", () => {
     });
   });
 
+  describe("voor de coach-app (C04, C05, C06)", () => {
+    it("wedstrijdopties: velden en spelvorm van het team, alleen voor wie het programma beheert", async () => {
+      const pad = `${basis}/teams/${waterkant.teamId}/wedstrijdopties`;
+      const r = await b.teammanager!.get(pad);
+      expect(r.statusCode, r.body).toBe(200);
+      expect(r.json()).toMatchObject({ team: { spelvorm: 8, periodes: 2, minutenPerPeriode: 30 }, seizoen: { startdatum: "2026-07-01" } });
+      expect(r.json().velden.length).toBeGreaterThan(0);
+      expect((await b.trainer!.get(pad)).statusCode).toBe(403);
+      expect((await b.andereCoach!.get(pad)).statusCode).toBe(404);
+    });
+
+    it("de lijst toont hoe ver de selectie en opstelling zijn; de selectie toont wie haar opsloeg", async () => {
+      const w = await nieuweWedstrijd();
+      const pad = `${basis}/wedstrijden/${w.id}/selectie`;
+      const sel = (await b.coach!.get(pad)).json();
+      expect(sel.opgeslagen).toBeNull();
+      const na = await b.coach!.put(pad, {
+        versie: sel.versie,
+        spelers: [
+          { spelerId: sp.noor, basis: true, vak: 1, rugnummer: 1 },
+          { spelerId: sp.sem, basis: false, vak: null, rugnummer: 12 },
+        ],
+      });
+      expect(na.json().opgeslagen.door).toEqual(expect.any(String));
+      const lijst = (await b.trainer!.get(`${basis}/teams/${waterkant.teamId}/wedstrijden`)).json().items as { id: string; selectie: unknown }[];
+      expect(lijst.find((x) => x.id === w.id)?.selectie).toEqual({ gekozen: 2, opgesteld: 1 });
+    });
+
+    it("een andere spelvorm maakt de opstelling leeg en houdt de selectie; met een verloop kan het niet", async () => {
+      const w = await nieuweWedstrijd();
+      const pad = `${basis}/wedstrijden/${w.id}`;
+      const sel = (await b.coach!.get(`${pad}/selectie`)).json();
+      await b.coach!.put(`${pad}/selectie`, { versie: sel.versie, formatie: "1-3-2-2", spelers: [{ spelerId: sp.noor, basis: true, vak: 8, rugnummer: 1 }] });
+      const huidig = (await b.coach!.get(pad)).json();
+      const p = await b.coach!.patch(pad, { versie: huidig.versie, spelvorm: 6 });
+      expect(p.json()).toMatchObject({ spelvorm: 6, formatie: null, selectie: { gekozen: 1, opgesteld: 0 } });
+      await sync(b.coach!, w.id, "A", [g("periode_begonnen", 1, 0)]);
+      const na = (await b.coach!.get(pad)).json();
+      const fout = await b.coach!.patch(pad, { versie: na.versie, spelvorm: 8 });
+      expect([fout.statusCode, fout.json().velden[0].veld]).toEqual([422, "spelvorm"]);
+    });
+
+    it("positie altijd, een foto alleen als de club die toestaat en er toestemming is", async () => {
+      const c = waterkant.clubId;
+      await db().execute(sql`update speler set voorkeursposities = '{keeper}', foto_toestemming = true, foto_toestemming_datum = current_date, profielfoto = 'spelers/noor.jpg' where id = ${sp.noor}`);
+      const w = await nieuweWedstrijd();
+      const lees = async () => {
+        const zoek = (l: { spelerId: string }[]) => l.find((x) => x.spelerId === sp.noor) as unknown as { voorkeursposities: string[]; profielfoto: string | null };
+        return [
+          zoek((await b.trainer!.get(`${basis}/teams/${waterkant.teamId}/spelers`)).json().spelers),
+          zoek((await b.coach!.get(`${basis}/wedstrijden/${w.id}/selectie`)).json().kandidaten),
+        ];
+      };
+      await db().execute(sql`update club set profielfotos_spelers = false where id = ${c}`);
+      for (const x of await lees()) expect(x).toMatchObject({ voorkeursposities: ["keeper"], profielfoto: null });
+      await db().execute(sql`update club set profielfotos_spelers = true where id = ${c}`);
+      for (const x of await lees()) expect(x.profielfoto).toContain("spelers/noor.jpg");
+      await db().execute(sql`update speler set foto_toestemming = false, profielfoto = null where id = ${sp.noor}`);
+      for (const x of await lees()) expect(x.profielfoto).toBeNull();
+      await db().execute(sql`update club set profielfotos_spelers = false where id = ${c}`);
+    });
+  });
+
   describe("selectie en opstelling (TAB-WVB-02, 03)", () => {
     it("toont de spelers van het team met beschikbaarheid en bewaakt de opstelling", async () => {
       const w = await nieuweWedstrijd();

@@ -6,15 +6,17 @@ import { teamspelersAntwoord } from "@langshetveld/shared";
 import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
-import type pg from "pg";
 import { z } from "zod";
+import type { AuthOmgeving } from "../../auth/omgeving.js";
 import { inClub, teamToegang } from "../beheer.js";
 import { nietGevonden } from "../fout.js";
 import { spelernaam } from "../privacy.js";
+import { leesSpelerskaarten } from "../spelerskaart.js";
 import { naamVan, teamnaamKolommen, type Teamnaamrij } from "../teamnaam.js";
 import { clubParams } from "./params.js";
 
-export async function teamspelerroutes(app: FastifyInstance, pool: pg.Pool) {
+export async function teamspelerroutes(app: FastifyInstance, omg: AuthOmgeving) {
+  const { pool, opslag } = omg;
   app.withTypeProvider<ZodTypeProvider>().get(
     "/teams/:teamId/spelers",
     {
@@ -48,9 +50,10 @@ export async function teamspelerroutes(app: FastifyInstance, pool: pg.Pool) {
           from teamlidmaatschap tl join speler sp on sp.club_id = tl.club_id and sp.id = tl.speler_id
           where tl.team_id = ${req.params.teamId}::uuid and tl.beeindigd_op is null and sp.status = 'actief'
           order by tl.type desc, tl.rugnummer nulls last, naam`);
+        const kaart = await leesSpelerskaarten(db, opslag, r.rows.map((x) => x.speler_id));
         return {
           team: { id: t.rows[0].id, naam: naamVan(t.rows[0]) },
-          spelers: r.rows.map((x) => ({ spelerId: x.speler_id, naam: x.naam, type: x.type, rugnummer: x.rugnummer, onbeschikbaar: x.onbeschikbaar })),
+          spelers: r.rows.map((x) => ({ spelerId: x.speler_id, naam: x.naam, type: x.type, rugnummer: x.rugnummer, onbeschikbaar: x.onbeschikbaar, ...kaart(x.speler_id) })),
         };
       }),
   );

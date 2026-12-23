@@ -15,7 +15,7 @@ export function Paneel({
   breed,
   children,
 }: {
-  kicker: string;
+  kicker?: string;
   titel: string;
   bijSluiten: () => void;
   bijVersturen?: (e: FormEvent) => void;
@@ -65,9 +65,11 @@ export function Paneel({
       <aside ref={doos} className={`lhv-paneel${breed ? " lhv-paneel--breed" : ""}`} role="dialog" aria-modal="true" aria-labelledby={id} onKeyDown={toets}>
         <div className="lhv-paneel__kop">
           <div style={{ flex: 1 }}>
-            <div className="lhv-mono" style={{ color: "var(--inkt-zacht)" }}>
-              {kicker}
-            </div>
+            {kicker && (
+              <div className="lhv-mono" style={{ color: "var(--inkt-zacht)" }}>
+                {kicker}
+              </div>
+            )}
             <h2 className="lhv-paneel__titel" id={id}>
               {titel}
             </h2>
