@@ -1,12 +1,12 @@
-# AI-koppeling (MCP)
+# MCP-koppeling
 
-**Status: besluiten M1 tot en met M9 vastgesteld op 23 december 2026. Deel 1 is gebouwd: aanzetten, clubsleutel en lezen (S36). Deel 2, bewerken en voorstellen (S37), moet nog. In productie staat de koppeling uit tot de juridische toets klaar is.**
+**Status: besluiten M1 tot en met M10 vastgesteld op 23 december 2026. Deel 1 is gebouwd: aanzetten, clubsleutel en lezen (S36). Deel 2, bewerken en voorstellen (S37), moet nog. In productie staat de koppeling uit tot de juridische toets klaar is.**
 
 Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. De bouw volgt na Gate 1 (M9).
 
 ## 1. Wat het is
 
-MCP (Model Context Protocol) is een open standaard waarmee een AI-app, zoals Claude, gegevens uit een ander systeem kan opvragen en daar handelingen kan uitvoeren. langshetveld.nl biedt dan een MCP-server aan; de gebruiker werkt in zijn eigen AI-app. In de beheermodule heet dit **AI-koppeling**, omdat "MCP" jargon is (2.5).
+MCP (Model Context Protocol) is een open standaard waarmee een AI-app, zoals Claude, gegevens uit een ander systeem kan opvragen en daar handelingen kan uitvoeren. langshetveld.nl biedt dan een MCP-server aan; de gebruiker werkt in zijn eigen AI-app. In de beheermodule heet dit **MCP-koppeling** (M10). Het programma waarmee de gebruiker werkt, heet **AI-app**.
 
 **Doel.** Een club kan beheerwerk in gewone taal doen, met dezelfde controles als in de beheermodule.
 
@@ -29,7 +29,7 @@ Voorbeelden met v.v. De Waterkant:
 
 ## 3. Hoe het werkt
 
-1. **Aanzetten.** De clubbeheerder opent Club › AI-koppeling (S36), leest wat er wordt gedeeld en zet de koppeling aan.
+1. **Aanzetten.** De clubbeheerder opent Club › MCP-koppeling (S36), leest wat er wordt gedeeld en zet de koppeling aan.
 2. **Sleutel maken.** Hij kiest Lezen of Lezen en bewerken en hoe lang de sleutel geldig is, bevestigt met zijn tweestapscode en krijgt de sleutel één keer te zien.
 3. **Uitgeven.** Hij vult het adres en de sleutel in zijn eigen AI-app in, of geeft ze aan iemand die hij vertrouwt.
 4. **Gebruiken.** De AI-app leest en wijzigt binnen het niveau van de sleutel. Grotere wijzigingen komen als voorstel in de beheermodule (S37), waar een clubbeheerder ze goedkeurt.
@@ -41,7 +41,7 @@ Wat de sleutel mag, is de doorsnede van: het gekozen niveau, de versie van de cl
 
 | Nr | Onderwerp | Besluit | Gevolg |
 | --- | --- | --- | --- |
-| M1 | Hoe de clubbeheerder toegang uitgeeft | Eén sleutel per club, die de clubbeheerder maakt en deelt (Martijn, 23 december 2026). Het voorstel was toegang per persoon | Eenvoudig te delen en zonder aparte inlog of toestemmingsscherm. Het logboek toont "AI-koppeling" en niet welke persoon iets deed; dit wijkt af van S22 ("wie wat wanneer") en beperkt NFR-SEC-04. Tweestapsverificatie geldt alleen bij het maken van de sleutel. Wie vertrekt, houdt toegang tot de sleutel is vervangen |
+| M1 | Hoe de clubbeheerder toegang uitgeeft | Eén sleutel per club, die de clubbeheerder maakt en deelt (Martijn, 23 december 2026). Het voorstel was toegang per persoon | Eenvoudig te delen en zonder aparte inlog of toestemmingsscherm. Het logboek toont "MCP-koppeling" en niet welke persoon iets deed; dit wijkt af van S22 ("wie wat wanneer") en beperkt NFR-SEC-04. Tweestapsverificatie geldt alleen bij het maken van de sleutel. Wie vertrekt, houdt toegang tot de sleutel is vervangen. De jurist is akkoord met één sleutel per club (vraag 25; gemeld door Martijn op 23 december 2026) |
 | M2 | Wie toegang heeft (volgt uit M1) | Iedereen aan wie de clubbeheerder de sleutel geeft, met de hele club als bereik | Een technisch coördinator met één lichting ziet via de sleutel ook de andere lichtingen. Dat is niet te beperken; S36 waarschuwt hiervoor |
 | M3 | Welke persoonsgegevens de AI-app krijgt | De beperkte set uit 5.3 (Martijn, 23 december 2026). Van spelers: naam, geboortejaar, geslacht, status, team, type, rugnummer, posities, voorkeursvoet en alleen "beschikbaar" of "niet beschikbaar". Van staf: naam en rollen | Vragen over contactpersonen, KNVB-relatienummers of de reden van afwezigheid kan de AI-app niet beantwoorden; daarvoor blijft de beheermodule nodig. Een uitbreiding vraagt een nieuw besluit |
 | M4 | Wat er bewerkt mag worden | Alleen herstelbaar beheer: spelers, teams, indeling, vaste trainingen en accommodaties, volgens de lijst in 5.2 (Martijn, 23 december 2026) | Staf uitnodigen en rollen toekennen blijft werk in de beheermodule, zodat niemand met de sleutel zichzelf of een ander toegang kan geven. Een uitbreiding van de lijst vraagt een nieuw besluit |
@@ -50,6 +50,7 @@ Wat de sleutel mag, is de doorsnede van: het gekozen niveau, de versie van de cl
 | M7 | Geldigheid van de sleutel | De clubbeheerder bepaalt dit zelf met een instelling in de beheermodule (S36). Onbeperkt is geen optie (Martijn, 23 december 2026). Keuzes: 30 dagen, 90 dagen (standaard), 180 dagen of 1 jaar | Een club die 1 jaar kiest, loopt langer risico bij een gelekte sleutel; S36 legt dat uit bij de keuze |
 | M8 | In welke versie | Alleen Topklasse, net als de publieke API (Martijn, 23 december 2026). Pilot en Proef hebben alle functies van Topklasse, dus ook deze | Platformbeheer kan een andere club de functie als uitzondering geven (4.12). Bij afwaarderen werkt de sleutel direct niet meer en vervallen open voorstellen |
 | M9 | Plaats in fase 1 | Onderdeel van fase 1, maar na Gate 1, met een eigen acceptatietest (Martijn, 23 december 2026). Het ontwerp van de schermen kan eerder | Gate 1 en de start van fase 2 wachten niet op de koppeling. De koppeling staat niet in de Definition of Done voor Gate 1 |
+| M10 | Naam | **MCP-koppeling**, in plaats van AI-koppeling (Martijn, 23 december 2026): dat is duidelijker | Een uitzondering op 2.5 (geen jargon); S36 legt in gewone taal uit wat het is. Alles wat gebruikers zien heet zo, ook in het logboek en de e-mail. De ontwerpafbeeldingen, bestandsnamen en interne namen in code en database (`ai_koppeling`, `koppeling.ai`) houden de oude naam |
 
 ## 5. Wat de koppeling kan
 
@@ -92,7 +93,7 @@ Alleen met het niveau Lezen en bewerken.
 - clubgegevens, huisstijl, instellingen, spelvormen, lichtingen en abonnement wijzigen;
 - importeren, exporteren en bestanden;
 - het logboek inzien;
-- accounts, wachtwoorden, tweestapsverificatie, de AI-koppeling en de sleutel zelf.
+- accounts, wachtwoorden, tweestapsverificatie, de MCP-koppeling en de sleutel zelf.
 
 Wedstrijden en trainingsregistraties komen niet in deze versie: ze hebben in fase 1 geen schermen, dus een fout is daar niet te zien of te herstellen.
 
@@ -124,7 +125,7 @@ Prioriteit volgens MoSCoW (M = must, S = should, C = could).
 | MCP-BEH-04 | De clubbeheerder ziet het niveau, wie de sleutel maakte en wanneer, wanneer hij verloopt en wanneer hij het laatst is gebruikt. | M |
 | MCP-BEH-05 | Sleutel vervangen maakt de oude direct ongeldig. Koppeling uitzetten trekt de sleutel in; weer aanzetten vraagt een nieuwe. Open voorstellen vervallen in beide gevallen. | M |
 | MCP-BEH-06 | Een lager niveau instellen kan met dezelfde sleutel en geldt direct. Een hoger niveau vraagt een nieuwe sleutel, zodat bestaande gebruikers niet ongemerkt meer kunnen. | M |
-| MCP-BEH-07 | Verliest een clubbeheerder of technisch coördinator zijn rol of toegang terwijl er een sleutel is, dan verschijnt een signaal op Overzicht: "Vervang de sleutel van de AI-koppeling". Het vervangen gaat niet vanzelf. | M |
+| MCP-BEH-07 | Verliest een clubbeheerder of technisch coördinator zijn rol of toegang terwijl er een sleutel is, dan verschijnt een signaal op Overzicht: "Vervang de sleutel van de MCP-koppeling". Het vervangen gaat niet vanzelf. | M |
 | MCP-BEH-08 | Platformbeheer kan de koppeling voor één of alle clubs uitzetten bij een beveiligingsprobleem. In deze versie kan dat via configuratie, zonder scherm. | M |
 
 ### 6.2 Sleutel en beveiliging
@@ -173,7 +174,7 @@ Prioriteit volgens MoSCoW (M = must, S = should, C = could).
 
 | ID | Eis | Prio |
 | --- | --- | --- |
-| MCP-LOG-01 | Elke wijziging komt in het logboek met het nieuwe kanaal "AI-koppeling" en bij Wie "AI-koppeling (clubsleutel)". Bij een goedgekeurd voorstel staat de clubbeheerder die goedkeurde erbij. | M |
+| MCP-LOG-01 | Elke wijziging komt in het logboek met het nieuwe kanaal "MCP-koppeling" en bij Wie "MCP-koppeling (clubsleutel)". Bij een goedgekeurd voorstel staat de clubbeheerder die goedkeurde erbij. | M |
 | MCP-LOG-02 | Elk antwoord met spelersnamen geeft een logboekregel met het onderdeel, de filters en het aantal spelers. Het openen van één speler geeft een regel bij die speler. Dezelfde vraag binnen een uur geeft geen nieuwe regel. | M |
 | MCP-LOG-03 | Aan- en uitzetten, sleutel maken, vervangen en verlopen, het niveau en de geldigheid wijzigen en voorstellen goedkeuren of afwijzen staan in het logboek, met de clubbeheerder die het deed. | M |
 | MCP-LOG-04 | langshetveld.nl ontvangt en bewaart het gesprek met de AI niet. In technische logs staan geen invoer, antwoorden of sleutels. | M |
@@ -214,22 +215,22 @@ Voor de jurist (ook opgenomen in `docs/juridisch/vragen-jurist.md`):
 2. Mag een club dit doen als een vrijwilliger een persoonlijk AI-abonnement gebruikt, zonder verwerkersovereenkomst tussen club en AI-aanbieder?
 3. Is een gegevensbeschermingseffectbeoordeling (DPIA) nodig, omdat het om kinderen gaat?
 4. Wat moet de club aan spelers, ouders en staf vertellen?
-5. Is één gedeelde sleutel, waarbij niet is vast te leggen welke persoon gegevens inzag, verdedigbaar als beveiliging van gegevens van kinderen (AVG art. 32)?
+5. Is één gedeelde sleutel, waarbij niet is vast te leggen welke persoon gegevens inzag, verdedigbaar als beveiliging van gegevens van kinderen (AVG art. 32)? **Beantwoord:** akkoord (gemeld door Martijn, 23 december 2026).
 
 De clubovereenkomst, verwerkersovereenkomst en privacyverklaring noemen de koppeling nog niet. **Tot de juridische toets klaar is, mag de koppeling alleen met fictieve gegevens werken**, net als de rest van de pilot (J8). In productie blijft zij uit tot de teksten zijn aangepast.
 
 ## 9. Schermen
 
-Ontworpen op 23 december 2026, in dertien toestanden: [docs/ontwerp](../ontwerp/README.md#s36s37-ai-koppeling). Laden, fout en onopgeslagen wijzigingen volgen de vaste componenten uit 2.4.
+Ontworpen op 23 december 2026, in dertien toestanden: [docs/ontwerp](../ontwerp/README.md#s36s37-mcp-koppeling). Laden, fout en onopgeslagen wijzigingen volgen de vaste componenten uit 2.4.
 
-### S36 AI-koppeling
+### S36 MCP-koppeling
 
 | Onderdeel | Specificatie |
 | --- | --- |
 | Rol | Clubbeheerder |
 | Doel | De koppeling beschikbaar stellen en de clubsleutel beheren |
-| Bereikbaar | Club › nieuw tabblad AI-koppeling |
-| Uit | Uitleg in gewone taal, lijst van gegevens die wel en niet worden gedeeld, knop "AI-koppeling aanzetten" met bevestiging |
+| Bereikbaar | Club › nieuw tabblad MCP-koppeling |
+| Uit | Uitleg in gewone taal, lijst van gegevens die wel en niet worden gedeeld, knop "MCP-koppeling aanzetten" met bevestiging |
 | Sleutel maken | Keuze Lezen of Lezen en bewerken; keuze van de geldigheid; tweestapscode; daarna de sleutel met kopieerknop en de tekst "Je ziet deze sleutel maar één keer" |
 | Aan | Het adres met kopieerknop en een korte uitleg voor Claude; niveau; gemaakt door en op; verloopt op; laatst gebruikt; open voorstellen met tijdstip en vervaldatum; link naar het logboek met filter op dit kanaal; knoppen Vervangen en Uitzetten |
 | Verlopen | Status Verlopen, de datum en de knop "Nieuwe sleutel maken" |
@@ -244,18 +245,18 @@ Ontworpen op 23 december 2026, in dertien toestanden: [docs/ontwerp](../ontwerp/
 | --- | --- |
 | Rol | Clubbeheerder |
 | Doel | Zien wat er precies verandert en dat goedkeuren of afwijzen |
-| Bereikbaar | Link uit de AI-app; Club › AI-koppeling, Open voorstellen; signaal op Overzicht zolang er een voorstel openstaat |
+| Bereikbaar | Link uit de AI-app; Club › MCP-koppeling, Open voorstellen; signaal op Overzicht zolang er een voorstel openstaat |
 | Inhoud | Samenvatting ("8 spelers in een team zetten"), tijdstip, tabel met per regel oude en nieuwe waarde, waarschuwingen zoals bij gewoon beheer (bijv. speler past niet bij het team), knoppen Goedkeuren en Afwijzen |
 | Verouderd | Is er intussen iets gewijzigd, dan is goedkeuren niet mogelijk: "De gegevens zijn intussen gewijzigd. Laat een nieuw voorstel maken." |
 | Acceptatie | Voor goedkeuren verandert er niets; na goedkeuren staat elke wijziging in het logboek |
 
-**S22 Logboek** krijgt het kanaal AI-koppeling in filter en detail. **S06 Overzicht** krijgt de signalen uit MCP-BEH-07 en MCP-SLE-04 en open voorstellen.
+**S22 Logboek** krijgt het kanaal MCP-koppeling in filter en detail. **S06 Overzicht** krijgt de signalen uit MCP-BEH-07 en MCP-SLE-04 en open voorstellen.
 
 ## 10. Gevolgen voor bestaande onderdelen
 
 | Onderdeel | Gevolg bij de bouw |
 | --- | --- |
-| Rechtenmatrix (hoofdstuk 5) | Nieuwe actie: AI-koppeling beheren en voorstellen beoordelen (clubbeheerder). De sleutel krijgt een eigen, vaste lijst van handelingen |
+| Rechtenmatrix (hoofdstuk 5) | Nieuwe actie: MCP-koppeling beheren en voorstellen beoordelen (clubbeheerder). De sleutel krijgt een eigen, vaste lijst van handelingen |
 | Functiecatalogus (D8) | Nieuwe functie `koppeling.ai` (M8) |
 | Datamodel | Nieuwe tabellen voor de koppeling met sleutel en voor voorstellen; per club gescheiden (T9). Wijzigingen zonder staflid als maker |
 | Logboek (D7) | Kanaal `ai_koppeling` |
@@ -283,7 +284,7 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 **Toegang**
 
 - **Alleen Lezen.** S36 biedt "Lezen en bewerken" nog niet aan en de API weigert dat niveau. De teksten op S36 noemen daarom alleen lezen. "Open voorstellen" volgt in deel 2.
-- **Sleutelcontrole apart.** `toegang.ts` bepaalt club en niveau; de handelingen kennen de sleutel niet. Zo kan toegang per persoon later zonder de handelingen te wijzigen (vraag 25 aan de jurist).
+- **Sleutelcontrole apart.** `toegang.ts` bepaalt club en niveau; de handelingen kennen de sleutel niet. Zo kan toegang per persoon later zonder de handelingen te wijzigen.
 - **Geldigheid.** Een sleutel werkt tot en met de laatste dag, in Nederlandse tijd. De nachtelijke taak wist daarna de hash en schrijft het verlopen in het logboek.
 - **Pogingen (MCP-SLE-09).** Na 50 mislukte pogingen per uur vanaf één IP-adres volgt een weigering. Dit telt per container en raakt verzoeken met een geldige sleutel niet.
 - **Webadressen (Origin).** Toegestaan zijn de eigen front-end, claude.ai, claude.com en apps zonder Origin.
@@ -305,7 +306,7 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 
 ## 12. Klaar als
 
-- [x] M1 tot en met M9 zijn besloten.
+- [x] M1 tot en met M10 zijn besloten.
 - [ ] De nieuwe schermen, velden en rechten zijn bij de bouw verwerkt in de requirements van fase 1.
 - [x] S36 en S37 zijn ontworpen en goedgekeurd (23 december 2026).
 - [ ] Alle Must-eisen zijn gebouwd en automatisch getest. Deel 1 is klaar; MCP-VST, het bewerken uit MCP-GEB en MCP-TEC-05 staan open.

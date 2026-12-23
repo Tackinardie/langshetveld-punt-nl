@@ -50,7 +50,7 @@ export const KANAAL_LABEL: Record<LogboekKanaal, string> = {
   systeem: "Systeem",
   support: "Support",
   platformbeheer: "Platformbeheer",
-  ai_koppeling: "AI-koppeling",
+  ai_koppeling: "MCP-koppeling",
 };
 
 export const SOORT_LABEL = { speler: "Speler", team: "Team", staf: "Staf", seizoen: "Seizoen", club: "Club" } as const;
@@ -75,7 +75,7 @@ const OBJECT_LABEL: Partial<Record<Logboekrij["objecttype"], string>> = {
   lichting: "lichting",
   import: "import",
   privacyverzoek: "privacyverzoek",
-  ai_koppeling: "AI-koppeling",
+  ai_koppeling: "MCP-koppeling",
 };
 export const objectLabel = (t: Logboekrij["objecttype"]) => OBJECT_LABEL[t] ?? t.replace(/_/g, " ");
 
@@ -205,7 +205,7 @@ const VELDNAAM: Record<string, string> = {
   diplomas: "Diploma's",
   formaat: "Formaat",
   aantal: "Aantal",
-  aan: "AI-koppeling aan",
+  aan: "MCP-koppeling aan",
   sleutel: "Clubsleutel",
   niveau: "Niveau",
   geldigheidDagen: "Geldigheid (dagen)",
@@ -239,7 +239,7 @@ export function samenvatting(r: Pick<Logboekrij, "wijzigingen" | "referentie" | 
     const tekst = `${veldnaam(eerste.veld)} ${waardeTekst(eerste.oud)} → ${waardeTekst(eerste.nieuw)}`;
     return w.length > 1 ? `${tekst} (+${w.length - 1})` : tekst;
   }
-  // AI-koppeling (S36): "Seizoen 2026-2027, status actief · 12 spelers".
+  // MCP-koppeling (S36): "Seizoen 2026-2027, status actief · 12 spelers".
   const gelezen = w.find((x) => x.veld === "aantalSpelers");
   if (gelezen) {
     const n = Number(gelezen.nieuw);

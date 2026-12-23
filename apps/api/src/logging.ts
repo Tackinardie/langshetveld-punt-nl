@@ -5,7 +5,7 @@
  *   kan een naam in staan (?zoek=…).
  * - Een databasefout staat er met code, tabel en regel in; nooit met de ingevoerde waarden. Drizzle zet die
  *   achter "params:" in de melding, PostgreSQL in detail en soms in de melding zelf.
- * - Een clubsleutel van de AI-koppeling wordt overal gemaskeerd (MCP-LOG-04).
+ * - Een clubsleutel van de MCP-koppeling wordt overal gemaskeerd (MCP-LOG-04).
  * - E-mailadressen in andere foutmeldingen (bijv. van de mailserver) worden gemaskeerd.
  */
 import { AI_SLEUTEL_BEGIN } from "@langshetveld/shared";

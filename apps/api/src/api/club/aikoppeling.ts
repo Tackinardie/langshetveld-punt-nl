@@ -1,4 +1,4 @@
-/** Club › AI-koppeling (S36): aanzetten, de clubsleutel, de instellingen en uitzetten. */
+/** Club › MCP-koppeling (S36): aanzetten, de clubsleutel, de instellingen en uitzetten. */
 import { aiKoppeling, aiKoppelingWijzigen, aiSleutelGemaakt, aiSleutelMaken } from "@langshetveld/shared";
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
@@ -12,12 +12,12 @@ import { clubParams } from "./params.js";
 export async function aikoppelingroutes(app: FastifyInstance, omg: AuthOmgeving) {
   const { pool, aiKoppeling: ai } = omg;
   const r = app.withTypeProvider<ZodTypeProvider>();
-  const tags = ["AI-koppeling"];
+  const tags = ["MCP-koppeling"];
   const config = { actie: "aikoppeling.beheren" } as const;
 
   r.get(
     "/ai-koppeling",
-    { config, schema: { tags, summary: "Stand van de AI-koppeling, zonder de sleutel (S36)", params: clubParams, response: { 200: aiKoppeling } } },
+    { config, schema: { tags, summary: "Stand van de MCP-koppeling, zonder de sleutel (S36)", params: clubParams, response: { 200: aiKoppeling } } },
     async (req) => inClub(pool, req, (db) => leesKoppeling(db, ai, req.params.clubId)),
   );
 

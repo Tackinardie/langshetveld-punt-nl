@@ -1,5 +1,5 @@
 /**
- * AI-koppeling (S36, docs/requirements/10-ai-koppeling.md): de clubsleutel en de instellingen in de
+ * MCP-koppeling (S36, docs/requirements/10-ai-koppeling.md): de clubsleutel en de instellingen in de
  * beheermodule. Wat de AI-app zelf leest, staat in de API (apps/api/src/mcp), met eigen schema's (5.3).
  */
 import { z } from "zod";

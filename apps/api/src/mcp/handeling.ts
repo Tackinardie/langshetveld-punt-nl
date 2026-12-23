@@ -1,5 +1,5 @@
 /**
- * Wat de AI-app via de AI-koppeling kan: elke handeling heeft een eigen, strikt invoer- en antwoordschema.
+ * Wat de AI-app via de MCP-koppeling kan: elke handeling heeft een eigen, strikt invoer- en antwoordschema.
  *
  * MCP-PRV-01: een antwoord bevat alleen velden uit tabel 5.3 van docs/requirements/10-ai-koppeling.md. De
  * antwoordschema's zijn strikt, dus een nieuw veld in de API komt nooit vanzelf bij de AI-app: het verzoek

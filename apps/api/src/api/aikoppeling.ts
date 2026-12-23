@@ -1,5 +1,5 @@
 /**
- * De AI-koppeling van een club (S36, docs/requirements/10-ai-koppeling.md): aan- en uitzetten, de clubsleutel,
+ * De MCP-koppeling van een club (S36, docs/requirements/10-ai-koppeling.md): aan- en uitzetten, de clubsleutel,
  * de instellingen, de signalen op Overzicht en het opruimen. Wie met een sleutel binnenkomt, controleert
  * src/mcp/toegang.ts; wat de AI-app kan, staat in src/mcp/handelingen.
  *
@@ -116,7 +116,7 @@ export async function controleerSleutelMaken(db: Database, ai: Aikoppelingomgevi
   if (!ai.beschikbaar(clubId)) throw new ApiFout(409, "ai_koppeling_niet_beschikbaar");
   const rij = k === undefined ? await leesRij(db) : k;
   if (!rij?.aan && akkoord !== AI_AKKOORD_VERSIE) {
-    throw new ApiFout(422, "ongeldig", { velden: [{ veld: "akkoord", code: "verplicht", melding: "Bevestig dit om de AI-koppeling aan te zetten" }] });
+    throw new ApiFout(422, "ongeldig", { velden: [{ veld: "akkoord", code: "verplicht", melding: "Bevestig dit om de MCP-koppeling aan te zetten" }] });
   }
 }
 

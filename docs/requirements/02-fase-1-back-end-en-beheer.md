@@ -15,7 +15,7 @@ Na fase 1 kan een pilotclub zelfstandig haar seizoen, teams, spelers en staf inr
 - Teams, spelers en staf beheren, inclusief import van spelers (CSV of Excel) en staf per team in één keer; Analyse van bezetting en doorstroom voor de technisch coördinator
 - Rollen, rechten, logboek, privacyverzoeken en bewaartermijnen
 - De datalaag en API voor wedstrijden, trainingen en gebeurtenissen (zonder schermen)
-- Een AI-koppeling (MCP) voor lezen en bewerken binnen de club, uitgegeven door de clubbeheerder (gebouwd na Gate 1: [10-ai-koppeling.md](10-ai-koppeling.md))
+- Een MCP-koppeling voor lezen en bewerken binnen de club, uitgegeven door de clubbeheerder (gebouwd na Gate 1: [10-ai-koppeling.md](10-ai-koppeling.md))
 
 **Niet in fase 1** (volgt in fase 2 en 3): opstellingen, wedstrijd- en trainingsregistratie, evaluaties, dashboards in de coach-app en alle telefoonschermen.
 
@@ -180,7 +180,7 @@ De beheermodule heeft een vaste verticale menubalk aan de linkerkant met acht ho
 | 04 | Analyse | Bezetting · Doorstroom · Ranglijst · Speeltijd · Aanwezigheid · Resultaten · Ontwikkeling | S28 | Clubbeheerder, technisch coördinator |
 | 05 | Seizoenen | Geen | S09, S10 | Clubbeheerder |
 | 06 | Staf | Alle staf · Uitnodigingen | S18, S19, S20, S29 | Clubbeheerder, technisch coördinator |
-| 07 | Club | Clubgegevens · Huisstijl · Accommodaties · Spelvormen · Lichtingen · Instellingen · AI-koppeling | S07, S30, S08, S26, S27, S31, S36 | Clubbeheerder; technisch coördinator alleen Spelvormen en Lichtingen (inzien) |
+| 07 | Club | Clubgegevens · Huisstijl · Accommodaties · Spelvormen · Lichtingen · Instellingen · MCP-koppeling | S07, S30, S08, S26, S27, S31, S36 | Clubbeheerder; technisch coördinator alleen Spelvormen en Lichtingen (inzien) |
 | 08 | Privacy en logboek | Logboek · Privacyverzoeken · Bewaartermijnen | S22, S23, S32 | Clubbeheerder |
 
 Onderaan de menubalk staan, gescheiden door een lijn, twee vaste items: **Naar coach-app** (alleen voor wie ook een teamrol heeft) en **Profiel** (S21, met uitloggen).
@@ -661,7 +661,7 @@ Overzicht is het startscherm van de beheermodule: in één oogopslag ziet de clu
 
 **Voor Claude Design.** Ontwerp Overzicht in vijf varianten: gevuld met De Waterkant (320 spelers, 18 teams, 45 staf, 5 uitnodigingen, de vijf signalen uit de schets), nieuwe club met checklist, alles op orde, seizoen in voorbereiding, en portret. Lever de gevulde variant zowel in het standaardpalet als in de kleuren van De Waterkant.
 
-**Hoofdmenu 07 Club.** Voor de clubbeheerder; de technisch coördinator ziet alleen de tabbladen Spelvormen en Lichtingen, zonder te kunnen wijzigen. Zeven tabbladen: Clubgegevens (S07), Huisstijl (S30), Accommodaties (S08), Spelvormen (S26), Lichtingen (S27), Instellingen (S31) en AI-koppeling (S36, zie [10-ai-koppeling.md](10-ai-koppeling.md)). Elk tabblad heeft een eigen knop Opslaan, die pas actief wordt na een wijziging; wie een tabblad met onopgeslagen wijzigingen verlaat, krijgt een waarschuwing.
+**Hoofdmenu 07 Club.** Voor de clubbeheerder; de technisch coördinator ziet alleen de tabbladen Spelvormen en Lichtingen, zonder te kunnen wijzigen. Zeven tabbladen: Clubgegevens (S07), Huisstijl (S30), Accommodaties (S08), Spelvormen (S26), Lichtingen (S27), Instellingen (S31) en MCP-koppeling (S36, zie [10-ai-koppeling.md](10-ai-koppeling.md)). Elk tabblad heeft een eigen knop Opslaan, die pas actief wordt na een wijziging; wie een tabblad met onopgeslagen wijzigingen verlaat, krijgt een waarschuwing.
 
 #### S07 Clubgegevens
 
@@ -1032,7 +1032,7 @@ Privacy en logboek is alleen voor de clubbeheerder. Hier legt de club verantwoor
 | Doel | Terugzien wie wat wanneer heeft gewijzigd of ingezien, om te controleren en fouten te herstellen |
 | Bereikbaar | Privacy en logboek › Logboek; ook via "Alles in het logboek" op Overzicht en het blok Historie in het spelerdetail |
 | Weergave | Chronologische lijst, nieuwste bovenaan, gegroepeerd per dag. Per regel: tijd, wie (profielfoto en naam, of "Systeem" bij automatische acties), actie, object als link en een korte samenvatting ("Rugnummer 7 → 9") |
-| Detail | Tik op een regel: paneel met alle gewijzigde velden (oude en nieuwe waarde) en het kanaal (beheermodule, coach-app, import, systeem, support, platformbeheer, AI-koppeling; besluit D7, datamodel, en B12, API) |
+| Detail | Tik op een regel: paneel met alle gewijzigde velden (oude en nieuwe waarde) en het kanaal (beheermodule, coach-app, import, systeem, support, platformbeheer, MCP-koppeling; besluit D7, datamodel, en B12, API) |
 | Wat wordt vastgelegd | Aanmaken, wijzigen, archiveren en verwijderen; inzien van spelergegevens (spelerdetail en export; besluit B4, API); importeren en exporteren; rollen toekennen en intrekken; inloggen en mislukte inlogpogingen van clubbeheerders; privacyverzoeken; anonimiseren |
 | Zoeken en filters | Periode, persoon, soort object (speler, team, staf, seizoen, club), actie en kanaal; zoeken op naam van het object |
 | Acties | Exporteren als CSV (met de actieve filters); import ongedaan maken vanaf de importregel (binnen 24 uur) |
@@ -1117,7 +1117,7 @@ Het platform verstuurt in fase 1 vijf e-mails, allemaal over uitnodigingen, inlo
 | E02 | Nieuwe rol | Bestaand account krijgt een of meer rollen | Je hebt een nieuwe rol bij \[clubnaam\] | De nieuwe rollen en wie ze heeft toegekend; de rollen die de persoon al had blijven genoemd | Naar langshetveld.nl | n.v.t. |
 | E03 | Wachtwoord herstellen | Aangevraagd via S03 | Stel een nieuw wachtwoord in | Uitleg en de zin "Heb je dit niet aangevraagd? Dan kun je deze e-mail negeren." | Nieuw wachtwoord instellen | 1 uur |
 | E04 | E-mailadres bevestigen | Nieuw e-mailadres in S21; naar het nieuwe adres | Bevestig je nieuwe e-mailadres | Uitleg dat het adres pas na bevestigen wordt gebruikt | E-mailadres bevestigen | 24 uur |
-| E05 | Beveiligingsmelding | Wachtwoord gewijzigd, e-mailadres gewijzigd (naar het oude adres), tweestapsverificatie aan- of uitgezet; nieuwe clubsleutel voor de AI-koppeling (aan alle clubbeheerders) | Er is iets gewijzigd aan je account | Wat er is gewijzigd en wanneer, met apparaat en browser (geen plaats; besluit A6, authenticatie); "Was jij dit niet? Neem direct contact op met je clubbeheerder." | Geen | n.v.t. |
+| E05 | Beveiligingsmelding | Wachtwoord gewijzigd, e-mailadres gewijzigd (naar het oude adres), tweestapsverificatie aan- of uitgezet; nieuwe clubsleutel voor de MCP-koppeling (aan alle clubbeheerders) | Er is iets gewijzigd aan je account | Wat er is gewijzigd en wanneer, met apparaat en browser (geen plaats; besluit A6, authenticatie); "Was jij dit niet? Neem direct contact op met je clubbeheerder." | Geen | n.v.t. |
 
 **Voor Claude Design.** Ontwerp E01 volledig in de kleuren van De Waterkant en in de stijl van langshetveld.nl; de andere e-mails volgen hetzelfde sjabloon.
 

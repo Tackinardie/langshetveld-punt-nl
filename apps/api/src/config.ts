@@ -22,10 +22,10 @@ const schema = z
     DATABASE_CA: z.string().optional(),
     /** Adres van de front-end: voor links in e-mails en als enige toegestane Origin (A8f). */
     APP_URL: z.string().url().default("http://localhost:5173"),
-    /** Adres van de API zelf: het adres van de AI-koppeling op S36 (MCP-TEC-01). */
+    /** Adres van de API zelf: het adres van de MCP-koppeling op S36 (MCP-TEC-01). */
     API_URL: z.string().url().default("http://localhost:8080"),
     /**
-     * MCP-BEH-08: de AI-koppeling voor alle clubs aan of uit. Buiten lokaal staat ze uit, tenzij de omgeving
+     * MCP-BEH-08: de MCP-koppeling voor alle clubs aan of uit. Buiten lokaal staat ze uit, tenzij de omgeving
      * haar aanzet; in productie pas na de juridische controle.
      */
     AI_KOPPELING: z.enum(["aan", "uit"]).optional(),

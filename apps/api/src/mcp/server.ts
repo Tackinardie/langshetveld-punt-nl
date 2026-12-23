@@ -1,5 +1,5 @@
 /**
- * De MCP-server van de AI-koppeling (docs/requirements/10-ai-koppeling.md, T4): POST /mcp met Streamable HTTP,
+ * De MCP-server van de MCP-koppeling (docs/requirements/10-ai-koppeling.md, T4): POST /mcp met Streamable HTTP,
  * zonder sessies, voor protocolversies 2026-07-28 en 2025-11-25 (MCP-TEC-02).
  *
  * Volgorde per verzoek: Origin, sleutel niet in het adres, sleutel controleren (toegang.ts), handeling
@@ -104,7 +104,7 @@ export async function voerUit(omg: AuthOmgeving, t: Toegang, h: Handeling, invoe
       return mislukt([bekend.antwoord().melding, velden].filter(Boolean).join(" "));
     }
     // MCP-LOG-04: geen invoer of antwoord in het technische log, ook niet via de melding van een schemafout.
-    logger.error({ handeling: h.naam, ...(fout instanceof z.ZodError ? { velden: fout.issues.map((i) => i.path.join(".")) } : { err: fout }) }, "AI-koppeling: onverwachte fout");
+    logger.error({ handeling: h.naam, ...(fout instanceof z.ZodError ? { velden: fout.issues.map((i) => i.path.join(".")) } : { err: fout }) }, "MCP-koppeling: onverwachte fout");
     return mislukt(FOUTMELDING.intern);
   }
 }
@@ -137,7 +137,7 @@ export function registreerMcp(app: FastifyInstance, omg: AuthOmgeving, frontend:
       // Zonder sessies en meldingen: een app hoeft niets open te houden.
       maxSubscriptions: 0,
       // MCP-LOG-04: meldingen van de bibliotheek kunnen invoer bevatten; alleen de soort gaat naar het log.
-      onerror: (fout) => app.log.warn({ soort: fout.name }, "AI-koppeling: verzoek geweigerd door het protocol"),
+      onerror: (fout) => app.log.warn({ soort: fout.name }, "MCP-koppeling: verzoek geweigerd door het protocol"),
       logger: stil,
     },
   );
@@ -149,7 +149,7 @@ export function registreerMcp(app: FastifyInstance, omg: AuthOmgeving, frontend:
   /** De sleutel uit de header, of undefined als het verzoek al is beantwoord. */
   async function toegangVan(req: FastifyRequest, reply: FastifyReply): Promise<Toegang | undefined> {
     const { origin } = req.headers;
-    if (origin !== undefined && !origins.has(origin)) return void (await weiger(reply, 403, "Dit webadres mag de AI-koppeling niet gebruiken."));
+    if (origin !== undefined && !origins.has(origin)) return void (await weiger(reply, 403, "Dit webadres mag de MCP-koppeling niet gebruiken."));
     // MCP-SLE-06: een sleutel in het adres komt in logs en geschiedenis terecht, dus zo'n verzoek telt niet.
     if (req.url.replace(/%5f/gi, "_").toLowerCase().includes(AI_SLEUTEL_BEGIN)) {
       return void (await weiger(reply, 400, "Zet de clubsleutel niet in het adres, maar vul hem in als API-sleutel. Vervang deze sleutel in de beheermodule."));
