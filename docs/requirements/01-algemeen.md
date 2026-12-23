@@ -352,6 +352,7 @@ De back-end is API-first opgezet, zodat tablet, telefoon en latere koppelingen d
 | INT-03 | Agenda (iCal-feed) | Wedstrijden en trainingen in de eigen agenda van staf | S |
 | INT-04 | Delen via WhatsApp en andere apps | Uitslag of samenvatting delen via de deelfunctie van het toestel | S |
 | INT-05 | Publieke API voor clubs | Clubs kunnen eigen website of dashboard voeden | C |
+| INT-06 | AI-koppeling (MCP), fase 1 | Clubbeheerder stelt beschikbaar dat beheerders vanuit hun eigen AI-app lezen en bewerken binnen de club; concept in [10-ai-koppeling.md](10-ai-koppeling.md) | Volgt |
 
 ## 10. Prioritering en releaseplanning
 
@@ -413,3 +414,4 @@ Nog open: de invulling van Gate 2 en Gate 3.
 | 13 dec 2026 | Het platform komt in drie versies per club, later als betaald abonnement per club. Fase 1 richt dit volledig in, maar alle clubs krijgen dan nog alle functies. |
 | 22 dec 2026 | Volgorde van de stappen binnen fase 2 en 3 vastgesteld, zie hoofdstuk 10 en de roadmap. |
 | 22 dec 2026 | De externe beveiligingstest van het inlogdeel valt buiten scope en komt op zijn vroegst na fase 4. Hij is geen voorwaarde meer voor de pilot of productie; T2 en A8j zijn aangepast. Gevolg: productie start met echte gegevens zonder onafhankelijke toets van het inloggen. In plaats daarvan komt er in fase 2 een eigen controle van het inlogdeel, vóór productie (IC1 in `docs/backlog/fase-2.md`). |
+| 23 dec 2026 | Een AI-koppeling (MCP) die binnen de club leest en bewerkt, uitgegeven door de clubbeheerder, hoort bij fase 1. Eerst het ontwerp; de uitwerking en de open besluiten M1–M9 staan in [10-ai-koppeling.md](10-ai-koppeling.md). |
