@@ -6,7 +6,7 @@ Alle stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1]
 
 | Epic | Bouwstap | Schermen | Stories | Hangt af van |
 | --- | --- | --- | --- | --- |
-| E12 Fundament | A2 | C01–C03 | 4 | besluit CA2 |
+| E12 Fundament | A2 | C01–C03 | 4 | – (CA2: één app) |
 | E13 Programma en selectie | A3 | C04–C06 | 3 | E12 |
 | E14 Opstelling | A4 | C07 | 2 | E13 |
 | E15 Trainingen en aanwezigheid | A5 | C08–C10 | 3 | E12 |

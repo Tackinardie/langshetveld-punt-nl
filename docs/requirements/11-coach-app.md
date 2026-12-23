@@ -83,18 +83,18 @@ De meeste schermen werken op de bestaande API. Nog te bouwen, bij de genoemde st
 | Nr. | Besluit | Datum |
 | --- | --- | --- |
 | CA1 | De stijl van C01, C06 en C07 is de basis voor alle schermen van de coach-app | 23 december 2026 |
+| CA2 | Beheer en coach-app zijn één app met twee werkplekken, die elk apart laden; afweging onderaan (T4) | 23 december 2026 |
 | CA4 | Alle schermen C01–C16 en de toestanden zijn goedgekeurd, met de keuzes hierboven | 23 december 2026 |
 
 ## Open besluiten
 
 | Nr. | Besluit | Uiterlijk |
 | --- | --- | --- |
-| CA2 | Beheer en coach-app in één app met twee werkplekken, of in twee apps (T4)? Voorstel: één app, zie hieronder | Vóór A2 |
 | CA3 | Invulling van Gate 2 | Vóór de pilot met coaches |
 
 ### CA2: één app of twee
 
-Voorstel: **één app met twee werkplekken**, waarbij de code van de coach-app en van beheer elk pas wordt geladen als je die werkplek opent.
+Besluit: **één app met twee werkplekken**, waarbij de code van de coach-app en van beheer elk pas wordt geladen als je die werkplek opent.
 
 | | Eén app, twee werkplekken | Twee apps |
 | --- | --- | --- |
