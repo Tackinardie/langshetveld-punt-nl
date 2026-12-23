@@ -46,7 +46,7 @@ Afwijkingen (◐) zijn kleine verschillen met het ontwerp of de specificatie, me
 
 ## Definition of Done fase 1
 
-Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 22 december 2026.
+Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 23 december 2026.
 
 | Punt | Stand |
 | --- | --- |
@@ -54,10 +54,10 @@ Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 22 december 
 | Alle schermen gebouwd, op tablet (landschap en portret) en computer | ✓ stap 5, deel 1–9 |
 | Alle API-resources gebouwd, gedocumenteerd en getest | ✓ gebouwd en getest; OpenAPI inclusief de inlogroutes |
 | Rechtenmatrix per rol automatisch getest op de API | ✓ rechtentests per onderdeel |
-| De vier kernflows end-to-end getest met de voorbeeldclub | ○ alleen per scherm en per API-onderdeel getest; zie de acceptatietest hieronder |
+| De vier kernflows end-to-end getest met de voorbeeldclub | ✓ met de hand doorlopen op test door Martijn; zie de acceptatietest hieronder. Een geautomatiseerde end-to-end-test is er niet |
 | Import van 500 spelers foutloos uit CSV en Excel | ✓ 500 spelers uit CSV in de test; Excel apart getest |
 | Verwerkersovereenkomst en privacyverklaring beschikbaar | → verschoven naar [fase 2](fase-2.md) (besluit J8); concepten staan in [docs/juridisch](../juridisch/README.md) |
-| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ bezig op test: stap 1 tot en met 4 van de acceptatietest klaar, 5 is aan de beurt |
+| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ alle zes stappen doorlopen door Martijn op test; de test met een testgebruiker van de pilotclub volgt |
 
 ## Acceptatietest voor Gate 1
 
@@ -72,7 +72,7 @@ Voorstel voor de test met een testgebruiker in de rol van clubbeheerder, op de t
 
 Daarbij de vier prestatie-eisen (⏱) meten met 1.000 spelers en 2 jaar logboek.
 
-**Stand op 22 december 2026** (testomgeving, door Martijn als clubbeheerder):
+**Stand op 23 december 2026** (testomgeving, door Martijn als clubbeheerder):
 
 | Stap | Stand |
 | --- | --- |
@@ -80,10 +80,12 @@ Daarbij de vier prestatie-eisen (⏱) meten met 1.000 spelers en 2 jaar logboek.
 | 2 | ✓ Geactiveerd met tweestapsverificatie; welkomstchecklist afgerond |
 | 3 | ✓ Spelers geïmporteerd uit `docs/testdata/spelers-de-waterkant-320.csv`, teams gemaakt en een aantal spelers zonder team ingedeeld (S25) |
 | 4 | ✓ Staf uitgenodigd via S29 en S20 en accounts geactiveerd; een extra rol geeft een geactiveerd account een melding (E02) en een open uitnodiging geen tweede mail (D2) |
-| 5 | ○ Aan de beurt: de wizard (S10) binnen 15 minuten. Activeren (S09) als laatste, na stap 6: daarna is 2026-2027 afgesloten en alleen-lezen |
-| 6 | ○ |
+| 5 | ✓ Seizoen 2027-2028 voorbereid in 5 minuten (S10), met een deel van de spelers in teams; na stap 6 geactiveerd (S09): 2026-2027 is alleen-lezen en de geplande mails zijn verstuurd |
+| 6 | ✓ Overzicht, Analyse en logboek nagelopen en goedgekeurd |
 
-Gevonden en opgelost tijdens de test (pull requests 43–65): CORS voor wijzigen en verwijderen, menu's in tabellen, standaardwaarden bij een nieuwe KNVB-regel, uitlijning van uitzonderingen, beheersessie verloopt na 30 minuten (A3), e-mailadres van een niet-geactiveerde clubbeheerder wijzigen (B13), melding clubkleuren, Mijn profiel in de clubkleuren, profielfoto van het eigen account en bijsnijden bij staf en spelers, foto uploaden bij staf, dubbele focusrand bij keuzelijsten, rechten van de nachtelijke taak, wachtscherm staf licht in plaats van donker (S33).
+Gevonden en opgelost tijdens de test (pull requests 43–71): CORS voor wijzigen en verwijderen, menu's in tabellen, standaardwaarden bij een nieuwe KNVB-regel, uitlijning van uitzonderingen, beheersessie verloopt na 30 minuten (A3), e-mailadres van een niet-geactiveerde clubbeheerder wijzigen (B13), melding clubkleuren, Mijn profiel in de clubkleuren, profielfoto van het eigen account en bijsnijden bij staf en spelers, foto uploaden bij staf, dubbele focusrand bij keuzelijsten, rechten van de nachtelijke taak, wachtscherm staf licht in plaats van donker (S33), voorlopige cijfers en uitleg bij kolomkoppen in Analyse (S28), vertrekkers tijdens het vorige seizoen in Doorstroom (S28), een eigen categorie meteen in een lichting (S26).
+
+Aandachtspunt voor de pilot: de wizard Nieuw seizoen vraagt veel keuzes op een moment dat een club ze vaak nog niet weet; zie [overdracht](../overdracht.md).
 
 ## Open punten
 
@@ -99,7 +101,7 @@ Gevonden en opgelost tijdens de test (pull requests 43–65): CORS voor wijzigen
 | 8 | ✓ Bestanden zonder verwijzing opruimen in de bucket | E11 | bouw |
 | 9 | ✓ Bereik van de technisch coördinator als lichting in de context (S05, bovenbalk) | E01 | bouw |
 | 10 | → Externe beveiligingstest van het inlogdeel (T2, A8j): buiten scope, op zijn vroegst na fase 4 (besluit van 22 december 2026) | E11 | – |
-| 11 | Prestatie-eisen meten (S06, S14, S22, S10) | E02, E06, E08, E04 | bouw, op de testomgeving |
-| 12 | ◐ Acceptatietest Gate 1 met De Waterkant: bezig, zie de stand hierboven | alle | Martijn met een testgebruiker |
+| 11 | ○ Aan de beurt: prestatie-eisen meten (S06, S14, S22, S10) | E02, E06, E08, E04 | bouw, op de testomgeving |
+| 12 | ◐ Acceptatietest Gate 1 met De Waterkant: doorlopen door Martijn; de testgebruiker van de pilotclub volgt | alle | Martijn met een testgebruiker |
 | 13 | ✓ Uitrol afmaken voor test: container, eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; productie volgt in [stappenplan](../uitrol.md), deel D | E11 | bouw |
 | 14 | ✓ [Verschillen](../juridisch/verschillen.md) V3, V4, V5 en V11 tussen de juridische teksten en de applicatie. De andere veertien vallen niet meer onder fase 1 (besluit J7) en staan in [fase 2](fase-2.md) | E08, E11 | bouw |
