@@ -38,4 +38,4 @@ Acceptatiecriteria
 - ✓ Stap 05: samenvatting en vooruitblik op de signalen.
 - ✓ De wizard verandert niets aan het actieve seizoen; teamnamen zijn uniek in het nieuwe seizoen.
 - ◐ Stap 04 kiest alleen uit bestaande stafleden; nieuwe mensen uitnodigen gaat na het aanmaken via S29.
-- ⏱ Een seizoen met 20 teams en 350 spelers is in minder dan 15 minuten voor te bereiden: niet gemeten met een testgebruiker.
+- ⏱ Een seizoen met 20 teams en 350 spelers is in minder dan 15 minuten voor te bereiden: 5 minuten in de acceptatietest van 23 december 2026, maar met een deel van de spelers in teams; met een volle club nog te meten.

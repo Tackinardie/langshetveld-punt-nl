@@ -77,6 +77,7 @@ Acceptatiecriteria
 - ✓ Banner bij een nieuwe KNVB-standaard met vergelijking en overnemen; clubwaarden worden nooit automatisch overschreven.
 - ✓ Veteranencategorieën toevoegen, hernoemen en archiveren.
 - ✓ Wijzigingen raken nooit afgesloten seizoenen; een nieuw team krijgt de waarden uit deze tabel.
+- ✓ Een nieuwe eigen categorie komt meteen in de gekozen lichtingen; de lijst toont de lichting of "In geen lichting".
 
 ## US-03.06 Lichtingen (S27)
 
