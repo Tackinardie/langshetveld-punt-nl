@@ -240,6 +240,20 @@ describe.skipIf(!TEST_DATABASE_URL)("Wedstrijden (stap 4)", () => {
       expect([fout.statusCode, fout.json().velden[0].veld]).toEqual([422, "spelvorm"]);
     });
 
+    it("een formatie die niet bij de spelvorm past, wordt geweigerd; een onvolledige opstelling mag", async () => {
+      const w = await nieuweWedstrijd();
+      const pad = `${basis}/wedstrijden/${w.id}`;
+      const { versie } = (await b.coach!.get(`${pad}/selectie`)).json();
+      const spelers = [{ spelerId: sp.noor, basis: true, vak: 1, rugnummer: 1 }];
+      const fout = await b.coach!.put(`${pad}/selectie`, { versie, formatie: "1-3-2-3", spelers });
+      expect([fout.statusCode, fout.json().velden[0].veld]).toEqual([422, "formatie"]);
+      const goed = await b.coach!.put(`${pad}/selectie`, { versie, formatie: "1-3-1-3", spelers });
+      expect(goed.json()).toMatchObject({ formatie: "1-3-1-3", spelers: [{ vak: 1, basis: true }] });
+      const huidig = (await b.coach!.get(pad)).json();
+      expect(huidig.selectie).toEqual({ gekozen: 1, opgesteld: 1 });
+      expect((await b.coach!.patch(pad, { versie: huidig.versie, formatie: "1-4-3-3" })).statusCode).toBe(422);
+    });
+
     it("positie altijd, een foto alleen als de club die toestaat en er toestemming is", async () => {
       const c = waterkant.clubId;
       await db().execute(sql`update speler set voorkeursposities = '{keeper}', foto_toestemming = true, foto_toestemming_datum = current_date, profielfoto = 'spelers/noor.jpg' where id = ${sp.noor}`);

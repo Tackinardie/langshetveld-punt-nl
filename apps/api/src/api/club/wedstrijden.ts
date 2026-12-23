@@ -4,6 +4,7 @@
  * worden berekend met de rekenregels uit packages/shared en nooit opgeslagen (TECH-03, BE-EVT-05).
  */
 import {
+  formatiePast,
   gebeurtenissenAntwoord,
   gebeurtenissenQuery,
   gebeurtenissenSync,
@@ -49,6 +50,11 @@ import { controleerVersie, verschillen, versieVan } from "../versie.js";
 import { clubParams } from "./params.js";
 
 const iso = (d: Date | string) => new Date(d).toISOString();
+
+/** TAB-WVB-03: een formatie telt de keeper mee en is samen gelijk aan de spelvorm. */
+function controleerFormatie(formatie: string | null | undefined, spelvorm: number) {
+  if (formatie && !formatiePast(formatie, spelvorm)) throw veldFout("formatie", "ongeldig", `Deze formatie past niet bij ${spelvorm}-tegen-${spelvorm}`);
+}
 
 type WedstrijdoptiesTeam = z.infer<typeof wedstrijdopties>["team"];
 
@@ -295,6 +301,7 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
         vereisWijzigbaar({ seizoen_status: tm.seizoen_status, team_status: tm.status });
         await controleerAanvang(db, tm.seizoen_id, b.aanvang);
         await controleerVeld(db, b.veldId);
+        controleerFormatie(b.formatie, b.spelvorm ?? tm.spelvorm);
         const wisselregel = b.wisselregel ?? tm.wisselregel;
         const maxWissels = wisselregel === "maximaal" ? (b.maxWissels ?? tm.max_wissels) : null;
         if (wisselregel === "maximaal" && maxWissels === null) throw veldFout("maxWissels", "verplicht");
@@ -374,6 +381,7 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
           throw veldFout("spelvorm", "ongeldig", "Van deze wedstrijd is het verloop al ingevuld; de spelvorm ligt vast");
         }
         if (andereSpelvorm && b.formatie === undefined) b.formatie = null;
+        controleerFormatie(b.formatie, b.spelvorm ?? w.spelvorm);
         const wisselregel = b.wisselregel ?? w.wisselregel;
         const maxWissels = wisselregel === "maximaal" ? (b.maxWissels !== undefined ? b.maxWissels : w.max_wissels) : null;
         if (wisselregel === "maximaal" && maxWissels === null) throw veldFout("maxWissels", "verplicht");
@@ -506,6 +514,7 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
         const huidig = await leesSelectie(db, w);
         controleerVersie(huidig, req.body.versie, huidig);
         vereisWijzigbaar(w);
+        controleerFormatie(req.body.formatie, w.spelvorm);
         const spelers = req.body.spelers;
         const ids = spelers.map((s) => s.spelerId);
         if (new Set(ids).size !== ids.length) throw veldFout("spelers", "ongeldig", "Een speler staat er twee keer in");

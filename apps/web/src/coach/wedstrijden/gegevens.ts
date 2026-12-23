@@ -1,5 +1,5 @@
 /** Ophalen en verversen van wedstrijden in de coach-app. */
-import type { WedstrijdAntwoord, Wedstrijdlijst } from "@langshetveld/shared";
+import type { SeizoenSpeeltijd, WedstrijdAntwoord, Wedstrijdlijst } from "@langshetveld/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { isJa } from "../start/regels";
@@ -25,6 +25,17 @@ export function useWedstrijd(id: string | undefined) {
     queryKey: ["wedstrijd", id],
     queryFn: () => api<WedstrijdAntwoord>(`${basis}/wedstrijden/${id}`),
     enabled: !!id,
+  });
+}
+
+/** Speeltijd en kerncijfers over het seizoen. Een extra: lukt het laden niet, dan werkt het scherm gewoon door. */
+export function useSpeeltijd() {
+  const { team, mag } = useCoach();
+  const basis = useClubpad();
+  return useQuery({
+    queryKey: ["speeltijd", team.id],
+    queryFn: () => api<SeizoenSpeeltijd>(`${basis}/teams/${team.id}/speeltijd`),
+    enabled: isJa(mag("seizoen.speeltijd")),
   });
 }
 

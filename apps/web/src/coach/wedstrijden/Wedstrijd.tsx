@@ -73,17 +73,17 @@ function Inhoud({ wedstrijd: w, opgeslagen }: { wedstrijd: WedstrijdAntwoord; op
   const [bewerkt, setBewerkt] = useState<Concept | null>(null);
   const [conflict, setConflict] = useState<WedstrijdselectieAntwoord | null>(null);
   const concept = bewerkt ?? conceptVan(opgeslagen);
-  const anders = isGewijzigd(bewerkt, opgeslagen.spelers);
+  const anders = isGewijzigd(bewerkt, opgeslagen);
   const gewijzigd = useCallback(() => anders, [anders]);
   const magWijzigen = mag.selectie && w.status !== "afgelast";
 
   const bewaren = useMutation<WedstrijdselectieAntwoord, ApiFout, Concept>({
-    mutationFn: (c) => api(`${basis}/wedstrijden/${w.id}/selectie`, { methode: "PUT", body: { versie: c.versie, spelers: c.spelers } }),
+    mutationFn: (c) => api(`${basis}/wedstrijden/${w.id}/selectie`, { methode: "PUT", body: c }),
     onSuccess: (s) => {
       client.setQueryData(["selectie", w.id], s);
       setBewerkt(null);
       void ververs(w.id);
-      toast("Selectie opgeslagen");
+      toast("Selectie en opstelling opgeslagen");
     },
     onError: (e) => {
       if (e.fout === "gewijzigd_door_ander") setConflict(e.gegevens.actueel as WedstrijdselectieAntwoord);
@@ -133,12 +133,16 @@ function Inhoud({ wedstrijd: w, opgeslagen }: { wedstrijd: WedstrijdAntwoord; op
         <NavLink to={`${pad}/opstelling`} replace>
           Opstelling ({opgesteld} van {w.spelvorm})
         </NavLink>
-        {magWijzigen && plek.pathname.endsWith("/selectie") && <p className="lhv-zacht">Tik op een kaart om een speler te kiezen</p>}
+        {magWijzigen && (
+          <p className="lhv-zacht">
+            {plek.pathname.endsWith("/selectie") ? "Tik op een kaart om een speler te kiezen" : "Sleep een speler, of tik op de speler en dan op de plek"}
+          </p>
+        )}
       </nav>
       <Outlet context={scherm} />
       <Opslaanvraag
         gewijzigd={gewijzigd}
-        tekst={`Je hebt de selectie tegen ${w.tegenstander} gewijzigd en nog niet opgeslagen.`}
+        tekst={`Je hebt de selectie of opstelling tegen ${w.tegenstander} gewijzigd en nog niet opgeslagen.`}
         opslaan={opslaan}
         binnen={(p) => p === pad || p === `${pad}/selectie` || p === `${pad}/opstelling`}
       />
@@ -169,15 +173,5 @@ function Inhoud({ wedstrijd: w, opgeslagen }: { wedstrijd: WedstrijdAntwoord; op
         </Venster>
       )}
     </main>
-  );
-}
-
-/** C07 volgt in stap A4. */
-export function OpstellingVolgt() {
-  return (
-    <div className="lhv-leeg" style={{ padding: "var(--ruimte-6) 0" }}>
-      <h2 className="lhv-leeg__titel">Dit onderdeel wordt nog gebouwd</h2>
-      <p className="lhv-leeg__tekst">Hier zet je straks de spelers op het veld. De selectie kun je al kiezen en opslaan.</p>
-    </div>
   );
 }

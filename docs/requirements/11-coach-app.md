@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03) en stap A3 (programma en selectie, C04–C06) zijn gebouwd.
+Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06) en stap A4 (opstelling, C07) zijn gebouwd.
 
 ## Uitgangspunten
 
@@ -47,12 +47,15 @@ Van elke verplichte toestand is één voorbeeld ontworpen, dat voor alle scherme
 
 De formatie telt de keeper mee en is samen altijd gelijk aan de spelvorm. Vak 1 is de keeper; daarna tellen de vakken van achter naar voren en van links naar rechts.
 
-| Spelvorm | Voorstel voor de keuzes (de eerste is de standaard) |
+| Spelvorm | Keuzes (de eerste is de standaard) |
 | --- | --- |
+| 4-tegen-4 | 1-2-1, 1-1-2 |
+| 6-tegen-6 | 1-2-1-2, 1-2-2-1, 1-3-2, 1-2-3 |
 | 8-tegen-8 | 1-3-2-2, 1-3-1-3, 1-2-3-2, 1-3-3-1 |
+| 9-tegen-9 | 1-3-2-3, 1-3-3-2, 1-4-3-1, 1-3-4-1 |
 | 11-tegen-11 | 1-4-3-3, 1-4-4-2, 1-3-4-3, 1-4-2-3-1 |
 
-De andere spelvormen (4, 6 en 9) volgen bij stap A4. Correctie: TAB-WVB-03 en `07-wedstrijden-en-trainingen.md` noemden 1-3-2-3 als voorbeeld bij 8-tegen-8. Dat zijn negen spelers; het voorbeeld is nu 1-3-1-3.
+De keuzes voor 4, 6 en 9 zijn bij stap A4 door Claude voorgesteld en staan in `packages/shared/src/formaties.ts`; ze zijn eenvoudig aan te passen. Bij 4-tegen-4 speelt niemand op doel: vak 1 heet daar "achterste speler". Correctie: TAB-WVB-03 en `07-wedstrijden-en-trainingen.md` noemden 1-3-2-3 als voorbeeld bij 8-tegen-8. Dat zijn negen spelers; het voorbeeld is nu 1-3-1-3.
 
 ## Keuzes bij het ontwerp
 
@@ -86,10 +89,20 @@ Stap A3 (23 december 2026):
 - **Selectie en opstelling zijn één concept.** Wisselen tussen de tabbladen bewaart wijzigingen; bij weggaan vraagt de app of ze opgeslagen moeten worden. Gaat een opgestelde speler uit de selectie en er weer in, dan krijgt die de eigen plek terug als die vrij is.
 - **Andere spelvorm.** De opstelling past dan niet meer en wordt leeggemaakt; de selectie blijft. Zodra het verloop is ingevuld, liggen spelvorm en duur in de app vast.
 - **Tijden** gelden altijd in Nederland, ook op een toestel in een andere tijdzone.
-- **Meldingen** staan in de coach-app linksonder, omdat rechtsboven de knop Opslaan staat.
+- **Meldingen** staan in de coach-app midden in de bovenbalk, omdat ze rechtsboven de knop Opslaan bedekken (A3: linksonder, maar daar staan bij de opstelling de wissels).
 - **Stijl afgebakend.** De stijl van de coach-app geldt alleen nog binnen de coach-app. In A2 kon ze na het wisselen de weergave van beheer veranderen.
 - **API:** `GET /teams/{teamId}/wedstrijdopties` (recht `wedstrijd.beheren`), per wedstrijd het aantal gekozen en opgestelde spelers, wie de selectie als laatste opsloeg, en bij spelers de voorkeursposities en de profielfoto (alleen als de club foto's toestaat en er toestemming is).
 - **Aandachtspunt voor A5 en A7:** het opkomstpercentage telt ook gehouden trainingen mee waarvoor nog geen aanwezigheid is ingevuld, waardoor het te laag kan uitvallen.
+
+Stap A4 (23 december 2026):
+
+- **Slepen hoeft niet precies.** Loslaten op het veld kiest de dichtstbijzijnde plek; een bezette plek ruilt beide spelers. Naar de wissels slepen haalt een speler van het veld.
+- **Tikken doet hetzelfde**, in beide volgordes (speler en dan plek, of plek en dan speler), en werkt ook met het toetsenbord. Is een speler op het veld gekozen, dan staat bij de wissels een knop om die eraf te halen; die knop stond niet in het ontwerp.
+- **Lege plekken** staan gestippeld op het veld met hun naam. Een onvolledige opstelling is op te slaan en herkenbaar aan "6 van 8".
+- **Andere formatie.** De spelers verdelen zich zo over de nieuwe plekken dat ze samen zo min mogelijk verschuiven; de keeper blijft keeper.
+- **Beschikbaarheid** blijft zichtbaar: een geblesseerde, geschorste of afwezige speler is ook op het veld en bij de wissels gemarkeerd.
+- **Dezelfde voornaam** krijgt op het veld de eerste letter van de achternaam erbij.
+- **API:** een formatie waarvan het aantal spelers niet bij de spelvorm past, wordt geweigerd. Er zijn geen nieuwe routes en geen migraties.
 
 ## Wat de API nog mist
 

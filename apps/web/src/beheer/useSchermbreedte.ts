@@ -14,3 +14,6 @@ export function useMediaQuery(query: string): boolean {
 }
 
 export const TELEFOON = "(max-width: 699px)";
+
+/** Vanaf deze breedte en smaller staat de coach-app in portret. */
+export const PORTRET = "(max-width: 1099px)";
