@@ -1,8 +1,8 @@
 # AI-koppeling (MCP)
 
-**Status: concept van 23 december 2026, ter besluit. Er wordt nog niets gebouwd.**
+**Status: besluiten M1 tot en met M9 vastgesteld op 23 december 2026. De schermen moeten nog worden ontworpen; er is nog niets gebouwd.**
 
-Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. M1 (toegang met één clubsleutel), M3 (beperkte set persoonsgegevens), M4 (alleen herstelbaar beheer), M5 (goedkeuring bij grotere wijzigingen, onbeperkt lezen), M7 (geldigheid als instelling) en M8 (alleen Topklasse) zijn besloten; M2 en M6 volgen uit M1. Alleen M9 is nog open.
+Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. De bouw volgt na Gate 1 (M9).
 
 ## 1. Wat het is
 
@@ -39,8 +39,6 @@ Wat de sleutel mag, is de doorsnede van: het gekozen niveau, de versie van de cl
 
 ## 4. Besluiten
 
-### Genomen
-
 | Nr | Onderwerp | Besluit | Gevolg |
 | --- | --- | --- | --- |
 | M1 | Hoe de clubbeheerder toegang uitgeeft | Eén sleutel per club, die de clubbeheerder maakt en deelt (Martijn, 23 december 2026). Het voorstel was toegang per persoon | Eenvoudig te delen en zonder aparte inlog of toestemmingsscherm. Het logboek toont "AI-koppeling" en niet welke persoon iets deed; dit wijkt af van S22 ("wie wat wanneer") en beperkt NFR-SEC-04. Tweestapsverificatie geldt alleen bij het maken van de sleutel. Wie vertrekt, houdt toegang tot de sleutel is vervangen |
@@ -51,12 +49,7 @@ Wat de sleutel mag, is de doorsnede van: het gekozen niveau, de versie van de cl
 | M6 | Welke AI-apps (volgt uit M1) | Elke AI-app die MCP met een eigen sleutel ondersteunt; we testen met Claude | Met een sleutel is niet betrouwbaar vast te stellen welke app verbindt, dus een verplichte lijst vervalt |
 | M7 | Geldigheid van de sleutel | De clubbeheerder bepaalt dit zelf met een instelling in de beheermodule (S36). Onbeperkt is geen optie (Martijn, 23 december 2026). Keuzes: 30 dagen, 90 dagen (standaard), 180 dagen of 1 jaar | Een club die 1 jaar kiest, loopt langer risico bij een gelekte sleutel; S36 legt dat uit bij de keuze |
 | M8 | In welke versie | Alleen Topklasse, net als de publieke API (Martijn, 23 december 2026). Pilot en Proef hebben alle functies van Topklasse, dus ook deze | Platformbeheer kan een andere club de functie als uitzondering geven (4.12). Bij afwaarderen werkt de sleutel direct niet meer en vervallen open voorstellen |
-
-### Open
-
-| Nr | Onderwerp | Voorstel | Alternatief | Waarom dit voorstel |
-| --- | --- | --- | --- | --- |
-| M9 | Plaats in fase 1 | Onderdeel van fase 1, gebouwd na stap 5 en 6 van de lopende acceptatietest, met een eigen teststap 7 vóór Gate 1 | Gate 1 eerst afronden zonder koppeling, en deze daarna leveren | Volgt de opdracht. Gevolg: Gate 1 schuift op met ontwerp, bouw en test van de koppeling |
+| M9 | Plaats in fase 1 | Onderdeel van fase 1, maar na Gate 1, met een eigen acceptatietest (Martijn, 23 december 2026). Het ontwerp van de schermen kan eerder | Gate 1 en de start van fase 2 wachten niet op de koppeling. De koppeling staat niet in de Definition of Done voor Gate 1 |
 
 ## 5. Wat de koppeling kan
 
@@ -160,7 +153,7 @@ Prioriteit volgens MoSCoW (M = must, S = should, C = could).
 | MCP-GEB-05 | Een wijziging gebruikt vaste id's, nooit alleen een naam. Zijn er twee spelers met dezelfde naam, dan geeft zoeken beide terug met geboortejaar en team. | M |
 | MCP-GEB-06 | Een wijziging stuurt de gelezen versie mee (B5). Heeft iemand anders het object intussen gewijzigd, dan wordt er niets opgeslagen. | M |
 | MCP-GEB-07 | Een wijziging antwoordt met de oude en nieuwe waarde en een link naar het object in de beheermodule. | M |
-| MCP-GEB-08 | Een herhaalde aanroep met dezelfde sleutel voert een wijziging niet twee keer uit (B5d). | M |
+| MCP-GEB-08 | Een herhaalde aanroep met hetzelfde herhaalkenmerk (`Idempotency-Key`, B5d) voert een wijziging niet twee keer uit. | M |
 | MCP-GEB-09 | Fouten geven de Nederlandse melding van de API (API-05), zodat de AI-app kan uitleggen wat er mis is. | M |
 | MCP-GEB-10 | Lezen kent geen maximum aantal regels of vragen: elke lijst is volledig op te vragen. Is een antwoord te groot voor de AI-app, dan komt het in delen, met het totaal en een manier om de rest op te halen. | M |
 | MCP-GEB-11 | Kant-en-klare opdrachten, zoals "controleer of het seizoen klaar is om te starten". | C |
@@ -284,10 +277,11 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 
 ## 12. Klaar als
 
-- [ ] M1 tot en met M9 zijn besloten en verwerkt in de requirements van fase 1.
+- [x] M1 tot en met M9 zijn besloten.
+- [ ] De nieuwe schermen, velden en rechten zijn bij de bouw verwerkt in de requirements van fase 1.
 - [ ] S36 en S37 zijn ontworpen en goedgekeurd.
 - [ ] Alle Must-eisen zijn gebouwd en automatisch getest.
 - [ ] Acceptatietest op de testomgeving met De Waterkant: aanzetten, sleutel maken, verbinden vanuit Claude, een vraag stellen, één speler wijzigen, een voorstel goedkeuren, het logboek controleren en de sleutel vervangen.
 - [ ] De oude sleutel werkt aantoonbaar niet meer, en de sleutel van De Waterkant geeft niets van een andere club.
 
-**Volgorde.** Eerst de besluiten, daarna de schermontwerpen, dan pas de bouw.
+**Volgorde.** Eerst de schermontwerpen van S36 en S37, dan Gate 1, daarna de bouw en de eigen acceptatietest.
