@@ -8,7 +8,7 @@
  * - afgelopen beschikbaarheid uit een vorig seizoen (D4);
  * - spelersfoto's 30 dagen nadat de club ze heeft uitgezet (S31);
  * - importconcepten en de regels voor ongedaan maken na 24 uur (S17, B7);
- * - clubsleutels van de AI-koppeling die zijn verlopen of niet meer in de versie van de club zitten (S36);
+ * - clubsleutels van de MCP-koppeling die zijn verlopen of niet meer in de versie van de club zitten (S36);
  * - bestanden in de bucket waar niets meer naar verwijst, vanaf een dag oud (B6f).
  * Daarna, voor het hele platform, de profielfoto's zonder verwijzing en de bewaartermijnen van de inlogmodule (A8h).
  * Bestanden gaan pas uit de bucket nadat de transactie is gelukt.
@@ -152,7 +152,7 @@ export async function nachtelijkeTaak(pool: pg.Pool, opslag: Opslag, logger: Log
       await ruimBestandenOp(bestanden);
     });
 
-    await probeer(clubId, "AI-koppeling", async () => {
+    await probeer(clubId, "MCP-koppeling", async () => {
       tel("clubsleutels", await inClub(ruimKoppelingOp));
     });
 

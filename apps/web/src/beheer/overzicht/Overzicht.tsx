@@ -66,8 +66,8 @@ const SIGNAALTEKST: Record<OverzichtSignaal, [enkel: string, meer: string]> = {
   volgend_seizoen_niet_voorbereid: ["volgend seizoen nog niet voorbereid", "volgend seizoen nog niet voorbereid"],
   clubprofiel_onvolledig: ["clubprofiel onvolledig", "clubprofiel onvolledig"],
   privacyverzoek_verloopt: ["privacyverzoek verloopt binnenkort", "privacyverzoeken verlopen binnenkort"],
-  ai_sleutel_vervangen: ["Vervang de sleutel van de AI-koppeling", "Vervang de sleutel van de AI-koppeling"],
-  ai_sleutel_verloopt: ["sleutel van de AI-koppeling verloopt of is verlopen", "sleutel van de AI-koppeling verloopt of is verlopen"],
+  ai_sleutel_vervangen: ["Vervang de sleutel van de MCP-koppeling", "Vervang de sleutel van de MCP-koppeling"],
+  ai_sleutel_verloopt: ["sleutel van de MCP-koppeling verloopt of is verlopen", "sleutel van de MCP-koppeling verloopt of is verlopen"],
 };
 
 export function signaaltekst(s: Pick<Signaal, "soort" | "aantal">): string {
@@ -101,7 +101,7 @@ export function signaaldoel(soort: OverzichtSignaal, id: string | null): { pad: 
       return { pad: id ? `/beheer/privacy/verzoeken/${id}` : "/beheer/privacy/verzoeken", actie: "Verzoek openen" };
     case "ai_sleutel_vervangen":
     case "ai_sleutel_verloopt":
-      return { pad: "/beheer/club/ai-koppeling", actie: "Sleutel vervangen" };
+      return { pad: "/beheer/club/mcp-koppeling", actie: "Sleutel vervangen" };
   }
 }
 

@@ -22,7 +22,7 @@ export const CLUBTABS: { pad: string; label: string; actie: Actie }[] = [
   { pad: "spelvormen", label: "Spelvormen", actie: "spelvorm.inzien" },
   { pad: "lichtingen", label: "Lichtingen", actie: "lichting.inzien" },
   // S36: ook zichtbaar als de functie niet in de versie van de club zit; het tabblad legt dan uit waarom.
-  { pad: "ai-koppeling", label: "AI-koppeling", actie: "aikoppeling.beheren" },
+  { pad: "mcp-koppeling", label: "MCP-koppeling", actie: "aikoppeling.beheren" },
 ];
 
 export function useClubtabs() {

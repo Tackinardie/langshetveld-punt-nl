@@ -211,7 +211,7 @@ export function e05Beveiligingsmelding(p: {
 }
 
 /**
- * MCP-SLE-08: variant van E05 aan alle clubbeheerders als er een nieuwe clubsleutel voor de AI-koppeling is.
+ * MCP-SLE-08: variant van E05 aan alle clubbeheerders als er een nieuwe clubsleutel voor de MCP-koppeling is.
  * De sleutel zelf staat er niet in.
  */
 export function e05Clubsleutel(p: {
@@ -224,7 +224,7 @@ export function e05Clubsleutel(p: {
   geldigTot: Date;
 }): Mail {
   const wat = p.soort === "gemaakt" ? "Clubsleutel gemaakt" : "Clubsleutel vervangen";
-  return maak("E05", p.club, "Er is een nieuwe sleutel voor de AI-koppeling", {
+  return maak("E05", p.club, "Er is een nieuwe sleutel voor de MCP-koppeling", {
     club: p.club,
     titel: "Nieuwe clubsleutel",
     groet: `Hoi ${p.voornaam},`,
@@ -238,7 +238,7 @@ export function e05Clubsleutel(p: {
     vervolg: [
       `Met deze sleutel kan een AI-app, zoals Claude, gegevens van ${p.club.naam} lezen.${p.soort === "vervangen" ? " De oude sleutel werkt niet meer." : ""}`,
     ],
-    waarschuwing: { vet: "Klopt dit niet?", tekst: "Zet de AI-koppeling uit in de beheermodule, bij Club." },
+    waarschuwing: { vet: "Klopt dit niet?", tekst: "Zet de MCP-koppeling uit in de beheermodule, bij Club." },
     voet: voetClub(p.club, "Je krijgt deze e-mail omdat je clubbeheerder bent. Deze melding kun je niet uitzetten."),
   });
 }

@@ -1,5 +1,5 @@
 /**
- * AI-koppeling (S36, docs/requirements/10-ai-koppeling.md) tegen een echte PostgreSQL 16: aanzetten en de
+ * MCP-koppeling (S36, docs/requirements/10-ai-koppeling.md) tegen een echte PostgreSQL 16: aanzetten en de
  * clubsleutel, de MCP-server met beide protocolversies, de privacytabel 5.3, het logboek en de clubscheiding.
  * Fictieve clubs v.v. De Waterkant en SV Oostkade.
  */
@@ -46,7 +46,7 @@ function veldnamen(schema: unknown, uit = new Set<string>()): Set<string> {
   return uit;
 }
 
-describe("AI-koppeling zonder database", () => {
+describe("MCP-koppeling zonder database", () => {
   it("elk antwoordschema is strikt en bevat alleen velden die bij tabel 5.3 passen (MCP-PRV-01)", () => {
     const alle = new Set<string>();
     for (const h of HANDELINGEN) {
@@ -198,7 +198,7 @@ describe("AI-koppeling zonder database", () => {
   });
 });
 
-describe.skipIf(!TEST_DATABASE_URL)("AI-koppeling (S36)", () => {
+describe.skipIf(!TEST_DATABASE_URL)("MCP-koppeling (S36)", () => {
   let tdb: Testdatabase;
   let pool: pg.Pool;
   let app: FastifyInstance;
@@ -376,7 +376,7 @@ describe.skipIf(!TEST_DATABASE_URL)("AI-koppeling (S36)", () => {
       const twee = await maakSleutel();
       for (const { email } of adressen) {
         const mails = await mailsAan(db(), email);
-        expect(mails.map((m) => [m.soort, m.onderwerp])).toEqual(Array(2).fill(["E05", "Er is een nieuwe sleutel voor de AI-koppeling"]));
+        expect(mails.map((m) => [m.soort, m.onderwerp])).toEqual(Array(2).fill(["E05", "Er is een nieuwe sleutel voor de MCP-koppeling"]));
         expect(mails[1]!.tekst).toContain("Clubsleutel vervangen");
         for (const m of mails) expect(m.tekst).not.toMatch(new RegExp(`${een.sleutel}|${twee.sleutel}|lhv_club_`));
       }
@@ -753,7 +753,7 @@ describe.skipIf(!TEST_DATABASE_URL)("AI-koppeling (S36)", () => {
       await goed(sleutel, "spelers_zoeken", zoek);
       expect(await logboek()).toHaveLength(5);
       const s22 = (await cb.get(`${basis}/logboek?kanaal=ai_koppeling`)).json().items as { wie: { naam: string } }[];
-      expect(s22[0]!.wie.naam).toBe("AI-koppeling (clubsleutel)");
+      expect(s22[0]!.wie.naam).toBe("MCP-koppeling (clubsleutel)");
     });
 
     it("zet geen invoer, antwoorden of sleutels in de technische logs (MCP-LOG-04)", async () => {

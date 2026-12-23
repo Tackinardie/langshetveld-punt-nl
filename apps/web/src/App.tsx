@@ -118,7 +118,7 @@ const router = createBrowserRouter([
           { path: "accommodaties", element: <Tabwacht actie="accommodatie.inzien"><AccommodatiesTab /></Tabwacht> },
           { path: "spelvormen", element: <Tabwacht actie="spelvorm.inzien"><SpelvormenTab /></Tabwacht> },
           { path: "lichtingen", element: <Tabwacht actie="lichting.inzien"><LichtingenTab /></Tabwacht> },
-          { path: "ai-koppeling", element: <AiKoppelingTab /> },
+          { path: "mcp-koppeling", element: <AiKoppelingTab /> },
           { path: "*", element: <NietGevonden /> },
         ],
       },

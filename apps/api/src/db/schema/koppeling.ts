@@ -1,4 +1,4 @@
-/** AI-koppeling (S36, docs/requirements/10-ai-koppeling.md): per club hoogstens één rij en één sleutel (M1). */
+/** MCP-koppeling (S36, docs/requirements/10-ai-koppeling.md): per club hoogstens één rij en één sleutel (M1). */
 import { AI_GELDIGHEID, AI_GELDIGHEID_STANDAARD, AI_NIVEAU } from "@langshetveld/shared";
 import { sql } from "drizzle-orm";
 import { boolean, check, date, pgTable, smallint, text, timestamp, unique, uuid, varchar } from "drizzle-orm/pg-core";

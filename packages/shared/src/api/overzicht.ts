@@ -153,7 +153,7 @@ const SOORTNAAM: Record<Logboekrij["objecttype"], string> = {
   trainingsonderdeel: "Trainingsonderdeel",
   oefening: "Oefening",
   aanwezigheid: "Aanwezigheid",
-  ai_koppeling: "AI-koppeling",
+  ai_koppeling: "MCP-koppeling",
 };
 
 const ACTIENAAM: Record<Logboekrij["actie"], string> = {

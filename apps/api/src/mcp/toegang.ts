@@ -1,5 +1,5 @@
 /**
- * Toegang met de clubsleutel van de AI-koppeling (MCP-SLE-05 t/m 09). Los van wat de AI-app kan
+ * Toegang met de clubsleutel van de MCP-koppeling (MCP-SLE-05 t/m 09). Los van wat de AI-app kan
  * (handelingen): komt er later toegang per persoon (vraag 25, besluit M1), dan verandert alleen deze module.
  */
 import { AI_NIVEAU, AI_SLEUTEL_BEGIN, type AiNiveau } from "@langshetveld/shared";
@@ -23,9 +23,9 @@ export type Weigering = "onbekend" | "verlopen" | "niet_in_versie" | "uitgezet";
 
 export const WEIGERING: Record<Weigering, { status: 401 | 403; melding: string }> = {
   onbekend: { status: 401, melding: "Deze clubsleutel werkt niet. Vraag de clubbeheerder om de juiste sleutel." },
-  verlopen: { status: 401, melding: "Deze clubsleutel is verlopen. De clubbeheerder maakt een nieuwe in de beheermodule, bij Club › AI-koppeling." },
-  niet_in_versie: { status: 403, melding: "De AI-koppeling zit niet in de versie van deze club." },
-  uitgezet: { status: 403, melding: "De AI-koppeling is nu niet beschikbaar. langshetveld.nl heeft haar uitgezet." },
+  verlopen: { status: 401, melding: "Deze clubsleutel is verlopen. De clubbeheerder maakt een nieuwe in de beheermodule, bij Club › MCP-koppeling." },
+  niet_in_versie: { status: 403, melding: "De MCP-koppeling zit niet in de versie van deze club." },
+  uitgezet: { status: 403, melding: "De MCP-koppeling is nu niet beschikbaar. langshetveld.nl heeft haar uitgezet." },
 };
 
 const VORM = new RegExp(`^${AI_SLEUTEL_BEGIN}[A-Za-z0-9_-]{43}$`);
