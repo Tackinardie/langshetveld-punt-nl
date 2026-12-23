@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: 23 december 2026. De stijl is goedgekeurd (CA1) en alle zestien schermen zijn ontworpen; de schermen buiten C01, C06 en C07 wachten nog op goedkeuring. Er is nog niets gebouwd.
+Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Er is nog niets gebouwd.
 
 ## Uitgangspunten
 
@@ -24,22 +24,22 @@ Alleen de Must-eisen die nodig zijn voor Gate 2. Should en Could volgen op basis
 
 | Scherm | Inhoud | Eisen | Bouwstap | Ontwerp |
 | --- | --- | --- | --- | --- |
-| C01 Start | Tegels met de eerstvolgende actie, selectie, trainingen en statistieken | LF-02 | A2 | Stijl goedgekeurd |
-| C02 Teamkeuze en profielmenu | Wisselen van team, naar beheer, uitloggen | BEH-ID-05, 06 | A2 | Voorstel |
-| C03 Op het beginscherm zetten | Uitleg per apparaat | TECH-05 | A2 | Voorstel |
-| C04 Programma | Komende en gespeelde wedstrijden | TAB-WVB-01 | A3 | Voorstel |
-| C05 Wedstrijd toevoegen of wijzigen | Ook afgelasten en verwijderen | TAB-WVB-01 | A3 | Voorstel |
-| C06 Wedstrijd · Selectie | Spelerskaarten met beschikbaarheid, basis of wissel volgt in C07 | TAB-WVB-02, LF-03 | A3 | Stijl goedgekeurd |
-| C07 Wedstrijd · Opstelling | Veld, formatie, wisselspelers en speeltijd tot nu toe | TAB-WVB-03, 05, LF-04 | A4 | Stijl goedgekeurd |
-| C08 Trainingskalender | Vaste en losse trainingen, afgelasten | TAB-TRN-01 | A5 | Voorstel |
-| C09 Training toevoegen of wijzigen | Losse training of één training uit de reeks | TAB-TRN-01 | A5 | Voorstel |
-| C10 Training · Aanwezigheid | Aanwezig, afgemeld, afwezig of geblesseerd per speler | TAB-TRN-02 | A5 | Voorstel |
-| C11 Wedstrijd · Verloop invullen | Doelpunten, wissels en kaarten na afloop invoeren en corrigeren | TAB-ANA-03 | A6 | Voorstel |
-| C12 Wedstrijd · Verslag | Uitslag, tijdlijn, opstelling en speeltijd | TAB-ANA-02 | A6 | Voorstel |
-| C13 Team | Alle spelers als kaart | LF-03 | A7 | Voorstel |
-| C14 Spelersprofiel | Speeltijd, opkomst, doelpunten, assists, kaarten en posities | TAB-ONT-01 | A7 | Voorstel |
-| C15 Speeltijd van het team | Speeltijd en basisplaatsen per speler over het seizoen | TAB-WVB-05 | A7 | Voorstel |
-| C16 Teamdashboard | Resultaten, doelsaldo, doelpunten per periode en opkomst | TAB-ANA-01 | A8 | Voorstel |
+| C01 Start | Tegels met de eerstvolgende actie, selectie, trainingen en statistieken | LF-02 | A2 | Goedgekeurd |
+| C02 Teamkeuze en profielmenu | Wisselen van team, naar beheer, uitloggen | BEH-ID-05, 06 | A2 | Goedgekeurd |
+| C03 Op het beginscherm zetten | Uitleg per apparaat | TECH-05 | A2 | Goedgekeurd |
+| C04 Programma | Komende en gespeelde wedstrijden | TAB-WVB-01 | A3 | Goedgekeurd |
+| C05 Wedstrijd toevoegen of wijzigen | Ook afgelasten en verwijderen | TAB-WVB-01 | A3 | Goedgekeurd |
+| C06 Wedstrijd · Selectie | Spelerskaarten met beschikbaarheid, basis of wissel volgt in C07 | TAB-WVB-02, LF-03 | A3 | Goedgekeurd |
+| C07 Wedstrijd · Opstelling | Veld, formatie, wisselspelers en speeltijd tot nu toe | TAB-WVB-03, 05, LF-04 | A4 | Goedgekeurd |
+| C08 Trainingskalender | Vaste en losse trainingen, afgelasten | TAB-TRN-01 | A5 | Goedgekeurd |
+| C09 Training toevoegen of wijzigen | Losse training of één training uit de reeks | TAB-TRN-01 | A5 | Goedgekeurd |
+| C10 Training · Aanwezigheid | Aanwezig, afgemeld, afwezig of geblesseerd per speler | TAB-TRN-02 | A5 | Goedgekeurd |
+| C11 Wedstrijd · Verloop invullen | Doelpunten, wissels en kaarten na afloop invoeren en corrigeren | TAB-ANA-03 | A6 | Goedgekeurd |
+| C12 Wedstrijd · Verslag | Uitslag, tijdlijn, opstelling en speeltijd | TAB-ANA-02 | A6 | Goedgekeurd |
+| C13 Team | Alle spelers als kaart | LF-03 | A7 | Goedgekeurd |
+| C14 Spelersprofiel | Speeltijd, opkomst, doelpunten, assists, kaarten en posities | TAB-ONT-01 | A7 | Goedgekeurd |
+| C15 Speeltijd van het team | Speeltijd en basisplaatsen per speler over het seizoen | TAB-WVB-05 | A7 | Goedgekeurd |
+| C16 Teamdashboard | Resultaten, doelsaldo, doelpunten per periode en opkomst | TAB-ANA-01 | A8 | Goedgekeurd |
 
 Van elke verplichte toestand is één voorbeeld ontworpen, dat voor alle schermen geldt: leeg, laden, fout, alleen inzien, Niet in deze versie, niet opgeslagen, gewijzigd door een ander en een bevestiging. Geen toegang gebruikt S35.
 
@@ -83,10 +83,26 @@ De meeste schermen werken op de bestaande API. Nog te bouwen, bij de genoemde st
 | Nr. | Besluit | Datum |
 | --- | --- | --- |
 | CA1 | De stijl van C01, C06 en C07 is de basis voor alle schermen van de coach-app | 23 december 2026 |
+| CA4 | Alle schermen C01–C16 en de toestanden zijn goedgekeurd, met de keuzes hierboven | 23 december 2026 |
 
 ## Open besluiten
 
 | Nr. | Besluit | Uiterlijk |
 | --- | --- | --- |
-| CA2 | Beheer en coach-app in één app met twee werkplekken, of in twee apps (T4)? | Vóór A2 |
+| CA2 | Beheer en coach-app in één app met twee werkplekken, of in twee apps (T4)? Voorstel: één app, zie hieronder | Vóór A2 |
 | CA3 | Invulling van Gate 2 | Vóór de pilot met coaches |
+
+### CA2: één app of twee
+
+Voorstel: **één app met twee werkplekken**, waarbij de code van de coach-app en van beheer elk pas wordt geladen als je die werkplek opent.
+
+| | Eén app, twee werkplekken | Twee apps |
+| --- | --- | --- |
+| Inloggen en wisselen | Eén keer inloggen; "Naar beheer" en "Naar coach-app" wisselen direct, met de overgang van BEH-ID-06 | Eén keer inloggen kan ook, maar wisselen laadt een andere app; die overgang moet apart worden gebouwd |
+| Icoon op de tablet | Eén icoon; opent op de werkplek van de gebruiker | Twee iconen met een eigen naam |
+| Bouw en uitrol | Eén bouw en één uitrol; inloggen, clubkleuren en componenten bestaan al | Tweede bouw en uitrol; gedeelde delen eerst naar een eigen pakket |
+| Snelheid | Alleen goed als de werkplekken apart laden (nu zit alles in één bestand) | Vanzelf klein |
+| Storing of fout in een uitrol | Raakt beide werkplekken | Raakt één app |
+| Offline op de telefoon (fase 3) | Kan; de offline opslag geldt dan alleen voor de coach-app | Kan, met een duidelijker scheiding |
+
+De mappen blijven gescheiden (`apps/web/src/beheer`, `apps/web/src/coach`), zodat splitsen bij fase 3 mogelijk blijft.

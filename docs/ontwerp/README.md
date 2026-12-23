@@ -221,7 +221,7 @@ Ontworpen op 23 december 2026 in deze repo en goedgekeurd door Martijn, nog niet
 
 ## C01–C16 Coach-app op tablet (fase 2)
 
-Ontworpen op 23 december 2026 in deze repo, niet op het canvas; deze map is de bron. De stijl is goedgekeurd door Martijn (CA1), de schermen buiten C01, C06 en C07 zijn een voorstel. Opmaak in `css/coach.css`, bovenop het thema `coach` van het design system. Specificatie: [11-coach-app.md](../requirements/11-coach-app.md).
+Ontworpen op 23 december 2026 in deze repo, niet op het canvas; deze map is de bron. Goedgekeurd door Martijn (CA1, CA4). Opmaak in `css/coach.css`, bovenop het thema `coach` van het design system. Specificatie: [11-coach-app.md](../requirements/11-coach-app.md).
 
 | Scherm | Standaardpalet | De Waterkant | Portret |
 |---|---|---|---|

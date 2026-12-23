@@ -6,7 +6,7 @@ Fase 1 (back-end en beheermodule) is gebouwd. Deze backlog beschrijft wat er is 
 2. **Acceptatietest** met de pilotclub: de criteria zijn een afvinklijst voor Gate 1.
 3. **Restpunten**: wat nog openstaat staat onderaan in één lijst.
 
-Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdown in de repo. Een backlog voor fase 2 en 3 (coach-app) volgt zodra daarvoor schermontwerpen zijn. De punten over privacy en beveiliging die na de pilot volgen, staan al in [fase-2.md](fase-2.md). Zie `docs/requirements/08-beheermodule.md`, Besluiten.
+Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdown in de repo. De backlog van de coach-app op tablet staat in [fase-2-coach-app.md](fase-2-coach-app.md) (epics E12–E18); die van fase 3 volgt zodra daarvoor schermontwerpen zijn. De punten over privacy en beveiliging die na de pilot volgen, staan al in [fase-2.md](fase-2.md). Zie `docs/requirements/08-beheermodule.md`, Besluiten.
 
 ## Leeswijzer
 
