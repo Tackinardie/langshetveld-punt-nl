@@ -218,3 +218,40 @@ Ontworpen op 23 december 2026 in deze repo en goedgekeurd door Martijn, nog niet
 | `Voorstel-Verouderd` | S37 Gegevens intussen gewijzigd | [jpg](schermen/ai-koppeling/Voorstel-Verouderd.jpg) · [html](bron/Voorstel-Verouderd.dc.html) |
 | `Voorstel-Goedgekeurd` | S37 Goedgekeurd | [jpg](schermen/ai-koppeling/Voorstel-Goedgekeurd.jpg) · [html](bron/Voorstel-Goedgekeurd.dc.html) |
 | `Voorstel-Beoordelen-Portret` | S37 Voorstel beoordelen · portret | [jpg](schermen/ai-koppeling/Voorstel-Beoordelen-Portret.jpg) · [html](bron/Voorstel-Beoordelen-Portret.dc.html) |
+
+## C01–C16 Coach-app op tablet (fase 2)
+
+Ontworpen op 23 december 2026 in deze repo, niet op het canvas; deze map is de bron. Goedgekeurd door Martijn (CA1, CA4). Opmaak in `css/coach.css`, bovenop het thema `coach` van het design system. Specificatie: [11-coach-app.md](../requirements/11-coach-app.md).
+
+| Scherm | Standaardpalet | De Waterkant | Portret |
+|---|---|---|---|
+| C01 Start | [jpg](schermen/coach-app/Coach-Start.jpg) · [html](bron/Coach-Start.dc.html) | [jpg](schermen/coach-app/Coach-Start-Waterkant.jpg) · [html](bron/Coach-Start-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Start-Portret.jpg) · [html](bron/Coach-Start-Portret.dc.html) |
+| C02 Teamkeuze | [jpg](schermen/coach-app/Coach-Teamkeuze.jpg) · [html](bron/Coach-Teamkeuze.dc.html) | [jpg](schermen/coach-app/Coach-Teamkeuze-Waterkant.jpg) · [html](bron/Coach-Teamkeuze-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Teamkeuze-Portret.jpg) · [html](bron/Coach-Teamkeuze-Portret.dc.html) |
+| C02 Profielmenu | [jpg](schermen/coach-app/Coach-Profielmenu.jpg) · [html](bron/Coach-Profielmenu.dc.html) | [jpg](schermen/coach-app/Coach-Profielmenu-Waterkant.jpg) · [html](bron/Coach-Profielmenu-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Profielmenu-Portret.jpg) · [html](bron/Coach-Profielmenu-Portret.dc.html) |
+| C03 Op het beginscherm zetten | [jpg](schermen/coach-app/Coach-Installeren.jpg) · [html](bron/Coach-Installeren.dc.html) | [jpg](schermen/coach-app/Coach-Installeren-Waterkant.jpg) · [html](bron/Coach-Installeren-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Installeren-Portret.jpg) · [html](bron/Coach-Installeren-Portret.dc.html) |
+| C04 Programma | [jpg](schermen/coach-app/Coach-Programma.jpg) · [html](bron/Coach-Programma.dc.html) | [jpg](schermen/coach-app/Coach-Programma-Waterkant.jpg) · [html](bron/Coach-Programma-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Programma-Portret.jpg) · [html](bron/Coach-Programma-Portret.dc.html) |
+| C05 Wedstrijd toevoegen | [jpg](schermen/coach-app/Coach-Wedstrijd-Toevoegen.jpg) · [html](bron/Coach-Wedstrijd-Toevoegen.dc.html) | [jpg](schermen/coach-app/Coach-Wedstrijd-Toevoegen-Waterkant.jpg) · [html](bron/Coach-Wedstrijd-Toevoegen-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Wedstrijd-Toevoegen-Portret.jpg) · [html](bron/Coach-Wedstrijd-Toevoegen-Portret.dc.html) |
+| C06 Wedstrijd · Selectie | [jpg](schermen/coach-app/Coach-Selectie.jpg) · [html](bron/Coach-Selectie.dc.html) | [jpg](schermen/coach-app/Coach-Selectie-Waterkant.jpg) · [html](bron/Coach-Selectie-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Selectie-Portret.jpg) · [html](bron/Coach-Selectie-Portret.dc.html) |
+| C07 Wedstrijd · Opstelling | [jpg](schermen/coach-app/Coach-Opstelling.jpg) · [html](bron/Coach-Opstelling.dc.html) | [jpg](schermen/coach-app/Coach-Opstelling-Waterkant.jpg) · [html](bron/Coach-Opstelling-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Opstelling-Portret.jpg) · [html](bron/Coach-Opstelling-Portret.dc.html) |
+| C08 Trainingskalender | [jpg](schermen/coach-app/Coach-Kalender.jpg) · [html](bron/Coach-Kalender.dc.html) | [jpg](schermen/coach-app/Coach-Kalender-Waterkant.jpg) · [html](bron/Coach-Kalender-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Kalender-Portret.jpg) · [html](bron/Coach-Kalender-Portret.dc.html) |
+| C09 Training toevoegen | [jpg](schermen/coach-app/Coach-Training-Toevoegen.jpg) · [html](bron/Coach-Training-Toevoegen.dc.html) | [jpg](schermen/coach-app/Coach-Training-Toevoegen-Waterkant.jpg) · [html](bron/Coach-Training-Toevoegen-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Training-Toevoegen-Portret.jpg) · [html](bron/Coach-Training-Toevoegen-Portret.dc.html) |
+| C10 Training · Aanwezigheid | [jpg](schermen/coach-app/Coach-Aanwezigheid.jpg) · [html](bron/Coach-Aanwezigheid.dc.html) | [jpg](schermen/coach-app/Coach-Aanwezigheid-Waterkant.jpg) · [html](bron/Coach-Aanwezigheid-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Aanwezigheid-Portret.jpg) · [html](bron/Coach-Aanwezigheid-Portret.dc.html) |
+| C11 Wedstrijd · Verloop invullen | [jpg](schermen/coach-app/Coach-Verloop.jpg) · [html](bron/Coach-Verloop.dc.html) | [jpg](schermen/coach-app/Coach-Verloop-Waterkant.jpg) · [html](bron/Coach-Verloop-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Verloop-Portret.jpg) · [html](bron/Coach-Verloop-Portret.dc.html) |
+| C12 Wedstrijd · Verslag | [jpg](schermen/coach-app/Coach-Verslag.jpg) · [html](bron/Coach-Verslag.dc.html) | [jpg](schermen/coach-app/Coach-Verslag-Waterkant.jpg) · [html](bron/Coach-Verslag-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Verslag-Portret.jpg) · [html](bron/Coach-Verslag-Portret.dc.html) |
+| C13 Team | [jpg](schermen/coach-app/Coach-Team.jpg) · [html](bron/Coach-Team.dc.html) | [jpg](schermen/coach-app/Coach-Team-Waterkant.jpg) · [html](bron/Coach-Team-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Team-Portret.jpg) · [html](bron/Coach-Team-Portret.dc.html) |
+| C14 Spelersprofiel | [jpg](schermen/coach-app/Coach-Speler.jpg) · [html](bron/Coach-Speler.dc.html) | [jpg](schermen/coach-app/Coach-Speler-Waterkant.jpg) · [html](bron/Coach-Speler-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Speler-Portret.jpg) · [html](bron/Coach-Speler-Portret.dc.html) |
+| C15 Speeltijd | [jpg](schermen/coach-app/Coach-Speeltijd.jpg) · [html](bron/Coach-Speeltijd.dc.html) | [jpg](schermen/coach-app/Coach-Speeltijd-Waterkant.jpg) · [html](bron/Coach-Speeltijd-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Speeltijd-Portret.jpg) · [html](bron/Coach-Speeltijd-Portret.dc.html) |
+| C16 Teamdashboard | [jpg](schermen/coach-app/Coach-Dashboard.jpg) · [html](bron/Coach-Dashboard.dc.html) | [jpg](schermen/coach-app/Coach-Dashboard-Waterkant.jpg) · [html](bron/Coach-Dashboard-Waterkant.dc.html) | [jpg](schermen/coach-app/Coach-Dashboard-Portret.jpg) · [html](bron/Coach-Dashboard-Portret.dc.html) |
+
+Toestanden (De Waterkant, landschap):
+
+| Toestand | Afbeelding |
+|---|---|
+| C01 Nog geen wedstrijden | [jpg](schermen/coach-app/Coach-Start-Leeg.jpg) · [html](bron/Coach-Start-Leeg.dc.html) |
+| C01 Laden | [jpg](schermen/coach-app/Coach-Start-Laden.jpg) · [html](bron/Coach-Start-Laden.dc.html) |
+| C04 Laden lukte niet | [jpg](schermen/coach-app/Coach-Programma-Fout.jpg) · [html](bron/Coach-Programma-Fout.dc.html) |
+| C05 Afgelasten bevestigen | [jpg](schermen/coach-app/Coach-Wedstrijd-Afgelasten.jpg) · [html](bron/Coach-Wedstrijd-Afgelasten.dc.html) |
+| C07 Alleen inzien | [jpg](schermen/coach-app/Coach-Opstelling-Inzien.jpg) · [html](bron/Coach-Opstelling-Inzien.dc.html) |
+| C07 Niet opgeslagen | [jpg](schermen/coach-app/Coach-Opstelling-NietOpgeslagen.jpg) · [html](bron/Coach-Opstelling-NietOpgeslagen.dc.html) |
+| C07 Gewijzigd door een ander | [jpg](schermen/coach-app/Coach-Opstelling-Gewijzigd.jpg) · [html](bron/Coach-Opstelling-Gewijzigd.dc.html) |
+| C08 Niet in deze versie (Aftrap) | [jpg](schermen/coach-app/Coach-Kalender-Slot.jpg) · [html](bron/Coach-Kalender-Slot.dc.html) |
