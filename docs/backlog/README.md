@@ -22,7 +22,7 @@ Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdo
 | ✓ | Gebouwd volgens de specificatie |
 | ◐ | Gebouwd met een afwijking; de afwijking staat erbij en in `08-beheermodule.md` |
 | ○ | Open: nog niet gebouwd of nog niet ingericht |
-| ⏱ | Prestatie-eis die nog niet is gemeten |
+| ⏱ | Prestatie-eis die nog niet (volledig) is gemeten |
 
 ✓ betekent: gebouwd, met de API-tests (tegen PostgreSQL 16) en de unit-tests groen, en per deel beoordeeld aan de hand van schermafdrukken tegen de echte API (besluit V2). Een end-to-end-test van de schermen bestaat niet; de acceptatietest met de pilotclub bevestigt het.
 
@@ -31,13 +31,13 @@ Besluit (20 december 2026): de backlog dekt fase 1, als overdracht en als markdo
 | Epic | Onderwerp | Schermen | Stories | Stand |
 | --- | --- | --- | --- | --- |
 | [E01](E01-toegang-en-account.md) | Toegang en account | S01–S05, S21, S33–S35 | 9 | ◐ 1 open (voorwaarden) |
-| [E02](E02-overzicht.md) | Overzicht | S06 | 1 | ✓ (prestatie niet gemeten) |
+| [E02](E02-overzicht.md) | Overzicht | S06 | 1 | ✓ |
 | [E03](E03-club.md) | Club | S07, S30, S31, S08, S26, S27 | 6 | ✓ |
 | [E04](E04-seizoenen.md) | Seizoenen | S09, S10 | 2 | ✓ |
 | [E05](E05-teams.md) | Teams | S11, S12, S25, S13 | 4 | ✓ |
-| [E06](E06-spelers.md) | Spelers | S14, S15, S16, S24, S17 | 5 | ✓ (prestatie niet gemeten) |
+| [E06](E06-spelers.md) | Spelers | S14, S15, S16, S24, S17 | 5 | ✓ |
 | [E07](E07-staf.md) | Staf | S18, S19, S20, S29 | 4 | ✓ |
-| [E08](E08-privacy-en-logboek.md) | Privacy en logboek | S22, S23, S32 | 3 | ✓ (prestatie niet gemeten) |
+| [E08](E08-privacy-en-logboek.md) | Privacy en logboek | S22, S23, S32 | 3 | ✓ |
 | [E09](E09-analyse.md) | Analyse | S28 | 1 | ✓ fase 1; tabbladen van fase 2 open |
 | [E10](E10-platformbeheer.md) | Platformbeheer | P01, P02, P03 | 3 | ✓ |
 | [E11](E11-back-end-en-techniek.md) | Back-end, e-mails en techniek | API-01–08, E01–E05 | 8 | ◐ test draait; productie open |
@@ -70,7 +70,7 @@ Voorstel voor de test met een testgebruiker in de rol van clubbeheerder, op de t
 5. Flow 6.4 Nieuw seizoen voorbereiden: S10 doorlopen en activeren (S09).
 6. Controleren met Overzicht (S06), Analyse (S28) en het logboek (S22); de criteria in E01–E10 afvinken.
 
-Daarbij de vier prestatie-eisen (⏱) meten met 1.000 spelers en 2 jaar logboek.
+Daarbij de prestatie-eisen meten met 1.000 spelers en 2 jaar logboek: gedaan op 23 december 2026, zie [prestatiemetingen](prestatiemetingen.md).
 
 **Stand op 23 december 2026** (testomgeving, door Martijn als clubbeheerder):
 
@@ -101,7 +101,7 @@ Aandachtspunt voor de pilot: de wizard Nieuw seizoen vraagt veel keuzes op een m
 | 8 | ✓ Bestanden zonder verwijzing opruimen in de bucket | E11 | bouw |
 | 9 | ✓ Bereik van de technisch coördinator als lichting in de context (S05, bovenbalk) | E01 | bouw |
 | 10 | → Externe beveiligingstest van het inlogdeel (T2, A8j): buiten scope, op zijn vroegst na fase 4 (besluit van 22 december 2026) | E11 | – |
-| 11 | ○ Aan de beurt: prestatie-eisen meten (S06, S14, S22, S10) | E02, E06, E08, E04 | bouw, op de testomgeving |
+| 11 | ✓ Prestatie-eisen gemeten (S06, S14, S22, S10) en gehaald, zie [prestatiemetingen](prestatiemetingen.md); de 15 minuten voor een nieuw seizoen bevestigt de pilotclub | E02, E06, E08, E04 | bouw |
 | 12 | ◐ Acceptatietest Gate 1 met De Waterkant: doorlopen door Martijn; de testgebruiker van de pilotclub volgt | alle | Martijn met een testgebruiker |
 | 13 | ✓ Uitrol afmaken voor test: container, eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; productie volgt in [stappenplan](../uitrol.md), deel D | E11 | bouw |
 | 14 | ✓ [Verschillen](../juridisch/verschillen.md) V3, V4, V5 en V11 tussen de juridische teksten en de applicatie. De andere veertien vallen niet meer onder fase 1 (besluit J7) en staan in [fase 2](fase-2.md) | E08, E11 | bouw |

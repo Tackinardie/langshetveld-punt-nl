@@ -22,4 +22,4 @@ Acceptatiecriteria
 - ✓ Een technisch coördinator ziet geen Snel toevoegen en geen bewaartermijn- of clubprofielsignalen.
 - ✓ Toestanden nieuwe club, alles op orde, seizoen in voorbereiding (met Seizoen activeren), afgesloten seizoen, laden per blok en fout per blok.
 - ✓ Stippen in de menubalk bij signalen met ernst Aandacht.
-- ⏱ Overzicht laadt binnen 2 seconden bij een club met 1.000 spelers: niet gemeten.
+- ✓ Overzicht laadt binnen 2 seconden bij een club met 1.000 spelers: [gemeten](prestatiemetingen.md), 0,3 seconde en op een trage tablet 0,9 seconde.

@@ -20,7 +20,7 @@ Acceptatiecriteria
 - ✓ Na anonimiseren "Geanonimiseerde speler" of "Voormalig staflid" en gewiste persoonsgegevens in de waarden.
 - ✓ Bewaren 2 jaar; regels niet te wijzigen of te verwijderen (databaserechten).
 - ✓ Elke wijziging staat direct in het logboek (in dezelfde transactie geschreven).
-- ⏱ Filteren over 2 jaar logboek binnen 2 seconden: niet gemeten.
+- ✓ Filteren over 2 jaar logboek binnen 2 seconden: [gemeten](prestatiemetingen.md) met 100.000 regels, ongeveer 0,5 seconde.
 
 ## US-08.02 Privacyverzoeken (S23)
 
