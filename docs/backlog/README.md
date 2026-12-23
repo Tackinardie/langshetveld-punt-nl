@@ -57,7 +57,7 @@ Uit `02-fase-1-back-end-en-beheer.md`, hoofdstuk 9, met de stand op 23 december 
 | De vier kernflows end-to-end getest met de voorbeeldclub | ✓ met de hand doorlopen op test door Martijn; zie de acceptatietest hieronder. Een geautomatiseerde end-to-end-test is er niet |
 | Import van 500 spelers foutloos uit CSV en Excel | ✓ 500 spelers uit CSV in de test; Excel apart getest |
 | Verwerkersovereenkomst en privacyverklaring beschikbaar | → verschoven naar [fase 2](fase-2.md) (besluit J8); concepten staan in [docs/juridisch](../juridisch/README.md) |
-| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ◐ alle zes stappen doorlopen door Martijn op test; de test met een testgebruiker van de pilotclub volgt |
+| De Waterkant zelfstandig ingericht door een testgebruiker (Gate 1) | ✓ Gate 1 gehaald op 23 december 2026 (besluit van Martijn): na de eigen test heeft een testgebruiker v.v. Lindewaard ingericht, met dezelfde soort gegevens (21 teams, 320 spelers, 42 stafleden) |
 
 ## Acceptatietest voor Gate 1
 
@@ -101,7 +101,7 @@ Aandachtspunt voor de pilot: de wizard Nieuw seizoen vraagt veel keuzes op een m
 | 8 | ✓ Bestanden zonder verwijzing opruimen in de bucket | E11 | bouw |
 | 9 | ✓ Bereik van de technisch coördinator als lichting in de context (S05, bovenbalk) | E01 | bouw |
 | 10 | → Externe beveiligingstest van het inlogdeel (T2, A8j): buiten scope, op zijn vroegst na fase 4 (besluit van 22 december 2026) | E11 | – |
-| 11 | ✓ Prestatie-eisen gemeten (S06, S14, S22, S10) en gehaald, zie [prestatiemetingen](prestatiemetingen.md); de 15 minuten voor een nieuw seizoen bevestigt de pilotclub | E02, E06, E08, E04 | bouw |
-| 12 | ◐ Acceptatietest Gate 1 met De Waterkant: doorlopen door Martijn; de testgebruiker van de pilotclub volgt, met het [draaiboek](../pilot/README.md) | alle | Martijn met een testgebruiker |
+| 11 | ✓ Prestatie-eisen gemeten (S06, S14, S22, S10) en gehaald, zie [prestatiemetingen](prestatiemetingen.md); de tijd voor een nieuw seizoen bij de pilottest is niet doorgegeven | E02, E06, E08, E04 | bouw |
+| 12 | ✓ Acceptatietest Gate 1: door Martijn met De Waterkant en door een testgebruiker met v.v. Lindewaard ([draaiboek](../pilot/README.md)). Geen punten die nu opgelost moeten worden | alle | Martijn met een testgebruiker |
 | 13 | ✓ Uitrol afmaken voor test: container, eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; productie volgt in [stappenplan](../uitrol.md), deel D | E11 | bouw |
 | 14 | ✓ [Verschillen](../juridisch/verschillen.md) V3, V4, V5 en V11 tussen de juridische teksten en de applicatie. De andere veertien vallen niet meer onder fase 1 (besluit J7) en staan in [fase 2](fase-2.md) | E08, E11 | bouw |

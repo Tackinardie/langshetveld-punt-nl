@@ -73,26 +73,26 @@ ul{gap:0 32px}ul li{padding:0 0 16px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="band top">
-<h1>Eerst de pilotclub, dan de coach‑app</h1>
-<p class="in">Fase 1 is gebouwd en door jou getest. Nu moet een testgebruiker van de pilotclub het zelf kunnen: dat is Gate 1. Daarna volgen de coach-app en, daarnaast, de AI-koppeling. Een volgende fase start pas breed na een geslaagde gate, een test met een pilotclub.</p>
+<h1>Gate 1 is gehaald, nu de coach‑app</h1>
+<p class="in">Fase 1 is gebouwd en getest, door jou en door een testgebruiker. Daarmee is Gate 1 gehaald. Nu volgen de coach-app en, daarnaast, de AI-koppeling. Een volgende fase start pas breed na een geslaagde gate, een test met een pilotclub.</p>
 <div class="veld">
-<section class="zone"><small>Fase 1</small><h3>Beheer</h3><p>De club richt seizoen, teams, spelers en staf in.</p><p>Tablet en computer</p><span class="nu">Nu: test met pilotclub</span><div class="gate">Gate<br>1</div></section>
+<section class="zone"><small>Fase 1</small><h3>Beheer</h3><p>De club richt seizoen, teams, spelers en staf in.</p><p>Tablet en computer</p><span class="nu">Gate 1 gehaald</span><div class="gate">Gate<br>1</div></section>
 <section class="zone"><small>Fase 2</small><h3>Coach‑app tablet</h3><p>De coach bereidt wedstrijden en trainingen voor en kijkt terug.</p><p>Eerste echte spelersgegevens</p><div class="gate">Gate<br>2</div></section>
 <section class="zone"><small>Fase 3</small><h3>Live op telefoon</h3><p>De staf legt de wedstrijd vast langs de lijn, ook zonder internet.</p><p>Compleet voor de eerste publieke versie</p><div class="gate">Gate<br>3</div></section>
 <section class="zone"><small>Fase 4</small><h3>Uitbreiden</h3><p>Ouderportaal, wachtlijst, koppelingen en meer analyse.</p><p>Volgorde kiezen we later</p></section>
 </div>
 <div class="zijlijn"></div>
-<div class="naast"><a href="#ai"><b>AI‑koppeling</b>Onderdeel van fase 1, gebouwd na Gate 1. Houdt fase 2 niet op.</a></div>
+<div class="naast"><a href="#ai"><b>AI‑koppeling</b>Onderdeel van fase 1, kan nu gebouwd worden. Houdt fase 2 niet op.</a></div>
 <p class="bij">Stand van 23 december 2026. De fasen, gates, inhoud en volgorde zijn vastgesteld. De invulling van Gate 2 en 3 en de opdeling in stappen van de AI-koppeling zijn nog een voorstel. Er staan geen datums in, omdat die nog niet zijn vastgesteld.</p>
 <nav aria-label="Onderdelen"><a href="#fase-1">Fase 1</a><a href="#ai">AI‑koppeling</a><a href="#fase-2">Fase 2</a><a href="#fase-3">Fase 3</a><a href="#fase-4">Fase 4</a><a href="#besluiten">Jouw besluiten</a></nav>
 </header>
 
 <main>
 <section class="band" id="fase-1" style="background:var(--hoog);--bg:var(--hoog)">
-<div class="kop"><h2>Fase 1: de basis staat, de pilotclub is aan zet</h2><p>Alles wat de coach-app straks nodig heeft, rust op deze laag: wie hoort bij welke club, welk team en welke rol.</p></div>
+<div class="kop"><h2>Fase 1: de basis staat en is getest</h2><p>Alles wat de coach-app straks nodig heeft, rust op deze laag: wie hoort bij welke club, welk team en welke rol.</p></div>
 <div class="baan"><h3>Gebouwd</h3><ol id="f1a" style="--n:5"></ol></div>
-<div class="baan"><h3>Op weg naar Gate 1</h3><p>Vier van de vijf stappen zijn klaar. Ook de pilotclub werkt alleen met fictieve spelers.</p><ol id="f1b" style="--n:5"></ol></div>
-<div class="poort"><h3>Gate 1</h3><p>Een testgebruiker richt De Waterkant zonder hulp volledig in: 18 teams, 320 spelers en 45 stafleden.</p></div>
+<div class="baan"><h3>Op weg naar Gate 1</h3><p>Alle vijf stappen zijn klaar. Er is alleen met fictieve spelers getest.</p><ol id="f1b" style="--n:5"></ol></div>
+<div class="poort"><h3>Gate 1: gehaald</h3><p>Een testgebruiker heeft een fictieve club ingericht, v.v. Lindewaard. Er kwamen geen punten uit die nu opgelost moeten worden.</p></div>
 <div class="baan" id="ai"><h3>Na Gate 1: de AI‑koppeling</h3><p>Een clubbeheerder geeft een sleutel uit waarmee een AI-app, zoals Claude, beheerwerk doet in gewone taal. Bijvoorbeeld: “Welke teams hebben nog geen coach?” Alleen in versie Topklasse, en standaard uit.</p><ol id="f1ai" style="--n:5"></ol></div>
 <div class="later"><h3>Wat de AI‑app straks mag</h3><p>De AI-app krijgt van spelers onder meer naam, geboortejaar en team, maar geen contactpersonen en geen reden van afwezigheid.</p><ul id="f1m"></ul></div>
 </section>
@@ -137,7 +137,7 @@ stap('f1b','1.',[
 ['Controleren en meten','Overzicht, Analyse en logboek goedgekeurd. Snel genoeg met 1.000 spelers en 2 jaar logboek.','','Acceptatietest, stap 6','ok'],
 ['Nieuw seizoen','Seizoen 2027-2028 in 5 minuten voorbereid en daarna geactiveerd.','','Acceptatietest, stap 5','ok'],
 ['Bevindingen oplossen','Wat jouw test opleverde, is hersteld.','','Pull requests 43–71','ok'],
-['Test met de pilotclub','Dezelfde test, nu door iemand die het systeem niet kent. Let vooral op de wizard Nieuw seizoen: die vraagt veel keuzes tegelijk.',W('jij en een testgebruiker'),'Nu aan de beurt','bezig']]);
+['Test met de pilotclub','Dezelfde test, nu door een testgebruiker met een eigen fictieve club.','','v.v. Lindewaard','ok']]);
 stap('f1ai','AI',[
 ['Eisen en ontwerp','Negen besluiten genomen en twee schermen goedgekeurd: AI-koppeling en Voorstel beoordelen.','','M1–M9, S36, S37','ok'],
 ['Vraag aan de jurist','Is één gedeelde sleutel per club te verdedigen? Je ziet dan niet welke persoon iets las of wijzigde. Dit kan nu al.',W('jij en de jurist'),'Vraag 25'],
