@@ -21,6 +21,7 @@ export const OVERZICHT_SIGNAAL = [
   "volgend_seizoen_niet_voorbereid",
   "clubprofiel_onvolledig",
   "privacyverzoek_verloopt",
+  "ai_voorstel_open",
   "ai_sleutel_vervangen",
   "ai_sleutel_verloopt",
 ] as const;
@@ -43,6 +44,7 @@ export const ERNST_VAN: Record<OverzichtSignaal, SignaalErnst> = {
   volgend_seizoen_niet_voorbereid: "info",
   clubprofiel_onvolledig: "info",
   privacyverzoek_verloopt: "aandacht",
+  ai_voorstel_open: "aandacht",
   ai_sleutel_vervangen: "aandacht",
   ai_sleutel_verloopt: "info",
 };
@@ -53,6 +55,7 @@ export const ALLEEN_CLUBBEHEERDER: readonly OverzichtSignaal[] = [
   "volgend_seizoen_niet_voorbereid",
   "clubprofiel_onvolledig",
   "privacyverzoek_verloopt",
+  "ai_voorstel_open",
   "ai_sleutel_vervangen",
   "ai_sleutel_verloopt",
 ];

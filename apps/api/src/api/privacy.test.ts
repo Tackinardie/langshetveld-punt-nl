@@ -173,7 +173,7 @@ describe.skipIf(!TEST_DATABASE_URL)("Privacy en logboek (S22, S23, S32)", () => 
       expect(j.statusCode, j.body).toBe(200);
       const o = j.json() as { club: string; onderdelen: { titel: string; items: Record<string, unknown>[] }[] };
       expect(o.club).toBe("v.v. De Waterkant");
-      expect(o.onderdelen.map((x) => x.titel)).toEqual(["Persoonsgegevens", "Teams", "Contactpersonen", "Beschikbaarheid", "Wedstrijdselecties", "Gebeurtenissen in wedstrijden", "Aanwezigheid", "Privacyverzoeken", "Logboek"]);
+      expect(o.onderdelen.map((x) => x.titel)).toEqual(["Persoonsgegevens", "Teams", "Contactpersonen", "Beschikbaarheid", "Wedstrijdselecties", "Gebeurtenissen in wedstrijden", "Aanwezigheid", "Privacyverzoeken", "Voorstellen via de MCP-koppeling", "Logboek"]);
       expect(o.onderdelen.find((x) => x.titel === "Privacyverzoeken")!.items[0]).toMatchObject({ Soort: "inzage", Status: "open" });
       expect(o.onderdelen[0]!.items[0]).toMatchObject({ Voornaam: "Daan", Achternaam: "Berg Waterkant", Geboortejaar: 2016 });
       expect(o.onderdelen[1]!.items[0]).toMatchObject({ Seizoen: "2026-2027", Team: "JO11-2", Rugnummer: 7 });

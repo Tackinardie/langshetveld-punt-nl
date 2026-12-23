@@ -17,6 +17,7 @@ import {
   type AiGeldigheid,
   type AiKoppeling,
   type AiNiveau,
+  type AiVervalreden,
   type OverzichtSignaal,
   type Signaal,
 } from "@langshetveld/shared";
@@ -26,6 +27,7 @@ import type { AuthOmgeving } from "../auth/omgeving.js";
 import type { Database } from "../db/verbinding.js";
 import { e05Clubsleutel } from "../mail/sjablonen.js";
 import { zetInWachtrij } from "../mail/wachtrij.js";
+import { openVoorstellen, ruimVoorstellenOp, vervalVoorstellen } from "./aivoorstel.js";
 import { laadFuncties } from "./beheer.js";
 import { ApiFout } from "./fout.js";
 import { log } from "./logboek.js";
@@ -77,7 +79,7 @@ async function leesRij(db: Database, voorWijzigen = false): Promise<Rij | null> 
 
 type Aikoppelingomgeving = AuthOmgeving["aiKoppeling"];
 
-function weergave(ai: Aikoppelingomgeving, clubId: string, k: Rij | null): AiKoppeling {
+function weergave(ai: Aikoppelingomgeving, clubId: string, k: Rij | null, openVoorstellen: AiKoppeling["openVoorstellen"]): AiKoppeling {
   const stand = !k?.aan ? "uit" : k.geldig ? "actief" : "verlopen";
   return {
     stand,
@@ -97,16 +99,23 @@ function weergave(ai: Aikoppelingomgeving, clubId: string, k: Rij | null): AiKop
         : null,
     vervangen:
       k && stand === "actief" && k.vervang_id ? { staflidId: k.vervang_id, naam: k.vervang_naam, rol: k.vervang_rol!, sinds: k.vervang_dag! } : null,
+    openVoorstellen,
     versie: k?.versie ?? "nieuw",
   };
 }
 
 export async function leesKoppeling(db: Database, ai: Aikoppelingomgeving, clubId: string): Promise<AiKoppeling> {
-  return weergave(ai, clubId, await leesRij(db));
+  return weergave(ai, clubId, await leesRij(db), await openVoorstellen(db));
 }
 
 async function logKoppeling(db: Database, wijzigingen: Wijziging[], kanaal?: "systeem") {
   await log(db, { actie: "gewijzigd", objecttype: "ai_koppeling", wijzigingen, ...(kanaal ? { kanaal } : {}) });
+}
+
+/** MCP-BEH-05 en 06: de open voorstellen vervallen, met het aantal in dezelfde logboekregel. */
+async function vervallen(db: Database, reden: AiVervalreden): Promise<Wijziging[]> {
+  const n = await vervalVoorstellen(db, reden);
+  return n ? [{ veld: "openVoorstellen", oud: n, nieuw: 0 }] : [];
 }
 
 const sleutelstand = (k: Rij | null) => (!k?.aan ? null : k.geldig ? "actief" : "verlopen");
@@ -154,10 +163,11 @@ export async function maakClubsleutel(
     { veld: "sleutel", oud: sleutelstand(oud), nieuw: vervangen ? "vervangen" : "gemaakt" },
     { veld: "niveau", oud: aanzetten ? null : AI_NIVEAU_LABEL[oud!.niveau], nieuw: AI_NIVEAU_LABEL[p.niveau] },
     { veld: "geldigTot", oud: aanzetten ? null : oud!.geldig_tot, nieuw: geldigTot },
+    ...(await vervallen(db, "sleutel_vervangen")),
   ]);
   const nieuw = await leesRij(db);
   await meldNieuweSleutel(db, clubId, nieuw!, vervangen ? "vervangen" : "gemaakt");
-  return { sleutel, koppeling: weergave(ai, clubId, nieuw) };
+  return { sleutel, koppeling: weergave(ai, clubId, nieuw, await openVoorstellen(db)) };
 }
 
 /** MCP-SLE-08: alle clubbeheerders met een actief account, ook degene die de sleutel maakte. */
@@ -201,7 +211,7 @@ export async function wijzigKoppeling(
 ): Promise<AiKoppeling> {
   const oud = await leesRij(db, true);
   if (!oud?.aan) throw new ApiFout(409, "ai_koppeling_staat_uit");
-  controleerVersie(oud, p.versie, weergave(ai, clubId, oud));
+  controleerVersie(oud, p.versie, weergave(ai, clubId, oud, await openVoorstellen(db)));
   const niveau = p.niveau ?? oud.niveau;
   if (niveau === "bewerken" && oud.niveau === "lezen") {
     throw new ApiFout(422, "ongeldig", { velden: [{ veld: "niveau", code: "ongeldige_keuze", melding: "Van Lezen naar bewerken vraagt een nieuwe sleutel" }] });
@@ -217,6 +227,8 @@ export async function wijzigKoppeling(
   const w: Wijziging[] = [];
   if (niveau !== oud.niveau) w.push({ veld: "niveau", oud: AI_NIVEAU_LABEL[oud.niveau], nieuw: AI_NIVEAU_LABEL[niveau] });
   if (dagen !== oud.geldigheid) w.push({ veld: "geldigheidDagen", oud: oud.geldigheid, nieuw: dagen });
+  // Een sleutel die alleen mag lezen, doet geen voorstellen; wat er nog open staat, vervalt mee.
+  if (niveau === "lezen" && oud.niveau !== "lezen") w.push(...(await vervallen(db, "niveau_lager")));
   if (korter) w.push({ veld: "geldigTot", oud: oud.geldig_tot, nieuw: nieuwTot });
   await logKoppeling(db, w);
   if (vervalt) {
@@ -239,6 +251,7 @@ async function zetUit(db: Database, kanaal?: "systeem"): Promise<boolean> {
     [
       { veld: "aan", oud: true, nieuw: false },
       { veld: "sleutel", oud: sleutelstand(oud), nieuw: "ingetrokken" },
+      ...(await vervallen(db, "uitgezet")),
     ],
     kanaal,
   );
@@ -251,10 +264,15 @@ export async function zetKoppelingUit(db: Database, ai: Aikoppelingomgeving, clu
 }
 
 /**
- * Nachtelijke taak: een verlopen sleutel wissen, met een logboekregel (MCP-LOG-03). Zit de functie niet meer in
+ * Nachtelijke taak: voorstellen opruimen (MCP-VST-04) en een verlopen sleutel wissen, met een logboekregel (MCP-LOG-03). Zit de functie niet meer in
  * de versie van de club (M8), dan gaat de koppeling uit, zodat een oude sleutel na opwaarderen niet terugkomt.
  */
 export async function ruimKoppelingOp(db: Database): Promise<number> {
+  const voorstellen = await ruimVoorstellenOp(db);
+  return voorstellen + (await ruimSleutelOp(db));
+}
+
+async function ruimSleutelOp(db: Database): Promise<number> {
   const k = await leesRij(db, true);
   if (!k?.aan) return 0;
   if (!(await laadFuncties(db)).has(FUNCTIE_AI)) return Number(await zetUit(db, "systeem"));
@@ -264,14 +282,19 @@ export async function ruimKoppelingOp(db: Database): Promise<number> {
   return 1;
 }
 
-const dagMaand = (d: string) => new Intl.DateTimeFormat("nl-NL", { timeZone: "UTC", day: "numeric", month: "long" }).format(new Date(`${d}T12:00:00Z`));
+/** Een dag (JJJJ-MM-DD) of tijdstip als "30 december", in Nederlandse tijd. */
+const dagMaand = (d: string) => new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", day: "numeric", month: "long" }).format(new Date(d.length === 10 ? `${d}T12:00:00Z` : d));
 
-/** S06: "Vervang de sleutel" na vertrek van een beheerder (MCP-BEH-07) en bijna of net verlopen (MCP-SLE-04). */
+/** S06: open voorstellen (S37), "Vervang de sleutel" na vertrek van een beheerder (MCP-BEH-07) en bijna of net verlopen (MCP-SLE-04). */
 export async function signalenVanKoppeling(db: Database, functies: ReadonlySet<string>): Promise<{ soort: OverzichtSignaal; regel: Signaal["regels"][number] }[]> {
   if (!functies.has(FUNCTIE_AI)) return [];
   const k = await leesRij(db);
-  if (!k?.aan || !k.geldig_tot) return [];
-  const uit: Awaited<ReturnType<typeof signalenVanKoppeling>> = [];
+  if (!k?.aan) return [];
+  const uit: Awaited<ReturnType<typeof signalenVanKoppeling>> = (await openVoorstellen(db)).map((v) => ({
+    soort: "ai_voorstel_open",
+    regel: { id: v.id, naam: v.titel, toelichting: `vervalt op ${dagMaand(v.vervaltOp)}` },
+  }));
+  if (!k.geldig_tot) return uit;
   if (k.geldig && k.vervang_id) {
     uit.push({
       soort: "ai_sleutel_vervangen",

@@ -139,6 +139,7 @@ resource "scaleway_container" "api" {
     API_URL               = "https://${var.api_domein}"
     AI_KOPPELING          = var.ai_koppeling
     AI_KOPPELING_UIT_VOOR = join(",", var.ai_koppeling_uit_voor)
+    AI_DIRECT_PER_UUR     = tostring(var.ai_direct_per_uur)
     # T5, B6: de privé bucket voor bestanden.
     S3_BUCKET   = scaleway_object_bucket.bestanden.name
     S3_REGIO    = var.regio

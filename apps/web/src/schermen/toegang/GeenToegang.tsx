@@ -42,7 +42,7 @@ export function GeenToegangBeheer({ club }: { club: Clubcontext }) {
 }
 
 /** 404 binnen de beheeromgeving (de shell staat eromheen). */
-export function NietGevonden({ terug = "/beheer" }: { terug?: string }) {
+export function NietGevonden({ terug = "/beheer", tekst }: { terug?: string; tekst?: string }) {
   const navigate = useNavigate();
   return (
     <div className="lhv-geentoegang">
@@ -53,8 +53,8 @@ export function NietGevonden({ terug = "/beheer" }: { terug?: string }) {
         Deze pagina bestaat niet (meer)
       </h1>
       <p className="lhv-leeg__tekst">
-        Misschien is het team of de speler gearchiveerd, of hoort het bij een ander seizoen. Controleer de seizoenkiezer of ga terug naar
-        Overzicht.
+        {tekst ??
+          "Misschien is het team of de speler gearchiveerd, of hoort het bij een ander seizoen. Controleer de seizoenkiezer of ga terug naar Overzicht."}
       </p>
       <div style={{ display: "flex", gap: "var(--ruimte-3)", flexWrap: "wrap" }}>
         <Link to={terug} className="lhv-knop lhv-knop--primair">

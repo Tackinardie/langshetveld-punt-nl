@@ -15,6 +15,7 @@ import { Club, ClubStart, Tabwacht } from "./beheer/club/Club";
 import { Gegevens } from "./beheer/club/Gegevens";
 import { HuisstijlTab } from "./beheer/club/Huisstijl";
 import { AiKoppelingTab } from "./beheer/club/AiKoppeling";
+import { VoorstelPagina } from "./beheer/club/Voorstel";
 import { InstellingenTab } from "./beheer/club/Instellingen";
 import { AccommodatiesTab } from "./beheer/club/Accommodaties";
 import { SpelvormenTab } from "./beheer/club/Spelvormen";
@@ -122,6 +123,8 @@ const router = createBrowserRouter([
           { path: "*", element: <NietGevonden /> },
         ],
       },
+      // S37: een eigen pagina, zonder de tabbladen van Club.
+      { path: "club/mcp-koppeling/voorstel/:voorstelId", element: <VoorstelPagina /> },
       // Deel 3: Seizoenen (S09) en de wizard Nieuw seizoen (S10, volledig scherm).
       { path: "seizoenen", element: <Tabwacht actie="seizoen.beheren"><Seizoenen /></Tabwacht> },
       { path: "seizoenen/nieuw", element: <Tabwacht actie="seizoen.beheren"><Wizard /></Tabwacht> },

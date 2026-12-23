@@ -56,6 +56,9 @@ export const FOUTMELDING = {
   ongedaan_maken_niet_mogelijk: "Deze import kan niet (meer) ongedaan worden gemaakt; dat kan tot 24 uur na afronden.",
   ai_koppeling_niet_beschikbaar: "De MCP-koppeling is nu niet beschikbaar. langshetveld.nl heeft haar uitgezet.",
   ai_koppeling_staat_uit: "De MCP-koppeling staat uit.",
+  ai_voorstel_verouderd: "De gegevens zijn intussen gewijzigd. Laat een nieuw voorstel maken.",
+  ai_voorstel_niet_open: "Dit voorstel is al afgehandeld of vervallen.",
+  ai_voorstel_te_veel: "Er staan te veel voorstellen open. Laat een clubbeheerder die eerst beoordelen.",
   ai_sleutel_vervalt: "Met deze geldigheid is de sleutel direct verlopen. Bevestig dat eerst.",
   code_onjuist: "Deze code klopt niet. Wacht op een nieuwe code en probeer het opnieuw.",
   // Inloggen en account (stap 2); de schermen S01–S04, S21 en S34 tonen waar nodig hun eigen tekst.

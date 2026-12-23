@@ -5,7 +5,7 @@
  * antwoordschema's zijn strikt, dus een nieuw veld in de API komt nooit vanzelf bij de AI-app: het verzoek
  * mislukt dan. Neem in een handeling nooit een rij uit de API over, maar noem elk veld.
  */
-import type { AiNiveau, LogboekObject } from "@langshetveld/shared";
+import type { Actie, AiNiveau, LogboekObject } from "@langshetveld/shared";
 import { z } from "zod";
 import type { Beheercontext } from "../api/beheer.js";
 import { seizoenKort, type Seizoen } from "../api/seizoen.js";
@@ -27,16 +27,24 @@ export type Omgeving = {
   toegang: Toegang;
   /** De koppeling leest altijd de hele club (5.1), met de regels van de clubbeheerder. */
   b: Pick<Beheercontext, "heleClub" | "rol" | "functies">;
+  /** Begin van de links naar de beheermodule (MCP-GEB-07). */
+  appUrl: string;
+  /** MCP-VST-06: zoveel directe wijzigingen per uur. */
+  directPerUur: number;
 };
 
 export type Handeling<I extends z.ZodObject = z.ZodObject, U extends z.ZodObject = z.ZodObject> = {
   naam: string;
   titel: string;
   beschrijving: string;
-  /** Het niveau dat de sleutel nodig heeft; "lezen" is ook de aanduiding readOnlyHint (MCP-GEB-03). */
+  /** Het niveau dat de sleutel nodig heeft. */
   niveau: AiNiveau;
+  /** Of de handeling iets kan wijzigen, direct of met een voorstel (MCP-GEB-03). */
+  wijzigt?: "direct" | "voorstel";
   /** Functie die ook in de versie van de club moet zitten, naast de koppeling zelf. */
   functie?: string;
+  /** Het recht dat de clubbeheerder in deze versie nodig heeft, bij een wijziging. */
+  actie?: Actie;
   invoer: I;
   uitvoer: U;
   werk: (o: Omgeving, invoer: z.output<I>) => Promise<{ antwoord: z.input<U>; gelezen?: Gelezen }>;
@@ -60,6 +68,8 @@ export const invoerDeel = {
 
 export const uitSeizoen = z.strictObject({ id: z.string(), naam: z.string(), startdatum: z.string(), einddatum: z.string(), status: z.string() });
 export const seizoenVan = (s: Seizoen) => seizoenKort(s);
+/** B5: gaat bij een wijziging mee terug (MCP-GEB-06). */
+export const uitVersie = z.string().describe("Stuur mee bij een wijziging.");
 export const uitVerwijzing = z.strictObject({ id: z.string(), naam: z.string() });
 
 /** MCP-GEB-10: elke lijst is volledig op te halen, met het totaal en hoe je de rest krijgt. */

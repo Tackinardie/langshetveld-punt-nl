@@ -83,6 +83,40 @@
 .lhv-aikoppeling__voet a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 .lhv-aikoppeling__veld { display: flex; flex-direction: column; gap: var(--ruimte-2); }
 .lhv-aikoppeling__fout { font-size: 14px; line-height: 20px; color: var(--fout-tekst); }
+.lhv-aikoppeling__raster { grid-template-rows: auto 1fr; }
+.lhv-aikoppeling__raster > .lhv-aikoppeling__kolom { grid-row: 1 / span 2; }
+.lhv-aikoppeling__raster > section { grid-column: 2; }
+.lhv-aikoppeling__voorstellen ul { margin: 0; padding: 0; list-style: none; }
+.lhv-aikoppeling__voorstellen li { border-bottom: 1px solid var(--lijn); }
+.lhv-aikoppeling__voorstellen a { display: flex; align-items: center; gap: var(--ruimte-3); min-height: 72px; padding: var(--ruimte-2) 0; color: inherit; text-decoration: none; }
+.lhv-aikoppeling__voorstellen a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.lhv-aikoppeling__voorstellen a > span:nth-child(2) { flex: 1; min-width: 0; }
+.lhv-aikoppeling__voorstellen a strong { display: block; font-weight: 500; }
+.lhv-aikoppeling__voorstellen a strong + span { display: block; font-size: 14px; line-height: 20px; color: var(--inkt-zacht); }
+.lhv-aikoppeling__voorstellen .lhv-stip { flex: none; box-shadow: none; }
+@media (max-width: 1099px) {
+  .lhv-aikoppeling__raster > .lhv-aikoppeling__kolom { grid-row: auto; }
+  .lhv-aikoppeling__raster > section { grid-column: auto; }
+  .lhv-aikoppeling__raster > .lhv-aikoppeling__voorstellen { order: -1; }
+}
+/* S37 Voorstel beoordelen */
+.lhv-voorstel__kop { justify-content: space-between; }
+.lhv-voorstel__kop .lhv-paginakop__kicker a { color: inherit; text-underline-offset: 3px; }
+.lhv-voorstel__kop .lhv-status { flex: none; margin-bottom: 8px; }
+.lhv-voorstel__meta { display: flex; flex-wrap: wrap; gap: var(--ruimte-1) var(--ruimte-5); margin: calc(-1 * var(--ruimte-3)) 0 0; font-size: 14px; line-height: 20px; color: var(--inkt-zacht); }
+.lhv-voorstel__klaar { border-color: var(--lijn-sterk); border-radius: var(--hoek-1); }
+.lhv-voorstel__klaar strong, .lhv-voorstel__klaar span { display: block; }
+.lhv-voorstel__klaar strong { font-weight: 600; }
+.lhv-voorstel__tabel td { height: 68px; }
+.lhv-voorstel__nu { color: var(--inkt-zacht); }
+.lhv-voorstel__nu > div { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-4); }
+.lhv-voorstel__nu svg { flex: none; color: var(--inkt); }
+.lhv-voorstel__let-op { font-size: 13px; line-height: 18px; }
+.lhv-voorstel__let-op .lhv-status + div { margin-top: 4px; }
+.lhv-voorstel__gewist { margin: 0; color: var(--inkt-zacht); }
+.lhv-voorstel__voet { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: var(--ruimte-3); padding-top: var(--ruimte-4); border-top: 1px solid var(--inkt); }
+@media (max-width: 1099px) { .lhv-voorstel__tabel th, .lhv-voorstel__tabel td { padding-left: var(--ruimte-2); padding-right: var(--ruimte-2); } .lhv-voorstel__tabel .lhv-persoon__meta { white-space: nowrap; } }
+.lhv-voorstel__voet > span { flex: 1; min-width: 240px; font-size: 14px; line-height: 20px; color: var(--inkt-zacht); }
 .lhv-kopieerveld { display: flex; flex-direction: column; gap: 6px; }
 .lhv-kopieerveld__vak { display: flex; align-items: center; gap: var(--ruimte-2); min-height: 48px; padding-left: var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); }
 .lhv-kopieerveld__vak code { flex: 1; min-width: 0; padding: var(--ruimte-2) 0; font-family: var(--font-labels); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; user-select: all; }

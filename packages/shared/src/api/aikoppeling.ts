@@ -1,6 +1,6 @@
 /**
  * MCP-koppeling (S36, docs/requirements/10-ai-koppeling.md): de clubsleutel en de instellingen in de
- * beheermodule. Wat de AI-app zelf leest, staat in de API (apps/api/src/mcp), met eigen schema's (5.3).
+ * beheermodule, en de voorstellen (S37). Wat de AI-app zelf leest en wijzigt, staat in de API (apps/api/src/mcp), met eigen schema's (5.3).
  */
 import { z } from "zod";
 import { datum, tijdstip, uuid, versie } from "./algemeen.js";
@@ -9,8 +9,6 @@ import { datum, tijdstip, uuid, versie } from "./algemeen.js";
 export const AI_NIVEAU = ["lezen", "bewerken"] as const;
 export type AiNiveau = (typeof AI_NIVEAU)[number];
 export const AI_NIVEAU_LABEL: Record<AiNiveau, string> = { lezen: "Lezen", bewerken: "Lezen en bewerken" };
-/** De niveaus die nu te kiezen zijn. Bewerken volgt met deel 2 (voorstellen, S37). */
-export const AI_NIVEAUS_TE_KIEZEN = ["lezen"] as const satisfies readonly AiNiveau[];
 
 /** M7: geldigheid in dagen; onbeperkt bestaat niet. */
 export const AI_GELDIGHEID = [30, 90, 180, 365] as const;
@@ -38,6 +36,55 @@ export function aiGeldigTot(gemaaktOp: string, dagen: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+// --- Voorstellen (MCP-VST) ---------------------------------------------------------------------------
+
+/** MCP-VST-04: hoogstens zoveel wijzigingen in één voorstel. */
+export const AI_VOORSTEL_MAX = 100;
+/** MCP-VST-04: een voorstel vervalt na zoveel dagen; de inhoud gaat zoveel dagen na afhandelen of vervallen weg. */
+export const AI_VOORSTEL_DAGEN = 7;
+export const AI_VOORSTEL_WISSEN_DAGEN = 30;
+/** Hoogstens zoveel voorstellen tegelijk open, zodat een AI-app de lijst niet kan laten vollopen. */
+export const AI_VOORSTEL_MAX_OPEN = 50;
+
+export const AI_VOORSTEL_STATUS = ["open", "goedgekeurd", "afgewezen", "vervallen"] as const;
+export type AiVoorstelStatus = (typeof AI_VOORSTEL_STATUS)[number];
+/** Waarom een voorstel is vervallen: MCP-VST-04, MCP-BEH-05, MCP-BEH-06 en MCP-PRV-02. */
+export const AI_VERVALREDEN = ["verlopen", "sleutel_vervangen", "uitgezet", "niveau_lager", "privacy"] as const;
+export type AiVervalreden = (typeof AI_VERVALREDEN)[number];
+
+const stand = z.object({ tekst: z.string(), sub: z.string().nullable() });
+
+/** Eén wijziging: wat het is, hoe het nu staat en hoe het wordt. */
+export const aiVoorstelRegel = z.object({
+  object: z.object({ soort: z.enum(["speler", "team", "accommodatie", "veld"]), id: uuid().nullable(), naam: z.string() }),
+  /** "2018 · O9" bij een speler. */
+  toelichting: z.string().nullable(),
+  veld: z.string(),
+  nu: stand,
+  wordt: stand,
+  letOp: z.object({ label: z.string(), tekst: z.string() }).nullable(),
+});
+export type AiVoorstelRegel = z.infer<typeof aiVoorstelRegel>;
+
+export const aiVoorstelKort = z.object({ id: uuid(), titel: z.string(), gemaaktOp: tijdstip(), vervaltOp: tijdstip() });
+export type AiVoorstelKort = z.infer<typeof aiVoorstelKort>;
+
+/** S37 Voorstel beoordelen. */
+export const aiVoorstel = aiVoorstelKort.extend({
+  status: z.enum(AI_VOORSTEL_STATUS),
+  vervalreden: z.enum(AI_VERVALREDEN).nullable(),
+  seizoen: z.string().nullable(),
+  /** "3 naar JO9-2", "5 naar JO9-3". */
+  kenmerken: z.array(z.string()),
+  /** Leeg als de inhoud is gewist. */
+  regels: z.array(aiVoorstelRegel.extend({ /** Bij verouderd: wat er intussen anders is. */ gewijzigd: z.string().nullable() })).nullable(),
+  /** Gezet als een open voorstel niet meer past bij de gegevens: goedkeuren kan dan niet. */
+  verouderd: z.string().nullable(),
+  afgehandeld: z.object({ door: z.string(), op: tijdstip() }).nullable(),
+  links: z.array(z.object({ naam: z.string(), pad: z.string() })),
+});
+export type AiVoorstel = z.infer<typeof aiVoorstel>;
+
 export const aiKoppeling = z.object({
   /** Uit, of aan met een geldige of een verlopen sleutel. */
   stand: z.enum(["uit", "actief", "verlopen"]),
@@ -62,11 +109,13 @@ export const aiKoppeling = z.object({
   vervangen: z
     .object({ staflidId: uuid(), naam: z.string(), rol: z.enum(["clubbeheerder", "technisch_coordinator"]), sinds: datum() })
     .nullable(),
+  /** Oudste eerst: dat vervalt het eerst. */
+  openVoorstellen: z.array(aiVoorstelKort),
   versie: versie(),
 });
 export type AiKoppeling = z.infer<typeof aiKoppeling>;
 
-const niveau = z.enum(AI_NIVEAUS_TE_KIEZEN);
+const niveau = z.enum(AI_NIVEAU);
 const geldigheid = z.union(AI_GELDIGHEID.map((d) => z.literal(d)));
 
 /** Aanzetten en sleutel maken, een nieuwe sleutel na verlopen, en vervangen (MCP-SLE-03). */
