@@ -30,6 +30,9 @@ a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .nu{display:inline-block;background:var(--limoen);color:#161618;font-weight:600;padding:4px 10px;margin-top:14px;border-radius:2px}
 .gate{position:absolute;z-index:1;right:-45px;top:50%;translate:0 -50%;width:88px;height:88px;border-radius:50%;border:2px solid #fff;background:var(--gras);display:grid;place-content:center;text-align:center;font:800 21px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
 .zijlijn{height:10px;background:linear-gradient(90deg,var(--limoen) 23.5%,light-dark(#b9bdc7,#45464f) 23.5%);margin-top:8px}
+.naast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:8px}
+.naast a{grid-column:2/3;color:var(--ink);background:var(--hoog);border:2px solid var(--merk);border-right-style:dashed;padding:10px 16px;text-decoration:none}
+.naast b{display:block;font-size:17px}.naast a:hover b{text-decoration:underline}
 .bij{color:var(--zacht);font-size:15px;margin-top:10px;max-width:100ch}
 /* banen */
 .kop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 48px;align-items:end;margin-bottom:28px}
@@ -61,7 +64,7 @@ th{font-weight:600;color:var(--zacht);font-size:15px}td:first-child{font-weight:
 .veld{grid-template-columns:minmax(0,1fr)}
 .zone,.zone:first-child,.zone:last-child{min-height:0;padding:44px 20px 52px;border-width:2px 2px 0}.zone:first-child{padding-top:22px}.zone:last-child{border-bottom-width:2px;padding-bottom:24px}
 .gate{right:auto;left:50%;top:auto;bottom:-36px;translate:-50% 0;width:72px;height:72px;font-size:17px}
-.zijlijn{display:none}.kop{grid-template-columns:minmax(0,1fr)}
+.zijlijn{display:none}.naast{grid-template-columns:minmax(0,1fr);margin-top:14px}.naast a{grid-column:auto}.kop{grid-template-columns:minmax(0,1fr)}
 ol{grid-template-columns:minmax(0,1fr);gap:0}
 li{padding:0 0 26px 34px}li::before{left:7px;right:auto;top:3px;bottom:-3px;width:3px;height:auto}li:last-child::before{content:none}li::after{top:3px}
 ul{gap:0 32px}ul li{padding:0 0 16px}
@@ -70,26 +73,28 @@ ul{gap:0 32px}ul li{padding:0 0 16px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="band top">
-<h1>Eerst Gate 1 halen, dan de coach‑app</h1>
-<p class="in">Fase 1 is gebouwd en wordt nu getest. Daarna komt de coach-app: eerst op de tablet, dan live langs het veld op de telefoon. Een volgende fase start pas breed na een geslaagde gate, een test met een pilotclub.</p>
+<h1>Eerst de pilotclub, dan de coach‑app</h1>
+<p class="in">Fase 1 is gebouwd en door jou getest. Nu moet een testgebruiker van de pilotclub het zelf kunnen: dat is Gate 1. Daarna volgen de coach-app en, daarnaast, de AI-koppeling. Een volgende fase start pas breed na een geslaagde gate, een test met een pilotclub.</p>
 <div class="veld">
-<section class="zone"><small>Fase 1</small><h3>Beheer</h3><p>De club richt seizoen, teams, spelers en staf in.</p><p>Tablet en computer</p><span class="nu">Nu: acceptatietest</span><div class="gate">Gate<br>1</div></section>
+<section class="zone"><small>Fase 1</small><h3>Beheer</h3><p>De club richt seizoen, teams, spelers en staf in.</p><p>Tablet en computer</p><span class="nu">Nu: test met pilotclub</span><div class="gate">Gate<br>1</div></section>
 <section class="zone"><small>Fase 2</small><h3>Coach‑app tablet</h3><p>De coach bereidt wedstrijden en trainingen voor en kijkt terug.</p><p>Eerste echte spelersgegevens</p><div class="gate">Gate<br>2</div></section>
 <section class="zone"><small>Fase 3</small><h3>Live op telefoon</h3><p>De staf legt de wedstrijd vast langs de lijn, ook zonder internet.</p><p>Compleet voor de eerste publieke versie</p><div class="gate">Gate<br>3</div></section>
 <section class="zone"><small>Fase 4</small><h3>Uitbreiden</h3><p>Ouderportaal, wachtlijst, koppelingen en meer analyse.</p><p>Volgorde kiezen we later</p></section>
 </div>
 <div class="zijlijn"></div>
-<p class="bij">Stand van 22 december 2026. De fasen, gates, inhoud en volgorde zijn vastgesteld. De invulling van Gate 2 en 3 is nog een voorstel. Er staan geen datums in, omdat die nog niet zijn vastgesteld.</p>
-<nav aria-label="Onderdelen"><a href="#fase-1">Fase 1</a><a href="#fase-2">Fase 2</a><a href="#fase-3">Fase 3</a><a href="#fase-4">Fase 4</a><a href="#besluiten">Jouw besluiten</a></nav>
+<div class="naast"><a href="#ai"><b>AI‑koppeling</b>Onderdeel van fase 1, gebouwd na Gate 1. Houdt fase 2 niet op.</a></div>
+<p class="bij">Stand van 23 december 2026. De fasen, gates, inhoud en volgorde zijn vastgesteld. De invulling van Gate 2 en 3 en de opdeling in stappen van de AI-koppeling zijn nog een voorstel. Er staan geen datums in, omdat die nog niet zijn vastgesteld.</p>
+<nav aria-label="Onderdelen"><a href="#fase-1">Fase 1</a><a href="#ai">AI‑koppeling</a><a href="#fase-2">Fase 2</a><a href="#fase-3">Fase 3</a><a href="#fase-4">Fase 4</a><a href="#besluiten">Jouw besluiten</a></nav>
 </header>
 
 <main>
 <section class="band" id="fase-1" style="background:var(--hoog);--bg:var(--hoog)">
-<div class="kop"><h2>Fase 1: de basis staat, de proef op de som loopt</h2><p>Alles wat de coach-app straks nodig heeft, rust op deze laag: wie hoort bij welke club, welk team en welke rol.</p></div>
+<div class="kop"><h2>Fase 1: de basis staat, de pilotclub is aan zet</h2><p>Alles wat de coach-app straks nodig heeft, rust op deze laag: wie hoort bij welke club, welk team en welke rol.</p></div>
 <div class="baan"><h3>Gebouwd</h3><ol id="f1a" style="--n:5"></ol></div>
-<div class="baan"><h3>Nog te doen tot Gate 1</h3><p>Alleen met fictieve spelers van v.v. De Waterkant.</p><ol id="f1b" style="--n:5"></ol></div>
+<div class="baan"><h3>Op weg naar Gate 1</h3><p>Vier van de vijf stappen zijn klaar. Ook de pilotclub werkt alleen met fictieve spelers.</p><ol id="f1b" style="--n:5"></ol></div>
 <div class="poort"><h3>Gate 1</h3><p>Een testgebruiker richt De Waterkant zonder hulp volledig in: 18 teams, 320 spelers en 45 stafleden.</p></div>
-<div class="later"><h3>Na Gate 1: AI‑koppeling</h3><p>Hoort bij fase 1, maar houdt Gate 1 en fase 2 niet op. Een clubbeheerder geeft een clubsleutel uit waarmee een AI‑app, zoals Claude, binnen de club leest en bewerkt. De twee schermen zijn ontworpen; bouwen en testen volgen na Gate 1.</p></div>
+<div class="baan" id="ai"><h3>Na Gate 1: de AI‑koppeling</h3><p>Een clubbeheerder geeft een sleutel uit waarmee een AI-app, zoals Claude, beheerwerk doet in gewone taal. Bijvoorbeeld: “Welke teams hebben nog geen coach?” Alleen in versie Topklasse, en standaard uit.</p><ol id="f1ai" style="--n:5"></ol></div>
+<div class="later"><h3>Wat de AI‑app straks mag</h3><p>De AI-app krijgt van spelers onder meer naam, geboortejaar en team, maar geen contactpersonen en geen reden van afwezigheid.</p><ul id="f1m"></ul></div>
 </section>
 
 <section class="band coach" id="fase-2">
@@ -128,11 +133,17 @@ stap('f1a','',[
 ['Beheermodule','38 schermen voor clubbeheerder, technisch coördinator en platformbeheer.','','S01–S35, P01–P03','ok'],
 ['Testomgeving','Draait op test.langshetveld.nl, met e-mail en een nachtelijke opruimtaak.','','','ok']]);
 stap('f1b','1.',[
-['Staf uitnodigen','Eén coach is uitgenodigd en geactiveerd. De overige staf van De Waterkant volgt.',W('jij, op test'),'Acceptatietest, stap 4','bezig'],
-['Controleren en meten','Overzicht, Analyse en logboek nalopen. Snelheid meten met 1.000 spelers en 2 jaar logboek.',W('jij controleert, Claude meet'),'Acceptatietest, stap 6'],
-['Nieuw seizoen','Seizoen voorbereiden en activeren. Bewust als laatste: daarna is 2026-2027 alleen-lezen.',W('jij, op test'),'Acceptatietest, stap 5'],
-['Bevindingen oplossen','Wat de test oplevert, herstellen vóórdat iemand anders ermee werkt.',W('Claude')],
-['Test met de pilotclub','Dezelfde test, nu door iemand die het systeem niet kent.',W('jij en een testgebruiker')]]);
+['Staf uitnodigen','Uitnodigingen verstuurd en accounts geactiveerd, ook voor iemand met een extra rol.','','Acceptatietest, stap 4','ok'],
+['Controleren en meten','Overzicht, Analyse en logboek goedgekeurd. Snel genoeg met 1.000 spelers en 2 jaar logboek.','','Acceptatietest, stap 6','ok'],
+['Nieuw seizoen','Seizoen 2027-2028 in 5 minuten voorbereid en daarna geactiveerd.','','Acceptatietest, stap 5','ok'],
+['Bevindingen oplossen','Wat jouw test opleverde, is hersteld.','','Pull requests 43–71','ok'],
+['Test met de pilotclub','Dezelfde test, nu door iemand die het systeem niet kent. Let vooral op de wizard Nieuw seizoen: die vraagt veel keuzes tegelijk.',W('jij en een testgebruiker'),'Nu aan de beurt','bezig']]);
+stap('f1ai','AI',[
+['Eisen en ontwerp','Negen besluiten genomen en twee schermen goedgekeurd: AI-koppeling en Voorstel beoordelen.','','M1–M9, S36, S37','ok'],
+['Vraag aan de jurist','Is één gedeelde sleutel per club te verdedigen? Je ziet dan niet welke persoon iets las of wijzigde. Dit kan nu al.',W('jij en de jurist'),'Vraag 25'],
+['Sleutel en lezen','Aanzetten, sleutel maken met tweestapscode, vervangen en intrekken. De AI-app kan vragen beantwoorden.',W('Claude'),'S36, MCP-BEH, MCP-SLE'],
+['Bewerken met goedkeuring','Kleine wijzigingen direct, grotere als voorstel. Alles komt in het logboek.',W('Claude'),'S37, MCP-GEB, MCP-VST'],
+['Eigen acceptatietest','Met De Waterkant verbinden vanuit Claude, iets vragen, wijzigen, goedkeuren en de sleutel vervangen. Echte gegevens pas na stap B1 tot en met B3.',W('jij, op test'),'10-ai-koppeling.md, hoofdstuk 12']]);
 stap('f2a','A',[
 ['Schermen ontwerpen','Alle tabletschermen in de donkere, game-achtige stijl, met De Waterkant als voorbeeld. Daarna de backlog.',W('jij en Claude'),'LF-01 t/m 06, LF-10'],
 ['Fundament van de app','Startscherm met tegels, teamkeuze, wisselen met beheer en installeren op het beginscherm.',K('inloggen, contextkeuze en rechten per teamrol'),'LF-01, LF-02, TECH-05'],
@@ -143,7 +154,7 @@ stap('f2a','A',[
 ['Speeltijd en spelersprofiel','Per speler speeltijd, basisplaatsen, opkomst en doelpunten over het seizoen.',K('speeltijd per team; het profiel over meer teams nog niet'),'TAB-WVB-05, TAB-ONT-01'],
 ['Teamdashboard','Resultaten, doelsaldo, doelpunten per periode en opkomst in één beeld.','','TAB-ANA-01']]);
 stap('f2b','B',[
-['Teksten en jurist','Bedrijfsgegevens en prijzen invullen, afspraken met Scaleway en mijn.host, daarna de juridische toets.',W('jij en de jurist'),'JT1–JT3, V2, V18'],
+['Teksten en jurist','Bedrijfsgegevens en prijzen invullen, afspraken met Scaleway en mijn.host, daarna de juridische toets, ook van de AI-koppeling.',W('jij en de jurist'),'JT1–JT3, V2, V18, vraag 22–25'],
 ['Privacy en beveiliging','Eerst versleuteling, back-up en herstel, toestemming van ouders en akkoord op voorwaarden. Daarna een eigen controle van het inloggen en de overige punten.',W('Claude; V8 en V9 na de jurist'),'V1, V8, V9, V14, IC1, dan de rest'],
 ['Productie live','Teksten in de app, eigen omgeving voor echte clubs, eerste release.',W('Claude bouwt, jij keurt goed'),'JT4, JT5, uitrol deel D']]);
 stap('f3a','3.',[
@@ -154,6 +165,11 @@ stap('f3a','3.',[
 ['Wissels, kaarten en blessures','Speler eruit, speler erin, ook doorlopend bij de jeugd. De speeltijd loopt mee.',K('berekening van speeltijd'),'TEL-LIVE-03, 04, 06'],
 ['Proef langs het veld','Testen in regen, zon en zonder bereik: één hand, binnen 200 ms bevestigd. Daarna corrigeren op de tablet.',W('jij en een paar coaches'),'NFR-PRF-01, NFR-GEB-01, 03, TEL-SYN-04']]);
 const los=(id,r)=>document.getElementById(id).innerHTML=r.map(([t,d,c])=>`<li><b>${t}</b>${d}${c?`<code>${c}</code>`:''}</li>`).join('');
+los('f1m',[
+['Opzoeken','Spelers, teams, staf, trainingen, velden en analyse van de hele club.',''],
+['Direct wijzigen','Eén speler, een team, een vaste training of een veld. Na 20 wijzigingen in een uur wordt ook dit een voorstel.',''],
+['Alleen als voorstel','Meer spelers tegelijk indelen, een team archiveren of een speler op vertrokken zetten. Een clubbeheerder keurt goed.',''],
+['Nooit','Verwijderen, staf uitnodigen, rollen geven, een seizoen activeren of het logboek inzien.','']]);
 los('f2c',[
 ['Wisselschema vooraf','Met verwachte speeltijd per speler.','TAB-WVB-04'],
 ['Beoordelingen en notities','Ontwikkeling per speler, ook over seizoenen.','TAB-ONT-02 t/m 04, LF-05'],
@@ -174,9 +190,11 @@ los('f4',[
 ['Koppelingen','Sportlink en KNVB-data. Een publieke API voor clubwebsites staat ook op de lijst.','INT-02, INT-05'],
 ['Geavanceerde analyses','Nog uit te werken, op basis van de gegevens uit fase 2 en 3.','']]);
 document.getElementById('b').innerHTML=[
+['Na stap 1.5','Moet de wizard Nieuw seizoen korter?','Mogelijk: na stap 02 al aanmaken, spelers en staf later. De pilot laat zien of dat nodig is.'],
+['Vóór stap AI3','Blijft het bij één gedeelde sleutel per club?','Je hebt daarvoor gekozen (M1). Het antwoord van de jurist kan dat veranderen, en dat raakt de hele opzet.'],
 ['Vóór stap A2','Beheer en coach-app in één app of in twee?','Bepaalt de opzet van het fundament (T4).'],
 ['Vóór stap B1','Prijzen per versie en de staffel per aantal teams','Ze horen in de clubovereenkomst die naar de jurist gaat.'],
-['Vóór stap B3','API altijd aan in productie?','Voorstel is ja, anders wacht de eerste bezoeker ongeveer 30 seconden (T11).'],
+['Vóór stap B3','API altijd aan in productie?','Voorstel is ja, anders wacht de eerste bezoeker ongeveer 30 seconden (T11). De AI-koppeling moet binnen 10 seconden reageren.'],
 ['Vóór de beoordelingen','Welk beoordelingskader is standaard, en hoeveel mag een club aanpassen?','Het scherm en de opslag hangen ervan af.'],
 ['Vóór stap 3.1','Welke beperkingen van web-apps op de iPhone accepteren we?','Raakt meldingen en opslag, en dus offline werken.'],
 ['Vóór de publieke versie','Wie geeft support, vooral in het weekend?','Wedstrijden zijn op zaterdag en zondag.'],
