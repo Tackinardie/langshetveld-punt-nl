@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03) is gebouwd.
+Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03) en stap A3 (programma en selectie, C04–C06) zijn gebouwd.
 
 ## Uitgangspunten
 
@@ -79,14 +79,24 @@ Stap A2 (23 december 2026):
 - **Wachtscherm S33** is er alleen nog voor wie geen team en geen beheerrol heeft; de tekst is daarop aangepast.
 - **Nieuwe route** `GET /teams/{teamId}/spelers`, voor elke teamrol: spelers met rugnummer en alleen de soort onbeschikbaarheid (W3). In `TEAMRECHTEN` heet het recht `team.spelers`.
 
+Stap A3 (23 december 2026):
+
+- **Volgende stap in het programma.** "Selectie kiezen" en "Opstelling maken" staan er vanaf twee weken voor de wedstrijd, alleen voor wie dat mag; daarvoor staat er "Gepland". Een voorbije wedstrijd zonder verloop staat bij Gespeeld met "Verloop invullen".
+- **Wijzigen vanaf de wedstrijd.** Naast Opslaan staat een potlood om de wedstrijd te wijzigen. Dat stond niet in het ontwerp; zonder die knop was wijzigen alleen bij afgelaste wedstrijden bereikbaar.
+- **Selectie en opstelling zijn één concept.** Wisselen tussen de tabbladen bewaart wijzigingen; bij weggaan vraagt de app of ze opgeslagen moeten worden. Gaat een opgestelde speler uit de selectie en er weer in, dan krijgt die de eigen plek terug als die vrij is.
+- **Andere spelvorm.** De opstelling past dan niet meer en wordt leeggemaakt; de selectie blijft. Zodra het verloop is ingevuld, liggen spelvorm en duur in de app vast.
+- **Tijden** gelden altijd in Nederland, ook op een toestel in een andere tijdzone.
+- **Meldingen** staan in de coach-app linksonder, omdat rechtsboven de knop Opslaan staat.
+- **Stijl afgebakend.** De stijl van de coach-app geldt alleen nog binnen de coach-app. In A2 kon ze na het wisselen de weergave van beheer veranderen.
+- **API:** `GET /teams/{teamId}/wedstrijdopties` (recht `wedstrijd.beheren`), per wedstrijd het aantal gekozen en opgestelde spelers, wie de selectie als laatste opsloeg, en bij spelers de voorkeursposities en de profielfoto (alleen als de club foto's toestaat en er toestemming is).
+- **Aandachtspunt voor A5 en A7:** het opkomstpercentage telt ook gehouden trainingen mee waarvoor nog geen aanwezigheid is ingevuld, waardoor het te laag kan uitvallen.
+
 ## Wat de API nog mist
 
 De meeste schermen werken op de bestaande API. Nog te bouwen, bij de genoemde stap:
 
 | Voor | Ontbreekt | Stap |
 | --- | --- | --- |
-| C06, C13 | Voorkeurspositie en profielfoto bij de spelers van het team | A3 |
-| C01, C04 | Per wedstrijd of de selectie en de opstelling klaar zijn | A3 |
 | C14 | Speler over het seizoen: per wedstrijd de minuten, basis of wissel, doelpunten, assists en vak; aanwezigheid per training. Ook over meer teams | A7 |
 | C16 | Resultaten, doelsaldo en doelpunten per helft over alle gespeelde wedstrijden | A8 |
 

@@ -31,10 +31,8 @@ describe("startscherm: eerste wedstrijd (C01)", () => {
 });
 
 describe("startscherm: volgende stap", () => {
-  const sp = (n: number, vakken: number) =>
-    Array.from({ length: n }, (_, i) => ({ spelerId: `${i}`, naam: "", basis: i < vakken, vak: i < vakken ? i + 1 : null, rugnummer: null }));
   const actie = (n: number, vakken: number, magSelectie = true) =>
-    volgendeActie({ id: "1", naAfloop: false, stappen: stappen({ spelvorm: 8, spelers: sp(n, vakken) }), magSelectie, magRegistreren: true }).label;
+    volgendeActie({ id: "1", naAfloop: false, stappen: stappen({ spelvorm: 8, selectie: { gekozen: n, opgesteld: vakken } }), magSelectie, magRegistreren: true }).label;
   it("selectie, dan opstelling, dan bekijken", () => {
     expect([actie(0, 0), actie(13, 0), actie(13, 6), actie(13, 8)]).toEqual(["Selectie kiezen", "Opstelling maken", "Opstelling maken", "Opstelling bekijken"]);
   });
@@ -42,7 +40,7 @@ describe("startscherm: volgende stap", () => {
     expect(actie(0, 0, false)).toBe("Wedstrijd bekijken");
   });
   it("de tekst bij een halve opstelling", () => {
-    expect(stappen({ spelvorm: 8, spelers: sp(13, 6) }).map((s) => s.tekst)).toEqual(["13 spelers gekozen", "6 van 8 op het veld"]);
+    expect(stappen({ spelvorm: 8, selectie: { gekozen: 13, opgesteld: 6 } }).map((s) => s.tekst)).toEqual(["13 spelers gekozen", "6 van 8 op het veld"]);
   });
   it("na afloop het verloop, als dat mag", () => {
     const p = { id: "1", naAfloop: true, stappen: [], magSelectie: true };

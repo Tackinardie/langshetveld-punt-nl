@@ -16,14 +16,15 @@ import { maakPool } from "./verbinding.js";
 export const DEMO_COACH = { email: "mark.jonker@voorbeeld.nl", voornaam: "Mark", achternaam: "Jonker" } as const;
 
 const DAG = 24 * 60 * 60 * 1000;
-/** Weken vanaf de komende zaterdag, tegenstander, thuis of uit, en bij gespeeld de stand voor De Waterkant. */
-const PROGRAMMA: [number, string, "thuis" | "uit", "competitie" | "beker" | "oefen", [number, number]?][] = [
+/** Weken vanaf de komende zaterdag, tegenstander, thuis of uit, en bij gespeeld de stand voor De Waterkant (of afgelast). */
+const PROGRAMMA: [number, string, "thuis" | "uit", "competitie" | "beker" | "oefen", ([number, number] | "afgelast")?][] = [
   [-4, "VV Zilverschans", "thuis", "competitie", [3, 2]],
   [-3, "FC Westerdijk", "uit", "competitie", [1, 1]],
   [-2, "SV Kreekoever", "uit", "competitie", [4, 1]],
   [-1, "VV Rietveld", "thuis", "competitie", [2, 3]],
   [0, "SV Oostkade", "thuis", "competitie"],
   [1, "FC Havenrand", "uit", "competitie"],
+  [2, "SC Duinzicht", "thuis", "oefen", "afgelast"],
   [3, "VV Molenhoek", "thuis", "beker"],
 ];
 
@@ -64,14 +65,15 @@ export async function maakDemocoach(databaseUrl: string): Promise<void> {
 
       const vandaag = new Date();
       const zaterdag = new Date(vandaag.getTime() + ((6 - vandaag.getDay() + 7) % 7 || 7) * DAG).toISOString().slice(0, 10);
-      for (const [week, tegenstander, thuisUit, soort, stand] of PROGRAMMA) {
+      for (const [week, tegenstander, thuisUit, soort, afloop] of PROGRAMMA) {
+        const stand = Array.isArray(afloop) ? afloop : null;
         const dag = new Date(Date.parse(zaterdag) + week * 7 * DAG).toISOString().slice(0, 10);
         const w = (
           await tx.execute<{ id: string; aanvang: Date | string }>(sql`
             insert into wedstrijd (club_id, team_id, aanvang, tegenstander, thuis_uit, soort, veld_id, locatie, status, formatie,
               spelvorm, periodes, minuten_per_periode, time_out, wisselregel, max_wissels, veldafmeting)
             select club_id, id, (${`${dag} 10:30`}::timestamp at time zone 'Europe/Amsterdam'), ${tegenstander}, ${thuisUit}, ${soort},
-              ${thuisUit === "thuis" ? veld.id : null}::uuid, ${thuisUit === "uit" ? "Sportpark De Haven" : null}, ${stand ? "gespeeld" : "gepland"}, null,
+              ${thuisUit === "thuis" ? veld.id : null}::uuid, ${thuisUit === "uit" ? "Sportpark De Haven" : null}, ${stand ? "gespeeld" : (afloop ?? "gepland")}, null,
               spelvorm, periodes, minuten_per_periode, time_out, wisselregel, max_wissels, veldafmeting
             from team where id = ${eigen.id} returning id, aanvang`)
         ).rows[0]!;
@@ -107,6 +109,11 @@ export async function maakDemocoach(databaseUrl: string): Promise<void> {
           ...Array.from({ length: stand[1] }, (_, i) => gebeurtenis("doelpunt_tegen", (i % eigen.periodes) + 1, 420 + i * 240)),
         ]);
       }
+
+      // Twee spelers kunnen even niet (D4).
+      await tx.insert(s.beschikbaarheid).values(
+        (["geblesseerd", "afwezig"] as const).map((soort, i) => ({ clubId, spelerId: spelers[i * 5 + 4]!.speler_id, soort, van: vandaag.toISOString().slice(0, 10) })),
+      );
 
       // Trainingen op maandag en woensdag, vier weken terug en vier weken vooruit; de laatste is nog niet ingevuld.
       const nu = Date.now();

@@ -11,6 +11,7 @@ import {
   GEBEURTENISSOORT_STATUS,
   LOCATIE_MAX,
   ONBESCHIKBAARHEID,
+  POSITIE,
   RUGNUMMER_MAX,
   RUGNUMMER_MIN,
   SYNC_MAX_GEBEURTENISSEN,
@@ -74,12 +75,30 @@ export const wedstrijdAntwoord = spelvormWaarden.extend({
   status: z.enum(WEDSTRIJD_STATUS),
   /** Leeg zolang er niets is geregistreerd. */
   stand: standKort.nullable(),
+  /** C01, C04: hoe ver de voorbereiding is. */
+  selectie: z.object({ gekozen: z.number().int(), opgesteld: z.number().int() }),
   versie: versie(),
 });
 export type WedstrijdAntwoord = z.infer<typeof wedstrijdAntwoord>;
 
 export const wedstrijdlijst = z.object({ seizoen: seizoenKort, items: z.array(wedstrijdAntwoord) });
 export type Wedstrijdlijst = z.infer<typeof wedstrijdlijst>;
+
+/** C05: wat de app nodig heeft om een wedstrijd toe te voegen of te wijzigen. */
+export const wedstrijdopties = z.object({
+  seizoen: seizoenKort,
+  /** De wedstrijdduur en spelvorm van het team, die een nieuwe wedstrijd overneemt. */
+  team: spelvormWaarden,
+  /** De velden van de actieve accommodaties. */
+  velden: z.array(z.object({ id: uuid(), naam: z.string(), accommodatie: z.string() })),
+});
+export type Wedstrijdopties = z.infer<typeof wedstrijdopties>;
+
+/** Wat op een spelerskaart staat (LF-03). Een foto alleen als de club die toestaat en er toestemming is. */
+const spelerskaart = {
+  voorkeursposities: z.array(z.enum(POSITIE)),
+  profielfoto: z.string().nullable(),
+};
 
 /** TAB-WVB-02, 03: selectie en opstelling. */
 export const wedstrijdselectieSpeler = z.object({
@@ -100,7 +119,7 @@ export const wedstrijdselectieAntwoord = z.object({
   wedstrijdId: uuid(),
   formatie: z.string().nullable(),
   spelvorm: z.number().int(),
-  spelers: z.array(wedstrijdselectieSpeler.extend({ naam: z.string() })),
+  spelers: z.array(wedstrijdselectieSpeler.extend({ naam: z.string(), ...spelerskaart })),
   /** Spelers van het team als voorstel, met hun beschikbaarheid op de dag van de wedstrijd (D4). */
   kandidaten: z.array(
     z.object({
@@ -109,8 +128,11 @@ export const wedstrijdselectieAntwoord = z.object({
       type: z.enum(LIDMAATSCHAP_TYPE),
       rugnummer: z.number().int().nullable(),
       onbeschikbaar: z.enum(ONBESCHIKBAARHEID).nullable(),
+      ...spelerskaart,
     }),
   ),
+  /** Wie de selectie het laatst heeft opgeslagen, voor de melding bij gelijktijdig wijzigen (B5). */
+  opgeslagen: z.object({ door: z.string().nullable(), op: tijdstip() }).nullable(),
   versie: versie(),
 });
 
@@ -233,6 +255,8 @@ export const seizoenSpeeltijd = z.object({
   ),
 });
 
+export type SeizoenSpeeltijd = z.infer<typeof seizoenSpeeltijd>;
+
 /** Fase 2, C01 en C13: de spelers van een team voor de coach-app, met hun beschikbaarheid vandaag. */
 export const teamspelersAntwoord = z.object({
   team: z.object({ id: uuid(), naam: z.string() }),
@@ -243,6 +267,7 @@ export const teamspelersAntwoord = z.object({
       type: z.enum(LIDMAATSCHAP_TYPE),
       rugnummer: z.number().int().nullable(),
       onbeschikbaar: z.enum(ONBESCHIKBAARHEID).nullable(),
+      ...spelerskaart,
     }),
   ),
 });

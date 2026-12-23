@@ -37,7 +37,7 @@ Ontwerp volgens besluit D9 (`04-datamodel.md`): de datalaag en de API voor wedst
 
 Onder `/v1/clubs/{clubId}`:
 
-- `teams/{teamId}/wedstrijden` (lijst, aanmaken, ook met eigen sleutel) en `wedstrijden/{id}` (lezen, wijzigen met versie, afgelasten, verwijderen zolang er geen gebeurtenissen zijn).
+- `teams/{teamId}/wedstrijden` (lijst, aanmaken, ook met eigen sleutel) en `wedstrijden/{id}` (lezen, wijzigen met versie, afgelasten, verwijderen zolang er geen gebeurtenissen zijn). `teams/{teamId}/wedstrijdopties` geeft het formulier het seizoen, de velden en de standaard van het team.
 - `wedstrijden/{id}/selectie` (lezen en in één keer opslaan, met beschikbaarheid uit D4 als voorstel).
 - `wedstrijden/{id}/gebeurtenissen/sync`: het toestel stuurt nieuwe gebeurtenissen in een bundel en krijgt alles terug wat er sinds zijn laatste volgnummer bij is gekomen, ook van andere toestellen. Een bekende sleutel wordt overgeslagen.
 - `wedstrijden/{id}/verslag`: stand, tijdlijn, opstelling, speeltijd per speler (TAB-ANA-02).

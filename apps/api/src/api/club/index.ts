@@ -39,8 +39,8 @@ export function clubroutes(omg: AuthOmgeving): FastifyPluginAsync {
     await privacyroutes(app, omg);
     await analyseroutes(app, pool);
     await overzichtroutes(app, omg);
-    await wedstrijdroutes(app, pool);
+    await wedstrijdroutes(app, omg);
     await trainingroutes(app, pool);
-    await teamspelerroutes(app, pool);
+    await teamspelerroutes(app, omg);
   };
 }

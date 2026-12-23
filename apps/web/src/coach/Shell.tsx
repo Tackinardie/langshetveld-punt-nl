@@ -135,7 +135,8 @@ function CoachShell() {
   const portret = useMediaQuery(PORTRET);
   const plek = useLocation();
   const [installeren, setInstalleren] = useState(false);
-  useVersiewissel(plek.pathname);
+  // De tabbladen van een wedstrijd delen niet-opgeslagen wijzigingen en tellen daarom als één scherm.
+  useVersiewissel(plek.pathname.replace(/\/(selectie|opstelling)$/, ""));
   return (
     <div
       className={`lhv lhv-app lhv-coach${portret ? " lhv-coach--portret" : ""}`}
