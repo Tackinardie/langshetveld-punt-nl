@@ -75,9 +75,9 @@ export function NietGevondenLos() {
   return (
     <Toegang kicker="404" titel="Deze pagina bestaat niet">
       <p style={{ margin: 0 }}>Controleer het adres, of ga naar de startpagina.</p>
-      <a href="/" className="lhv-knop lhv-knop--primair" style={{ alignSelf: "flex-start" }}>
+      <Link to="/" className="lhv-knop lhv-knop--primair" style={{ alignSelf: "flex-start" }}>
         Naar de startpagina
-      </a>
+      </Link>
     </Toegang>
   );
 }
