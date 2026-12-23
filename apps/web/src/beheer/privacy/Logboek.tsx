@@ -161,7 +161,7 @@ function Detail({ r, bijSluiten }: { r: Logboekrij; bijSluiten: () => void }) {
         <dd>
           <Object r={r} />
         </dd>
-        {r.referentie && (
+        {r.referentie && r.kanaal !== "ai_koppeling" && (
           <>
             <dt>Toelichting</dt>
             <dd>{r.referentie}</dd>

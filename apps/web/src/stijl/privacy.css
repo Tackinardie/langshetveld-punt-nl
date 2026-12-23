@@ -63,7 +63,8 @@
 .lhv-persoonlijst li + li { border-top: 1px solid var(--lijn); }
 .lhv-gekozenpersoon { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-4); max-width: 520px; padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--inkt); background: var(--vlak-hoog); }
 .lhv-tweevelden { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ruimte-4); max-width: 640px; }
-.lhv-gevolgen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ruimte-4); }
+/* Gevolgen als lijst in een venster staan onder elkaar (seizoenen.css); de blokken van S24 naast elkaar. */
+section.lhv-gevolgen, div.lhv-gevolgen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ruimte-4); }
 .lhv-gevolgen__blok { padding: var(--ruimte-3) var(--ruimte-4); border: 1px solid var(--lijn-sterk); background: var(--vlak-hoog); }
 .lhv-gevolgen__blok h2 { margin: 0 0 var(--ruimte-3); font-size: 15px; font-weight: 600; }
 .lhv-gevolgen .lhv-gevolgen__blok ul { margin: 0; padding-left: 20px; list-style: disc; font-size: 14px; line-height: 22px; }

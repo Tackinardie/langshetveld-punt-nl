@@ -1,6 +1,6 @@
 # AI-koppeling (MCP)
 
-**Status: besluiten M1 tot en met M9 vastgesteld op 23 december 2026. De schermen S36 en S37 zijn ontworpen en door Martijn goedgekeurd; er is nog niets gebouwd.**
+**Status: besluiten M1 tot en met M9 vastgesteld op 23 december 2026. Deel 1 is gebouwd: aanzetten, clubsleutel en lezen (S36). Deel 2, bewerken en voorstellen (S37), moet nog. In productie staat de koppeling uit tot de juridische toets klaar is.**
 
 Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. De bouw volgt na Gate 1 (M9).
 
@@ -274,15 +274,42 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 - De documentatie van Claude noemt versies tot en met 2025-11-25; daarom ondersteunen we ook die (MCP-TEC-02).
 - De specificatie vraagt AI-apps om wijzigingen te laten bevestigen, maar verplicht dat niet. Markeringen als "alleen lezen" zijn een hint. Daarom liggen alle grenzen op onze server (M5).
 - Verzoeken van Claude komen van de servers van Anthropic, niet van het apparaat van de gebruiker. Het IP-adres zegt dus niets over de gebruiker, en een grens per IP-adres (MCP-SLE-09) mag geldige sleutels niet blokkeren.
-- Bij de bouw eerst nalopen: de beveiligingspagina van de MCP-specificatie, die nu niet is gecontroleerd, en het verbinden met een sleutel vanuit Claude in de praktijk.
+- De beveiligingspagina van de MCP-specificatie is bij de bouw van deel 1 nagelopen. Het verbinden met een sleutel vanuit Claude is nog niet in de praktijk getest; dat hoort bij de test op de testomgeving.
+
+### Keuzes bij de bouw van deel 1
+
+**Gebouwd.** S36, de clubsleutel, 13 leeshandelingen op `/mcp`, het logboek, signalen, e-mail en nachtelijke opruiming. Code: `apps/api/src/mcp` (server, sleutelcontrole en handelingen), `apps/api/src/api/aikoppeling.ts` (beheer van de sleutel) en `apps/web/src/beheer/club/AiKoppeling.tsx`.
+
+**Toegang**
+
+- **Alleen Lezen.** S36 biedt "Lezen en bewerken" nog niet aan en de API weigert dat niveau. De teksten op S36 noemen daarom alleen lezen. "Open voorstellen" volgt in deel 2.
+- **Sleutelcontrole apart.** `toegang.ts` bepaalt club en niveau; de handelingen kennen de sleutel niet. Zo kan toegang per persoon later zonder de handelingen te wijzigen (vraag 25 aan de jurist).
+- **Geldigheid.** Een sleutel werkt tot en met de laatste dag, in Nederlandse tijd. De nachtelijke taak wist daarna de hash en schrijft het verlopen in het logboek.
+- **Pogingen (MCP-SLE-09).** Na 50 mislukte pogingen per uur vanaf één IP-adres volgt een weigering. Dit telt per container en raakt verzoeken met een geldige sleutel niet.
+- **Webadressen (Origin).** Toegestaan zijn de eigen front-end, claude.ai, claude.com en apps zonder Origin.
+- **Noodknop (MCP-BEH-08).** `ai_koppeling` en `ai_koppeling_uit_voor` in Terraform, van kracht na een uitrol. S36 toont dan dat de koppeling niet beschikbaar is; uitzetten blijft mogelijk.
+
+**Gegevens en logboek**
+
+- **Signalen.** Signalen over gegevens buiten 5.3, zoals uitnodigingen en privacyverzoeken, gaan alleen als aantal mee.
+- **Teamhistorie.** Zonder begin- en einddatum, want die staan niet in 5.3.
+- **Zelfde vraag binnen een uur (MCP-LOG-02).** Herkend aan een versleuteld kenmerk. Zoektekst staat niet in het logboek; daar staat alleen "zoekterm".
+- **Technische logs.** De sleutel wordt overal gemaskeerd. Een onbekend webadres komt niet meer met zijn volledige inhoud in het log; dat geldt voor de hele API.
+
+**Schermen**
+
+- **Afwijkingen van het ontwerp.** Het slotscherm volgt de tekst van Analyse, zonder contactknop en link om versies te vergelijken: een contactadres en vergelijkingspagina bestaan nog niet. Bij het vervangen staat erbij dat je de connector in Claude verwijdert en opnieuw toevoegt, omdat Claude een bestaande connector niet laat wijzigen.
+- **Toegevoegd.** Een bevestiging als een kortere geldigheid de sleutel direct laat verlopen (MCP-SLE-10), en de melding dat de koppeling niet beschikbaar is.
+
+**Gemeten (MCP-TEC-04).** Lokaal met 1.000 spelers, 20 aanroepen per handeling: 95% van de aanroepen binnen 0,12 seconde. Op test komt daar de verbinding bij, en na een stille periode ongeveer 30 seconden opstarten. MCP-TEC-05 is dus nog niet gehaald; dat hangt aan `min_scale = 1` in productie (T11).
 
 ## 12. Klaar als
 
 - [x] M1 tot en met M9 zijn besloten.
 - [ ] De nieuwe schermen, velden en rechten zijn bij de bouw verwerkt in de requirements van fase 1.
 - [x] S36 en S37 zijn ontworpen en goedgekeurd (23 december 2026).
-- [ ] Alle Must-eisen zijn gebouwd en automatisch getest.
+- [ ] Alle Must-eisen zijn gebouwd en automatisch getest. Deel 1 is klaar; MCP-VST, het bewerken uit MCP-GEB en MCP-TEC-05 staan open.
 - [ ] Acceptatietest op de testomgeving met De Waterkant: aanzetten, sleutel maken, verbinden vanuit Claude, een vraag stellen, één speler wijzigen, een voorstel goedkeuren, het logboek controleren en de sleutel vervangen.
-- [ ] De oude sleutel werkt aantoonbaar niet meer, en de sleutel van De Waterkant geeft niets van een andere club.
+- [ ] De oude sleutel werkt aantoonbaar niet meer, en de sleutel van De Waterkant geeft niets van een andere club. Automatisch getest; nog te controleren op de testomgeving.
 
 **Volgorde.** Eerst Gate 1, daarna de bouw en de eigen acceptatietest.

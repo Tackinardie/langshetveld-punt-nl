@@ -58,6 +58,7 @@
 .lhv-schuif__baan::after { content: ""; position: absolute; left: 40%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--vlak-basis); border: 2px solid var(--kleur-1); }
 /* S36 AI-koppeling */
 .lhv-instelling--onder { grid-template-columns: minmax(0, 1fr); gap: var(--ruimte-3); }
+.lhv-instelling--onder .lhv-segment { justify-self: start; }
 .lhv-aikoppeling__uit { display: flex; flex-direction: column; gap: var(--ruimte-5); max-width: 900px; }
 .lhv-aikoppeling__uit.lhv-instelgroep { gap: 0; max-width: none; }
 .lhv-aikoppeling__kolom { display: flex; flex-direction: column; gap: var(--ruimte-5); min-width: 0; }
@@ -71,7 +72,7 @@
 .lhv-aikoppeling__let-op, .lhv-aikoppeling__banner { border-radius: var(--hoek-1); }
 .lhv-aikoppeling__let-op > svg, .lhv-aikoppeling__banner > svg { flex: none; margin-top: 2px; color: var(--aandacht-tekst); }
 .lhv-aikoppeling__let-op strong, .lhv-aikoppeling__banner strong { display: block; font-weight: 600; }
-.lhv-aikoppeling__let-op span, .lhv-aikoppeling__banner span { font-size: 14px; line-height: 20px; }
+.lhv-aikoppeling__let-op span, .lhv-aikoppeling__banner span { display: block; font-size: 14px; line-height: 20px; }
 .lhv-clubtab > .lhv-aikoppeling__let-op, .lhv-aikoppeling__banner { margin-bottom: var(--ruimte-5); }
 .lhv-aikoppeling__banner { align-items: center; border-width: 2px; }
 .lhv-aikoppeling__banner > div { flex: 1; min-width: 0; }
@@ -88,3 +89,4 @@
 .lhv-kopieerveld__vak .lhv-knop { flex: none; font-size: 14px; }
 @media (max-width: 1099px) { .lhv-aikoppeling__kaarten { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 699px) { .lhv-aikoppeling__banner { flex-wrap: wrap; } .lhv-venster .lhv-codevakken { grid-template-columns: repeat(6, minmax(0, 56px)); } }
+@media (max-width: 899px) { .lhv-tabbladen[aria-label="Onderdelen van Club"] { gap: 14px; } .lhv-tabbladen[aria-label="Onderdelen van Club"] .lhv-tabblad { font-size: 11px; letter-spacing: .02em; } }
