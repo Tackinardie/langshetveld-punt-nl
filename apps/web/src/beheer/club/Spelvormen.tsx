@@ -20,6 +20,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { IconArrowBackUp, IconCheck, IconDots, IconPencil, IconPlus, IconRefresh } from "@tabler/icons-react";
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import type { z } from "zod";
 import { api, ApiFout } from "../../api/client";
 import { Hint, Kaartkeuze, LaadFout, Schakelaar } from "../../componenten/blok";
@@ -30,7 +31,8 @@ import { SkeletBlok } from "../../componenten/skelet";
 import { useToast } from "../../componenten/toast";
 import { Venster } from "../../componenten/venster";
 import { useClubpad, useConcept, useMeldFout } from "../gegevens";
-import { useBeheer } from "../omgeving";
+import { useBeheer, useBeheerLink } from "../omgeving";
+import { lichtingenMetHeren, lichtingenVan, useLichtingen } from "./Lichtingen";
 import { speeltijdTekst, spelvormTekst, VELDAFMETING_LABEL, wisselTekst, WISSELREGEL_LABEL } from "./teksten";
 
 type Spelvormen = z.infer<typeof spelvormen>;
@@ -498,6 +500,8 @@ function Veteranencategorieen({ items, kan }: { items: Veteranen[]; kan: boolean
   const meld = useMeldFout(["spelvormen", clubId]);
   const [nieuw, setNieuw] = useState(false);
   const [hernoem, setHernoem] = useState<Veteranen | null>(null);
+  const lichtingen = useLichtingen().data?.items;
+  const link = useBeheerLink();
   const status = useMutation({
     mutationFn: ({ v, actie }: { v: Veteranen; actie: "archiveren" | "herstellen" }) => api<Veteranen>(pad(`/veteranencategorieen/${v.id}/${actie}`), { methode: "POST" }),
     onSuccess: (v) => {
@@ -529,7 +533,13 @@ function Veteranencategorieen({ items, kan }: { items: Veteranen[]; kan: boolean
               <div className="lhv-veldrij__meta">
                 {teamsTekst(v.actieveTeams)}
                 {v.status === "gearchiveerd" ? " · gearchiveerd" : ""}
+                {lichtingen && v.status === "actief" && lichtingenVan(lichtingen, v.id).length > 0 && ` · lichting ${lichtingenVan(lichtingen, v.id).join(", ")}`}
               </div>
+              {lichtingen && v.status === "actief" && lichtingenVan(lichtingen, v.id).length === 0 && (
+                <Link className="lhv-signaaltekst" to={link("/beheer/club/lichtingen")}>
+                  In geen lichting; kies er een bij Lichtingen
+                </Link>
+              )}
             </div>
             {kan && (
               <div style={{ display: "flex", gap: "var(--ruimte-2)", alignItems: "center" }}>
@@ -571,13 +581,21 @@ function VeteranenPaneel({ categorie, bijSluiten }: { categorie: Veteranen | nul
   const meld = useMeldFout(["spelvormen", clubId]);
   const [naam, setNaam] = useState(categorie?.naam ?? "");
   const [fout, setFout] = useState<ApiFout | null>(null);
+  const qc = useQueryClient();
+  const lichtingen = useLichtingen();
+  const actief = lichtingen.data?.items.filter((l) => l.status === "actief") ?? [];
+  // Tot de gebruiker iets kiest: de lichtingen met Heren (meestal Senioren).
+  const [keuze, setKeuze] = useState<string[] | null>(null);
+  const gekozen = keuze ?? lichtingenMetHeren(actief);
   const opslaan = useMutation({
     mutationFn: () =>
       categorie
         ? api<Veteranen>(pad(`/veteranencategorieen/${categorie.id}`), { methode: "PATCH", body: { versie: categorie.versie, naam: naam.trim() } })
-        : api<Veteranen>(pad("/veteranencategorieen"), { body: { naam: naam.trim() } }),
+        : api<Veteranen>(pad("/veteranencategorieen"), { body: { naam: naam.trim(), lichtingIds: gekozen } }),
     onSuccess: (v) => {
       bijwerken();
+      void qc.invalidateQueries({ queryKey: ["lichtingen", clubId] });
+      void qc.invalidateQueries({ queryKey: ["analyse", clubId] });
       toast(categorie ? `Hernoemd naar ${v.naam}` : `${v.naam} toegevoegd; de spelvorm is die van Heren`);
       bijSluiten();
     },
@@ -599,13 +617,49 @@ function VeteranenPaneel({ categorie, bijSluiten }: { categorie: Veteranen | nul
           <button type="button" className="lhv-knop lhv-knop--secundair" onClick={bijSluiten}>
             Annuleren
           </button>
-          <button type="submit" className="lhv-knop lhv-knop--primair" disabled={opslaan.isPending}>
+          <button type="submit" className="lhv-knop lhv-knop--primair" disabled={opslaan.isPending || (!categorie && lichtingen.isPending)}>
             {categorie ? "Opslaan" : "Toevoegen"}
           </button>
         </>
       }
     >
       <TekstVeld label="Naam" verplicht waarde={naam} bijWijzigen={setNaam} maxLength={20} fout={fout?.veld("naam")} hulp="Bijvoorbeeld Heren 35+ of Vrouwen 30+" />
+      {!categorie && actief.length > 0 && (
+        <div className="lhv-veld" role="group" aria-labelledby="veteranen-lichtingen">
+          <span className="lhv-veld__label" id="veteranen-lichtingen">
+            Lichting
+          </span>
+          <div className="lhv-tags">
+            {actief.map((l) => {
+              const aan = gekozen.includes(l.id);
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  className={`lhv-tag${aan ? " lhv-tag--aan" : ""}`}
+                  aria-pressed={aan}
+                  onClick={() => setKeuze(aan ? gekozen.filter((x) => x !== l.id) : [...gekozen, l.id])}
+                >
+                  {aan && <IconCheck {...ICOON} size={16} />}
+                  {l.naam}
+                </button>
+              );
+            })}
+          </div>
+          {fout?.veld("lichtingIds") ? (
+            <span className="lhv-veld__fout" role="alert">
+              {fout.veld("lichtingIds")}
+            </span>
+          ) : (
+            <span className="lhv-veld__hulp">
+              {gekozen.length === 0
+                ? "Zonder lichting telt de categorie alleen mee bij Hele club."
+                : "Technisch coördinatoren van een gekozen lichting zien ook de teams en spelers van deze categorie."}
+            </span>
+          )}
+        </div>
+      )}
+      {!categorie && lichtingen.isError && <Hint>De lichtingen konden niet worden geladen. Koppel de categorie na het toevoegen bij Club › Lichtingen.</Hint>}
       {!categorie && <Hint>Een nieuwe categorie krijgt in elk open seizoen de spelvorm van Heren; die pas je daarna aan.</Hint>}
     </Paneel>
   );

@@ -102,6 +102,31 @@ async function zetCategorieen(db: Database, lichtingId: string, categorieen: Lic
   }
 }
 
+/** Zet een nieuwe veteranencategorie in de gekozen actieve lichtingen (S26), met een logboekregel per lichting. */
+export async function voegToeAanLichtingen(db: Database, b: Beheercontext, seizoenId: string, veteranencategorieId: string, lichtingIds: string[]) {
+  const ids = [...new Set(lichtingIds)];
+  if (ids.length === 0) return;
+  const filter = sql`l.id = any(${lijstParam(ids, "uuid")})`;
+  const voor = await leesLichtingen(db, b, seizoenId, sql`${filter} and l.status = 'actief'`, true);
+  if (voor.length !== ids.length) throw veldFout("lichtingIds", "ongeldige_keuze", "Een of meer lichtingen bestaan niet of zijn gearchiveerd");
+  await db.execute(sql`
+    insert into lichting_categorie (club_id, lichting_id, categorie, veteranencategorie_id)
+    select huidige_club(), l.id, 'veteranen', ${veteranencategorieId}::uuid from lichting l where ${filter}`);
+  // De versie verandert ook als alleen de categorieën wijzigen.
+  await db.execute(sql`update lichting l set gewijzigd_op = now() where ${filter}`);
+  const na = await leesLichtingen(db, b, seizoenId, filter);
+  for (const l of voor) {
+    const nieuw = na.find((x) => x.id === l.id)!.categorieen.map((c) => c.naam);
+    await log(db, {
+      actie: "gewijzigd",
+      objecttype: "lichting",
+      objectId: l.id,
+      objectnaam: l.naam,
+      wijzigingen: [{ veld: "categorieen", oud: l.categorieen.map((c) => c.naam), nieuw }],
+    });
+  }
+}
+
 async function maakLichting(db: Database, naam: string, categorieen: LichtingCategorie[]): Promise<string> {
   const n = await db.execute<{ id: string }>(sql`
     insert into lichting (club_id, naam) values (huidige_club(), ${naam}) returning id`);

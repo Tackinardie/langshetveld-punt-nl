@@ -342,7 +342,13 @@ export const knvbOvernemen = z
 
 export const spelvormenBijwerkenAntwoord = z.object({ bijgewerkt: z.number().int(), aangepasteTeams: z.number().int() });
 
-export const veteranencategorieAanmaken = z.object({ naam: tekst(20) }).strict();
+export const veteranencategorieAanmaken = z
+  .object({
+    naam: tekst(20),
+    /** De lichtingen waar de nieuwe categorie bij komt; leeg = in geen lichting. */
+    lichtingIds: z.array(uuid()).max(50).default([]),
+  })
+  .strict();
 export const veteranencategorieWijzigen = z.object({ versie: versie(), naam: tekst(20) }).strict();
 
 // --- S27 Lichtingen ------------------------------------------------------------------------------

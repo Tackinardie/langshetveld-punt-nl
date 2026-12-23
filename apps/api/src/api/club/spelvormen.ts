@@ -33,6 +33,7 @@ import { kiesSeizoen, seizoenKort, vereisOpenSeizoen, type Seizoen } from "../se
 import { naamVan, teamnaamKolommen, type Teamnaamrij } from "../teamnaam.js";
 import { controleerVersie, verschillen } from "../versie.js";
 import { lijstParam } from "../sqlhulp.js";
+import { voegToeAanLichtingen } from "./lichtingen.js";
 import { clubParams } from "./params.js";
 
 export type Spelvormwaarden = {
@@ -377,7 +378,7 @@ export async function spelvormroutes(app: FastifyInstance, pool: pg.Pool) {
       config: beheren,
       schema: {
         tags,
-        summary: "Veteranencategorie toevoegen; krijgt in elk open seizoen de spelvorm van Heren (S26)",
+        summary: "Veteranencategorie toevoegen, desgewenst meteen in een of meer lichtingen; krijgt in elk open seizoen de spelvorm van Heren (S26)",
         params: clubParams,
         body: veteranencategorieAanmaken,
         response: { 201: veteranencategorieAntwoord },
@@ -391,6 +392,7 @@ export async function spelvormroutes(app: FastifyInstance, pool: pg.Pool) {
         await spelvormVoorVeteranen(db, id);
         await log(db, { actie: "aangemaakt", objecttype: "veteranencategorie", objectId: id, objectnaam: req.body.naam });
         const seizoen = await kiesSeizoen(db);
+        await voegToeAanLichtingen(db, req.beheer!, seizoen.id, id, req.body.lichtingIds);
         void reply.code(201);
         return await eenVeteranencategorie(db, seizoen.id, id);
       }),
