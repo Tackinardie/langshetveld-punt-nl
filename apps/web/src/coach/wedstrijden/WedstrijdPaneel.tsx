@@ -328,7 +328,7 @@ export function Keuze({ nee, ja, gevaar, bezig, bijNee, bijJa }: { nee: string; 
   );
 }
 
-function Groep({ label, children }: { label: string; children: ReactNode }) {
+export function Groep({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="lhv-veld" style={{ maxWidth: "none" }}>
       <span className="lhv-veld__label" aria-hidden="true">

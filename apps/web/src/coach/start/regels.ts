@@ -61,7 +61,8 @@ export function trainingenVoorop(items: TrainingAntwoord[], nu: number): { train
   const vanaf = lokaal(nu - NAZORG).slice(0, 10);
   const begin = (t: TrainingAntwoord) => `${t.datum} ${t.begintijd}`;
   const gehouden = items.filter((t) => t.status !== "afgelast" && begin(t) <= grens && t.datum >= vanaf).at(-1);
-  const invullen = gehouden && gehouden.vastgelegd === 0 ? [{ training: gehouden, invullen: true }] : [];
+  // Alleen vooraf ingevulde afmeldingen telt nog niet als ingevuld (zie ook trainingen/regels.ts).
+  const invullen = gehouden && gehouden.aanwezig === 0 ? [{ training: gehouden, invullen: true }] : [];
   const komend = items.filter((t) => begin(t) > grens).map((training) => ({ training, invullen: false }));
   return [...invullen, ...komend].slice(0, 3);
 }

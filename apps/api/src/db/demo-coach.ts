@@ -5,7 +5,7 @@
  * Gebruik: DATABASE_URL=postgres://… pnpm --filter @langshetveld/api db:demo-coach
  */
 import { fileURLToPath } from "node:url";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { leesConfig } from "../config.js";
 import { hashWachtwoord } from "../auth/geheimen.js";
@@ -115,6 +115,11 @@ export async function maakDemocoach(databaseUrl: string): Promise<void> {
         (["geblesseerd", "afwezig"] as const).map((soort, i) => ({ clubId, spelerId: spelers[i * 5 + 4]!.speler_id, soort, van: vandaag.toISOString().slice(0, 10) })),
       );
 
+      // De vaste trainingen van dit team, zoals de club ze instelt; hieronder staan ze in de kalender.
+      const vast = { clubId, teamId: eigen.id, begintijd: "17:30", eindtijd: "18:45", veldId: veld.id };
+      await tx.delete(s.vasteTraining).where(eq(s.vasteTraining.teamId, eigen.id));
+      await tx.insert(s.vasteTraining).values([{ ...vast, dag: 1 }, { ...vast, dag: 3 }]);
+
       // Trainingen op maandag en woensdag, vier weken terug en vier weken vooruit; de laatste is nog niet ingevuld.
       const nu = Date.now();
       const dagen = Array.from({ length: 57 }, (_, i) => new Date(nu + (i - 28) * DAG)).filter((d) => d.getDay() === 1 || d.getDay() === 3);
@@ -122,7 +127,7 @@ export async function maakDemocoach(databaseUrl: string): Promise<void> {
       for (const d of dagen) {
         const [t] = await tx
           .insert(s.training)
-          .values({ clubId, teamId: eigen.id, datum: d.toISOString().slice(0, 10), begintijd: "17:30", eindtijd: "18:45", veldId: veld.id })
+          .values({ ...vast, datum: d.toISOString().slice(0, 10), uitReeks: true })
           .returning();
         if (!gehouden.includes(d) || d === gehouden.at(-1)) continue;
         await tx.insert(s.aanwezigheid).values(

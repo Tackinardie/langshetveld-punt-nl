@@ -5,6 +5,9 @@ import "../stijl/coach-app.css";
 import { CoachOmgeving } from "./Shell";
 import { Volgt } from "./Volgt";
 import { Start } from "./start/Start";
+import { AanwezigheidPagina } from "./trainingen/AanwezigheidPagina";
+import { Kalender } from "./trainingen/Kalender";
+import { TrainingPaneel } from "./trainingen/TrainingPaneel";
 import { Programma } from "./wedstrijden/Programma";
 import { Opstelling } from "./wedstrijden/Opstelling";
 import { Selectie } from "./wedstrijden/Selectie";
@@ -35,7 +38,15 @@ export const coachroutes: RouteObject[] = [
         ],
       },
       { path: "wedstrijden/:wedstrijdId/verloop", element: <Volgt titel="Verloop invullen" tekst="Hier vul je straks na afloop de doelpunten, wissels en kaarten in." /> },
-      { path: "trainingen/*", element: <Volgt titel="Trainingen" tekst="Hier komen de trainingskalender en de aanwezigheid." /> },
+      {
+        path: "trainingen",
+        element: <Kalender />,
+        children: [
+          { path: "nieuw", element: <TrainingPaneel /> },
+          { path: ":trainingId/wijzigen", element: <TrainingPaneel /> },
+        ],
+      },
+      { path: "trainingen/:trainingId", element: <AanwezigheidPagina /> },
       { path: "team/*", element: <Volgt titel="Team" tekst="Hier komen de spelers van je team, met hun speeltijd en opkomst." /> },
       { path: "statistieken/*", element: <Volgt titel="Statistieken" tekst="Hier komen de speeltijd per speler en het teamdashboard." /> },
       { path: "*", element: <Volgt titel="Niet gevonden" tekst="Deze pagina bestaat niet (meer)." /> },

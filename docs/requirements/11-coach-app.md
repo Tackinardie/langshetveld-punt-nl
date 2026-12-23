@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06) en stap A4 (opstelling, C07) zijn gebouwd.
+Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06), stap A4 (opstelling, C07) en stap A5 (trainingen en aanwezigheid, C08–C10) zijn gebouwd.
 
 ## Uitgangspunten
 
@@ -92,7 +92,7 @@ Stap A3 (23 december 2026):
 - **Meldingen** staan in de coach-app midden in de bovenbalk, omdat ze rechtsboven de knop Opslaan bedekken (A3: linksonder, maar daar staan bij de opstelling de wissels).
 - **Stijl afgebakend.** De stijl van de coach-app geldt alleen nog binnen de coach-app. In A2 kon ze na het wisselen de weergave van beheer veranderen.
 - **API:** `GET /teams/{teamId}/wedstrijdopties` (recht `wedstrijd.beheren`), per wedstrijd het aantal gekozen en opgestelde spelers, wie de selectie als laatste opsloeg, en bij spelers de voorkeursposities en de profielfoto (alleen als de club foto's toestaat en er toestemming is).
-- **Aandachtspunt voor A5 en A7:** het opkomstpercentage telt ook gehouden trainingen mee waarvoor nog geen aanwezigheid is ingevuld, waardoor het te laag kan uitvallen.
+- Het opkomstpercentage telde ook trainingen mee waarvoor nog niets was ingevuld; dat is in stap A5 opgelost.
 
 Stap A4 (23 december 2026):
 
@@ -103,6 +103,19 @@ Stap A4 (23 december 2026):
 - **Beschikbaarheid** blijft zichtbaar: een geblesseerde, geschorste of afwezige speler is ook op het veld en bij de wissels gemarkeerd.
 - **Dezelfde voornaam** krijgt op het veld de eerste letter van de achternaam erbij.
 - **API:** een formatie waarvan het aantal spelers niet bij de spelvorm past, wordt geweigerd. Er zijn geen nieuwe routes en geen migraties.
+
+Stap A5 (23 december 2026):
+
+- **Kalender.** Een dag aantikken toont de details ernaast. Bij het openen staat vandaag gekozen, of anders de eerstvolgende training die doorgaat. Vandaag is onderstreept; dat stond niet in het ontwerp.
+- **Afgelasten** vraagt bevestiging, net als bij een wedstrijd, en is terug te draaien met "Toch laten doorgaan".
+- **Nieuwe training.** Tijden en veld zijn vooraf ingevuld met die van de eerste vaste training van het team.
+- **Elke week** maakt in één keer alle losse trainingen tot en met de einddatum. Daarna wijzig je ze één voor één.
+- **Verplaatste vaste training.** Zet een trainer een vaste training op een andere dag, dan komt er op de oude dag geen nieuwe training bij als de club later de vaste trainingen wijzigt.
+- **Iedereen aanwezig** vult alleen spelers in die nog leeg zijn. Een afmelding die al was ingevuld, blijft staan; de knop heet dan "Rest aanwezig". Nog eens tikken op een keuze haalt haar weg.
+- **Reden bij afgemeld** staat als veld onder de speler en mag leeg blijven. Bij geblesseerd is er geen veld (W3).
+- **Tegelijk invullen.** Alleen gewijzigde spelers worden opgeslagen, zodat twee trainers elkaars spelers niet overschrijven. Vullen zij dezelfde speler in, dan geldt de laatste.
+- **Nog in te vullen** is een gehouden training zolang niemand op aanwezig staat; alleen vooraf ingevulde afmeldingen tellen niet als ingevuld.
+- **Opkomst** wordt per speler berekend over de gehouden trainingen waarbij voor die speler iets is ingevuld. Geblesseerd telt als niet aanwezig.
 
 ## Wat de API nog mist
 

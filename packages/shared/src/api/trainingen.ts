@@ -13,6 +13,7 @@ import {
   OEFENING_STATUS,
   ONDERDEEL_DUUR_MAX,
   ONDERDEEL_TITEL_MAX,
+  OPDELING,
   THEMA_MAX,
   TRAINING_STATUS,
 } from "../keuzelijsten.js";
@@ -33,7 +34,29 @@ const trainingVelden = {
 };
 
 /** Een losse training (TAB-TRN-01); de app mag zelf de sleutel kiezen. */
-export const trainingAanmaken = z.strictObject({ id: uuid().optional(), ...trainingVelden });
+export const trainingAanmaken = z.strictObject({
+  id: uuid().optional(),
+  ...trainingVelden,
+  /** Elke week tot en met deze datum; dat worden losse trainingen, los van de vaste reeks. */
+  wekelijksTot: datum().optional(),
+});
+
+/** Fase 2, C09: wat het formulier nodig heeft. De vaste trainingen beheert de club (S12). */
+export const trainingsopties = z.object({
+  seizoen: seizoenKort,
+  velden: z.array(z.object({ id: uuid(), naam: z.string(), accommodatie: z.string(), opdeling: z.enum(OPDELING) })),
+  vasteTrainingen: z.array(
+    z.object({
+      /** 1 = maandag … 7 = zondag. */
+      dag: z.number().int(),
+      begintijd: z.string(),
+      eindtijd: z.string(),
+      veldId: uuid().nullable(),
+      deelveld: z.enum(DEELVELD).nullable(),
+    }),
+  ),
+});
+export type Trainingsopties = z.infer<typeof trainingsopties>;
 
 export const trainingWijzigen = z.strictObject({
   versie: versie(),
@@ -117,11 +140,14 @@ export const aanwezigheidAntwoord = z.object({
       naam: z.string(),
       /** Vast of invaller in het team; leeg voor een speler van buiten het team. */
       type: z.enum(["vast", "invaller"]).nullable(),
+      rugnummer: z.number().int().nullable(),
       status: z.enum(AANWEZIGHEID).nullable(),
       reden: z.string().nullable(),
     }),
   ),
 });
+
+export type AanwezigheidAntwoord = z.infer<typeof aanwezigheidAntwoord>;
 
 /** TAB-TRN-04: de oefeningenbibliotheek van de club. */
 export const oefeningAntwoord = z.object({

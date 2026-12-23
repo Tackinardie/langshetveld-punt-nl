@@ -2,7 +2,7 @@
 
 Zeven epics, één per bouwstap uit de [roadmap](../roadmap.html), in bouwvolgorde. Specificatie, ontwerpkeuzes en ontbrekende API-onderdelen: [11-coach-app.md](../requirements/11-coach-app.md). Ontwerpen: [overzicht C01–C16](../ontwerp/README.md). Alleen de Must-eisen; Should en Could volgen op basis van de pilot. Spoor B (privacy, juridisch, productie) staat in [fase-2.md](fase-2.md).
 
-E12, E13 en E14 zijn gebouwd (✓, 23 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
+E12 tot en met E15 zijn gebouwd (✓, 23 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
 
 | Epic | Bouwstap | Schermen | Stories | Hangt af van |
 | --- | --- | --- | --- | --- |
@@ -93,17 +93,19 @@ Als coach wil ik een formatie die past bij de spelvorm.
 
 ## E15 Trainingen en aanwezigheid
 
-### US-15.01 Trainingskalender (C08)
+Gebouwd in stap A5. Code `apps/web/src/coach/trainingen/`, API `apps/api/src/api/club/trainingen.ts` en `trainingreeks.ts`, gedeeld `packages/shared/src/training.ts`; tests ernaast en in `apps/api/src/api/trainingen.test.ts`.
+
+### US-15.01 Trainingskalender (C08) ✓
 Als trainer wil ik zien wanneer we trainen.
 - Maandkalender met trainingen en wedstrijden; een dag toont de details.
 - Afgelasten en terugzetten kan in elke versie; toevoegen en wijzigen vanaf Selectie, anders "Niet in deze versie".
 
-### US-15.02 Training toevoegen of wijzigen (C09)
+### US-15.02 Training toevoegen of wijzigen (C09) ✓
 Als trainer wil ik een extra training plannen.
 - Eenmalig, of elke week tot een einddatum binnen het seizoen; dat worden losse trainingen.
 - Een wijziging van één training uit de vaste reeks raakt de andere niet (W6).
 
-### US-15.03 Aanwezigheid (C10)
+### US-15.03 Aanwezigheid (C10) ✓
 Als trainer wil ik de aanwezigheid binnen een minuut invullen.
 - De lijst begint leeg; "Iedereen aanwezig" vult alles in, daarna zet je uitzonderingen.
 - Bij afgemeld is een korte reden mogelijk; bij geblesseerd nooit een toelichting (W3).

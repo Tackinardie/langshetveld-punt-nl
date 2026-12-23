@@ -801,12 +801,13 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
           geleKaarten: number;
           rodeKaarten: number;
           aanwezigTrainingen: number;
+          vastgelegdTrainingen: number;
         };
         const totaal = new Map<string, Totaal>();
         const van = (id: string) => {
           let x = totaal.get(id);
           if (!x) {
-            x = { inSelectie: 0, basisplaatsen: 0, seconden: 0, doelpunten: 0, assists: 0, geleKaarten: 0, rodeKaarten: 0, aanwezigTrainingen: 0 };
+            x = { inSelectie: 0, basisplaatsen: 0, seconden: 0, doelpunten: 0, assists: 0, geleKaarten: 0, rodeKaarten: 0, aanwezigTrainingen: 0, vastgelegdTrainingen: 0 };
             totaal.set(id, x);
           }
           return x;
@@ -837,10 +838,14 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
         // Aanwezigheid bij gehouden trainingen (tot en met vandaag, niet afgelast).
         const gehouden = sql`tr.team_id = ${req.params.teamId}::uuid and tr.status = 'gepland' and tr.datum <= current_date`;
         const trainingen = await db.execute<{ n: number }>(sql`select count(*)::int as n from training tr where ${gehouden}`);
-        const aanwezig = await db.execute<{ speler_id: string; n: number }>(sql`
-          select a.speler_id, count(*)::int as n from aanwezigheid a join training tr on tr.club_id = a.club_id and tr.id = a.training_id
-          where ${gehouden} and a.status = 'aanwezig' group by a.speler_id`);
-        for (const a of aanwezig.rows) van(a.speler_id).aanwezigTrainingen = a.n;
+        const aanwezig = await db.execute<{ speler_id: string; n: number; vastgelegd: number }>(sql`
+          select a.speler_id, count(*) filter (where a.status = 'aanwezig')::int as n, count(*)::int as vastgelegd from aanwezigheid a join training tr on tr.club_id = a.club_id and tr.id = a.training_id
+          where ${gehouden} group by a.speler_id`);
+        for (const a of aanwezig.rows) {
+          const x = van(a.speler_id);
+          x.aanwezigTrainingen = a.n;
+          x.vastgelegdTrainingen = a.vastgelegd;
+        }
         const spelerIds = [...totaal.keys()];
         const namen = new Map(
           spelerIds.length
