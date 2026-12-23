@@ -95,7 +95,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
 7. **MCP-koppeling**, toegevoegd aan fase 1 op 23 december 2026: requirements en besluiten M1–M10 in `docs/requirements/10-ai-koppeling.md`; ontwerpen van S36 en S37 in `docs/ontwerp/schermen/ai-koppeling`.
    - *Deel 1:* ✓ gebouwd (23 december 2026): S36 met de clubsleutel, de MCP-server op `/mcp` met 13 leeshandelingen, logboek, signalen, e-mail en noodknop. Aan op test, uit in productie. Keuzes staan in hoofdstuk 11 van de requirements.
    - *Deel 2:* ✓ gebouwd (23 december 2026): niveau Lezen en bewerken, 17 wijzigende handelingen, voorstellen en S37. Migraties 0029 en 0030; grens voor directe wijzigingen in Terraform (`ai_direct_per_uur`, standaard 20).
-   - *Nog te doen:* de acceptatietest uit hoofdstuk 12 op test. Alleen met fictieve gegevens zolang de juridische vragen 22 tot en met 24 openstaan.
+   - *Acceptatietest:* ✓ op test uitgevoerd en akkoord (Martijn, 23 december 2026). Open blijft MCP-TEC-05, het antwoord na een stille periode: dat hangt aan `min_scale = 1` in productie (T11).
    - *Vooraf nodig voor echte gegevens:* de antwoorden van de jurist op vraag 22–24. Vraag 25 is beantwoord: één sleutel per club is akkoord. Tot dan alleen fictieve gegevens.
 
 ## Werkafspraken

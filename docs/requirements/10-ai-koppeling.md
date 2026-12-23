@@ -329,10 +329,10 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 ## 12. Klaar als
 
 - [x] M1 tot en met M10 zijn besloten.
-- [ ] De nieuwe schermen, velden en rechten zijn bij de bouw verwerkt in de requirements van fase 1.
+- [x] De nieuwe schermen, velden en rechten zijn bij de bouw verwerkt in de requirements van fase 1.
 - [x] S36 en S37 zijn ontworpen en goedgekeurd (23 december 2026).
 - [ ] Alle Must-eisen zijn gebouwd en automatisch getest. Deel 1 en 2 zijn klaar; alleen MCP-TEC-05 staat open (hangt aan `min_scale = 1` in productie, T11).
-- [ ] Acceptatietest op de testomgeving met De Waterkant: aanzetten, sleutel maken, verbinden vanuit Claude, een vraag stellen, één speler wijzigen, een voorstel goedkeuren, het logboek controleren en de sleutel vervangen.
-- [ ] De oude sleutel werkt aantoonbaar niet meer, en de sleutel van De Waterkant geeft niets van een andere club. Automatisch getest; nog te controleren op de testomgeving.
+- [x] Acceptatietest op de testomgeving met De Waterkant: aanzetten, sleutel maken, verbinden vanuit Claude, een vraag stellen, één speler wijzigen, een voorstel goedkeuren, het logboek controleren en de sleutel vervangen. Uitgevoerd en akkoord door Martijn, 23 december 2026.
+- [x] De oude sleutel werkt aantoonbaar niet meer, en de sleutel van De Waterkant geeft niets van een andere club. Automatisch getest en door Martijn gecontroleerd op de testomgeving (23 december 2026).
 
 **Volgorde.** Eerst Gate 1, daarna de bouw en de eigen acceptatietest.

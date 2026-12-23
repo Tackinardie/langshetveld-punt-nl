@@ -376,6 +376,18 @@ Elke club heeft één abonnement met een versie (Aftrap, Selectie of Topklasse, 
 
 Elke wijziging van versie, status of uitzondering komt met datum, wie en reden in het logboek. Privacy- en beveiligingsfuncties (toestemmingen, logboek, bewaartermijnen, inzage- en verwijderverzoeken, tweestapsverificatie) zitten in elke versie en zijn nooit uit te zetten.
 
+### 4.13 MCP-koppeling en voorstellen
+
+Alleen in de versie Topklasse (functie `koppeling.ai`). De volledige uitwerking staat in [10-ai-koppeling.md](10-ai-koppeling.md).
+
+| Veld | Type | Verplicht | Regels | Voorbeeld |
+| --- | --- | --- | --- | --- |
+| Niveau | Keuze: Lezen, Lezen en bewerken | Ja | Standaard Lezen; een hoger niveau vraagt een nieuwe sleutel | Lezen |
+| Geldigheid | Keuze: 30, 90, 180 dagen of 1 jaar | Ja | Standaard 90 dagen | 90 dagen |
+| Clubsleutel | Tekst | – | Eén per club; alleen direct na het maken te zien en niet leesbaar opgeslagen | – |
+| Voorstel: status | Keuze: Open, Goedgekeurd, Afgewezen, Vervallen | Ja | Vervalt na 7 dagen | Open |
+| Voorstel: inhoud | Lijst van wijzigingen | Ja | Hoogstens 100; gewist 30 dagen na afhandelen of vervallen | 8 spelers in een team zetten |
+
 ## 5. Rechtenmatrix
 
 De matrix bepaalt welke menu-items, knoppen en velden per rol zichtbaar zijn; wat een rol niet mag, ziet die rol niet. "Eigen team" betekent: teams waaraan het staflid in het geselecteerde seizoen een rol heeft. "Binnen bereik" betekent: de lichting(en) van de technisch coördinator, of de hele club (4.11).
@@ -403,6 +415,7 @@ De matrix bepaalt welke menu-items, knoppen en velden per rol zichtbaar zijn; wa
 | Analyse en ranglijsten | Nee | Hele club | Binnen bereik | Nee | Nee | Nee |
 | Logboek inzien | Op supportverzoek | Ja | Nee | Nee | Nee | Nee |
 | Privacyverzoeken en bewaartermijnen | Nee | Ja | Nee | Nee | Nee | Nee |
+| MCP-koppeling beheren en voorstellen beoordelen (S36, S37) | Nee | Ja | Nee | Nee | Nee | Nee |
 | Eigen profiel en wachtwoord wijzigen | Ja | Ja | Ja | Ja | Ja | Ja |
 
 De rechten gelden per club: wie in club A clubbeheerder is en in club B coach, heeft in club B alleen coachrechten. De back-end controleert elk verzoek op deze matrix; verbergen in de interface is nooit de enige beveiliging.
@@ -410,6 +423,8 @@ De rechten gelden per club: wie in club A clubbeheerder is en in club B coach, h
 De kolommen Coach, Trainer / assistent en Teammanager gelden in de coach-app (vanaf fase 2). In de beheermodule werken alleen de clubbeheerder en de technisch coördinator (BEH-ID-12).
 
 Een technisch coördinator heeft geen eigen team. Zijn rechten gelden voor zijn bereik: de hele club, of alleen de teams en spelers in zijn lichting(en) (4.11). Dat bereik geldt overal in de beheermodule, ook in zoekresultaten, filters, exports en Analyse.
+
+De clubsleutel van de MCP-koppeling is geen rol. Hij heeft een eigen, vaste lijst van handelingen, die kleiner is dan wat een clubbeheerder mag ([10-ai-koppeling.md](10-ai-koppeling.md), hoofdstuk 5).
 
 **Versie van de club.** Bovenop deze matrix geldt de versie van de club (4.12): een functie die niet in de versie zit, is voor geen enkele rol beschikbaar en toont de state Niet in deze versie (2.4). Alleen de platformbeheerder wijzigt versie, status en uitzonderingen; de clubbeheerder ziet ze alleen (S07).
 
@@ -635,6 +650,9 @@ Overzicht is het startscherm van de beheermodule: in één oogopslag ziet de clu
 | Volgend seizoen nog niet voorbereid | Seizoen eindigt binnen 60 dagen en er is geen seizoen in voorbereiding | Info | Seizoenen › Nieuw seizoen | Clubbeheerder |
 | Clubprofiel onvolledig | Geen logo of geen clubkleuren ingesteld | Info | Club › Huisstijl | Clubbeheerder |
 | Privacyverzoek verloopt binnenkort | Open privacyverzoek met nog 7 dagen of minder tot de uiterste datum | Aandacht | Privacy en logboek › Privacyverzoeken | Clubbeheerder |
+| Open voorstel van de MCP-koppeling | Voorstel wacht op goedkeuren of afwijzen | Aandacht | Voorstel beoordelen (S37) | Clubbeheerder |
+| Clubsleutel verloopt binnenkort | Sleutel van de MCP-koppeling nog 14 dagen of minder geldig | Info | Club › MCP-koppeling (S36) | Clubbeheerder |
+| Clubsleutel vervangen | Een clubbeheerder of technisch coördinator verloor zijn rol of toegang terwijl er een sleutel is | Aandacht | Club › MCP-koppeling (S36) | Clubbeheerder |
 
 **Recente activiteit.** De laatste 10 wijzigingen in de club uit het logboek: wie, wanneer (relatief: "10 min", "gisteren") en wat in één regel. Onderaan "Alles in het logboek" naar Privacy en logboek › Logboek. Inzage-acties worden hier niet getoond.
 
@@ -781,6 +799,10 @@ Overzicht is het startscherm van de beheermodule: in één oogopslag ziet de clu
 | Na aanmaken | Status In voorbereiding. Verder bijwerken gebeurt in de gewone schermen met de seizoenkiezer op 2027-2028 |
 | Wijzigingen daarna | Spelers die na het voorbereiden nog in het huidige seizoen worden toegevoegd, gaan niet automatisch mee; Overzicht van 2027-2028 toont ze als "Spelers zonder team". Een speler telt in één signaal tegelijk: "Spelers zonder team" = geen team in dat seizoen (ook wie nog in "Nog in te delen" staat); "Spelers passen niet in leeftijdsklasse" = wel in een team, maar ouder dan de leeftijdsklasse van dat team toelaat (jonger mag). Het signaal verdwijnt zodra de speler in een passend team staat |
 | Acceptatie | De wizard verandert niets aan het actieve seizoen; een O19-team kan niet worden doorgeschoven; teamnamen zijn uniek in het nieuwe seizoen; een seizoen met 20 teams en 350 spelers is in minder dan 15 minuten voor te bereiden |
+
+#### S36 MCP-koppeling en S37 Voorstel beoordelen
+
+Voor de clubbeheerder, in het hoofdmenu Club. De specificatie staat in [10-ai-koppeling.md](10-ai-koppeling.md), hoofdstuk 9; de ontwerpen in `docs/ontwerp/schermen/ai-koppeling`.
 
 ### 7.4 Teams (hoofdmenu 03)
 
