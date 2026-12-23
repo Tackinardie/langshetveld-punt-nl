@@ -204,7 +204,7 @@ Vastgesteld op 20 december 2026.
 - De tegel "Spelers zonder team" linkt naar Spelers, tabblad Zonder team. Bij veel geboortejaren (hele club) toont de grafiek hooguit zestien jaartallen en geen getallen boven smalle staven; de tooltip en "Als tabel" tonen alles.
 - Het gedeelde Paneel zet de focus op de sluitknop als er geen veld of andere knop in staat, zodat Escape ook dan werkt.
 - Uitleg bij kolomkoppen staat in het gedeelde onderdeel `Kolomkop` (`componenten/kolomuitleg.tsx`), zodat andere tabellen het ook kunnen gebruiken; de teksten staan in `analyse/regels.ts`. Jongens en Meisjes hebben geen uitleg.
-- Bij een seizoen in voorbereiding valt de peildatum van beide seizoenen op vandaag (`06-api.md`), waardoor Vertrokken 0 blijft tot het vorige seizoen voorbij is. Het kader "Voorlopige cijfers" legt dat uit.
+- Bij een seizoen in voorbereiding is Doorstroom een tussenstand: Vertrokken telt wie tijdens het lopende seizoen al is gestopt of van wie het vertrek vóór de start al vastligt (`06-api.md`). Het kader "Voorlopige cijfers" legt dat uit.
 - `schermafdrukken.cjs` kent nu ook `deel8`. Dat zet eerst (eenmalig) de aanmaakdatum van de meeste spelers in het vorige seizoen en laat er vijf vertrekken, zodat Doorstroom gevuld is; voor de slotpagina zet het de versie van de club even op Selectie.
 
 **Afwijkingen van ontwerp of specificatie.**

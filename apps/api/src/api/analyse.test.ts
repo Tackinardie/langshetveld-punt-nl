@@ -215,6 +215,51 @@ describe.skipIf(!TEST_DATABASE_URL)("Analyse (S28)", () => {
     expect(l.rows.map((x) => x.objectnaam)).toEqual(["Analyse bezetting", "Analyse doorstroom", "Analyse bezetting"]);
   });
 
+  it("telt wie tijdens of per eind van het vorige seizoen stopte als vertrokken", async () => {
+    const c = waterkant.clubId;
+    const pad = `${basis}/analyse/doorstroom?lichting=${ids.middenbouw}`;
+    const voor = (await cb.get(pad)).json().totaal as Getallen;
+    const vertrokken = async (voornaam: string, vertrekdatum: string, beeindigdOp?: string) => {
+      const [sp] = await db()
+        .insert(s.speler)
+        .values({ clubId: c, voornaam, achternaam: "Waterkant", geboortejaar: 2016, aangemaaktOp: new Date("2025-06-01T10:00:00Z"), status: "vertrokken", vertrekdatum })
+        .returning();
+      if (beeindigdOp)
+        await db().insert(s.teamlidmaatschap).values({
+          clubId: c, spelerId: sp!.id, teamId: ids.jo10vorig!, seizoenId: ids.vorig!, begonnenOp: "2025-07-01", beeindigdOp, eindeReden: "vertrokken",
+        });
+    };
+    await vertrokken("Fleur", "2026-03-15", "2026-03-10");
+    await vertrokken("Gijs", "2026-06-30", "2026-05-20");
+    // Al weg op de eerste dag van het vorige seizoen: telt nergens.
+    await vertrokken("Hugo", "2025-07-01");
+    const na = (await cb.get(pad)).json().totaal as Getallen;
+    expect(na).toMatchObject({ vorigSeizoen: voor.vorigSeizoen + 2, vertrokken: voor.vertrokken + 2, behouden: voor.behouden, nieuw: voor.nieuw, ditSeizoen: voor.ditSeizoen });
+    expect(na.percentageBehouden).toBe(40);
+    const weg = (await cb.get(`${basis}/analyse/spelers?lichting=${ids.middenbouw}&geboortejaar=2016&doorstroom=vertrokken`)).json();
+    expect(weg.items.map((x: { naam: string; team: string | null }) => [x.naam, x.team])).toEqual([
+      ["Bo Waterkant", "JO10-1"],
+      ["Fleur Waterkant", "JO10-1"],
+      ["Gijs Waterkant", "JO10-1"],
+    ]);
+  });
+
+  it("telt een vastgelegd vertrek vóór de start van een komend seizoen als vertrokken", async () => {
+    const c = waterkant.clubId;
+    // Ver in de toekomst, zodat de test niet van de datum van vandaag afhangt.
+    const seizoen = async (naam: string, startdatum: string, einddatum: string) =>
+      (await db().insert(s.seizoen).values({ clubId: c, naam, startdatum, einddatum, status: "afgesloten" }).returning())[0]!.id;
+    await seizoen("2097-2098", "2097-07-01", "2098-06-30");
+    const komend = await seizoen("2098-2099", "2098-07-01", "2099-06-30");
+    const pad = `${basis}/analyse/doorstroom?seizoen=${komend}`;
+    const voor = (await cb.get(pad)).json().totaal as Getallen;
+    await db().insert(s.speler).values({
+      clubId: c, voornaam: "Ida", achternaam: "Waterkant", geboortejaar: 2016, aangemaaktOp: vorigJaar, status: "vertrokken", vertrekdatum: "2098-06-30",
+    });
+    const na = (await cb.get(pad)).json().totaal as Getallen;
+    expect(na).toMatchObject({ vorigSeizoen: voor.vorigSeizoen + 1, vertrokken: voor.vertrokken + 1, ditSeizoen: voor.ditSeizoen });
+  });
+
   it("is er niet voor een club zonder Analyse in de versie", async () => {
     await db().execute(sql`delete from abonnement_uitzondering where club_id = ${waterkant.clubId}`);
     await db().execute(sql`update abonnement set versie = 'selectie', status = 'actief', einddatum = '2027-06-30' where club_id = ${waterkant.clubId}`);

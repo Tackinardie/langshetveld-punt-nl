@@ -89,7 +89,7 @@ export const seizoenKeuzeTekst = (s: Pick<SeizoenKort, "naam" | "status">) =>
 /** Wat er bij een seizoen in voorbereiding nog niet vaststaat, per tabblad van fase 1. */
 export function voorlopigTekst(tab: string, seizoen: string): string {
   return tab === "doorstroom"
-    ? `Seizoen ${seizoen} is nog niet geactiveerd. Deze vergelijking is een tussenstand: wie na het huidige seizoen vertrekt, telt nog niet als vertrokken, en de indeling kan nog wijzigen.`
+    ? `Seizoen ${seizoen} is nog niet geactiveerd. Deze vergelijking is een tussenstand: wie nog stopt, telt pas als vertrokken zodra dat is vastgelegd, en de indeling kan nog wijzigen.`
     : `Seizoen ${seizoen} is nog niet geactiveerd. Dit is de bezetting volgens de indeling tot nu toe; teams, spelers en staf kunnen nog wijzigen.`;
 }
 
@@ -188,10 +188,10 @@ export const DOORSTROOMKOLOMMEN: {
   label: string;
   uitleg: string;
 }[] = [
-  { kolom: "vorig_seizoen", veld: "vorigSeizoen", label: "Vorig seizoen", uitleg: "Aantal spelers dat vorig seizoen bij deze groep hoorde. De groep is wat je in de filters kiest: de hele club, een lichting of een categorie." },
+  { kolom: "vorig_seizoen", veld: "vorigSeizoen", label: "Vorig seizoen", uitleg: "Aantal spelers dat vorig seizoen bij deze groep hoorde, ook wie tijdens dat seizoen is gestopt. De groep is wat je in de filters kiest: de hele club, een lichting of een categorie." },
   { kolom: "behouden", veld: "behouden", label: "Behouden", uitleg: "Spelers die vorig seizoen bij deze groep hoorden en dit seizoen ook." },
   { kolom: "nieuw", veld: "nieuw", label: "Nieuw", uitleg: "Spelers die dit seizoen bij deze groep horen en vorig seizoen niet. Ze zijn nieuw bij de club of komen uit een andere groep." },
-  { kolom: "vertrokken", veld: "vertrokken", label: "Vertrokken", uitleg: "Spelers die vorig seizoen bij deze groep hoorden en nu geen lid meer zijn van de club." },
+  { kolom: "vertrokken", veld: "vertrokken", label: "Vertrokken", uitleg: "Spelers die vorig seizoen bij deze groep hoorden en zijn gestopt bij de club, tijdens dat seizoen of erna." },
   { kolom: "naar_andere_lichting", veld: "naarAndereLichting", label: "Naar andere lichting", uitleg: "Spelers die nog lid zijn van de club, maar dit seizoen buiten deze groep vallen, bijvoorbeeld van Onderbouw naar Bovenbouw." },
   { kolom: "dit_seizoen", veld: "ditSeizoen", label: "Dit seizoen", uitleg: "Aantal spelers dat in het gekozen seizoen bij deze groep hoort: behouden plus nieuw." },
 ];
