@@ -2,7 +2,7 @@
 
 **Status: concept van 23 december 2026, ter besluit. Er wordt nog niets gebouwd.**
 
-Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. M1 is besloten: toegang gaat met één clubsleutel. M2 en M6 volgen daaruit. M3, M4, M5, M7, M8 en M9 zijn nog open; de eisen gaan daar uit van het voorstel.
+Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. M1 (toegang met één clubsleutel) en M3 (beperkte set persoonsgegevens) zijn besloten; M2 en M6 volgen uit M1. M4, M5, M7, M8 en M9 zijn nog open; de eisen gaan daar uit van het voorstel.
 
 ## 1. Wat het is
 
@@ -45,13 +45,13 @@ Wat de sleutel mag, is de doorsnede van: het gekozen niveau, de versie van de cl
 | --- | --- | --- | --- |
 | M1 | Hoe de clubbeheerder toegang uitgeeft | Eén sleutel per club, die de clubbeheerder maakt en deelt (Martijn, 23 december 2026). Het voorstel was toegang per persoon | Eenvoudig te delen en zonder aparte inlog of toestemmingsscherm. Het logboek toont "AI-koppeling" en niet welke persoon iets deed; dit wijkt af van S22 ("wie wat wanneer") en beperkt NFR-SEC-04. Tweestapsverificatie geldt alleen bij het maken van de sleutel. Wie vertrekt, houdt toegang tot de sleutel is vervangen |
 | M2 | Wie toegang heeft (volgt uit M1) | Iedereen aan wie de clubbeheerder de sleutel geeft, met de hele club als bereik | Een technisch coördinator met één lichting ziet via de sleutel ook de andere lichtingen. Dat is niet te beperken; S36 waarschuwt hiervoor |
+| M3 | Welke persoonsgegevens de AI-app krijgt | De beperkte set uit 5.3 (Martijn, 23 december 2026). Van spelers: naam, geboortejaar, geslacht, status, team, type, rugnummer, posities, voorkeursvoet en alleen "beschikbaar" of "niet beschikbaar". Van staf: naam en rollen | Vragen over contactpersonen, KNVB-relatienummers of de reden van afwezigheid kan de AI-app niet beantwoorden; daarvoor blijft de beheermodule nodig. Een uitbreiding vraagt een nieuw besluit |
 | M6 | Welke AI-apps (volgt uit M1) | Elke AI-app die MCP met een eigen sleutel ondersteunt; we testen met Claude | Met een sleutel is niet betrouwbaar vast te stellen welke app verbindt, dus een verplichte lijst vervalt |
 
 ### Open
 
 | Nr | Onderwerp | Voorstel | Alternatief | Waarom dit voorstel |
 | --- | --- | --- | --- | --- |
-| M3 | Welke persoonsgegevens de AI-app krijgt | Van spelers: naam, geboortejaar, geslacht, team, rugnummer, positie, voorkeursvoet en alleen "beschikbaar" of "niet beschikbaar". Van staf: naam en rollen. De rest niet (5.3) | Alles wat een clubbeheerder ziet; of spelers zonder naam | Zonder namen is bewerken onbruikbaar. Contactgegevens en de reden van afwezigheid (gezondheid) zijn niet nodig. Met een gedeelde sleutel weegt dit zwaarder |
 | M4 | Wat er bewerkt mag worden | Spelers, teams, indeling, vaste trainingen en accommodaties (5.2). Niet: verwijderen, anonimiseren, rollen, uitnodigingen, seizoen activeren, instellingen | Ook staf uitnodigen en rollen toekennen | Alles in de lijst is te herstellen. Met rollen zou iemand met de sleutel zichzelf of anderen toegang kunnen geven |
 | M5 | Goedkeuring van wijzigingen | Een wijziging van één speler, team of accommodatie werkt direct. Meer tegelijk, archiveren en vertrokken zetten worden een voorstel dat een clubbeheerder in de beheermodule goedkeurt (S37) | Alles direct, met alleen de bevestiging in de AI-app; of alles als voorstel | Of een AI-app om bevestiging vraagt, kunnen wij niet afdwingen. Een voorstel in de beheermodule wel, en daar is ook bekend wie goedkeurt. Kost een extra scherm |
 | M7 | Geldigheid van de sleutel | Uiterlijk 90 dagen; daarna maakt de clubbeheerder een nieuwe. Signaal op Overzicht vanaf 14 dagen vooraf | Een heel seizoen; of onbeperkt | Een gelekte of vergeten sleutel stopt vanzelf. Iedereen moet dan wel ongeveer vier keer per jaar de nieuwe sleutel invullen |
