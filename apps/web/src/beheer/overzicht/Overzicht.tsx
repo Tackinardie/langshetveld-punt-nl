@@ -66,6 +66,8 @@ const SIGNAALTEKST: Record<OverzichtSignaal, [enkel: string, meer: string]> = {
   volgend_seizoen_niet_voorbereid: ["volgend seizoen nog niet voorbereid", "volgend seizoen nog niet voorbereid"],
   clubprofiel_onvolledig: ["clubprofiel onvolledig", "clubprofiel onvolledig"],
   privacyverzoek_verloopt: ["privacyverzoek verloopt binnenkort", "privacyverzoeken verlopen binnenkort"],
+  ai_sleutel_vervangen: ["Vervang de sleutel van de AI-koppeling", "Vervang de sleutel van de AI-koppeling"],
+  ai_sleutel_verloopt: ["sleutel van de AI-koppeling verloopt of is verlopen", "sleutel van de AI-koppeling verloopt of is verlopen"],
 };
 
 export function signaaltekst(s: Pick<Signaal, "soort" | "aantal">): string {
@@ -97,6 +99,9 @@ export function signaaldoel(soort: OverzichtSignaal, id: string | null): { pad: 
       return { pad: "/beheer/club/huisstijl", actie: "Huisstijl instellen" };
     case "privacyverzoek_verloopt":
       return { pad: id ? `/beheer/privacy/verzoeken/${id}` : "/beheer/privacy/verzoeken", actie: "Verzoek openen" };
+    case "ai_sleutel_vervangen":
+    case "ai_sleutel_verloopt":
+      return { pad: "/beheer/club/ai-koppeling", actie: "Sleutel vervangen" };
   }
 }
 
@@ -114,6 +119,8 @@ const MENU_VAN_SIGNAAL: Record<OverzichtSignaal, string> = {
   privacyverzoek_verloopt: "/beheer/privacy",
   volgend_seizoen_niet_voorbereid: "/beheer/seizoenen",
   clubprofiel_onvolledig: "/beheer/club",
+  ai_sleutel_vervangen: "/beheer/club",
+  ai_sleutel_verloopt: "/beheer/club",
 };
 
 /** Hoofdmenu's met een signaal van de ernst Aandacht: die krijgen een oranje stip in de menubalk. */

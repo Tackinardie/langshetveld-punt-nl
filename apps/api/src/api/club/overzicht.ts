@@ -29,6 +29,7 @@ import type { AuthOmgeving } from "../../auth/omgeving.js";
 import type { Database } from "../../db/verbinding.js";
 import type { Opslag } from "../../opslag/opslag.js";
 import { inClub, teamBinnenBereik, type Beheercontext } from "../beheer.js";
+import { signalenVanKoppeling } from "../aikoppeling.js";
 import { anonimiseerDatum } from "../bewaartermijn.js";
 import { spelernaam, staflidnaam } from "../privacy.js";
 import { kiesSeizoen, seizoenKort, type Seizoen } from "../seizoen.js";
@@ -144,6 +145,9 @@ export async function kernVan(db: Database, b: B, seizoen: Seizoen): Promise<Ker
       where v.status = 'open' and v.uiterste_datum <= ${vandaagStr}::date + ${PRIVACYVERZOEK_SIGNAAL_DAGEN}::int
       order by v.uiterste_datum`);
     for (const x of pv.rows) voeg("privacyverzoek_verloopt", { id: x.id, naam: x.naam, toelichting: `afhandelen vóór ${datumTekst(x.datum)}` });
+
+    // AI-koppeling (S36): vervangen na vertrek van een beheerder, en verlopen.
+    for (const x of await signalenVanKoppeling(db, b.functies)) voeg(x.soort, x.regel);
 
     // Volgend seizoen (S09): het actieve seizoen eindigt binnen 60 dagen en er is geen seizoen in voorbereiding.
     if (seizoen.status === "actief") {

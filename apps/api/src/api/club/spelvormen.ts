@@ -81,7 +81,7 @@ const teamInCategorie = sql`(
     when t.categorie = 'veteranen' then null else t.categorie end)
   or (sv.veteranencategorie_id is not null and sv.veteranencategorie_id = t.veteranencategorie_id))`;
 
-async function leesRegels(db: Database, seizoenId: string, filter = sql`true`, voorWijzigen = false): Promise<Regelrij[]> {
+export async function leesRegels(db: Database, seizoenId: string, filter = sql`true`, voorWijzigen = false): Promise<Regelrij[]> {
   const r = await db.execute<Regelrij>(sql`
     select sv.id, sv.categorie, sv.veteranencategorie_id as "veteranencategorieId", v.naam as "veteranencategorieNaam",
       ${waardenKolommen("sv")}, sv.bron,
@@ -101,7 +101,7 @@ async function leesRegels(db: Database, seizoenId: string, filter = sql`true`, v
 const naamVanRegel = (r: Pick<Regelrij, "categorie" | "veteranencategorieNaam">) =>
   r.categorie ? spelvormcategorienaam(r.categorie) : (r.veteranencategorieNaam ?? "Veteranen");
 
-const regelVan = (r: Regelrij) => {
+export const regelVan = (r: Regelrij) => {
   const { veteranencategorieNaam: _, ...rest } = r;
   return { ...rest, naam: naamVanRegel(r) };
 };

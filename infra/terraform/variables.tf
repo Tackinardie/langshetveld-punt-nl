@@ -92,3 +92,21 @@ variable "web_versie" {
   type        = string
   default     = ""
 }
+
+# MCP-BEH-08: noodknop voor alle clubs of voor één club. Een wijziging geldt na de volgende uitrol.
+variable "ai_koppeling" {
+  description = "aan of uit; uit = de AI-koppeling werkt bij geen enkele club"
+  type        = string
+  default     = "uit"
+
+  validation {
+    condition     = contains(["aan", "uit"], var.ai_koppeling)
+    error_message = "ai_koppeling moet aan of uit zijn."
+  }
+}
+
+variable "ai_koppeling_uit_voor" {
+  description = "Id's van clubs waarvoor de AI-koppeling uit staat"
+  type        = list(string)
+  default     = []
+}

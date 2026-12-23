@@ -139,7 +139,7 @@ export const IMPORT_MAX_REGELS = 2000;
 export const IMPORT_MAX_BYTES = 5 * 1024 * 1024;
 
 /** S22, met besluit D7 (kanaal support) en B12 (kanaal platformbeheer). */
-export const LOGBOEK_KANAAL = ["beheermodule", "coach_app", "import", "systeem", "support", "platformbeheer"] as const;
+export const LOGBOEK_KANAAL = ["beheermodule", "coach_app", "import", "systeem", "support", "platformbeheer", "ai_koppeling"] as const;
 export type LogboekKanaal = (typeof LOGBOEK_KANAAL)[number];
 export const LOGBOEK_ACTIE = [
   "aangemaakt",
@@ -191,6 +191,7 @@ export const LOGBOEK_OBJECT = [
   "trainingsonderdeel",
   "oefening",
   "aanwezigheid",
+  "ai_koppeling",
 ] as const;
 export type LogboekObject = (typeof LOGBOEK_OBJECT)[number];
 /** S22: het logboek wordt 2 jaar bewaard. */

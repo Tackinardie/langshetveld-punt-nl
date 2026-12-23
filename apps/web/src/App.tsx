@@ -14,6 +14,7 @@ import { Overzicht } from "./beheer/overzicht/Overzicht";
 import { Club, ClubStart, Tabwacht } from "./beheer/club/Club";
 import { Gegevens } from "./beheer/club/Gegevens";
 import { HuisstijlTab } from "./beheer/club/Huisstijl";
+import { AiKoppelingTab } from "./beheer/club/AiKoppeling";
 import { InstellingenTab } from "./beheer/club/Instellingen";
 import { AccommodatiesTab } from "./beheer/club/Accommodaties";
 import { SpelvormenTab } from "./beheer/club/Spelvormen";
@@ -117,6 +118,7 @@ const router = createBrowserRouter([
           { path: "accommodaties", element: <Tabwacht actie="accommodatie.inzien"><AccommodatiesTab /></Tabwacht> },
           { path: "spelvormen", element: <Tabwacht actie="spelvorm.inzien"><SpelvormenTab /></Tabwacht> },
           { path: "lichtingen", element: <Tabwacht actie="lichting.inzien"><LichtingenTab /></Tabwacht> },
+          { path: "ai-koppeling", element: <AiKoppelingTab /> },
           { path: "*", element: <NietGevonden /> },
         ],
       },

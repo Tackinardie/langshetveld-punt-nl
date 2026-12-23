@@ -56,3 +56,37 @@
 .lhv-schuif__baan { position: relative; flex: 1; height: 4px; border-radius: 2px; background: var(--lijn-sterk); }
 .lhv-schuif__baan::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 40%; border-radius: 2px; background: var(--kleur-1); }
 .lhv-schuif__baan::after { content: ""; position: absolute; left: 40%; top: 50%; width: 20px; height: 20px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--vlak-basis); border: 2px solid var(--kleur-1); }
+/* S36 AI-koppeling */
+.lhv-instelling--onder { grid-template-columns: minmax(0, 1fr); gap: var(--ruimte-3); }
+.lhv-instelling--onder .lhv-segment { justify-self: start; }
+.lhv-aikoppeling__uit { display: flex; flex-direction: column; gap: var(--ruimte-5); max-width: 900px; }
+.lhv-aikoppeling__uit.lhv-instelgroep { gap: 0; max-width: none; }
+.lhv-aikoppeling__kolom { display: flex; flex-direction: column; gap: var(--ruimte-5); min-width: 0; }
+.lhv-aikoppeling__inleiding { margin: 0; max-width: 700px; font-size: 17px; line-height: 26px; }
+.lhv-aikoppeling__kaarten { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ruimte-4); }
+.lhv-aikoppeling__kaarten > div { padding: var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); }
+.lhv-aikoppeling__kaarten h3, .lhv-aikoppeling__verbinden h3 { margin: 0; font: inherit; font-weight: 600; }
+.lhv-aikoppeling__verbinden h3 { font-size: 14px; line-height: 20px; }
+.lhv-aikoppeling__kaarten ul, .lhv-aikoppeling__verbinden ol { margin: var(--ruimte-2) 0 0; padding-left: 18px; font-size: 14px; line-height: 22px; }
+.lhv-aikoppeling__verbinden { display: flex; flex-direction: column; gap: var(--ruimte-4); min-width: 0; }
+.lhv-aikoppeling__let-op, .lhv-aikoppeling__banner { border-radius: var(--hoek-1); }
+.lhv-aikoppeling__let-op > svg, .lhv-aikoppeling__banner > svg { flex: none; margin-top: 2px; color: var(--aandacht-tekst); }
+.lhv-aikoppeling__let-op strong, .lhv-aikoppeling__banner strong { display: block; font-weight: 600; }
+.lhv-aikoppeling__let-op span, .lhv-aikoppeling__banner span { display: block; font-size: 14px; line-height: 20px; }
+.lhv-clubtab > .lhv-aikoppeling__let-op, .lhv-aikoppeling__banner { margin-bottom: var(--ruimte-5); }
+.lhv-aikoppeling__banner { align-items: center; border-width: 2px; }
+.lhv-aikoppeling__banner > div { flex: 1; min-width: 0; }
+.lhv-aikoppeling__banner > svg { margin-top: 0; }
+.lhv-aikoppeling__actie { display: flex; align-items: center; gap: var(--ruimte-4); flex-wrap: wrap; }
+.lhv-aikoppeling__voet { display: flex; align-items: center; justify-content: space-between; gap: var(--ruimte-4); flex-wrap: wrap; margin-top: var(--ruimte-5); padding-top: var(--ruimte-3); border-top: 1px solid var(--lijn-sterk); }
+.lhv-aikoppeling__voet > span { display: inline-flex; align-items: center; gap: var(--ruimte-2); font-size: 14px; color: var(--inkt-zacht); }
+.lhv-aikoppeling__voet a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.lhv-aikoppeling__veld { display: flex; flex-direction: column; gap: var(--ruimte-2); }
+.lhv-aikoppeling__fout { font-size: 14px; line-height: 20px; color: var(--fout-tekst); }
+.lhv-kopieerveld { display: flex; flex-direction: column; gap: 6px; }
+.lhv-kopieerveld__vak { display: flex; align-items: center; gap: var(--ruimte-2); min-height: 48px; padding-left: var(--ruimte-4); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); background: var(--vlak-hoog); }
+.lhv-kopieerveld__vak code { flex: 1; min-width: 0; padding: var(--ruimte-2) 0; font-family: var(--font-labels); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; user-select: all; }
+.lhv-kopieerveld__vak .lhv-knop { flex: none; font-size: 14px; }
+@media (max-width: 1099px) { .lhv-aikoppeling__kaarten { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 699px) { .lhv-aikoppeling__banner { flex-wrap: wrap; } .lhv-venster .lhv-codevakken { grid-template-columns: repeat(6, minmax(0, 56px)); } }
+@media (max-width: 899px) { .lhv-tabbladen[aria-label="Onderdelen van Club"] { gap: 14px; } .lhv-tabbladen[aria-label="Onderdelen van Club"] .lhv-tabblad { font-size: 11px; letter-spacing: .02em; } }

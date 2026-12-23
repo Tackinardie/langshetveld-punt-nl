@@ -23,7 +23,9 @@ export type Logregel = {
    * Standaard het kanaal uit de transactie (app.kanaal, gezet bij platformbeheer, B12), anders de
    * beheermodule; de nachtelijke taak schrijft als systeem (D7).
    */
-  kanaal?: "beheermodule" | "systeem";
+  kanaal?: "beheermodule" | "systeem" | "ai_koppeling";
+  /** Een korte toelichting zonder namen, bijvoorbeeld wat er via de AI-koppeling is gelezen. */
+  referentie?: string | null;
 };
 
 /** Schrijft een regel met het staflid uit de context als actor, via de beheermodule. */
@@ -41,5 +43,6 @@ export async function log(db: Database, r: Logregel): Promise<void> {
     staflidId: r.staflidId ?? null,
     wijzigingen: r.wijzigingen ?? null,
     importId: r.importId ?? null,
+    referentie: r.referentie ?? null,
   });
 }

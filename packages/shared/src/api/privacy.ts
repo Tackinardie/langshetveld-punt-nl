@@ -27,7 +27,7 @@ export const LOGBOEK_SOORT: Record<"speler" | "team" | "staf" | "seizoen" | "clu
   team: ["team", "vaste_training"],
   staf: ["staflid", "stafrol", "uitnodiging"],
   seizoen: ["seizoen", "spelvorm"],
-  club: ["club", "clubinstellingen", "abonnement", "accommodatie", "veld", "lichting", "veteranencategorie"],
+  club: ["club", "clubinstellingen", "abonnement", "accommodatie", "veld", "lichting", "veteranencategorie", "ai_koppeling"],
 };
 export const LOGBOEK_SOORTEN = ["speler", "team", "staf", "seizoen", "club"] as const;
 export const LOGBOEK_KANALEN = LOGBOEK_KANAAL;

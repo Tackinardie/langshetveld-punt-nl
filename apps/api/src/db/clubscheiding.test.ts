@@ -47,6 +47,7 @@ const CLUBTABELLEN = [
   "trainingsonderdeel",
   "oefening",
   "aanwezigheid",
+  "ai_koppeling",
 ] as const;
 
 /**

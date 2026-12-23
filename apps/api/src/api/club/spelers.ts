@@ -158,7 +158,7 @@ export const zonderVast = (seizoenId: string) => sql`not exists (
     and x.type = 'vast' and x.beeindigd_op is null)`;
 
 /** Eén speler binnen het bereik; daarbuiten of onbekend: 404. */
-async function eenSpeler(db: Database, b: B, seizoen: Seizoen, id: string, voorWijzigen = false) {
+export async function eenSpeler(db: Database, b: B, seizoen: Seizoen, id: string, voorWijzigen = false) {
   const [s] = await leesSpelers(db, b, seizoen, sql`sp.id = ${id}::uuid`, voorWijzigen);
   if (!s) throw nietGevonden();
   return s;
@@ -166,6 +166,41 @@ async function eenSpeler(db: Database, b: B, seizoen: Seizoen, id: string, voorW
 
 /** Het seizoen voor spelers: het gekozen, anders het actieve (of het laatste). */
 const seizoenVoorSpelers = (db: Database, id?: string) => kiesSeizoen(db, id);
+
+/** Alle teams van een speler, ook van eerdere seizoenen; het nieuwste eerst (S15). */
+export async function teamhistorieVan(db: Database, spelerId: string): Promise<SpelerDetail["teamhistorie"]> {
+  const historie = await db.execute<
+    Teamnaamrij & {
+      teamId: string;
+      type: (typeof LIDMAATSCHAP_TYPE)[number];
+      rugnummer: number | null;
+      seizoen_id: string;
+      seizoen_naam: string;
+      begonnenOp: string;
+      beeindigdOp: string | null;
+      eindeReden: (typeof EINDE_REDEN)[number] | null;
+    }
+  >(sql`
+    select t.id as "teamId", t.categorie, t.leeftijdsklasse, t.volgnummer, v.naam as veteranencategorie_naam,
+      tl.type, tl.rugnummer, z.id as seizoen_id, z.naam as seizoen_naam, tl.begonnen_op::text as "begonnenOp",
+      tl.beeindigd_op::text as "beeindigdOp", tl.einde_reden as "eindeReden"
+    from teamlidmaatschap tl
+    join team t on t.club_id = tl.club_id and t.id = tl.team_id
+    join seizoen z on z.club_id = tl.club_id and z.id = tl.seizoen_id
+    left join veteranencategorie v on v.club_id = t.club_id and v.id = t.veteranencategorie_id
+    where tl.speler_id = ${spelerId}::uuid
+    order by z.startdatum desc, tl.beeindigd_op desc nulls first, tl.begonnen_op desc, tl.aangemaakt_op desc`);
+  return historie.rows.map((h) => ({
+    teamId: h.teamId,
+    naam: naamVan(h),
+    type: h.type,
+    rugnummer: h.rugnummer,
+    seizoen: { id: h.seizoen_id, naam: h.seizoen_naam },
+    begonnenOp: h.begonnenOp,
+    beeindigdOp: h.beeindigdOp,
+    eindeReden: h.eindeReden,
+  }));
+}
 
 async function detailVan(opslag: Opslag, db: Database, b: Pick<Beheercontext, "heleClub" | "rol">, seizoen: Seizoen, s: Spelerrij): Promise<SpelerDetail> {
   const club = await db.execute<{ profielfotos_spelers: boolean; bewaartermijn_seizoenen: number }>(sql`
@@ -187,27 +222,7 @@ async function detailVan(opslag: Opslag, db: Database, b: Pick<Beheercontext, "h
   const e = extra.rows[0]!;
   const contacten = await db.execute<{ id: string; naam: string; relatie: string | null; email: string | null; telefoon: string | null }>(sql`
     select id, naam, relatie, email, telefoon from contactpersoon where speler_id = ${s.id}::uuid order by volgorde`);
-  const historie = await db.execute<
-    Teamnaamrij & {
-      teamId: string;
-      type: (typeof LIDMAATSCHAP_TYPE)[number];
-      rugnummer: number | null;
-      seizoen_id: string;
-      seizoen_naam: string;
-      begonnenOp: string;
-      beeindigdOp: string | null;
-      eindeReden: (typeof EINDE_REDEN)[number] | null;
-    }
-  >(sql`
-    select t.id as "teamId", t.categorie, t.leeftijdsklasse, t.volgnummer, v.naam as veteranencategorie_naam,
-      tl.type, tl.rugnummer, z.id as seizoen_id, z.naam as seizoen_naam, tl.begonnen_op::text as "begonnenOp",
-      tl.beeindigd_op::text as "beeindigdOp", tl.einde_reden as "eindeReden"
-    from teamlidmaatschap tl
-    join team t on t.club_id = tl.club_id and t.id = tl.team_id
-    join seizoen z on z.club_id = tl.club_id and z.id = tl.seizoen_id
-    left join veteranencategorie v on v.club_id = t.club_id and v.id = t.veteranencategorie_id
-    where tl.speler_id = ${s.id}::uuid
-    order by z.startdatum desc, tl.beeindigd_op desc nulls first, tl.begonnen_op desc, tl.aangemaakt_op desc`);
+  const teamhistorie = await teamhistorieVan(db, s.id);
   const perioden = await db.execute<Onbeschikbaar>(sql`
     select id, soort, van::text as van, tot::text as tot from beschikbaarheid
     where speler_id = ${s.id}::uuid and (tot is null or tot >= current_date) order by van`);
@@ -237,16 +252,7 @@ async function detailVan(opslag: Opslag, db: Database, b: Pick<Beheercontext, "h
     // het bestand nog 30 dagen bewaard (S31), maar is het niet meer te zien.
     profielfoto:
       club.rows[0]!.profielfotos_spelers && e.foto_toestemming === true ? await linkOfNull(opslag, e.profielfoto) : null,
-    teamhistorie: historie.rows.map((h) => ({
-      teamId: h.teamId,
-      naam: naamVan(h),
-      type: h.type,
-      rugnummer: h.rugnummer,
-      seizoen: { id: h.seizoen_id, naam: h.seizoen_naam },
-      begonnenOp: h.begonnenOp,
-      beeindigdOp: h.beeindigdOp,
-      eindeReden: h.eindeReden,
-    })),
+    teamhistorie,
     beschikbaarheid: perioden.rows,
     historie: logboek,
     bewaartermijnTot: e.bewaartermijn_tot,

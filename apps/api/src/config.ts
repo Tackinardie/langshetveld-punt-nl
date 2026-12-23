@@ -22,6 +22,19 @@ const schema = z
     DATABASE_CA: z.string().optional(),
     /** Adres van de front-end: voor links in e-mails en als enige toegestane Origin (A8f). */
     APP_URL: z.string().url().default("http://localhost:5173"),
+    /** Adres van de API zelf: het adres van de AI-koppeling op S36 (MCP-TEC-01). */
+    API_URL: z.string().url().default("http://localhost:8080"),
+    /**
+     * MCP-BEH-08: de AI-koppeling voor alle clubs aan of uit. Buiten lokaal staat ze uit, tenzij de omgeving
+     * haar aanzet; in productie pas na de juridische controle.
+     */
+    AI_KOPPELING: z.enum(["aan", "uit"]).optional(),
+    /** MCP-BEH-08: de koppeling uit voor losse clubs: club-id's, gescheiden door komma's. */
+    AI_KOPPELING_UIT_VOOR: z
+      .string()
+      .default("")
+      .transform((t) => t.split(",").map((id) => id.trim().toLowerCase()).filter(Boolean))
+      .pipe(z.array(z.uuid())),
     /** Besluit A2: cookies alleen over https. Lokaal over http uit te zetten. */
     COOKIE_SECURE: jaNee,
     /** Achter de load balancer van Scaleway: IP-adres uit X-Forwarded-For. */
@@ -61,6 +74,7 @@ const schema = z
       TRUST_PROXY: c.TRUST_PROXY ?? !lokaal,
       TWEESTAP_SLEUTELS: c.TWEESTAP_SLEUTELS ?? ONTWIKKELSLEUTEL_TWEESTAP,
       HERSTELCODE_SLEUTEL: c.HERSTELCODE_SLEUTEL ?? ONTWIKKELSLEUTEL_HERSTELCODE,
+      AI_KOPPELING: c.AI_KOPPELING ?? (lokaal ? "aan" : "uit"),
       SMTP_URL: c.SMTP_URL ?? (lokaal ? "smtp://localhost:1025" : undefined),
     };
   });

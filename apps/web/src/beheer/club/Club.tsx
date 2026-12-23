@@ -1,5 +1,5 @@
 /**
- * Hoofdmenu 07 Club: zes tabbladen (S07, S30, S31, S08, S26, S27). Een technisch coördinator ziet alleen
+ * Hoofdmenu 07 Club: zeven tabbladen (S07, S30, S31, S08, S26, S27, S36). Een technisch coördinator ziet alleen
  * Spelvormen en Lichtingen, zonder te kunnen wijzigen. Elk tabblad heeft zijn eigen Opslaan en waarschuwt
  * bij weggaan met onopgeslagen wijzigingen.
  */
@@ -21,11 +21,13 @@ export const CLUBTABS: { pad: string; label: string; actie: Actie }[] = [
   { pad: "accommodaties", label: "Accommodaties", actie: "accommodatie.inzien" },
   { pad: "spelvormen", label: "Spelvormen", actie: "spelvorm.inzien" },
   { pad: "lichtingen", label: "Lichtingen", actie: "lichting.inzien" },
+  // S36: ook zichtbaar als de functie niet in de versie van de club zit; het tabblad legt dan uit waarom.
+  { pad: "ai-koppeling", label: "AI-koppeling", actie: "aikoppeling.beheren" },
 ];
 
 export function useClubtabs() {
   const { mag } = useBeheer();
-  return CLUBTABS.filter((t) => mag(t.actie) === "ja" || mag(t.actie) === "bereik");
+  return CLUBTABS.filter((t) => mag(t.actie) !== "nee" && (mag(t.actie) !== "niet_in_versie" || t.actie === "aikoppeling.beheren"));
 }
 
 export function useClubgegevens() {

@@ -135,6 +135,10 @@ resource "scaleway_container" "api" {
     APP_URL          = "https://${var.web_domein}"
     MAIL_AFZENDER    = var.mail_afzender
     MAIL_MAX_PER_UUR = var.mail_max_per_uur
+    # AI-koppeling (docs/requirements/10-ai-koppeling.md): adres voor AI-apps en de noodknop (MCP-BEH-08).
+    API_URL               = "https://${var.api_domein}"
+    AI_KOPPELING          = var.ai_koppeling
+    AI_KOPPELING_UIT_VOOR = join(",", var.ai_koppeling_uit_voor)
     # T5, B6: de privé bucket voor bestanden.
     S3_BUCKET   = scaleway_object_bucket.bestanden.name
     S3_REGIO    = var.regio

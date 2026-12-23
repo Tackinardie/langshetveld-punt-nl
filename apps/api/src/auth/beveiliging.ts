@@ -29,6 +29,7 @@ import {
 import type { AuthOmgeving } from "./omgeving.js";
 import { vergeetApparaten, verwijderSessies, sessiesVanAccount, type Sessieoverzicht } from "./sessies.js";
 import { controleerCode, maakTweestapGeheim, otpauthAdres } from "./tweestap.js";
+import { legPogingVast, standVoorEmail } from "./inloggen.js";
 import { controleerHuidigWachtwoord } from "./wachtwoord.js";
 
 /** S21/E04: de bevestigingslink is 24 uur geldig. */
@@ -376,4 +377,30 @@ export async function emailBevestigen(
   });
   omg.naMail?.();
   return resultaat;
+}
+
+/**
+ * Een tweestapscode in een lopende sessie, voor handelingen met grote gevolgen (MCP-SLE-03). Een foute code
+ * telt mee voor de blokkade (A4), zodat iemand met een gestolen sessie de code niet kan raden. Een code werkt
+ * één keer: ook de code waarmee net is ingelogd, wordt geweigerd.
+ */
+export async function controleerTweestapcode(
+  omg: AuthOmgeving,
+  p: { accountId: string; code: string; ip: string | null },
+): Promise<{ soort: "goed" } | { soort: "onjuist"; resterend: number } | { soort: "geblokkeerd"; tot: Date }> {
+  return alsAuth(omg.pool, p.accountId, async (db) => {
+    // Eén controle tegelijk per account, zodat dezelfde code niet twee keer kan gelden.
+    await db.execute(sql`select 1 from account where id = ${p.accountId} for no key update`);
+    const a = (await accountBijId(db, p.accountId))!;
+    const voor = await standVoorEmail(db, a.email);
+    if (voor.geblokkeerdTot) return { soort: "geblokkeerd", tot: voor.geblokkeerdTot };
+    const vak = a.tweestap_geheim ? controleerCode(ontsleutel(omg.ring, a.tweestap_geheim), p.code, a.tweestap_laatste_tijdvak) : null;
+    if (vak !== null) {
+      await db.execute(sql`update account set tweestap_laatste_tijdvak = ${vak} where id = ${a.id}`);
+      return { soort: "goed" };
+    }
+    await legPogingVast(db, { email: a.email, soort: "tweestap", gelukt: false, ip: p.ip });
+    const na = await standVoorEmail(db, a.email);
+    return na.geblokkeerdTot ? { soort: "geblokkeerd", tot: na.geblokkeerdTot } : { soort: "onjuist", resterend: na.resterend };
+  });
 }

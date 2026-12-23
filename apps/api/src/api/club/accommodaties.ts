@@ -22,7 +22,7 @@ import type { Database } from "../../db/verbinding.js";
 import { inClub } from "../beheer.js";
 import { ApiFout, nietGevonden } from "../fout.js";
 import { log } from "../logboek.js";
-import { kiesSeizoen, seizoenKort } from "../seizoen.js";
+import { kiesSeizoen, seizoenKort, type Seizoen } from "../seizoen.js";
 import { naamVan, teamnaamKolommen, type Teamnaamrij } from "../teamnaam.js";
 import { alleenGewijzigd, controleerVersie, verschillen } from "../versie.js";
 import { lijstParam } from "../sqlhulp.js";
@@ -65,7 +65,7 @@ const veldVan = (v: Veldrij) => ({
   deelvelden: deelveldletters(v.opdeling).map((letter) => ({ letter, naam: deelveldnaam(v.naam, letter) })),
 });
 
-async function leesVelden(db: Database, filter = sql`true`, voorWijzigen = false): Promise<Veldrij[]> {
+export async function leesVelden(db: Database, filter = sql`true`, voorWijzigen = false): Promise<Veldrij[]> {
   const r = await db.execute<Veldrij>(sql`
     select id, accommodatie_id as "accommodatieId", naam, ondergrond, afmeting, verlichting, opdeling,
       positie_x as "positieX", positie_y as "positieY", draaiing, ${VERSIE}
@@ -73,7 +73,7 @@ async function leesVelden(db: Database, filter = sql`true`, voorWijzigen = false
   return r.rows;
 }
 
-async function leesAccommodaties(db: Database, filter = sql`true`, voorWijzigen = false) {
+export async function leesAccommodaties(db: Database, filter = sql`true`, voorWijzigen = false) {
   const r = await db.execute<Accommodatierij>(sql`
     select id, naam, straat, huisnummer, postcode, plaats, plattegrond_achtergrond as "plattegrondAchtergrond",
       status, ${VERSIE}
@@ -121,6 +121,57 @@ function inGebruik(teams: string[], wat: string): ApiFout {
     melding: `${wat} is in gebruik bij de vaste trainingen van ${teams.join(", ")}`,
     teams,
   });
+}
+
+/** S08: het weekrooster per (deel)veld uit de vaste trainingen van een seizoen. */
+export async function bezettingVan(db: Database, accommodatieId: string, seizoen: Seizoen): Promise<z.infer<typeof bezetting>> {
+  const velden = await leesVelden(db, sql`accommodatie_id = ${accommodatieId}::uuid`);
+  if (!(await leesAccommodaties(db, sql`id = ${accommodatieId}::uuid`)).length) throw nietGevonden();
+  const r = await db.execute<
+    Teamnaamrij & {
+      trainingId: string;
+      teamId: string;
+      veldId: string;
+      deelveld: "A" | "B" | "C" | "D" | null;
+      dag: number;
+      begintijd: string;
+      eindtijd: string;
+      conflict: boolean;
+    }
+  >(sql`
+    with blok as (
+      select vt.id, vt.team_id, vt.veld_id, vt.deelveld, vt.dag, vt.begintijd, vt.eindtijd
+      from vaste_training vt
+      join team t on t.club_id = vt.club_id and t.id = vt.team_id
+      where t.seizoen_id = ${seizoen.id}::uuid and t.status = 'actief'
+        and vt.veld_id = any(${lijstParam(velden.map((v) => v.id), "uuid")}))
+    select b.id as "trainingId", b.team_id as "teamId", b.veld_id as "veldId", b.deelveld, b.dag,
+      to_char(b.begintijd, 'HH24:MI') as begintijd, to_char(b.eindtijd, 'HH24:MI') as eindtijd,
+      exists (
+        select 1 from blok o
+        where o.id <> b.id and o.veld_id = b.veld_id and o.dag = b.dag
+          and o.begintijd < b.eindtijd and b.begintijd < o.eindtijd
+          and (o.deelveld is null or b.deelveld is null or o.deelveld = b.deelveld)) as conflict,
+      ${teamnaamKolommen}
+    from blok b
+    join team t on t.id = b.team_id
+    left join veteranencategorie v on v.club_id = t.club_id and v.id = t.veteranencategorie_id
+    order by b.dag, b.begintijd`);
+  return {
+    seizoen: seizoenKort(seizoen),
+    velden: velden.map((v) => ({ id: v.id, naam: v.naam, opdeling: v.opdeling })),
+    blokken: r.rows.map((b) => ({
+      trainingId: b.trainingId,
+      teamId: b.teamId,
+      teamnaam: naamVan(b),
+      veldId: b.veldId,
+      deelveld: b.deelveld,
+      dag: b.dag,
+      begintijd: b.begintijd,
+      eindtijd: b.eindtijd,
+      conflict: b.conflict,
+    })),
+  };
 }
 
 const accParams = clubParams.extend({ accommodatieId: z.uuid() });
@@ -384,55 +435,6 @@ export async function accommodatieroutes(app: FastifyInstance, omg: AuthOmgeving
       },
     },
     async (req) =>
-      inClub(pool, req, async (db) => {
-        const seizoen = await kiesSeizoen(db, req.query.seizoen);
-        const velden = await leesVelden(db, sql`accommodatie_id = ${req.params.accommodatieId}::uuid`);
-        if (!(await leesAccommodaties(db, sql`id = ${req.params.accommodatieId}::uuid`)).length) throw nietGevonden();
-        const r = await db.execute<
-          Teamnaamrij & {
-            trainingId: string;
-            teamId: string;
-            veldId: string;
-            deelveld: "A" | "B" | "C" | "D" | null;
-            dag: number;
-            begintijd: string;
-            eindtijd: string;
-            conflict: boolean;
-          }
-        >(sql`
-          with blok as (
-            select vt.id, vt.team_id, vt.veld_id, vt.deelveld, vt.dag, vt.begintijd, vt.eindtijd
-            from vaste_training vt
-            join team t on t.club_id = vt.club_id and t.id = vt.team_id
-            where t.seizoen_id = ${seizoen.id}::uuid and t.status = 'actief'
-              and vt.veld_id = any(${lijstParam(velden.map((v) => v.id), "uuid")}))
-          select b.id as "trainingId", b.team_id as "teamId", b.veld_id as "veldId", b.deelveld, b.dag,
-            to_char(b.begintijd, 'HH24:MI') as begintijd, to_char(b.eindtijd, 'HH24:MI') as eindtijd,
-            exists (
-              select 1 from blok o
-              where o.id <> b.id and o.veld_id = b.veld_id and o.dag = b.dag
-                and o.begintijd < b.eindtijd and b.begintijd < o.eindtijd
-                and (o.deelveld is null or b.deelveld is null or o.deelveld = b.deelveld)) as conflict,
-            ${teamnaamKolommen}
-          from blok b
-          join team t on t.id = b.team_id
-          left join veteranencategorie v on v.club_id = t.club_id and v.id = t.veteranencategorie_id
-          order by b.dag, b.begintijd`);
-        return {
-          seizoen: seizoenKort(seizoen),
-          velden: velden.map((v) => ({ id: v.id, naam: v.naam, opdeling: v.opdeling })),
-          blokken: r.rows.map((b) => ({
-            trainingId: b.trainingId,
-            teamId: b.teamId,
-            teamnaam: naamVan(b),
-            veldId: b.veldId,
-            deelveld: b.deelveld,
-            dag: b.dag,
-            begintijd: b.begintijd,
-            eindtijd: b.eindtijd,
-            conflict: b.conflict,
-          })),
-        };
-      }),
+      inClub(pool, req, async (db) => bezettingVan(db, req.params.accommodatieId, await kiesSeizoen(db, req.query.seizoen))),
   );
 }

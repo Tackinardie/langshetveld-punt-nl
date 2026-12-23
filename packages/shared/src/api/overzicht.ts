@@ -21,6 +21,8 @@ export const OVERZICHT_SIGNAAL = [
   "volgend_seizoen_niet_voorbereid",
   "clubprofiel_onvolledig",
   "privacyverzoek_verloopt",
+  "ai_sleutel_vervangen",
+  "ai_sleutel_verloopt",
 ] as const;
 export type OverzichtSignaal = (typeof OVERZICHT_SIGNAAL)[number];
 
@@ -41,6 +43,8 @@ export const ERNST_VAN: Record<OverzichtSignaal, SignaalErnst> = {
   volgend_seizoen_niet_voorbereid: "info",
   clubprofiel_onvolledig: "info",
   privacyverzoek_verloopt: "aandacht",
+  ai_sleutel_vervangen: "aandacht",
+  ai_sleutel_verloopt: "info",
 };
 
 /** Alleen voor de clubbeheerder (S06); een technisch coördinator ziet ze niet. */
@@ -49,6 +53,8 @@ export const ALLEEN_CLUBBEHEERDER: readonly OverzichtSignaal[] = [
   "volgend_seizoen_niet_voorbereid",
   "clubprofiel_onvolledig",
   "privacyverzoek_verloopt",
+  "ai_sleutel_vervangen",
+  "ai_sleutel_verloopt",
 ];
 
 /** Bij een signaal hoogstens zoveel regels; het aantal telt ze allemaal. */
@@ -147,6 +153,7 @@ const SOORTNAAM: Record<Logboekrij["objecttype"], string> = {
   trainingsonderdeel: "Trainingsonderdeel",
   oefening: "Oefening",
   aanwezigheid: "Aanwezigheid",
+  ai_koppeling: "AI-koppeling",
 };
 
 const ACTIENAAM: Record<Logboekrij["actie"], string> = {

@@ -139,9 +139,19 @@ export function Vink({ aan, bijWijzigen, children }: { aan: boolean; bijWijzigen
 
 /**
  * Zes vakken voor een code (S04, S34). Plakken en typen gaan vanzelf door; na het zesde cijfer
- * volgt `bijKlaar`.
+ * volgt `bijKlaar`. Met `bijWijzigen` blijft de code staan en hoort er een eigen knop bij, zoals in een venster.
  */
-export function Codevakken({ bijKlaar, uit, label }: { bijKlaar: (code: string) => void; uit?: boolean; label: string }) {
+export function Codevakken({
+  bijKlaar,
+  bijWijzigen,
+  uit,
+  label,
+}: {
+  bijKlaar?: (code: string) => void;
+  bijWijzigen?: (code: string) => void;
+  uit?: boolean;
+  label: string;
+}) {
   const [cijfers, setCijfers] = useState<string[]>(Array(6).fill(""));
   const vakken = useRef<(HTMLInputElement | null)[]>([]);
   const zet = (i: number, waarde: string) => {
@@ -150,6 +160,7 @@ export function Codevakken({ bijKlaar, uit, label }: { bijKlaar: (code: string) 
     if (!invoer) {
       nieuw[i] = "";
       setCijfers(nieuw);
+      bijWijzigen?.(nieuw.join(""));
       return;
     }
     invoer
@@ -159,7 +170,8 @@ export function Codevakken({ bijKlaar, uit, label }: { bijKlaar: (code: string) 
     setCijfers(nieuw);
     const volgende = Math.min(5, i + invoer.length);
     vakken.current[volgende]?.focus();
-    if (nieuw.every((c) => c)) {
+    bijWijzigen?.(nieuw.join(""));
+    if (bijKlaar && nieuw.every((c) => c)) {
       bijKlaar(nieuw.join(""));
       setCijfers(Array(6).fill(""));
       vakken.current[0]?.focus();
@@ -179,7 +191,7 @@ export function Codevakken({ bijKlaar, uit, label }: { bijKlaar: (code: string) 
           aria-label={`Cijfer ${i + 1}`}
           value={c}
           disabled={uit}
-          autoFocus={i === 0}
+          autoFocus={i === 0 && !bijWijzigen}
           onChange={(e) => zet(i, e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Backspace" && !c && i > 0) vakken.current[i - 1]?.focus();

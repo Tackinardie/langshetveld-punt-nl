@@ -15,6 +15,10 @@ declare module "fastify" {
   interface FastifyRequest {
     idempotentieSleutel?: string;
   }
+  interface FastifyContextConfig {
+    /** Het antwoord bevat een geheim dat niet bewaard mag worden (clubsleutel, MCP-SLE-01): geen herhaalkenmerk. */
+    geheimAntwoord?: boolean;
+  }
 }
 
 const HEADER = "idempotency-key";
@@ -23,7 +27,7 @@ export const IDEMPOTENTIE_BEWAREN_UUR = 24;
 /** preHandler: kijkt of de sleutel al is gebruikt en geeft dan het eerste antwoord terug. */
 export async function controleerIdempotentie(pool: pg.Pool, req: FastifyRequest, reply: FastifyReply) {
   const sleutel = req.headers[HEADER];
-  if (req.method !== "POST" || typeof sleutel !== "string") return;
+  if (req.method !== "POST" || typeof sleutel !== "string" || req.routeOptions.config.geheimAntwoord) return;
   if (sleutel.length < 8 || sleutel.length > 100) {
     throw new ApiFout(400, "ongeldig", {
       velden: [{ veld: "Idempotency-Key", code: "ongeldig", melding: "Gebruik een sleutel van 8 tot 100 tekens" }],

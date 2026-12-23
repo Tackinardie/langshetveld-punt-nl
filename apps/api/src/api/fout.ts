@@ -145,6 +145,9 @@ export function registreerFoutafhandeling(app: FastifyInstance): void {
     return reply.code(500).send({ fout: "intern", melding: FOUTMELDING.intern });
   });
 
+  // Een onbekend adres. De standaard van Fastify zet het hele adres in het log, met zoekdeel en al (logging.ts).
+  app.setNotFoundHandler((_req, reply) => reply.code(404).send({ fout: "niet_gevonden", melding: FOUTMELDING.niet_gevonden }));
+
   // Vangnet: elk foutantwoord met een code krijgt ook een melding (API-05).
   app.addHook("preSerialization", async (_req, reply, payload) => {
     if (reply.statusCode < 400 || !payload || typeof payload !== "object") return payload;

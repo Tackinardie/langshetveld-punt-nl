@@ -35,7 +35,7 @@ type Categorierij = {
   veteranencategorie_naam: string | null;
 };
 
-async function leesLichtingen(db: Database, b: Beheercontext, seizoenId: string, filter = sql`true`, voorWijzigen = false) {
+export async function leesLichtingen(db: Database, b: Pick<Beheercontext, "heleClub">, seizoenId: string, filter = sql`true`, voorWijzigen = false) {
   const teamInLichting = sql`exists (select 1 from lichting_categorie lc where lc.lichting_id = l.id
     and lc.categorie = t.categorie and lc.leeftijdsklasse is not distinct from t.leeftijdsklasse
     and lc.veteranencategorie_id is not distinct from t.veteranencategorie_id)`;
