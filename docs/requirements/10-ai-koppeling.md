@@ -2,7 +2,7 @@
 
 **Status: concept van 23 december 2026, ter besluit. Er wordt nog niets gebouwd.**
 
-Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. M1 (toegang met één clubsleutel), M3 (beperkte set persoonsgegevens) en M4 (alleen herstelbaar beheer) zijn besloten; M2 en M6 volgen uit M1. M5, M7, M8 en M9 zijn nog open; de eisen gaan daar uit van het voorstel.
+Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. M1 (toegang met één clubsleutel), M3 (beperkte set persoonsgegevens), M4 (alleen herstelbaar beheer) en M5 (goedkeuring bij grotere wijzigingen, onbeperkt lezen) zijn besloten; M2 en M6 volgen uit M1. M7, M8 en M9 zijn nog open; de eisen gaan daar uit van het voorstel.
 
 ## 1. Wat het is
 
@@ -47,13 +47,13 @@ Wat de sleutel mag, is de doorsnede van: het gekozen niveau, de versie van de cl
 | M2 | Wie toegang heeft (volgt uit M1) | Iedereen aan wie de clubbeheerder de sleutel geeft, met de hele club als bereik | Een technisch coördinator met één lichting ziet via de sleutel ook de andere lichtingen. Dat is niet te beperken; S36 waarschuwt hiervoor |
 | M3 | Welke persoonsgegevens de AI-app krijgt | De beperkte set uit 5.3 (Martijn, 23 december 2026). Van spelers: naam, geboortejaar, geslacht, status, team, type, rugnummer, posities, voorkeursvoet en alleen "beschikbaar" of "niet beschikbaar". Van staf: naam en rollen | Vragen over contactpersonen, KNVB-relatienummers of de reden van afwezigheid kan de AI-app niet beantwoorden; daarvoor blijft de beheermodule nodig. Een uitbreiding vraagt een nieuw besluit |
 | M4 | Wat er bewerkt mag worden | Alleen herstelbaar beheer: spelers, teams, indeling, vaste trainingen en accommodaties, volgens de lijst in 5.2 (Martijn, 23 december 2026) | Staf uitnodigen en rollen toekennen blijft werk in de beheermodule, zodat niemand met de sleutel zichzelf of een ander toegang kan geven. Een uitbreiding van de lijst vraagt een nieuw besluit |
+| M5 | Goedkeuring van wijzigingen | Alleen grotere wijzigingen worden een voorstel dat een clubbeheerder goedkeurt (S37); de indeling staat in 5.2. Lezen vraagt nooit goedkeuring en kent geen andere beperking dan de gegevens uit 5.1 en 5.3 (Martijn, 23 december 2026) | Eén extra scherm. Om veel losse wijzigingen achter elkaar op te vangen, worden na 20 directe wijzigingen binnen een uur ook de volgende een voorstel (MCP-VST-06). Wie de sleutel heeft, kan alle beschikbare gegevens in korte tijd ophalen; het logboek legt dat vast |
 | M6 | Welke AI-apps (volgt uit M1) | Elke AI-app die MCP met een eigen sleutel ondersteunt; we testen met Claude | Met een sleutel is niet betrouwbaar vast te stellen welke app verbindt, dus een verplichte lijst vervalt |
 
 ### Open
 
 | Nr | Onderwerp | Voorstel | Alternatief | Waarom dit voorstel |
 | --- | --- | --- | --- | --- |
-| M5 | Goedkeuring van wijzigingen | Een wijziging van één speler, team of accommodatie werkt direct. Meer tegelijk, archiveren en vertrokken zetten worden een voorstel dat een clubbeheerder in de beheermodule goedkeurt (S37) | Alles direct, met alleen de bevestiging in de AI-app; of alles als voorstel | Of een AI-app om bevestiging vraagt, kunnen wij niet afdwingen. Een voorstel in de beheermodule wel, en daar is ook bekend wie goedkeurt. Kost een extra scherm |
 | M7 | Geldigheid van de sleutel | Uiterlijk 90 dagen; daarna maakt de clubbeheerder een nieuwe. Signaal op Overzicht vanaf 14 dagen vooraf | Een heel seizoen; of onbeperkt | Een gelekte of vergeten sleutel stopt vanzelf. Iedereen moet dan wel ongeveer vier keer per jaar de nieuwe sleutel invullen |
 | M8 | In welke versie | Topklasse, zoals de publieke API (INT-05). Tijdens de pilot heeft elke club het | In elke versie | Vraagt support en doorlopend onderhoud; past bij clubs met een technisch kader |
 | M9 | Plaats in fase 1 | Onderdeel van fase 1, gebouwd na stap 5 en 6 van de lopende acceptatietest, met een eigen teststap 7 vóór Gate 1 | Gate 1 eerst afronden zonder koppeling, en deze daarna leveren | Volgt de opdracht. Gevolg: Gate 1 schuift op met ontwerp, bouw en test van de koppeling |
@@ -62,7 +62,7 @@ Wat de sleutel mag, is de doorsnede van: het gekozen niveau, de versie van de cl
 
 ### 5.1 Lezen
 
-Altijd voor de hele club.
+Altijd voor de hele club, zonder goedkeuring en zonder maximum. Ook afgesloten seizoenen, gearchiveerde teams en vertrokken spelers zijn te lezen, zolang ze niet zijn geanonimiseerd.
 
 | Onderdeel | Wat |
 | --- | --- |
@@ -161,7 +161,7 @@ Prioriteit volgens MoSCoW (M = must, S = should, C = could).
 | MCP-GEB-07 | Een wijziging antwoordt met de oude en nieuwe waarde en een link naar het object in de beheermodule. | M |
 | MCP-GEB-08 | Een herhaalde aanroep met dezelfde sleutel voert een wijziging niet twee keer uit (B5d). | M |
 | MCP-GEB-09 | Fouten geven de Nederlandse melding van de API (API-05), zodat de AI-app kan uitleggen wat er mis is. | M |
-| MCP-GEB-10 | Lijsten geven hoogstens 100 regels per keer, met het totaal en een manier om verder te lezen. | M |
+| MCP-GEB-10 | Lezen kent geen maximum aantal regels of vragen: elke lijst is volledig op te vragen. Is een antwoord te groot voor de AI-app, dan komt het in delen, met het totaal en een manier om de rest op te halen. | M |
 | MCP-GEB-11 | Kant-en-klare opdrachten, zoals "controleer of het seizoen klaar is om te starten". | C |
 
 ### 6.4 Voorstellen
@@ -173,6 +173,7 @@ Prioriteit volgens MoSCoW (M = must, S = should, C = could).
 | MCP-VST-03 | Bij goedkeuren worden de rechten van de clubbeheerder en de gegevens opnieuw gecontroleerd. Het voorstel wordt helemaal uitgevoerd of helemaal niet. | M |
 | MCP-VST-04 | Een voorstel bevat hoogstens 100 wijzigingen en vervalt na 7 dagen. De inhoud wordt 30 dagen na afhandelen of vervallen gewist. | M |
 | MCP-VST-05 | De AI-app kan de status van een voorstel van de club opvragen. | S |
+| MCP-VST-06 | Na 20 directe wijzigingen binnen een uur wordt elke volgende wijziging in dat uur een voorstel. De AI-app krijgt daarover een duidelijke melding. De grens is instelbaar door platformbeheer via configuratie. | M |
 
 ### 6.5 Logboek en privacy
 
@@ -193,7 +194,7 @@ MCP-LOG-02 is strenger dan besluit B4, waar lijsten niet worden gelogd. Een lijs
 | --- | --- | --- |
 | MCP-TEC-01 | De MCP-server is onderdeel van de bestaande API, op `https://api.langshetveld.nl/mcp` (test: `https://api.test.langshetveld.nl/mcp`), met Streamable HTTP. | M |
 | MCP-TEC-02 | De server ondersteunt MCP-versie 2026-07-28 en de vorige versie 2025-11-25. | M |
-| MCP-TEC-03 | Hoogstens 60 aanroepen per minuut en 1.000 per uur per club; daarboven een duidelijke melding. De grenzen zijn instelbaar. | M |
+| MCP-TEC-03 | Er is geen limiet op het aantal leesverzoeken. De algemene tijdslimiet per databasevraag (T12) blijft gelden, zodat één zware vraag de API niet blokkeert. | M |
 | MCP-TEC-04 | 95% van de aanroepen is binnen 2 seconden klaar, gemeten met 1.000 spelers. | S |
 | MCP-TEC-05 | De API reageert op het eerste verzoek binnen 10 seconden, ook na een stille periode. | M |
 | MCP-TEC-06 | De rechten zijn per handeling en niveau automatisch getest, inclusief toegang tot een andere club (De Waterkant en SV Oostkade). | M |

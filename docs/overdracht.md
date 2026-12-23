@@ -91,7 +91,7 @@ Stap 1 uit het plan (technische basis) is af tot en met de basisopzet. Daarna, i
 6. **Backlog en overdrachtsspecificatie**: epics en user stories met acceptatiecriteria, per story een verwijzing naar het scherm.
    - ✓ Klaar (20 december 2026), besluit V6: `docs/backlog/` met elf epics en 46 user stories voor fase 1, per story de status en verwijzingen naar ontwerp, code en tests, de Definition of Done, een voorstel voor de acceptatietest van Gate 1 en de lijst met open punten.
    - *Volgende:* de uitrol inrichten volgens `docs/uitrol.md` (deel A klaar; deel B: punten 1, 3, 4 en 5 gebouwd, punt 2 eigen domeinen volgt) en daarna de acceptatietest met De Waterkant. Een backlog voor fase 2 en 3 zodra de schermen van de coach-app zijn ontworpen.
-7. **AI-koppeling (MCP)**, toegevoegd aan fase 1 op 23 december 2026: concept-requirements in `docs/requirements/10-ai-koppeling.md`. Nog niets bouwen: M1 (één clubsleutel; M2 en M6 volgen daaruit), M3 (beperkte set persoonsgegevens) en M4 (alleen herstelbaar beheer) zijn besloten, eerst de open besluiten M5, M7, M8 en M9 één voor één, daarna de ontwerpen van S36 en S37.
+7. **AI-koppeling (MCP)**, toegevoegd aan fase 1 op 23 december 2026: concept-requirements in `docs/requirements/10-ai-koppeling.md`. Nog niets bouwen: M1 (één clubsleutel; M2 en M6 volgen daaruit), M3 (beperkte set persoonsgegevens), M4 (alleen herstelbaar beheer) en M5 (goedkeuring bij grotere wijzigingen, onbeperkt lezen) zijn besloten, eerst de open besluiten M7, M8 en M9 één voor één, daarna de ontwerpen van S36 en S37.
 
 ## Werkafspraken
 
