@@ -3,12 +3,12 @@
  * de beheeromgeving) en beheer op een telefoon (onder 700 px breed).
  */
 import { CLUBROL_LABEL, type Clubcontext } from "@langshetveld/shared";
-import { IconArrowLeft, IconDeviceDesktop, IconDeviceMobile, IconHome } from "@tabler/icons-react";
+import { IconArrowLeft, IconBallFootball, IconDeviceDesktop, IconHome } from "@tabler/icons-react";
 import { Link, useNavigate } from "react-router";
 import logo from "../../beeld/logo-licht.svg";
 import { ICOON } from "../../componenten/formulier";
 import { kleineTekst, Toegang } from "../../componenten/toegang";
-import { useUitloggen, zetKeuze, type Keuze } from "../../sessie/sessie";
+import { useUitloggen } from "../../sessie/sessie";
 import { rollenTekst } from "./Activeren";
 
 export function GeenToegangBeheer({ club }: { club: Clubcontext }) {
@@ -18,21 +18,18 @@ export function GeenToegangBeheer({ club }: { club: Clubcontext }) {
     ...(club.clubrol !== "geen" ? [{ rol: CLUBROL_LABEL[club.clubrol] }] : []),
     ...club.teamrollen.map((t) => ({ rol: t.label.split(" ")[0]!, bij: t.team })),
   ];
-  const naarCoachApp = () => {
-    const k: Keuze = { staflidId: club.staflidId, werkplek: "coach_app" };
-    zetKeuze(k);
-    navigate("/wachten");
-  };
   return (
     <Toegang kicker="Geen toegang" titel="Dit deel is voor beheer">
       <p style={{ margin: 0 }}>
         De beheermodule is voor clubbeheerders en technisch coördinatoren.
         {rollen.length > 0 && ` Jij bent ${rollenTekst(rollen)} bij ${club.club.naam}.`}
       </p>
-      <button type="button" className="lhv-knop lhv-knop--primair" onClick={naarCoachApp}>
-        <IconDeviceMobile {...ICOON} />
-        Naar de coach-app
-      </button>
+      {club.teamrollen.length > 0 && (
+        <button type="button" className="lhv-knop lhv-knop--primair" onClick={() => void navigate("/coach")}>
+          <IconBallFootball {...ICOON} />
+          Naar de coach-app
+        </button>
+      )}
       <p style={kleineTekst}>Heb je toch beheertaken? Vraag je clubbeheerder om een clubrol.</p>
       <button type="button" className="lhv-knop lhv-knop--tekst" style={{ alignSelf: "flex-start", paddingLeft: 0 }} onClick={uitloggen}>
         Uitloggen

@@ -2,7 +2,7 @@
 
 Zeven epics, één per bouwstap uit de [roadmap](../roadmap.html), in bouwvolgorde. Specificatie, ontwerpkeuzes en ontbrekende API-onderdelen: [11-coach-app.md](../requirements/11-coach-app.md). Ontwerpen: [overzicht C01–C16](../ontwerp/README.md). Alleen de Must-eisen; Should en Could volgen op basis van de pilot. Spoor B (privacy, juridisch, productie) staat in [fase-2.md](fase-2.md).
 
-Alle stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
+E12 is gebouwd (✓, 23 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
 
 | Epic | Bouwstap | Schermen | Stories | Hangt af van |
 | --- | --- | --- | --- | --- |
@@ -25,26 +25,28 @@ Alle stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1]
 
 ## E12 Fundament van de app
 
-### US-12.01 Werken in de coach-app
+Code `apps/web/src/coach/` en `apps/web/src/sessie/`, API `apps/api/src/api/club/teamspelers.ts`; tests `apps/web/src/coach/coach.test.ts` en `apps/api/src/api/wedstrijden.test.ts`. De knoppen op het startscherm wijzen naar schermen uit E13–E18; tot die er zijn, staat daar "Dit onderdeel wordt nog gebouwd". Nog te doen: installeren proberen op een echte iPad en Android-tablet.
+
+### US-12.01 Werken in de coach-app ✓
 Als coach wil ik na het inloggen direct in de coach-app van mijn team komen.
 - Coach, trainer, assistent en teammanager starten in de coach-app in plaats van op het wachtscherm S33 (BEH-ID-08).
 - Donker thema, bovenbalk en tabbalk met vijf onderdelen; geen beheerband en geen verticale menubalk.
 - Browsertitel "[teamnaam] · langshetveld.nl"; adres zonder `/beheer/` (BEH-ID-07).
 - Op een telefoon staat een nette melding dat de coach-app voor telefoon volgt (fase 3).
 
-### US-12.02 Startscherm (C01)
+### US-12.02 Startscherm (C01) ✓
 Als coach wil ik zien wat ik als eerste moet doen.
 - De grootste tegel toont de eerstvolgende wedstrijd en de volgende stap: selectie, opstelling of, na afloop, het verloop invullen.
 - Tegels voor trainingen, team, statistieken en de laatste uitslag; een training zonder aanwezigheid valt op.
 - Zonder wedstrijden nodigt de tegel uit om er een toe te voegen, als dat mag.
 
-### US-12.03 Wisselen van team, club en werkplek (C02)
+### US-12.03 Wisselen van team, club en werkplek (C02) ✓
 Als staflid met meer rollen wil ik snel wisselen.
 - De teamkeuze toont alleen teams met een lopende rol, met die rol erbij; de keuze blijft per tabblad bewaard.
 - "Naar beheer" staat er alleen met een beheerrol, met een overgang van hoogstens 400 ms (BEH-ID-05, 06).
 - Niet-opgeslagen wijzigingen geven eerst een vraag.
 
-### US-12.04 Op het beginscherm zetten (C03)
+### US-12.04 Op het beginscherm zetten (C03) ✓
 Als coach wil ik de app als icoon op mijn tablet.
 - Manifest, iconen en uitleg voor iPadOS; op Android de installatievraag van de browser zelf.
 - Geïnstalleerd opent de app zonder adresbalk, op de werkplek van de gebruiker.

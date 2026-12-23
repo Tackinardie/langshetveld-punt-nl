@@ -10,8 +10,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useSyncExternalStore } from "react";
 import { api, ApiFout } from "../api/client";
 
-/** Een club (met de werkplek bij de gekozen rol, S05) of platformbeheer. */
-export type Keuze = { staflidId: string; werkplek?: "beheer" | "coach_app" } | { platform: true };
+/** Een club (met de werkplek bij de gekozen rol, S05, en in de coach-app het team) of platformbeheer. */
+export type Keuze = { staflidId: string; werkplek?: "beheer" | "coach_app"; teamId?: string } | { platform: true };
 
 export const IK_SLEUTEL = ["ik"] as const;
 
@@ -91,7 +91,7 @@ export const heeftBeheerrol = (c: Clubcontext) => c.clubrol === "clubbeheerder" 
 
 /**
  * Waar de gebruiker na inloggen heen gaat (BEH-ID-08, S05, S33): eerst tweestap instellen als dat moet
- * (A5), dan kiezen bij meer mogelijkheden, anders beheer, platformbeheer of het wachtscherm.
+ * (A5), dan kiezen bij meer mogelijkheden, anders beheer, de coach-app, platformbeheer of (zonder rol) het wachtscherm.
  */
 export function bestemming(ik: IkAntwoord, inTabblad: Keuze | null): string {
   if (ik.tweestapInstellenVereist) return "/tweestap-instellen";
@@ -99,7 +99,8 @@ export function bestemming(ik: IkAntwoord, inTabblad: Keuze | null): string {
   if (!k) return ik.contexten.length || ik.account.isPlatformbeheerder ? "/kiezen" : "/wachten";
   if ("platform" in k) return "/platform";
   const c = ik.contexten.find((x) => x.staflidId === k.staflidId)!;
-  return heeftBeheerrol(c) && k.werkplek !== "coach_app" ? "/beheer" : "/wachten";
+  if (heeftBeheerrol(c) && !(k.werkplek === "coach_app" && c.teamrollen.length)) return "/beheer";
+  return c.teamrollen.length ? "/coach" : "/wachten";
 }
 
 /** Uitloggen (S21, S33, S35): sessie weg, keuze van dit tabblad weg, alle gegevens uit het geheugen. */

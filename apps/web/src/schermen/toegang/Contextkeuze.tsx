@@ -32,7 +32,7 @@ export function optiesVan(c: Clubcontext): Optie[] {
       sleutel: `${c.staflidId}:${t.teamId}:${t.rol}`,
       label: t.label,
       werkplek: "coach_app",
-      keuze: { staflidId: c.staflidId, werkplek: "coach_app" },
+      keuze: { staflidId: c.staflidId, werkplek: "coach_app", teamId: t.teamId },
     });
   }
   return opties;

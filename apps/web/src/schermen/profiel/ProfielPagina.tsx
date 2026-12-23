@@ -8,11 +8,12 @@ import { IconArrowLeft } from "@tabler/icons-react";
 import { useEffect } from "react";
 import { Link } from "react-router";
 import logo from "../../beeld/logo-licht.svg";
-import { BeheerOmgeving, PlatformShell, useIngelogd } from "../../beheer/Shell";
+import { BeheerOmgeving, PlatformShell } from "../../beheer/Shell";
 import { TELEFOON, useMediaQuery } from "../../beheer/useSchermbreedte";
 import { clubkleuren } from "../../componenten/club";
 import { ICOON } from "../../componenten/formulier";
 import { SkeletBlok } from "../../componenten/skelet";
+import { useIngelogd } from "../../sessie/ingelogd";
 import { bestemming, geldigeKeuze, gekozenClub, heeftBeheerrol, stijlclub, useIk, useKeuzeInTabblad } from "../../sessie/sessie";
 import { Profiel } from "./Profiel";
 

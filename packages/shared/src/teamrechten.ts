@@ -21,6 +21,8 @@ type Teamregel = {
 const ALLE: readonly Teamrol[] = ["coach", "trainer", "assistent", "teammanager"];
 
 export const TEAMRECHTEN = {
+  /** De spelers van het team, met rugnummer en beschikbaarheid (C01, C13). */
+  "team.spelers": { rollen: ALLE, inzien: true },
   "wedstrijd.inzien": { rollen: ALLE, inzien: true },
   /** Wedstrijdprogramma: aanmaken, wijzigen, afgelasten, verwijderen (TAB-WVB-01). */
   "wedstrijd.beheren": { rollen: ["coach", "teammanager"] },

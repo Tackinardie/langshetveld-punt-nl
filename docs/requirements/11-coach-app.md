@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Er is nog niets gebouwd.
+Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03) is gebouwd.
 
 ## Uitgangspunten
 
@@ -66,6 +66,18 @@ De andere spelvormen (4, 6 en 9) volgen bij stap A4. Correctie: TAB-WVB-03 en `0
 - **Aanwezigheid (C10)** begint leeg. "Iedereen aanwezig" vult alles in, daarna zet de trainer de uitzonderingen.
 - **Speeltijd (C15)** toont een streep voor het gemiddelde, zodat verschillen zichtbaar zijn zonder ranglijst. De API levert de minste speeltijd bovenaan; de app sorteert op rugnummer (LF-10).
 - **Uitslagen** staan als thuis – uit, met eronder gewonnen, gelijk of verloren.
+
+## Keuzes bij de bouw
+
+Stap A2 (23 december 2026):
+
+- **Adres bepaalt de werkplek.** De coach-app staat onder `/coach`, beheer onder `/beheer`. Wie een van beide opent, werkt daar; het gekozen team geldt per tabblad.
+- **Apart laden.** De code van een werkplek wordt pas geladen bij het openen (CA2). Een coach laadt daardoor ruim 40% minder code dan voorheen.
+- **Wedstrijd voorop.** Na afloop vraagt het startscherm een week lang om het verloop, tot een dag voor de volgende wedstrijd.
+- **Clubkleuren op donker.** Valt kleur 3 weg tegen de donkere ondergrond of tegen kleur 2 (minder dan 3:1), dan kiest de app een leesbare tint.
+- **Nieuwe versie.** De app kijkt bij terugkeren of er een nieuwe versie is en laadt die bij het volgende scherm. Er is nog geen service worker; die komt met offline werken in fase 3.
+- **Wachtscherm S33** is er alleen nog voor wie geen team en geen beheerrol heeft; de tekst is daarop aangepast.
+- **Nieuwe route** `GET /teams/{teamId}/spelers`, voor elke teamrol: spelers met rugnummer en alleen de soort onbeschikbaarheid (W3). In `TEAMRECHTEN` heet het recht `team.spelers`.
 
 ## Wat de API nog mist
 

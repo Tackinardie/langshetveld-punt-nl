@@ -126,6 +126,21 @@ describe.skipIf(!TEST_DATABASE_URL)("Wedstrijden (stap 4)", () => {
       }
     });
 
+    it("spelers van het team: elke teamrol van dit team, met alleen de soort onbeschikbaarheid (W3)", async () => {
+      const pad = `${basis}/teams/${waterkant.teamId}/spelers`;
+      await db().insert(s.beschikbaarheid).values({ clubId: waterkant.clubId, spelerId: sp.sem!, soort: "geblesseerd", van: "2020-01-01" });
+      for (const x of ["coach", "assistent", "trainer", "teammanager", "tc", "cb"]) {
+        expect((await b[x]!.get(pad)).statusCode, x).toBe(200);
+      }
+      expect((await b.andereCoach!.get(pad)).statusCode).toBe(404);
+      const r = await b.trainer!.get(pad);
+      const lijst = (r.json() as { spelers: { spelerId: string; onbeschikbaar: string | null }[] }).spelers;
+      expect(lijst).toHaveLength(5);
+      expect(lijst.find((x) => x.spelerId === sp.sem)?.onbeschikbaar).toBe("geblesseerd");
+      expect(lijst.find((x) => x.spelerId === sp.noor)?.onbeschikbaar).toBeNull();
+      await db().delete(s.beschikbaarheid).where(sql`speler_id = ${sp.sem}`);
+    });
+
     it("selectie alleen door de coach; registreren door coach, assistent en teammanager", async () => {
       const w = await nieuweWedstrijd();
       const sel = (await b.coach!.get(`${basis}/wedstrijden/${w.id}/selectie`)).json();

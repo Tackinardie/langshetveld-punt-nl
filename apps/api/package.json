@@ -17,7 +17,8 @@
     "db:migreer": "tsx src/db/migreer.ts",
     "db:uitrol": "tsx src/db/uitrol.ts",
     "db:voorbeeld": "tsx src/db/voorbeelddata.ts",
-    "db:demo": "tsx src/db/demo.ts"
+    "db:demo": "tsx src/db/demo.ts",
+    "db:demo-coach": "tsx src/db/demo-coach.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1190.0",

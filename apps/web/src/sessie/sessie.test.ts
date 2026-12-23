@@ -42,8 +42,8 @@ describe("bestemming na inloggen (BEH-ID-08, S05, S33)", () => {
   it("één club met een beheerrol: direct naar beheer", () => {
     expect(bestemming(ik({ contexten: [club("1", "clubbeheerder")] }), null)).toBe("/beheer");
   });
-  it("alleen een teamrol: het wachtscherm", () => {
-    expect(bestemming(ik({ contexten: [club("1", "geen", [coach])] }), null)).toBe("/wachten");
+  it("alleen een teamrol: de coach-app", () => {
+    expect(bestemming(ik({ contexten: [club("1", "geen", [coach])] }), null)).toBe("/coach");
   });
   it("geen rol bij een club: het wachtscherm", () => {
     expect(bestemming(ik(), null)).toBe("/wachten");
@@ -51,12 +51,21 @@ describe("bestemming na inloggen (BEH-ID-08, S05, S33)", () => {
   it("meer clubs zonder keuze: kiezen; met een onthouden keuze: die club", () => {
     const twee = ik({ contexten: [club("1", "clubbeheerder"), club("2", "geen", [coach])] });
     expect(bestemming(twee, null)).toBe("/kiezen");
-    expect(bestemming({ ...twee, laatsteKeuze: { staflidId: "2" } }, null)).toBe("/wachten");
+    expect(bestemming({ ...twee, laatsteKeuze: { staflidId: "2" } }, null)).toBe("/coach");
   });
   it("de keuze van het tabblad gaat voor de laatste keuze van het account (V4)", () => {
     const twee = ik({ contexten: [club("1", "clubbeheerder"), club("2", "geen", [coach])], laatsteKeuze: { staflidId: "2" } });
     expect(bestemming(twee, { staflidId: "1" })).toBe("/beheer");
-    expect(bestemming(twee, { staflidId: "1", werkplek: "coach_app" })).toBe("/wachten");
+    // Zonder teamrol bij die club is er geen coach-app.
+    expect(bestemming(twee, { staflidId: "1", werkplek: "coach_app" })).toBe("/beheer");
+  });
+  it("beheerrol en teamrol bij dezelfde club: de gekozen werkplek, standaard beheer (BEH-ID-08)", () => {
+    const beide = ik({ contexten: [club("1", "clubbeheerder", [coach])] });
+    expect(bestemming(beide, null)).toBe("/beheer");
+    expect(bestemming(beide, { staflidId: "1", werkplek: "coach_app" })).toBe("/coach");
+  });
+  it("een rol zonder team en zonder beheer: het wachtscherm", () => {
+    expect(bestemming(ik({ contexten: [club("1", "geen")] }), null)).toBe("/wachten");
   });
   it("een keuze die niet meer bestaat telt niet", () => {
     const een = ik({ contexten: [club("1", "clubbeheerder")] });
