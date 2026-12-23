@@ -198,3 +198,23 @@ Alle getallen in de ontwerpen zijn voorbeeldgetallen van de fictieve club v.v. D
 | `Mail-E03-Wachtwoord` | E03 Wachtwoord herstellen | [jpg](schermen/mails/Mail-E03-Wachtwoord.jpg) · [html](bron/Mail-E03-Wachtwoord.dc.html) |
 | `Mail-E04-Bevestigen` | E04 E-mailadres bevestigen | [jpg](schermen/mails/Mail-E04-Bevestigen.jpg) · [html](bron/Mail-E04-Bevestigen.dc.html) |
 | `Mail-E05-Beveiliging` | E05 Beveiligingsmelding | [jpg](schermen/mails/Mail-E05-Beveiliging.jpg) · [html](bron/Mail-E05-Beveiliging.dc.html) |
+
+## S36–S37 AI-koppeling
+
+Ontworpen op 23 december 2026 in deze repo, nog niet goedgekeurd en nog niet overgenomen op het canvas. Voor deze schermen is deze map daarom de bron. De HTML opent direct in de browser. Specificatie: [10-ai-koppeling.md](../requirements/10-ai-koppeling.md).
+
+| Scherm | Omschrijving | Afbeelding |
+|---|---|---|
+| `AI-Koppeling-Uit` | S36 Uit · uitleg en aanzetten | [jpg](schermen/ai-koppeling/AI-Koppeling-Uit.jpg) · [html](bron/AI-Koppeling-Uit.dc.html) |
+| `AI-Koppeling-Maken` | S36 Clubsleutel maken | [jpg](schermen/ai-koppeling/AI-Koppeling-Maken.jpg) · [html](bron/AI-Koppeling-Maken.dc.html) |
+| `AI-Koppeling-Sleutel` | S36 Sleutel één keer zichtbaar | [jpg](schermen/ai-koppeling/AI-Koppeling-Sleutel.jpg) · [html](bron/AI-Koppeling-Sleutel.dc.html) |
+| `AI-Koppeling-Aan` | S36 Aan · sleutel, instellingen en open voorstellen | [jpg](schermen/ai-koppeling/AI-Koppeling-Aan.jpg) · [html](bron/AI-Koppeling-Aan.dc.html) |
+| `AI-Koppeling-Vervangen` | S36 Sleutel vervangen · na vertrek van een beheerder | [jpg](schermen/ai-koppeling/AI-Koppeling-Vervangen.jpg) · [html](bron/AI-Koppeling-Vervangen.dc.html) |
+| `AI-Koppeling-Uitzetten` | S36 Uitzetten | [jpg](schermen/ai-koppeling/AI-Koppeling-Uitzetten.jpg) · [html](bron/AI-Koppeling-Uitzetten.dc.html) |
+| `AI-Koppeling-Verlopen` | S36 Sleutel verlopen | [jpg](schermen/ai-koppeling/AI-Koppeling-Verlopen.jpg) · [html](bron/AI-Koppeling-Verlopen.dc.html) |
+| `AI-Koppeling-Slot` | S36 Niet in deze versie | [jpg](schermen/ai-koppeling/AI-Koppeling-Slot.jpg) · [html](bron/AI-Koppeling-Slot.dc.html) |
+| `AI-Koppeling-Aan-Portret` | S36 Aan · portret | [jpg](schermen/ai-koppeling/AI-Koppeling-Aan-Portret.jpg) · [html](bron/AI-Koppeling-Aan-Portret.dc.html) |
+| `Voorstel-Beoordelen` | S37 Voorstel beoordelen | [jpg](schermen/ai-koppeling/Voorstel-Beoordelen.jpg) · [html](bron/Voorstel-Beoordelen.dc.html) |
+| `Voorstel-Verouderd` | S37 Gegevens intussen gewijzigd | [jpg](schermen/ai-koppeling/Voorstel-Verouderd.jpg) · [html](bron/Voorstel-Verouderd.dc.html) |
+| `Voorstel-Goedgekeurd` | S37 Goedgekeurd | [jpg](schermen/ai-koppeling/Voorstel-Goedgekeurd.jpg) · [html](bron/Voorstel-Goedgekeurd.dc.html) |
+| `Voorstel-Beoordelen-Portret` | S37 Voorstel beoordelen · portret | [jpg](schermen/ai-koppeling/Voorstel-Beoordelen-Portret.jpg) · [html](bron/Voorstel-Beoordelen-Portret.dc.html) |

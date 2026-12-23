@@ -1,6 +1,6 @@
 # AI-koppeling (MCP)
 
-**Status: besluiten M1 tot en met M9 vastgesteld op 23 december 2026. De schermen moeten nog worden ontworpen; er is nog niets gebouwd.**
+**Status: besluiten M1 tot en met M9 vastgesteld op 23 december 2026. De schermen S36 en S37 zijn ontworpen en wachten op goedkeuring; er is nog niets gebouwd.**
 
 Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. De bouw volgt na Gate 1 (M9).
 
@@ -220,7 +220,7 @@ De clubovereenkomst, verwerkersovereenkomst en privacyverklaring noemen de koppe
 
 ## 9. Schermen
 
-Deze twee schermen moeten nog worden ontworpen, in de toestanden uit 2.4.
+Ontworpen op 23 december 2026, in dertien toestanden: [docs/ontwerp](../ontwerp/README.md#s36s37-ai-koppeling). Laden, fout en onopgeslagen wijzigingen volgen de vaste componenten uit 2.4.
 
 ### S36 AI-koppeling
 
@@ -231,7 +231,8 @@ Deze twee schermen moeten nog worden ontworpen, in de toestanden uit 2.4.
 | Bereikbaar | Club › nieuw tabblad AI-koppeling |
 | Uit | Uitleg in gewone taal, lijst van gegevens die wel en niet worden gedeeld, knop "AI-koppeling aanzetten" met bevestiging |
 | Sleutel maken | Keuze Lezen of Lezen en bewerken; keuze van de geldigheid; tweestapscode; daarna de sleutel met kopieerknop en de tekst "Je ziet deze sleutel maar één keer" |
-| Aan | Het adres met kopieerknop en een korte uitleg voor Claude; niveau; gemaakt door en op; verloopt op; laatst gebruikt; link naar het logboek met filter op dit kanaal; knoppen Sleutel vervangen en Uitzetten |
+| Aan | Het adres met kopieerknop en een korte uitleg voor Claude; niveau; gemaakt door en op; verloopt op; laatst gebruikt; open voorstellen met tijdstip en vervaldatum; link naar het logboek met filter op dit kanaal; knoppen Vervangen en Uitzetten |
+| Verlopen | Status Verlopen, de datum en de knop "Nieuwe sleutel maken" |
 | Instelling Geldigheid | 30 dagen, 90 dagen (standaard), 180 dagen of 1 jaar, met de uitleg "Hoe korter, hoe kleiner het risico als de sleutel in verkeerde handen komt" |
 | Waarschuwing | "Wie deze sleutel heeft, ziet de spelers van de hele club. Deel hem alleen met wie dat mag, en vervang hem als iemand vertrekt." |
 | Niet in deze versie | Slotkaart volgens 2.4 |
@@ -243,8 +244,8 @@ Deze twee schermen moeten nog worden ontworpen, in de toestanden uit 2.4.
 | --- | --- |
 | Rol | Clubbeheerder |
 | Doel | Zien wat er precies verandert en dat goedkeuren of afwijzen |
-| Bereikbaar | Link uit de AI-app; signaal op Overzicht zolang er een voorstel openstaat |
-| Inhoud | Samenvatting ("14 spelers naar JO9-1 en JO9-2"), tijdstip, tabel met per regel oude en nieuwe waarde, waarschuwingen zoals bij gewoon beheer (bijv. speler past niet bij het team), knoppen Goedkeuren en Afwijzen |
+| Bereikbaar | Link uit de AI-app; Club › AI-koppeling, Open voorstellen; signaal op Overzicht zolang er een voorstel openstaat |
+| Inhoud | Samenvatting ("8 spelers in een team zetten"), tijdstip, tabel met per regel oude en nieuwe waarde, waarschuwingen zoals bij gewoon beheer (bijv. speler past niet bij het team), knoppen Goedkeuren en Afwijzen |
 | Verouderd | Is er intussen iets gewijzigd, dan is goedkeuren niet mogelijk: "De gegevens zijn intussen gewijzigd. Laat een nieuw voorstel maken." |
 | Acceptatie | Voor goedkeuren verandert er niets; na goedkeuren staat elke wijziging in het logboek |
 
@@ -279,9 +280,9 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 
 - [x] M1 tot en met M9 zijn besloten.
 - [ ] De nieuwe schermen, velden en rechten zijn bij de bouw verwerkt in de requirements van fase 1.
-- [ ] S36 en S37 zijn ontworpen en goedgekeurd.
+- [ ] S36 en S37 zijn goedgekeurd (ontworpen op 23 december 2026).
 - [ ] Alle Must-eisen zijn gebouwd en automatisch getest.
 - [ ] Acceptatietest op de testomgeving met De Waterkant: aanzetten, sleutel maken, verbinden vanuit Claude, een vraag stellen, één speler wijzigen, een voorstel goedkeuren, het logboek controleren en de sleutel vervangen.
 - [ ] De oude sleutel werkt aantoonbaar niet meer, en de sleutel van De Waterkant geeft niets van een andere club.
 
-**Volgorde.** Eerst de schermontwerpen van S36 en S37, dan Gate 1, daarna de bouw en de eigen acceptatietest.
+**Volgorde.** Eerst goedkeuring van S36 en S37, dan Gate 1, daarna de bouw en de eigen acceptatietest.
