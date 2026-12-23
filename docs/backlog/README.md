@@ -102,6 +102,6 @@ Aandachtspunt voor de pilot: de wizard Nieuw seizoen vraagt veel keuzes op een m
 | 9 | ✓ Bereik van de technisch coördinator als lichting in de context (S05, bovenbalk) | E01 | bouw |
 | 10 | → Externe beveiligingstest van het inlogdeel (T2, A8j): buiten scope, op zijn vroegst na fase 4 (besluit van 22 december 2026) | E11 | – |
 | 11 | ✓ Prestatie-eisen gemeten (S06, S14, S22, S10) en gehaald, zie [prestatiemetingen](prestatiemetingen.md); de 15 minuten voor een nieuw seizoen bevestigt de pilotclub | E02, E06, E08, E04 | bouw |
-| 12 | ◐ Acceptatietest Gate 1 met De Waterkant: doorlopen door Martijn; de testgebruiker van de pilotclub volgt | alle | Martijn met een testgebruiker |
+| 12 | ◐ Acceptatietest Gate 1 met De Waterkant: doorlopen door Martijn; de testgebruiker van de pilotclub volgt, met het [draaiboek](../pilot/README.md) | alle | Martijn met een testgebruiker |
 | 13 | ✓ Uitrol afmaken voor test: container, eigen domeinen met Edge Services, eerste platformbeheerder, rookproef; productie volgt in [stappenplan](../uitrol.md), deel D | E11 | bouw |
 | 14 | ✓ [Verschillen](../juridisch/verschillen.md) V3, V4, V5 en V11 tussen de juridische teksten en de applicatie. De andere veertien vallen niet meer onder fase 1 (besluit J7) en staan in [fase 2](fase-2.md) | E08, E11 | bouw |
