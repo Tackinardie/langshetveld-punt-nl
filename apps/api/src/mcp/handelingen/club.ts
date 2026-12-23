@@ -56,7 +56,8 @@ const SIGNAAL: Record<OverzichtSignaal, { titel: string; regels: "spelers" | "te
   privacyverzoek_verloopt: { titel: "Privacyverzoeken die binnenkort af moeten zijn", regels: "aantal" },
   volgend_seizoen_niet_voorbereid: { titel: "Het volgende seizoen is nog niet voorbereid", regels: "aantal" },
   clubprofiel_onvolledig: { titel: "Het clubprofiel is niet volledig", regels: "aantal" },
-  // De sleutel zelf hoort niet bij wat de AI-app kan zien (5.2).
+  // De sleutel en wat een clubbeheerder nog moet beoordelen horen niet bij wat de AI-app kan zien (5.2).
+  ai_voorstel_open: null,
   ai_sleutel_vervangen: null,
   ai_sleutel_verloopt: null,
 };
@@ -166,6 +167,7 @@ export const spelvormenLijst = handeling({
     items: z.array(
       z.strictObject({
         categorie: z.string(),
+        veteranencategorie: z.string().nullable().describe("Id, alleen bij een categorie voor veteranen."),
         spelersOpVeld: z.number().int(),
         periodes: z.number().int(),
         minutenPerPeriode: z.number(),
@@ -186,6 +188,7 @@ export const spelvormenLijst = handeling({
         seizoen: seizoenVan(seizoen),
         items: regels.map((r) => ({
           categorie: r.naam,
+          veteranencategorie: r.veteranencategorieId,
           spelersOpVeld: r.spelvorm,
           periodes: r.periodes,
           minutenPerPeriode: r.minutenPerPeriode,

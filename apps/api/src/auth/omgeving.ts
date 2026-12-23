@@ -22,7 +22,7 @@ export type AuthOmgeving = {
   /** Na het starten van een import: de achtergrondtaak direct laten kijken (B7; in tests leeg). */
   naImport?: () => void;
   /** De MCP-koppeling (S36): het adres van de MCP-server en of langshetveld.nl haar voor een club toestaat (MCP-BEH-08). */
-  aiKoppeling: { adres: string; beschikbaar: (clubId: string) => boolean };
+  aiKoppeling: { adres: string; beschikbaar: (clubId: string) => boolean; /** MCP-VST-06. */ directPerUur: number };
 };
 
 export function maakAuthOmgeving(pool: pg.Pool, config: Config, opslag: Opslag, naMail?: () => void): AuthOmgeving {
@@ -39,6 +39,7 @@ export function maakAuthOmgeving(pool: pg.Pool, config: Config, opslag: Opslag, 
     aiKoppeling: {
       adres: `${config.API_URL.replace(/\/$/, "")}/mcp`,
       beschikbaar: (clubId) => config.AI_KOPPELING === "aan" && !config.AI_KOPPELING_UIT_VOOR.includes(clubId.toLowerCase()),
+      directPerUur: config.AI_DIRECT_PER_UUR,
     },
   };
 }

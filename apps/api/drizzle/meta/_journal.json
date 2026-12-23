@@ -204,6 +204,20 @@
       "when": 1798052714204,
       "tag": "0028_mcp_koppeling_naam",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798053098049,
+      "tag": "0029_ai_voorstel",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798053098564,
+      "tag": "0030_ai_voorstel_beveiliging",
+      "breakpoints": true
     }
   ]
 }

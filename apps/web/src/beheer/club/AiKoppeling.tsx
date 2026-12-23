@@ -1,6 +1,6 @@
 /**
  * S36 MCP-koppeling: aanzetten met akkoord en tweestapscode, de clubsleutel (één keer te zien), de geldigheid,
- * vervangen en uitzetten. Deel 1: de sleutel mag alleen lezen; bewerken en voorstellen (S37) volgen.
+ * het niveau, vervangen en uitzetten, en de open voorstellen (S37, Voorstel.tsx).
  */
 import {
   AI_AKKOORD_TEKST,
@@ -8,15 +8,17 @@ import {
   AI_GELDIGHEID,
   AI_GELDIGHEID_LABEL,
   AI_GELDIGHEID_STANDAARD,
+  AI_NIVEAU,
   AI_NIVEAU_LABEL,
   aiGeldigTot,
   CLUBROL_LABEL,
   type AiGeldigheid,
   type AiKoppeling,
+  type AiNiveau,
   type aiSleutelGemaakt,
 } from "@langshetveld/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { IconAlertTriangle, IconCopy, IconHistory, IconKey, IconLock, IconMail, IconPlugConnected, IconPlugConnectedX, IconRefresh } from "@tabler/icons-react";
+import { IconAlertTriangle, IconChevronRight, IconCopy, IconHistory, IconKey, IconLock, IconMail, IconPlugConnected, IconPlugConnectedX, IconRefresh } from "@tabler/icons-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import type { z } from "zod";
@@ -29,11 +31,15 @@ import { Venster } from "../../componenten/venster";
 import { NietGevonden } from "../../schermen/toegang/GeenToegang";
 import { useClubpad, useMeldFout } from "../gegevens";
 import { useBeheer, useBeheerLink } from "../omgeving";
-import { datumVoluit, gebruiktTekst, vandaagNL } from "./teksten";
+import { datumVoluit, gebruiktTekst, vandaagNL, voorstelTekst } from "./teksten";
 
 type Gemaakt = z.infer<typeof aiSleutelGemaakt>;
-type Open = { soort: "maken" } | { soort: "sleutel"; sleutel: string } | { soort: "uitzetten" } | { soort: "vervalt"; dagen: AiGeldigheid; geldigTot: string };
+type Open =
+  | { soort: "maken"; niveau?: AiNiveau }
+  | { soort: "lager" }
+  | { soort: "sleutel"; sleutel: string } | { soort: "uitzetten" } | { soort: "vervalt"; dagen: AiGeldigheid; geldigTot: string };
 
+const NIVEAUS = AI_NIVEAU.map((n) => ({ waarde: n, label: AI_NIVEAU_LABEL[n] }));
 const GELDIGHEID = AI_GELDIGHEID.map((d) => ({ waarde: d, label: AI_GELDIGHEID_LABEL[d] }));
 
 export function AiKoppelingTab() {
@@ -54,7 +60,7 @@ function Slot() {
         <div className="lhv-mono lhv-slotblok__kicker">Niet in deze versie · zit in Topklasse</div>
         <h2 className="lhv-slotblok__titel">MCP-koppeling zit in Topklasse</h2>
         <p className="lhv-slotblok__tekst">
-          Vragen stellen over je club vanuit een AI-app, zoals Claude, hoort bij Topklasse. De huidige versie van de club staat bij Club, Gegevens.
+          Vragen stellen en beheerwerk laten doen vanuit een AI-app, zoals Claude, hoort bij Topklasse. De huidige versie van de club staat bij Club, Gegevens.
         </p>
         <p className="lhv-slotblok__tekst lhv-slotblok__contact">
           <IconMail {...ICOON} />
@@ -79,15 +85,15 @@ function Koppeling() {
     void qc.invalidateQueries({ queryKey: ["overzicht", clubId] });
   };
   const wijzigen = useMutation({
-    mutationFn: (p: { geldigheidDagen: AiGeldigheid; vervaltBevestigd?: boolean }) =>
+    mutationFn: (p: { niveau?: AiNiveau; geldigheidDagen?: AiGeldigheid; vervaltBevestigd?: boolean }) =>
       api<AiKoppeling>(pad("/ai-koppeling"), { methode: "PATCH", body: { versie: q.data!.versie, ...p } }),
-    onSuccess: (nieuw) => {
+    onSuccess: (nieuw, p) => {
       verwerk(nieuw);
       setOpen(null);
-      toast("Geldigheid opgeslagen");
+      toast(p.niveau ? "De sleutel mag alleen nog lezen" : "Geldigheid opgeslagen");
     },
     onError: (e, p) => {
-      if (e instanceof ApiFout && e.fout === "ai_sleutel_vervalt") return setOpen({ soort: "vervalt", dagen: p.geldigheidDagen, geldigTot: String(e.gegevens.geldigTot) });
+      if (e instanceof ApiFout && e.fout === "ai_sleutel_vervalt" && p.geldigheidDagen) return setOpen({ soort: "vervalt", dagen: p.geldigheidDagen, geldigTot: String(e.gegevens.geldigTot) });
       setOpen(null);
       meld(e);
     },
@@ -109,6 +115,13 @@ function Koppeling() {
   if (!q.data) return <SkeletBlok regels={10} />;
   const k = q.data;
   const maken = () => setOpen({ soort: "maken" });
+  const aantalOpen = k.openVoorstellen.length;
+  /** Terug naar Lezen geldt direct, na een vraag als er voorstellen vervallen; bewerken vraagt een nieuwe sleutel (MCP-BEH-06). */
+  const kiesNiveau = (niveau: AiNiveau) => {
+    if (niveau === "bewerken") setOpen({ soort: "maken", niveau });
+    else if (aantalOpen) setOpen({ soort: "lager" });
+    else wijzigen.mutate({ niveau });
+  };
   return (
     <>
       {!k.beschikbaar && (
@@ -136,9 +149,12 @@ function Koppeling() {
             </div>
           )}
           {k.stand === "verlopen" ? (
-            <Verlopen k={k} bijMaken={maken} />
+            <>
+              <Verlopen k={k} bijMaken={maken} />
+              {aantalOpen > 0 && <Voorstellen k={k} />}
+            </>
           ) : (
-            <Aan k={k} bijVervangen={maken} bezig={wijzigen.isPending} bijGeldigheid={(geldigheidDagen) => wijzigen.mutate({ geldigheidDagen })} />
+            <Aan k={k} bijVervangen={maken} bezig={wijzigen.isPending} bijNiveau={kiesNiveau} bijGeldigheid={(geldigheidDagen) => wijzigen.mutate({ geldigheidDagen })} />
           )}
           <Voet bijUitzetten={() => setOpen({ soort: "uitzetten" })} />
         </>
@@ -146,6 +162,7 @@ function Koppeling() {
       {open?.soort === "maken" && (
         <SleutelMaken
           k={k}
+          startniveau={open.niveau ?? k.niveau}
           bijSluiten={() => setOpen(null)}
           bijGemaakt={(g) => {
             verwerk(g.koppeling);
@@ -174,7 +191,32 @@ function Koppeling() {
             <>
               <strong>De clubsleutel werkt direct niet meer.</strong> Zet je de koppeling later weer aan, dan maak je een nieuwe.
             </>
+            {aantalOpen > 0 && <VervaltTekst n={aantalOpen} />}
             <>Gegevens die al in een AI-app staan, haal je hiermee niet terug.</>
+          </Gevolgen>
+        </Venster>
+      )}
+      {open?.soort === "lager" && (
+        <Venster
+          kicker="Club · MCP-koppeling"
+          titel="Alleen nog lezen?"
+          bijSluiten={() => setOpen(null)}
+          voet={
+            <>
+              <button type="button" className="lhv-knop lhv-knop--secundair" onClick={() => setOpen(null)}>
+                Annuleren
+              </button>
+              <button type="button" className="lhv-knop lhv-knop--gevaar" disabled={wijzigen.isPending} onClick={() => wijzigen.mutate({ niveau: "lezen" })}>
+                Terug naar Lezen
+              </button>
+            </>
+          }
+        >
+          <Gevolgen>
+            <>
+              <strong>De AI-app kan direct niets meer wijzigen.</strong> Weer laten bewerken vraagt een nieuwe sleutel.
+            </>
+            <VervaltTekst n={aantalOpen} />
           </Gevolgen>
         </Venster>
       )}
@@ -223,10 +265,12 @@ function Waarschuwing({ titel, children }: { titel: string; children: ReactNode 
   );
 }
 
+const VervaltTekst = ({ n }: { n: number }) => <>{n === 1 ? "Het open voorstel vervalt." : `De ${n} open voorstellen vervallen.`}</>;
+
 function Gevolgen({ children }: { children: ReactNode[] }) {
   return (
     <ul className="lhv-gevolgen">
-      {children.map((c, i) => (
+      {children.filter(Boolean).map((c, i) => (
         <li key={i}>
           <IconAlertTriangle {...ICOON} />
           <span>{c}</span>
@@ -254,8 +298,8 @@ function Uit({ beschikbaar, bijAanzetten }: { beschikbaar: boolean; bijAanzetten
         <span className="lhv-status">Uit</span>
       </Kop>
       <p className="lhv-aikoppeling__inleiding">
-        Stel vragen over je club vanuit een AI-app, zoals Claude. Bijvoorbeeld: "Welke spelers van O9 zitten nog niet in een team?" Jij maakt de clubsleutel en
-        bepaalt wie hem krijgt.
+        Stel vragen over je club en laat beheerwerk doen vanuit een AI-app, zoals Claude. Bijvoorbeeld: "Welke spelers van O9 zitten nog niet in een team?" Jij
+        maakt de clubsleutel en bepaalt wie hem krijgt.
       </p>
       <div className="lhv-aikoppeling__kaarten">
         <div>
@@ -285,16 +329,46 @@ function Uit({ beschikbaar, bijAanzetten }: { beschikbaar: boolean; bijAanzetten
           <IconPlugConnected {...ICOON} />
           MCP-koppeling aanzetten
         </button>
-        <span className="lhv-veld__hulp">Je kiest daarna hoe lang de sleutel geldig is.</span>
+        <span className="lhv-veld__hulp">Je kiest daarna wat de sleutel mag en hoe lang hij geldig is.</span>
       </div>
     </section>
   );
 }
 
-function Aan({ k, bijVervangen, bijGeldigheid, bezig }: { k: AiKoppeling; bijVervangen: () => void; bijGeldigheid: (d: AiGeldigheid) => void; bezig: boolean }) {
+function Voorstellen({ k }: { k: AiKoppeling }) {
+  const link = useBeheerLink();
+  return (
+    <section className="lhv-aikoppeling__voorstellen" aria-labelledby="ai-voorstellen">
+      <Kop id="ai-voorstellen" titel="Open voorstellen">
+        <span className="lhv-mono">{k.openVoorstellen.length}</span>
+      </Kop>
+      {k.openVoorstellen.length === 0 ? (
+        <p className="lhv-veld__hulp">Geen open voorstellen. Grotere wijzigingen vanuit de AI-app keur je hier eerst goed.</p>
+      ) : (
+        <ul>
+          {k.openVoorstellen.map((v) => (
+            <li key={v.id}>
+              <Link to={link(`/beheer/club/mcp-koppeling/voorstel/${v.id}`)}>
+                <span className="lhv-stip" aria-hidden="true" />
+                <span>
+                  <strong>{v.titel}</strong>
+                  <span>{voorstelTekst(v)}</span>
+                </span>
+                <IconChevronRight {...ICOON} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+type AanProps = { k: AiKoppeling; bijVervangen: () => void; bijNiveau: (n: AiNiveau) => void; bijGeldigheid: (d: AiGeldigheid) => void; bezig: boolean };
+function Aan({ k, bijVervangen, bijNiveau, bijGeldigheid, bezig }: AanProps) {
   const s = k.sleutel!;
   return (
-    <div className="lhv-tweeblok">
+    <div className="lhv-tweeblok lhv-aikoppeling__raster">
       <div className="lhv-aikoppeling__kolom">
         <section className="lhv-instelgroep" aria-labelledby="ai-sleutel">
           <Kop id="ai-sleutel" titel="Clubsleutel">
@@ -320,12 +394,18 @@ function Aan({ k, bijVervangen, bijGeldigheid, bezig }: { k: AiKoppeling; bijVer
         </section>
         <section className="lhv-instelgroep" aria-labelledby="ai-instellingen">
           <Kop id="ai-instellingen" titel="Instellingen" />
-          <div className="lhv-instelling">
+          <div className="lhv-instelling lhv-instelling--onder">
             <div>
               <strong>Wat de sleutel mag</strong>
-              <p>De AI-app leest gegevens en kan niets wijzigen.</p>
+              <p>Terug naar Lezen geldt direct. Van Lezen naar bewerken vraagt een nieuwe sleutel.</p>
             </div>
-            <strong>{AI_NIVEAU_LABEL[k.niveau]}</strong>
+            <Segment
+              label="Wat de sleutel mag"
+              opties={NIVEAUS}
+              waarde={k.niveau}
+              uit={bezig || (k.niveau === "lezen" && !k.beschikbaar)}
+              bijWijzigen={(n) => n !== k.niveau && bijNiveau(n)}
+            />
           </div>
           <div className="lhv-instelling lhv-instelling--onder">
             <div>
@@ -336,6 +416,7 @@ function Aan({ k, bijVervangen, bijGeldigheid, bezig }: { k: AiKoppeling; bijVer
           </div>
         </section>
       </div>
+      {(k.niveau === "bewerken" || k.openVoorstellen.length > 0) && <Voorstellen k={k} />}
       <section className="lhv-aikoppeling__verbinden" aria-labelledby="ai-verbinden">
         <Kop id="ai-verbinden" titel="Verbinden" />
         <Kopieerveld label="Adres van de koppeling" waarde={k.adres} gekopieerd="Adres gekopieerd" />
@@ -380,7 +461,7 @@ function Voet({ bijUitzetten }: { bijUitzetten: () => void }) {
       <span>
         <IconHistory {...ICOON} size={16} />
         <span>
-          Wat de AI-app leest, staat in het <Link to={link("/beheer/privacy/logboek?kanaal=ai_koppeling")}>logboek</Link>.
+          Wat de AI-app leest en wijzigt, staat in het <Link to={link("/beheer/privacy/logboek?kanaal=ai_koppeling")}>logboek</Link>.
         </span>
       </span>
       <button type="button" className="lhv-knop lhv-knop--gevaar" onClick={bijUitzetten}>
@@ -416,8 +497,9 @@ function Kopieerveld({ label, waarde, gekopieerd }: { label: string; waarde: str
 }
 
 /** Aanzetten, een nieuwe sleutel na verlopen, en vervangen: steeds met een code uit de authenticator-app (MCP-SLE-03). */
-function SleutelMaken({ k, bijSluiten, bijGemaakt }: { k: AiKoppeling; bijSluiten: () => void; bijGemaakt: (g: Gemaakt) => void }) {
+function SleutelMaken({ k, startniveau, bijSluiten, bijGemaakt }: { k: AiKoppeling; startniveau: AiNiveau; bijSluiten: () => void; bijGemaakt: (g: Gemaakt) => void }) {
   const { pad } = useClubpad();
+  const [niveau, setNiveau] = useState<AiNiveau>(k.stand === "uit" ? "lezen" : startniveau);
   const [dagen, setDagen] = useState<AiGeldigheid>(k.stand === "uit" ? AI_GELDIGHEID_STANDAARD : k.geldigheidDagen);
   const [akkoord, setAkkoord] = useState(false);
   const [code, setCode] = useState("");
@@ -429,7 +511,7 @@ function SleutelMaken({ k, bijSluiten, bijGemaakt }: { k: AiKoppeling; bijSluite
     mutationFn: () =>
       api<Gemaakt>(pad("/ai-koppeling/sleutel"), {
         methode: "POST",
-        body: { niveau: "lezen", geldigheidDagen: dagen, code, ...(aanzetten ? { akkoord: AI_AKKOORD_VERSIE } : {}) },
+        body: { niveau, geldigheidDagen: dagen, code, ...(aanzetten ? { akkoord: AI_AKKOORD_VERSIE } : {}) },
       }),
     // De sleutel staat in het antwoord: niet langer bewaren dan nodig.
     gcTime: 0,
@@ -465,8 +547,18 @@ function SleutelMaken({ k, bijSluiten, bijGemaakt }: { k: AiKoppeling; bijSluite
             <strong>De oude sleutel werkt direct niet meer</strong>, voor iedereen die hem gebruikt.
           </>
           <>Vul de nieuwe sleutel opnieuw in bij elke AI-app die hem nodig heeft. In Claude verwijder je de connector en voeg je hem opnieuw toe.</>
+          {k.openVoorstellen.length > 0 && <VervaltTekst n={k.openVoorstellen.length} />}
         </Gevolgen>
       )}
+      <div className="lhv-aikoppeling__veld">
+        <span className="lhv-veld__label">Wat mag de sleutel?</span>
+        <Segment label="Wat mag de sleutel?" opties={NIVEAUS} waarde={niveau} bijWijzigen={setNiveau} />
+        <span className="lhv-veld__hulp">
+          {niveau === "lezen"
+            ? "Bewerken kan later ook, met een nieuwe sleutel."
+            : "De AI-app wijzigt dan ook gegevens. Grotere wijzigingen keur je eerst goed in de beheermodule."}
+        </span>
+      </div>
       <div className="lhv-aikoppeling__veld">
         <span className="lhv-veld__label">Hoe lang is hij geldig?</span>
         <Segment label="Hoe lang is hij geldig?" opties={GELDIGHEID} waarde={dagen} bijWijzigen={setDagen} />

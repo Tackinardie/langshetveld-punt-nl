@@ -211,6 +211,7 @@ const VELDNAAM: Record<string, string> = {
   geldigheidDagen: "Geldigheid (dagen)",
   geldigTot: "Geldig tot en met",
   aantalSpelers: "Aantal spelers",
+  openVoorstellen: "Open voorstellen",
 };
 export function veldnaam(veld: string): string {
   if (VELDNAAM[veld]) return VELDNAAM[veld];

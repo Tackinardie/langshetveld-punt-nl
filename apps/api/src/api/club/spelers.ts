@@ -77,7 +77,7 @@ type B = Pick<Beheercontext, "heleClub">;
 type Teamjson = Teamnaamrij & { teamId: string; type: (typeof LIDMAATSCHAP_TYPE)[number]; rugnummer: number | null };
 type Onbeschikbaar = { id: string; soort: (typeof ONBESCHIKBAARHEID)[number]; van: string; tot: string | null };
 
-type Spelerrij = {
+export type Spelerrij = {
   id: string;
   voornaam: string | null;
   tussenvoegsel: string | null;
@@ -420,6 +420,121 @@ async function vertrek(db: Database, s: Spelerrij, vertrekdatum: string) {
   });
 }
 
+// --- Wijzigen: gedeeld door de routes en de MCP-koppeling (MCP-GEB-01) ------------------------------
+
+/** Speler toevoegen, met controle op dubbel, team en bereik (S16). Ook voor de MCP-koppeling. */
+export async function voegSpelerToe(db: Database, b: B, body: z.output<typeof spelerAanmaken>): Promise<{ id: string; seizoen: Seizoen }> {
+  if (body.fotoToestemming !== null && !(await fotosToegestaan(db))) {
+    throw veldFout("fotoToestemming", "ongeldig", "Profielfoto's van spelers staan uit bij deze club");
+  }
+  const doel = body.team ? await teamVoorWijzigen(db, b, body.team.teamId).catch(alsVeldfout("team.teamId")) : null;
+  const seizoen = doel?.seizoen ?? (await seizoenVoorSpelers(db));
+  if (!body.dubbelBevestigd) {
+    const d = await dubbele(db, b, seizoen, body);
+    if (d.length) {
+      const naam = `${d[0]!.naam} uit ${d[0]!.geboortejaar}`;
+      throw new ApiFout(409, "mogelijk_dubbel", { melding: `Er is al een speler ${naam}`, spelers: d });
+    }
+  }
+  const id = await maakSpeler(db, body);
+  await zetContacten(db, id, body.contacten);
+  if (doel && body.team) {
+    await voegSpelersToe(db, b, doel.team, doel.seizoen, [{ spelerId: id, type: body.team.type, rugnummer: body.team.rugnummer }]).catch(
+      (f: unknown) => {
+        throw herschrijfVeld(f, "spelers.0.", "team.");
+      },
+    );
+  }
+  await vereisBinnenBereik(db, b, seizoen, id);
+  return { id, seizoen };
+}
+
+/** De actuele gegevens voor de melding dat iemand anders intussen iets wijzigde (B5). */
+type Actueel = (s: Spelerrij, seizoen: Seizoen) => Promise<unknown>;
+
+/** Spelergegevens wijzigen (S16). De aanroeper haalt een vervallen foto (fotoWeg) na de transactie uit de opslag. */
+export async function wijzigSpeler(db: Database, b: B, spelerId: string, body: z.output<typeof spelerWijzigen>, actueel: Actueel) {
+  const seizoen = await seizoenVoorSpelers(db);
+  const s = await eenSpeler(db, b, seizoen, spelerId, true);
+  if (s.status === "geanonimiseerd") throw new ApiFout(409, "geanonimiseerd");
+  controleerVersie(s, body.versie, await actueel(s, seizoen));
+  const { versie: _, contacten, fotoToestemming, ...velden } = body;
+  let fotoWeg: string | null = null;
+  const huidig = await db.execute<{ foto_toestemming: boolean | null; profielfoto: string | null }>(
+    sql`select foto_toestemming, profielfoto from speler where id = ${s.id}::uuid`,
+  );
+  const oud = {
+    voornaam: s.voornaam,
+    tussenvoegsel: s.tussenvoegsel,
+    achternaam: s.achternaam,
+    geboortejaar: s.geboortejaar,
+    geslacht: s.geslacht,
+    knvbRelatienummer: s.knvbRelatienummer,
+    voorkeursvoet: s.voorkeursvoet,
+    voorkeursposities: s.voorkeursposities,
+    fotoToestemming: huidig.rows[0]!.foto_toestemming,
+  };
+  if (fotoToestemming !== undefined && fotoToestemming !== oud.fotoToestemming && !(await fotosToegestaan(db))) {
+    throw veldFout("fotoToestemming", "ongeldig", "Profielfoto's van spelers staan uit bij deze club");
+  }
+  const wijzigingen = verschillen(oud as Record<string, unknown>, { ...velden, fotoToestemming } as Record<string, unknown>);
+  const n = { ...oud, ...Object.fromEntries(wijzigingen.map((w) => [w.veld, w.nieuw])) } as typeof oud;
+  if (wijzigingen.length) {
+    const foto = wijzigingen.some((w) => w.veld === "fotoToestemming");
+    await db.execute(sql`
+      update speler set voornaam = ${n.voornaam}, tussenvoegsel = ${n.tussenvoegsel}, achternaam = ${n.achternaam},
+        geboortejaar = ${n.geboortejaar}, geslacht = ${n.geslacht}, knvb_relatienummer = ${n.knvbRelatienummer},
+        voorkeursvoet = ${n.voorkeursvoet}, voorkeursposities = ${lijstParam(n.voorkeursposities, "text")}
+        ${foto ? sql`, foto_toestemming = ${n.fotoToestemming}, foto_toestemming_datum = ${n.fotoToestemming === null ? null : sql`current_date`},
+          foto_toestemming_door = ${n.fotoToestemming === null ? null : sql`huidig_staflid()`}` : sql``}
+        ${foto && n.fotoToestemming !== true ? sql`, profielfoto = null` : sql``}
+      where id = ${s.id}::uuid`);
+    if (foto && n.fotoToestemming !== true) fotoWeg = huidig.rows[0]!.profielfoto;
+  }
+  if (contacten !== undefined) {
+    const oudeContacten = await db.execute<Contact>(sql`
+      select naam, relatie, email, telefoon from contactpersoon where speler_id = ${s.id}::uuid order by volgorde`);
+    if (JSON.stringify(oudeContacten.rows) !== JSON.stringify(contacten)) {
+      await zetContacten(db, s.id, contacten);
+      await db.execute(sql`update speler set gewijzigd_op = now() where id = ${s.id}::uuid`);
+      // Contactgegevens zelf komen niet in het logboek; alleen dat ze zijn gewijzigd.
+      wijzigingen.push({ veld: "contacten", oud: oudeContacten.rows.length, nieuw: contacten.length });
+    }
+  }
+  await log(db, { actie: "gewijzigd", objecttype: "speler", objectId: s.id, spelerId: s.id, wijzigingen });
+  await vereisBinnenBereik(db, b, seizoen, s.id);
+  return { oud: s, seizoen, wijzigingen, fotoWeg };
+}
+
+/** Op vertrokken zetten (S15). */
+export async function zetVertrokken(db: Database, b: B, spelerId: string, body: z.output<typeof vertrekken>, actueel: Actueel) {
+  const seizoen = await seizoenVoorSpelers(db);
+  const s = await eenSpeler(db, b, seizoen, spelerId, true);
+  controleerVersie(s, body.versie, await actueel(s, seizoen));
+  await vertrek(db, s, body.vertrekdatum);
+  return { oud: s, seizoen };
+}
+
+/** Een vertrokken speler terugzetten (S15, D3). */
+export async function zetTerug(db: Database, b: B, spelerId: string, versie: string, actueel: Actueel) {
+  const seizoen = await seizoenVoorSpelers(db);
+  const s = await eenSpeler(db, b, seizoen, spelerId, true);
+  controleerVersie(s, versie, await actueel(s, seizoen));
+  if (s.status !== "vertrokken") throw new ApiFout(409, "niet_vertrokken", { melding: "Deze speler is niet vertrokken" });
+  await db.execute(sql`update speler set status = 'actief', vertrekdatum = null, vertrokken_op = null where id = ${s.id}::uuid`);
+  await log(db, {
+    actie: "gewijzigd",
+    objecttype: "speler",
+    objectId: s.id,
+    spelerId: s.id,
+    wijzigingen: [
+      { veld: "status", oud: "vertrokken", nieuw: "actief" },
+      { veld: "vertrekdatum", oud: s.vertrekdatum, nieuw: null },
+    ],
+  });
+  return { oud: s, seizoen };
+}
+
 // --- Export ---------------------------------------------------------------------------------------
 
 const csvVeld = (v: unknown) => {
@@ -512,29 +627,7 @@ export async function spelerroutes(app: FastifyInstance, omg: AuthOmgeving) {
     async (req, reply) => {
       const detail = await inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const body = req.body;
-        if (body.fotoToestemming !== null && !(await fotosToegestaan(db))) {
-          throw veldFout("fotoToestemming", "ongeldig", "Profielfoto's van spelers staan uit bij deze club");
-        }
-        const doel = body.team ? await teamVoorWijzigen(db, b, body.team.teamId).catch(alsVeldfout("team.teamId")) : null;
-        const seizoen = doel?.seizoen ?? (await seizoenVoorSpelers(db));
-        if (!body.dubbelBevestigd) {
-          const d = await dubbele(db, b, seizoen, body);
-          if (d.length) {
-            const naam = `${d[0]!.naam} uit ${d[0]!.geboortejaar}`;
-            throw new ApiFout(409, "mogelijk_dubbel", { melding: `Er is al een speler ${naam}`, spelers: d });
-          }
-        }
-        const id = await maakSpeler(db, body);
-        await zetContacten(db, id, body.contacten);
-        if (doel && body.team) {
-          await voegSpelersToe(db, b, doel.team, doel.seizoen, [{ spelerId: id, type: body.team.type, rugnummer: body.team.rugnummer }]).catch(
-            (f: unknown) => {
-              throw herschrijfVeld(f, "spelers.0.", "team.");
-            },
-          );
-        }
-        await vereisBinnenBereik(db, b, seizoen, id);
+        const { id, seizoen } = await voegSpelerToe(db, b, req.body);
         return actueelDetail(opslag, db, b, seizoen, id);
       });
       void reply.code(201);
@@ -671,55 +764,9 @@ export async function spelerroutes(app: FastifyInstance, omg: AuthOmgeving) {
       let fotoWeg: string | null = null;
       const detail = await inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const seizoen = await seizoenVoorSpelers(db);
-        const s = await eenSpeler(db, b, seizoen, req.params.spelerId, true);
-        if (s.status === "geanonimiseerd") throw new ApiFout(409, "geanonimiseerd");
-        controleerVersie(s, req.body.versie, await detailVan(opslag, db, b, seizoen, s));
-        const { versie: _, contacten, fotoToestemming, ...velden } = req.body;
-        const huidig = await db.execute<{ foto_toestemming: boolean | null; profielfoto: string | null }>(
-          sql`select foto_toestemming, profielfoto from speler where id = ${s.id}::uuid`,
-        );
-        const oud = {
-          voornaam: s.voornaam,
-          tussenvoegsel: s.tussenvoegsel,
-          achternaam: s.achternaam,
-          geboortejaar: s.geboortejaar,
-          geslacht: s.geslacht,
-          knvbRelatienummer: s.knvbRelatienummer,
-          voorkeursvoet: s.voorkeursvoet,
-          voorkeursposities: s.voorkeursposities,
-          fotoToestemming: huidig.rows[0]!.foto_toestemming,
-        };
-        if (fotoToestemming !== undefined && fotoToestemming !== oud.fotoToestemming && !(await fotosToegestaan(db))) {
-          throw veldFout("fotoToestemming", "ongeldig", "Profielfoto's van spelers staan uit bij deze club");
-        }
-        const wijzigingen = verschillen(oud as Record<string, unknown>, { ...velden, fotoToestemming } as Record<string, unknown>);
-        const n = { ...oud, ...Object.fromEntries(wijzigingen.map((w) => [w.veld, w.nieuw])) } as typeof oud;
-        if (wijzigingen.length) {
-          const foto = wijzigingen.some((w) => w.veld === "fotoToestemming");
-          await db.execute(sql`
-            update speler set voornaam = ${n.voornaam}, tussenvoegsel = ${n.tussenvoegsel}, achternaam = ${n.achternaam},
-              geboortejaar = ${n.geboortejaar}, geslacht = ${n.geslacht}, knvb_relatienummer = ${n.knvbRelatienummer},
-              voorkeursvoet = ${n.voorkeursvoet}, voorkeursposities = ${lijstParam(n.voorkeursposities, "text")}
-              ${foto ? sql`, foto_toestemming = ${n.fotoToestemming}, foto_toestemming_datum = ${n.fotoToestemming === null ? null : sql`current_date`},
-                foto_toestemming_door = ${n.fotoToestemming === null ? null : sql`huidig_staflid()`}` : sql``}
-              ${foto && n.fotoToestemming !== true ? sql`, profielfoto = null` : sql``}
-            where id = ${s.id}::uuid`);
-          if (foto && n.fotoToestemming !== true) fotoWeg = huidig.rows[0]!.profielfoto;
-        }
-        if (contacten !== undefined) {
-          const oudeContacten = await db.execute<Contact>(sql`
-            select naam, relatie, email, telefoon from contactpersoon where speler_id = ${s.id}::uuid order by volgorde`);
-          if (JSON.stringify(oudeContacten.rows) !== JSON.stringify(contacten)) {
-            await zetContacten(db, s.id, contacten);
-            await db.execute(sql`update speler set gewijzigd_op = now() where id = ${s.id}::uuid`);
-            // Contactgegevens zelf komen niet in het logboek; alleen dat ze zijn gewijzigd.
-            wijzigingen.push({ veld: "contacten", oud: oudeContacten.rows.length, nieuw: contacten.length });
-          }
-        }
-        await log(db, { actie: "gewijzigd", objecttype: "speler", objectId: s.id, spelerId: s.id, wijzigingen });
-        await vereisBinnenBereik(db, b, seizoen, s.id);
-        return actueelDetail(opslag, db, b, seizoen, s.id);
+        const r = await wijzigSpeler(db, b, req.params.spelerId, req.body, (s, seizoen) => detailVan(opslag, db, b, seizoen, s));
+        fotoWeg = r.fotoWeg;
+        return actueelDetail(opslag, db, b, r.seizoen, req.params.spelerId);
       });
       await verwijderStil(opslag, fotoWeg, (f) => req.log.warn({ err: f }, "Profielfoto niet verwijderd"));
       return detail;
@@ -868,11 +915,8 @@ export async function spelerroutes(app: FastifyInstance, omg: AuthOmgeving) {
     async (req) =>
       inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const seizoen = await seizoenVoorSpelers(db);
-        const s = await eenSpeler(db, b, seizoen, req.params.spelerId, true);
-        controleerVersie(s, req.body.versie, await detailVan(opslag, db, b, seizoen, s));
-        await vertrek(db, s, req.body.vertrekdatum);
-        return actueelDetail(opslag, db, b, seizoen, s.id);
+        const { seizoen } = await zetVertrokken(db, b, req.params.spelerId, req.body, (s, seizoen) => detailVan(opslag, db, b, seizoen, s));
+        return actueelDetail(opslag, db, b, seizoen, req.params.spelerId);
       }),
   );
 
@@ -885,22 +929,8 @@ export async function spelerroutes(app: FastifyInstance, omg: AuthOmgeving) {
     async (req) =>
       inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const seizoen = await seizoenVoorSpelers(db);
-        const s = await eenSpeler(db, b, seizoen, req.params.spelerId, true);
-        controleerVersie(s, req.body.versie, await detailVan(opslag, db, b, seizoen, s));
-        if (s.status !== "vertrokken") throw new ApiFout(409, "niet_vertrokken", { melding: "Deze speler is niet vertrokken" });
-        await db.execute(sql`update speler set status = 'actief', vertrekdatum = null, vertrokken_op = null where id = ${s.id}::uuid`);
-        await log(db, {
-          actie: "gewijzigd",
-          objecttype: "speler",
-          objectId: s.id,
-          spelerId: s.id,
-          wijzigingen: [
-            { veld: "status", oud: "vertrokken", nieuw: "actief" },
-            { veld: "vertrekdatum", oud: s.vertrekdatum, nieuw: null },
-          ],
-        });
-        return actueelDetail(opslag, db, b, seizoen, s.id);
+        const { seizoen } = await zetTerug(db, b, req.params.spelerId, req.body.versie, (s, seizoen) => detailVan(opslag, db, b, seizoen, s));
+        return actueelDetail(opslag, db, b, seizoen, req.params.spelerId);
       }),
   );
 

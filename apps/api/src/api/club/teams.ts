@@ -29,7 +29,7 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { AuthOmgeving } from "../../auth/omgeving.js";
 import type { Database } from "../../db/verbinding.js";
-import { inClub } from "../beheer.js";
+import { inClub, type Beheercontext } from "../beheer.js";
 import { ApiFout, veldFout } from "../fout.js";
 import { log } from "../logboek.js";
 import { kiesSeizoen, seizoenKort, vereisOpenSeizoen, type Seizoen } from "../seizoen.js";
@@ -275,6 +275,174 @@ async function herstel(db: Database, team: Teamrij, seizoen: Seizoen) {
 
 type Trainingoud = { dag: number; begintijd: string; eindtijd: string; veld_id: string | null; deelveld: string | null };
 
+// --- Wijzigen: gedeeld door de routes en de MCP-koppeling (MCP-GEB-01) ------------------------------
+
+type B = Pick<Beheercontext, "heleClub">;
+
+/** Team aanmaken met staf en spelers (S13). Het melden van nieuwe rollen doet de route. */
+export async function maakTeam(db: Database, b: B, body: z.output<typeof teamAanmaken>) {
+  const seizoen = await kiesSeizoen(db, body.seizoen);
+  vereisOpenSeizoen(seizoen);
+  const c = await controleerCategorie(db, body);
+  await controleerVolgnummer(db, seizoen.id, c, body.volgnummer);
+  const club = await clubwaarden(db, seizoen.id, c);
+  const { waarden: w, afwijkend } = spelvormMet(club, body, club);
+
+  const stafleden = [...new Set(body.staf.map((s) => s.staflidId))];
+  if (stafleden.length) {
+    const bekend = await db.execute<{ id: string }>(sql`
+      select id from staflid where id = any(${lijstParam(stafleden, "uuid")}) and status = 'actief'`);
+    const ids = new Set(bekend.rows.map((x) => x.id));
+    const i = body.staf.findIndex((s) => !ids.has(s.staflidId));
+    if (i >= 0) throw veldFout(`staf.${i}.staflidId`, "onbekend", "Dit staflid bestaat niet (meer)");
+  }
+
+  const n = await db.execute<{ id: string }>(sql`
+    insert into team (club_id, seizoen_id, categorie, leeftijdsklasse, veteranencategorie_id, volgnummer, spelvorm, periodes,
+      minuten_per_periode, time_out, wisselregel, max_wissels, veldafmeting, spelvorm_afwijkend, niveau)
+    values (huidige_club(), ${seizoen.id}::uuid, ${c.categorie}, ${c.leeftijdsklasse}, ${c.veteranencategorieId}::uuid,
+      ${body.volgnummer}, ${w.spelvorm}, ${w.periodes}, ${w.minutenPerPeriode}, ${w.timeOut}, ${w.wisselregel},
+      ${w.maxWissels}, ${w.veldafmeting}, ${afwijkend}, ${body.niveau})
+    returning id`);
+  const id = n.rows[0]!.id;
+  const naam = teamnaam({ ...c, volgnummer: body.volgnummer });
+  await log(db, { actie: "aangemaakt", objecttype: "team", objectId: id, objectnaam: naam });
+
+  const rollen = [...new Map(body.staf.map((s) => [`${s.staflidId}|${s.rol}`, s])).values()];
+  for (const s of rollen) {
+    const sr = await db.execute<{ id: string }>(sql`
+      insert into stafrol (club_id, staflid_id, team_id, rol)
+      values (huidige_club(), ${s.staflidId}::uuid, ${id}::uuid, ${s.rol}) returning id`);
+    await log(db, { actie: "rol_toegekend", objecttype: "stafrol", objectId: sr.rows[0]!.id, objectnaam: naam, staflidId: s.staflidId });
+  }
+  const team = await leesTeam(db, b, id, true);
+  if (body.spelers.length) await voegSpelersToe(db, b, team, seizoen, body.spelers);
+  return { id, naam, seizoen, stafleden };
+}
+
+/** Teamgegevens wijzigen (S13 bewerken). */
+export async function wijzigTeam(db: Database, b: B, teamId: string, body: z.output<typeof teamWijzigen>) {
+  const { team, seizoen } = await teamVoorWijzigen(db, b, teamId);
+  controleerVersie(team, body.versie, await detailVan(db, team, seizoen));
+  const nieuweCategorie = body.categorie !== undefined && body.categorie !== team.categorie;
+  const c = await controleerCategorie(db, {
+    categorie: body.categorie ?? team.categorie,
+    leeftijdsklasse: body.leeftijdsklasse !== undefined ? body.leeftijdsklasse : team.leeftijdsklasse,
+    veteranencategorieId: body.veteranencategorieId !== undefined ? body.veteranencategorieId : team.veteranencategorie_id,
+  });
+  const volgnummer = body.volgnummer ?? team.volgnummer;
+  await controleerVolgnummer(db, seizoen.id, c, volgnummer, team.id);
+  const club = await clubwaarden(db, seizoen.id, c);
+  const andereCategorie =
+    nieuweCategorie || c.leeftijdsklasse !== team.leeftijdsklasse || c.veteranencategorieId !== team.veteranencategorie_id;
+  // Bij een andere categorie volgt een team zonder Afwijkend de waarden van de nieuwe categorie.
+  const basis = andereCategorie && !team.spelvorm_afwijkend ? club : waardenVan(team);
+  const { waarden: w, afwijkend } = spelvormMet(basis, body, club);
+  const niveau = body.niveau !== undefined ? body.niveau : team.niveau;
+  const oud = {
+    categorie: team.categorie,
+    leeftijdsklasse: team.leeftijdsklasse,
+    veteranencategorieId: team.veteranencategorie_id,
+    volgnummer: team.volgnummer,
+    ...waardenVan(team),
+    spelvormAfwijkend: team.spelvorm_afwijkend,
+    niveau: team.niveau,
+  };
+  const nieuw = {
+    categorie: c.categorie,
+    leeftijdsklasse: c.leeftijdsklasse,
+    veteranencategorieId: c.veteranencategorieId,
+    volgnummer,
+    ...w,
+    spelvormAfwijkend: afwijkend,
+    niveau,
+  };
+  const wijzigingen = verschillen(oud as Record<string, unknown>, nieuw as Record<string, unknown>);
+  if (wijzigingen.length) {
+    await db.execute(sql`
+      update team set categorie = ${c.categorie}, leeftijdsklasse = ${c.leeftijdsklasse},
+        veteranencategorie_id = ${c.veteranencategorieId}::uuid, volgnummer = ${volgnummer},
+        spelvorm = ${w.spelvorm}, periodes = ${w.periodes}, minuten_per_periode = ${w.minutenPerPeriode},
+        time_out = ${w.timeOut}, wisselregel = ${w.wisselregel}, max_wissels = ${w.maxWissels},
+        veldafmeting = ${w.veldafmeting}, spelvorm_afwijkend = ${afwijkend}, niveau = ${niveau}
+      where id = ${team.id}::uuid`);
+    await log(db, {
+      actie: "gewijzigd",
+      objecttype: "team",
+      objectId: team.id,
+      objectnaam: teamnaam({ ...c, volgnummer }),
+      wijzigingen,
+    });
+  }
+  return { oud: team, seizoen, wijzigingen };
+}
+
+/** Team archiveren (S12); geeft de gevolgen zoals de bevestiging ze toont. */
+export async function archiveerTeam(db: Database, b: B, teamId: string, versie: string) {
+  const { team, seizoen } = await teamVoorWijzigen(db, b, teamId);
+  controleerVersie(team, versie, await detailVan(db, team, seizoen));
+  const gevolgen = await archiveerGevolgen(db, team.id);
+  await archiveer(db, team);
+  return { team, seizoen, gevolgen };
+}
+
+/** Gearchiveerd team herstellen (S12, D3). */
+export async function herstelTeam(db: Database, b: B, teamId: string, versie: string) {
+  const team = await leesTeam(db, b, teamId, true);
+  const seizoen = await kiesSeizoen(db, team.seizoen_id);
+  vereisOpenSeizoen(seizoen);
+  controleerVersie(team, versie, await detailVan(db, team, seizoen));
+  if (team.status !== "gearchiveerd") throw new ApiFout(409, "team_actief", { melding: "Dit team is niet gearchiveerd" });
+  const nietTerug = await herstel(db, team, seizoen);
+  return { team, seizoen, nietTerug };
+}
+
+/** De vaste trainingen van een team vervangen (S12). */
+export async function zetTrainingen(db: Database, b: B, teamId: string, body: z.output<typeof trainingenOpslaan>) {
+  const { team, seizoen } = await teamVoorWijzigen(db, b, teamId);
+  controleerVersie(team, body.versie, await detailVan(db, team, seizoen));
+  const trainingen = body.trainingen;
+  const veldIds = [...new Set(trainingen.flatMap((t) => (t.veldId ? [t.veldId] : [])))];
+  const velden = veldIds.length
+    ? await db.execute<{ id: string; opdeling: "niet" | "helften" | "kwarten" }>(sql`
+        select ve.id, ve.opdeling from veld ve
+        join accommodatie a on a.club_id = ve.club_id and a.id = ve.accommodatie_id and a.status = 'actief'
+        where ve.id = any(${lijstParam(veldIds, "uuid")})`)
+    : { rows: [] };
+  const opdeling = new Map(velden.rows.map((v) => [v.id, v.opdeling]));
+  trainingen.forEach((t, i) => {
+    if (t.veldId && !opdeling.has(t.veldId)) throw veldFout(`trainingen.${i}.veldId`, "onbekend", "Dit veld bestaat niet (meer)");
+    if (t.veldId && !deelveldPast(opdeling.get(t.veldId)!, t.deelveld)) {
+      throw veldFout(`trainingen.${i}.deelveld`, "ongeldige_keuze", "Dit veld heeft dit deelveld niet");
+    }
+  });
+  const oud = await db.execute<Trainingoud>(sql`
+    select dag, to_char(begintijd, 'HH24:MI') as begintijd, to_char(eindtijd, 'HH24:MI') as eindtijd, veld_id, deelveld
+    from vaste_training where team_id = ${team.id}::uuid order by dag, begintijd`);
+  await db.execute(sql`delete from vaste_training where team_id = ${team.id}::uuid`);
+  for (const t of trainingen) {
+    await db.execute(sql`
+      insert into vaste_training (club_id, team_id, dag, begintijd, eindtijd, veld_id, deelveld)
+      values (huidige_club(), ${team.id}::uuid, ${t.dag}, ${t.begintijd}::time, ${t.eindtijd}::time, ${t.veldId}::uuid, ${t.deelveld})`);
+  }
+  // W6: de trainingen tot het einde van het seizoen volgen de nieuwe vaste trainingen.
+  await planReeks(db, team.id);
+  const nieuw = [...trainingen]
+    .sort((a, c) => a.dag - c.dag || a.begintijd.localeCompare(c.begintijd))
+    .map((t) => ({ dag: t.dag, begintijd: t.begintijd, eindtijd: t.eindtijd, veld_id: t.veldId, deelveld: t.deelveld }));
+  if (JSON.stringify(oud.rows) !== JSON.stringify(nieuw)) {
+    await db.execute(sql`update team set gewijzigd_op = now() where id = ${team.id}::uuid`);
+    await log(db, {
+      actie: "gewijzigd",
+      objecttype: "vaste_training",
+      objectId: team.id,
+      objectnaam: naamVan(team),
+      wijzigingen: [{ veld: "trainingen", oud: oud.rows, nieuw }],
+    });
+  }
+  return { team, seizoen };
+}
+
 export async function teamroutes(app: FastifyInstance, omg: AuthOmgeving) {
   const r = app.withTypeProvider<ZodTypeProvider>();
   const pool = omg.pool;
@@ -340,43 +508,7 @@ export async function teamroutes(app: FastifyInstance, omg: AuthOmgeving) {
     async (req, reply) => {
       const b = req.beheer!;
       const { detail, gemeld } = await inClub(pool, req, async (db) => {
-        const body = req.body;
-        const seizoen = await kiesSeizoen(db, body.seizoen);
-        vereisOpenSeizoen(seizoen);
-        const c = await controleerCategorie(db, body);
-        await controleerVolgnummer(db, seizoen.id, c, body.volgnummer);
-        const club = await clubwaarden(db, seizoen.id, c);
-        const { waarden: w, afwijkend } = spelvormMet(club, body, club);
-
-        const stafleden = [...new Set(body.staf.map((s) => s.staflidId))];
-        if (stafleden.length) {
-          const bekend = await db.execute<{ id: string }>(sql`
-            select id from staflid where id = any(${lijstParam(stafleden, "uuid")}) and status = 'actief'`);
-          const ids = new Set(bekend.rows.map((x) => x.id));
-          const i = body.staf.findIndex((s) => !ids.has(s.staflidId));
-          if (i >= 0) throw veldFout(`staf.${i}.staflidId`, "onbekend", "Dit staflid bestaat niet (meer)");
-        }
-
-        const n = await db.execute<{ id: string }>(sql`
-          insert into team (club_id, seizoen_id, categorie, leeftijdsklasse, veteranencategorie_id, volgnummer, spelvorm, periodes,
-            minuten_per_periode, time_out, wisselregel, max_wissels, veldafmeting, spelvorm_afwijkend, niveau)
-          values (huidige_club(), ${seizoen.id}::uuid, ${c.categorie}, ${c.leeftijdsklasse}, ${c.veteranencategorieId}::uuid,
-            ${body.volgnummer}, ${w.spelvorm}, ${w.periodes}, ${w.minutenPerPeriode}, ${w.timeOut}, ${w.wisselregel},
-            ${w.maxWissels}, ${w.veldafmeting}, ${afwijkend}, ${body.niveau})
-          returning id`);
-        const id = n.rows[0]!.id;
-        const naam = teamnaam({ ...c, volgnummer: body.volgnummer });
-        await log(db, { actie: "aangemaakt", objecttype: "team", objectId: id, objectnaam: naam });
-
-        const rollen = [...new Map(body.staf.map((s) => [`${s.staflidId}|${s.rol}`, s])).values()];
-        for (const s of rollen) {
-          const sr = await db.execute<{ id: string }>(sql`
-            insert into stafrol (club_id, staflid_id, team_id, rol)
-            values (huidige_club(), ${s.staflidId}::uuid, ${id}::uuid, ${s.rol}) returning id`);
-          await log(db, { actie: "rol_toegekend", objecttype: "stafrol", objectId: sr.rows[0]!.id, objectnaam: naam, staflidId: s.staflidId });
-        }
-        const team = await leesTeam(db, b, id, true);
-        if (body.spelers.length) await voegSpelersToe(db, b, team, seizoen, body.spelers);
+        const { id, seizoen, stafleden } = await maakTeam(db, b, req.body);
         const gemeld = await meldNieuweRollen(db, { appUrl: omg.appUrl, clubId: b.clubId, seizoen, teamId: id, staflidIds: stafleden });
         return { detail: await actueelDetail(db, b, id, seizoen), gemeld };
       });
@@ -404,60 +536,8 @@ export async function teamroutes(app: FastifyInstance, omg: AuthOmgeving) {
     async (req) =>
       inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const { team, seizoen } = await teamVoorWijzigen(db, b, req.params.teamId);
-        controleerVersie(team, req.body.versie, await detailVan(db, team, seizoen));
-        const body = req.body;
-        const nieuweCategorie = body.categorie !== undefined && body.categorie !== team.categorie;
-        const c = await controleerCategorie(db, {
-          categorie: body.categorie ?? team.categorie,
-          leeftijdsklasse: body.leeftijdsklasse !== undefined ? body.leeftijdsklasse : team.leeftijdsklasse,
-          veteranencategorieId: body.veteranencategorieId !== undefined ? body.veteranencategorieId : team.veteranencategorie_id,
-        });
-        const volgnummer = body.volgnummer ?? team.volgnummer;
-        await controleerVolgnummer(db, seizoen.id, c, volgnummer, team.id);
-        const club = await clubwaarden(db, seizoen.id, c);
-        const andereCategorie =
-          nieuweCategorie || c.leeftijdsklasse !== team.leeftijdsklasse || c.veteranencategorieId !== team.veteranencategorie_id;
-        // Bij een andere categorie volgt een team zonder Afwijkend de waarden van de nieuwe categorie.
-        const basis = andereCategorie && !team.spelvorm_afwijkend ? club : waardenVan(team);
-        const { waarden: w, afwijkend } = spelvormMet(basis, body, club);
-        const niveau = body.niveau !== undefined ? body.niveau : team.niveau;
-        const oud = {
-          categorie: team.categorie,
-          leeftijdsklasse: team.leeftijdsklasse,
-          veteranencategorieId: team.veteranencategorie_id,
-          volgnummer: team.volgnummer,
-          ...waardenVan(team),
-          spelvormAfwijkend: team.spelvorm_afwijkend,
-          niveau: team.niveau,
-        };
-        const nieuw = {
-          categorie: c.categorie,
-          leeftijdsklasse: c.leeftijdsklasse,
-          veteranencategorieId: c.veteranencategorieId,
-          volgnummer,
-          ...w,
-          spelvormAfwijkend: afwijkend,
-          niveau,
-        };
-        const wijzigingen = verschillen(oud as Record<string, unknown>, nieuw as Record<string, unknown>);
-        if (wijzigingen.length) {
-          await db.execute(sql`
-            update team set categorie = ${c.categorie}, leeftijdsklasse = ${c.leeftijdsklasse},
-              veteranencategorie_id = ${c.veteranencategorieId}::uuid, volgnummer = ${volgnummer},
-              spelvorm = ${w.spelvorm}, periodes = ${w.periodes}, minuten_per_periode = ${w.minutenPerPeriode},
-              time_out = ${w.timeOut}, wisselregel = ${w.wisselregel}, max_wissels = ${w.maxWissels},
-              veldafmeting = ${w.veldafmeting}, spelvorm_afwijkend = ${afwijkend}, niveau = ${niveau}
-            where id = ${team.id}::uuid`);
-          await log(db, {
-            actie: "gewijzigd",
-            objecttype: "team",
-            objectId: team.id,
-            objectnaam: teamnaam({ ...c, volgnummer }),
-            wijzigingen,
-          });
-        }
-        return actueelDetail(db, b, team.id, seizoen);
+        const { seizoen } = await wijzigTeam(db, b, req.params.teamId, req.body);
+        return actueelDetail(db, b, req.params.teamId, seizoen);
       }),
   );
 
@@ -483,9 +563,7 @@ export async function teamroutes(app: FastifyInstance, omg: AuthOmgeving) {
     async (req) =>
       inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const { team, seizoen } = await teamVoorWijzigen(db, b, req.params.teamId);
-        controleerVersie(team, req.body.versie, await detailVan(db, team, seizoen));
-        await archiveer(db, team);
+        const { team, seizoen } = await archiveerTeam(db, b, req.params.teamId, req.body.versie);
         return actueelDetail(db, b, team.id, seizoen);
       }),
   );
@@ -499,12 +577,7 @@ export async function teamroutes(app: FastifyInstance, omg: AuthOmgeving) {
     async (req) =>
       inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const team = await leesTeam(db, b, req.params.teamId, true);
-        const seizoen = await kiesSeizoen(db, team.seizoen_id);
-        vereisOpenSeizoen(seizoen);
-        controleerVersie(team, req.body.versie, await detailVan(db, team, seizoen));
-        if (team.status !== "gearchiveerd") throw new ApiFout(409, "team_actief", { melding: "Dit team is niet gearchiveerd" });
-        const nietTerug = await herstel(db, team, seizoen);
+        const { team, seizoen, nietTerug } = await herstelTeam(db, b, req.params.teamId, req.body.versie);
         return { team: await actueelDetail(db, b, team.id, seizoen), nietTerug };
       }),
   );
@@ -518,47 +591,7 @@ export async function teamroutes(app: FastifyInstance, omg: AuthOmgeving) {
     async (req) =>
       inClub(pool, req, async (db) => {
         const b = req.beheer!;
-        const { team, seizoen } = await teamVoorWijzigen(db, b, req.params.teamId);
-        controleerVersie(team, req.body.versie, await detailVan(db, team, seizoen));
-        const trainingen = req.body.trainingen;
-        const veldIds = [...new Set(trainingen.flatMap((t) => (t.veldId ? [t.veldId] : [])))];
-        const velden = veldIds.length
-          ? await db.execute<{ id: string; opdeling: "niet" | "helften" | "kwarten" }>(sql`
-              select ve.id, ve.opdeling from veld ve
-              join accommodatie a on a.club_id = ve.club_id and a.id = ve.accommodatie_id and a.status = 'actief'
-              where ve.id = any(${lijstParam(veldIds, "uuid")})`)
-          : { rows: [] };
-        const opdeling = new Map(velden.rows.map((v) => [v.id, v.opdeling]));
-        trainingen.forEach((t, i) => {
-          if (t.veldId && !opdeling.has(t.veldId)) throw veldFout(`trainingen.${i}.veldId`, "onbekend", "Dit veld bestaat niet (meer)");
-          if (t.veldId && !deelveldPast(opdeling.get(t.veldId)!, t.deelveld)) {
-            throw veldFout(`trainingen.${i}.deelveld`, "ongeldige_keuze", "Dit veld heeft dit deelveld niet");
-          }
-        });
-        const oud = await db.execute<Trainingoud>(sql`
-          select dag, to_char(begintijd, 'HH24:MI') as begintijd, to_char(eindtijd, 'HH24:MI') as eindtijd, veld_id, deelveld
-          from vaste_training where team_id = ${team.id}::uuid order by dag, begintijd`);
-        await db.execute(sql`delete from vaste_training where team_id = ${team.id}::uuid`);
-        for (const t of trainingen) {
-          await db.execute(sql`
-            insert into vaste_training (club_id, team_id, dag, begintijd, eindtijd, veld_id, deelveld)
-            values (huidige_club(), ${team.id}::uuid, ${t.dag}, ${t.begintijd}::time, ${t.eindtijd}::time, ${t.veldId}::uuid, ${t.deelveld})`);
-        }
-        // W6: de trainingen tot het einde van het seizoen volgen de nieuwe vaste trainingen.
-        await planReeks(db, team.id);
-        const nieuw = [...trainingen]
-          .sort((a, c) => a.dag - c.dag || a.begintijd.localeCompare(c.begintijd))
-          .map((t) => ({ dag: t.dag, begintijd: t.begintijd, eindtijd: t.eindtijd, veld_id: t.veldId, deelveld: t.deelveld }));
-        if (JSON.stringify(oud.rows) !== JSON.stringify(nieuw)) {
-          await db.execute(sql`update team set gewijzigd_op = now() where id = ${team.id}::uuid`);
-          await log(db, {
-            actie: "gewijzigd",
-            objecttype: "vaste_training",
-            objectId: team.id,
-            objectnaam: naamVan(team),
-            wijzigingen: [{ veld: "trainingen", oud: oud.rows, nieuw }],
-          });
-        }
+        const { team, seizoen } = await zetTrainingen(db, b, req.params.teamId, req.body);
         return actueelDetail(db, b, team.id, seizoen);
       }),
   );

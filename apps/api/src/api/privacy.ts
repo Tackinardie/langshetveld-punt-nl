@@ -18,6 +18,7 @@
 import { naamKomtOvereen } from "@langshetveld/shared";
 import { sql, type SQL } from "drizzle-orm";
 import type { Database } from "../db/verbinding.js";
+import { wisVoorstellenVan } from "./aivoorstel.js";
 import type { Beheercontext } from "./beheer.js";
 import { ApiFout, nietGevonden } from "./fout.js";
 import { log } from "./logboek.js";
@@ -87,6 +88,7 @@ export async function anonimiseerSpeler(db: Database, spelerId: string, kanaal: 
       profielfoto = null, foto_toestemming = null, foto_toestemming_datum = null, foto_toestemming_door = null,
       status = 'geanonimiseerd', geanonimiseerd_op = now(), vertrekdatum = coalesce(vertrekdatum, current_date)
     where id = ${spelerId}::uuid`);
+  await wisVoorstellenVan(db, spelerId);
   await db.execute(sql`select logboek_wis_persoon('speler', ${spelerId}::uuid)`);
   await log(db, {
     actie: "geanonimiseerd",
@@ -108,6 +110,7 @@ export async function verwijderSpeler(db: Database, spelerId: string): Promise<s
   // W4: kaarten, blessures en notities gaan weg; doelpunten en wissels blijven zonder naam. Selecties
   // en aanwezigheid gaan mee met de speler (cascade).
   await db.execute(sql`select gebeurtenissen_wis_speler(${spelerId}::uuid)`);
+  await wisVoorstellenVan(db, spelerId);
   await db.execute(sql`delete from speler where id = ${spelerId}::uuid`);
   await db.execute(sql`select logboek_wis_persoon('speler', ${spelerId}::uuid)`);
   await log(db, { actie: "verwijderd", objecttype: "speler", objectId: spelerId, spelerId });

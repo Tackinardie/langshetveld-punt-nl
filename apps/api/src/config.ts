@@ -35,6 +35,8 @@ const schema = z
       .default("")
       .transform((t) => t.split(",").map((id) => id.trim().toLowerCase()).filter(Boolean))
       .pipe(z.array(z.uuid())),
+    /** MCP-VST-06: na zoveel directe wijzigingen met de clubsleutel in een uur wordt de volgende een voorstel. */
+    AI_DIRECT_PER_UUR: z.coerce.number().int().min(0).default(20),
     /** Besluit A2: cookies alleen over https. Lokaal over http uit te zetten. */
     COOKIE_SECURE: jaNee,
     /** Achter de load balancer van Scaleway: IP-adres uit X-Forwarded-For. */

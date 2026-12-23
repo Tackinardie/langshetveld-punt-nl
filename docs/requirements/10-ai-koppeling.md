@@ -275,7 +275,7 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 - De documentatie van Claude noemt versies tot en met 2025-11-25; daarom ondersteunen we ook die (MCP-TEC-02).
 - De specificatie vraagt AI-apps om wijzigingen te laten bevestigen, maar verplicht dat niet. Markeringen als "alleen lezen" zijn een hint. Daarom liggen alle grenzen op onze server (M5).
 - Verzoeken van Claude komen van de servers van Anthropic, niet van het apparaat van de gebruiker. Het IP-adres zegt dus niets over de gebruiker, en een grens per IP-adres (MCP-SLE-09) mag geldige sleutels niet blokkeren.
-- De beveiligingspagina van de MCP-specificatie is bij de bouw van deel 1 nagelopen. Het verbinden met een sleutel vanuit Claude is nog niet in de praktijk getest; dat hoort bij de test op de testomgeving.
+- De beveiligingspagina van de MCP-specificatie is bij de bouw van deel 1 nagelopen. Het verbinden met een sleutel vanuit Claude is op 23 december 2026 door Martijn getest op de testomgeving.
 
 ### Keuzes bij de bouw van deel 1
 
@@ -283,7 +283,6 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 
 **Toegang**
 
-- **Alleen Lezen.** S36 biedt "Lezen en bewerken" nog niet aan en de API weigert dat niveau. De teksten op S36 noemen daarom alleen lezen. "Open voorstellen" volgt in deel 2.
 - **Sleutelcontrole apart.** `toegang.ts` bepaalt club en niveau; de handelingen kennen de sleutel niet. Zo kan toegang per persoon later zonder de handelingen te wijzigen.
 - **Geldigheid.** Een sleutel werkt tot en met de laatste dag, in Nederlandse tijd. De nachtelijke taak wist daarna de hash en schrijft het verlopen in het logboek.
 - **Pogingen (MCP-SLE-09).** Na 50 mislukte pogingen per uur vanaf één IP-adres volgt een weigering. Dit telt per container en raakt verzoeken met een geldige sleutel niet.
@@ -304,12 +303,35 @@ Keuzes met beperkte impact, gecontroleerd op 23 december 2026 in de [MCP-specifi
 
 **Gemeten (MCP-TEC-04).** Lokaal met 1.000 spelers, 20 aanroepen per handeling: 95% van de aanroepen binnen 0,12 seconde. Op test komt daar de verbinding bij, en na een stille periode ongeveer 30 seconden opstarten. MCP-TEC-05 is dus nog niet gehaald; dat hangt aan `min_scale = 1` in productie (T11).
 
+### Keuzes bij de bouw van deel 2
+
+**Gebouwd.** Het niveau Lezen en bewerken, 17 wijzigende handelingen, `voorstel_status`, S37, Open voorstellen op S36, het signaal op Overzicht en de nachtelijke opruiming. Code: `apps/api/src/mcp/wijziging.ts` (direct of voorstel), `mcp/voorstellen.ts` (maken, beoordelen en uitvoeren), `mcp/handelingen/wijzigen.ts` en `indeling.ts`, `api/aivoorstel.ts` (opslag en opruiming) en `apps/web/src/beheer/club/Voorstel.tsx`.
+
+**Wijzigen**
+
+- **Eén set regels (MCP-GEB-01).** Schermen en koppeling roepen dezelfde functies aan voor spelers, selectie, teams en accommodaties. Er zijn geen eigen regels voor de koppeling.
+- **Gelezen versie (MCP-GEB-06).** Leesantwoorden geven `versie` mee, en `spelvormen_lijst` het id van de veteranencategorie. Dat zijn geen persoonsgegevens. Bij de indeling telt het huidige vaste team als gelezen versie.
+- **Herhaalkenmerk (MCP-GEB-08).** Wordt 24 uur bewaard, net als bij de API.
+- **Grens van 20 per uur (MCP-VST-06).** `ai_direct_per_uur` in Terraform, van kracht na een uitrol.
+- **Markering.** Handelingen die direct wijzigen, zijn voor de AI-app gemarkeerd als wijzigend en ingrijpend, zodat de app om bevestiging kan vragen. Handelingen die alleen een voorstel maken, zijn alleen als wijzigend gemarkeerd.
+
+**Voorstellen**
+
+- **Proef zonder opslaan.** Een voorstel wordt bij het maken en bij het openen van S37 echt uitgevoerd en meteen teruggedraaid. Zo komen fouten en waarschuwingen uit dezelfde regels, en is bij het openen al te zien of het voorstel verouderd is.
+- **Hoogstens 50 open voorstellen per club**, zodat een AI-app de lijst niet kan laten vollopen.
+- **Titel zonder namen van spelers.** Afwijking van het ontwerp: "1 speler op vertrokken zetten" in plaats van "Ruben Smit op vertrokken zetten". De titel blijft staan als de inhoud na 30 dagen is gewist. De naam staat wel in de tabel.
+- **Verlopen sleutel.** Open voorstellen vervallen dan niet; ze blijven 7 dagen te beoordelen. Bij vervangen, uitzetten en een lager niveau vervallen ze wel, en S36 vraagt dan eerst om bevestiging.
+- **Noodknop.** Houdt ook goedkeuren tegen. Afwijzen kan wel.
+- **Privacy (MCP-PRV-02).** Een voorstel telt mee bij een inzageverzoek. Wordt een speler geanonimiseerd of verwijderd, dan wordt de inhoud van elk voorstel met die speler gewist; een open voorstel vervalt.
+
+**Gemeten.** Een voorstel met 100 spelers is lokaal binnen een seconde gemaakt en goedgekeurd.
+
 ## 12. Klaar als
 
 - [x] M1 tot en met M10 zijn besloten.
 - [ ] De nieuwe schermen, velden en rechten zijn bij de bouw verwerkt in de requirements van fase 1.
 - [x] S36 en S37 zijn ontworpen en goedgekeurd (23 december 2026).
-- [ ] Alle Must-eisen zijn gebouwd en automatisch getest. Deel 1 is klaar; MCP-VST, het bewerken uit MCP-GEB en MCP-TEC-05 staan open.
+- [ ] Alle Must-eisen zijn gebouwd en automatisch getest. Deel 1 en 2 zijn klaar; alleen MCP-TEC-05 staat open (hangt aan `min_scale = 1` in productie, T11).
 - [ ] Acceptatietest op de testomgeving met De Waterkant: aanzetten, sleutel maken, verbinden vanuit Claude, een vraag stellen, één speler wijzigen, een voorstel goedkeuren, het logboek controleren en de sleutel vervangen.
 - [ ] De oude sleutel werkt aantoonbaar niet meer, en de sleutel van De Waterkant geeft niets van een andere club. Automatisch getest; nog te controleren op de testomgeving.
 

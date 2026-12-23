@@ -110,3 +110,10 @@ variable "ai_koppeling_uit_voor" {
   type        = list(string)
   default     = []
 }
+
+# MCP-VST-06: rem op veel losse wijzigingen achter elkaar.
+variable "ai_direct_per_uur" {
+  description = "Na zoveel directe wijzigingen met de clubsleutel in een uur wordt de volgende een voorstel"
+  type        = number
+  default     = 20
+}
