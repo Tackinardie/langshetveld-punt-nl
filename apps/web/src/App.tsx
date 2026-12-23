@@ -3,7 +3,6 @@
  * het adres; beheer staat onder /beheer, platformbeheer onder /platform.
  */
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { ApiFout } from "./api/client";
 import { BeheerOmgeving, PlatformOmgeving } from "./beheer/Shell";
@@ -72,10 +71,7 @@ export const queryClient: QueryClient = new QueryClient({
   },
 });
 
-/** De website (10-website.md) is een los deel: bezoekers laden de beheermodule niet mee. */
-const Site = lazy(() => import("./site/Site").then((m) => ({ default: m.Site })));
-
-/** "/start" stuurt naar inloggen of naar de werkplek. */
+/** "/" stuurt naar inloggen of naar de werkplek. */
 function Start() {
   const ik = useIk();
   const keuze = useKeuzeInTabblad();
@@ -85,8 +81,7 @@ function Start() {
 }
 
 const router = createBrowserRouter([
-  { path: "/", element: <Suspense fallback={null}><Site /></Suspense> },
-  { path: "/start", element: <Start /> },
+  { path: "/", element: <Start /> },
   { path: "/inloggen", element: <Inloggen /> },
   { path: "/wachtwoord-vergeten", element: <WachtwoordVergeten /> },
   { path: "/wachtwoord/:sleutel", element: <NieuwWachtwoord /> },
