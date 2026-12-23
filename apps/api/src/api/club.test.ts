@@ -414,6 +414,27 @@ describe.skipIf(!TEST_DATABASE_URL)("API fundament en menu Club", () => {
       expect(hernoemd.json()).toMatchObject({ naam: "Heren 40+", actieveTeams: 1 });
     });
 
+    it("zet een nieuwe veteranencategorie meteen in de gekozen lichtingen", async () => {
+      const l = (await cb.get(`${basis}/lichtingen`)).json().items.find((x: { id: string }) => x.id === waterkant.lichtingId);
+      const v = await cb.post(`${basis}/veteranencategorieen`, { naam: "Heren 50+", lichtingIds: [l.id, l.id] });
+      expect(v.statusCode, v.body).toBe(201);
+      const na = (await cb.get(`${basis}/lichtingen`)).json().items.find((x: { id: string }) => x.id === l.id);
+      expect(na.categorieen).toContainEqual({ categorie: "veteranen", leeftijdsklasse: null, veteranencategorieId: v.json().id, naam: "Heren 50+" });
+      expect(na.categorieen).toHaveLength(l.categorieen.length + 1);
+      expect(na.versie).not.toBe(l.versie);
+      const oud = l.categorieen.map((c: { naam: string }) => c.naam);
+      expect((await logregels("lichting", l.id)).at(-1)).toMatchObject({ wijzigingen: [{ veld: "categorieen", oud, nieuw: [...oud, "Heren 50+"] }] });
+
+      // Een lichting van een andere club: niets wordt opgeslagen.
+      const vreemd = await cb.post(`${basis}/veteranencategorieen`, { naam: "Heren 60+", lichtingIds: [oostkade.lichtingId] });
+      expect([vreemd.statusCode, vreemd.json().velden[0].veld]).toEqual([422, "lichtingIds"]);
+      const namen = (await cb.get(`${basis}/spelvormen`)).json().veteranencategorieen.map((x: { naam: string }) => x.naam);
+      expect(namen).toContain("Heren 50+");
+      expect(namen).not.toContain("Heren 60+");
+      // Opruimen: de tests van Lichtingen hieronder verwachten de begintoestand.
+      await tdb.beheerDb.execute(sql`delete from lichting_categorie where veteranencategorie_id = ${v.json().id}::uuid`);
+    });
+
     it("een afgesloten seizoen is alleen-lezen", async () => {
       const [oud] = await tdb.beheerDb
         .insert(s.seizoen)

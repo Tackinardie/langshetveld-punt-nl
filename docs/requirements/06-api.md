@@ -35,7 +35,7 @@ Kleine keuzes die bij het bouwen zijn genomen, per pull request. Geen ervan wijk
 - De rechtencontrole loopt vóór de validatie: een rol zonder recht krijgt 403, ook bij ongeldige invoer.
 - `Idempotency-Key` is 8 tot 100 tekens en geldt per staflid; de sleutels staan in de tabel `idempotentie`, met row-level security per club en staflid.
 - Een seizoen onthoudt op welke KNVB-standaard het is gebaseerd (`seizoen.knvb_standaard_id`); daarmee werken Herstellen en KNVB-wijzigingen overnemen (S26). Zonder standaard geeft herstellen 409 `geen_knvb_standaard`.
-- Een nieuwe veteranencategorie krijgt in open seizoenen de spelvorm van de heren als beginwaarde.
+- Een nieuwe veteranencategorie krijgt in open seizoenen de spelvorm van de heren als beginwaarde. Met `lichtingIds` komt de categorie meteen in die actieve lichtingen, met een logboekregel per lichting; zonder `lichtingIds` in geen enkele.
 - Een accommodatie archiveren kan niet zolang er vaste trainingen op haar velden staan in een niet afgesloten seizoen (409 `in_gebruik`, met de teams). Een veld verwijderen of de opdeling wijzigen kan niet als trainingen deelvelden gebruiken die dan verdwijnen.
 - De laatste actieve lichting die het bereik van een technisch coördinator vormt, kan niet worden gearchiveerd (422 `enige_bereik`).
 - Spelersaantallen per lichting (S27) tellen voor een technisch coördinator alleen teams binnen het eigen bereik.

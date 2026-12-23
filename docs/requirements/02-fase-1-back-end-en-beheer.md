@@ -729,7 +729,7 @@ Overzicht is het startscherm van de beheermodule: in één oogopslag ziet de clu
 | Doel | Per categorie vastleggen hoe teams spelen, zodat een nieuw team automatisch goed wordt ingesteld |
 | Bereikbaar | Club › tabblad Spelvormen |
 | Inhoud | Seizoen bovenaan; tabel met per categorie (O7 t/m O19, Heren, Vrouwen, G, eigen veteranencategorieën) de velden uit 4.10, plus het aantal actieve teams en het label KNVB-standaard of Aangepast. Daaronder het blok Veteranencategorieën |
-| Acties | Regel bewerken (paneel van rechts); per regel of voor alles "Herstel naar KNVB-standaard"; veteranencategorie toevoegen, hernoemen of archiveren |
+| Acties | Regel bewerken (paneel van rechts); per regel of voor alles "Herstel naar KNVB-standaard"; veteranencategorie toevoegen, hernoemen of archiveren. Bij toevoegen kiest de clubbeheerder een of meer lichtingen; de lichtingen met Heren staan voorgeselecteerd. De lijst toont per categorie de lichting, of het signaal "In geen lichting" (besluit 23 december 2026) |
 | Bij wijzigen | Vraag: "Ook toepassen op de \[aantal\] bestaande teams in deze categorie?" met de keuzes "Alleen nieuwe teams" en "Ook bestaande teams". Teams met het label Afwijkend worden nooit automatisch aangepast |
 | States | Nieuwe KNVB-standaard beschikbaar: banner "KNVB-standaard \[seizoen\] is beschikbaar" met een vergelijking per regel en de keuze om over te nemen |
 | Acceptatie | Een nieuw team krijgt spelvorm, speeltijd, wisselregel en veldafmeting uit deze tabel; wijzigingen raken nooit afgesloten seizoenen; clubwaarden worden nooit automatisch overschreven door een nieuwe KNVB-standaard |

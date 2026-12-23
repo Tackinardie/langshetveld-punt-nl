@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { blokkenVoor, bezettingskeuzes, kolommen } from "./club/Accommodaties";
 import { binnenBeeld, middenvak } from "../componenten/bijsnijden";
-import { categoriesleutel, categorieVanSleutel, omschrijvingVan } from "./club/Lichtingen";
+import { categoriesleutel, categorieVanSleutel, lichtingenMetHeren, lichtingenVan, omschrijvingVan } from "./club/Lichtingen";
 import { binnenVlak, maat, plekkenVoor, VLAK } from "./club/plattegrond";
 import { opdelingTekst } from "./club/teksten";
 import { wijzigingenVan } from "./gegevens";
@@ -162,5 +162,21 @@ describe("Lichtingen (S27)", () => {
       { categorie: "MO", leeftijdsklasse: n, veteranencategorieId: null, naam: `MO${n}` },
     ]);
     expect(omschrijvingVan({ categorieen: jeugd })).toBe("JO en MO 7 t/m 12");
+  });
+});
+
+describe("Eigen veteranencategorie in een lichting (S26)", () => {
+  const cat = (categorie: string, veteranencategorieId: string | null = null) => ({ categorie, leeftijdsklasse: null, veteranencategorieId, naam: categorie });
+  const lijst = [
+    { id: "s", naam: "Senioren", status: "actief" as const, categorieen: [cat("heren"), cat("veteranen", "v35")] },
+    { id: "g", naam: "G-voetbal", status: "actief" as const, categorieen: [cat("G")] },
+    { id: "o", naam: "Oud", status: "gearchiveerd" as const, categorieen: [cat("heren"), cat("veteranen", "v45")] },
+  ];
+  it("stelt de actieve lichtingen met Heren voor", () => {
+    expect(lichtingenMetHeren(lijst)).toEqual(["s"]);
+  });
+  it("noemt de actieve lichtingen van een categorie", () => {
+    expect(lichtingenVan(lijst, "v35")).toEqual(["Senioren"]);
+    expect(lichtingenVan(lijst, "v45")).toEqual([]);
   });
 });

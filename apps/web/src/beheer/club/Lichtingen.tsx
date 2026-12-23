@@ -58,6 +58,16 @@ export function omschrijvingVan(l: Pick<Lichting, "categorieen">): string {
   );
 }
 
+/** Actieve lichtingen met de categorie Heren: het voorstel voor een nieuwe eigen veteranencategorie (S26). */
+export function lichtingenMetHeren(items: Pick<Lichting, "id" | "status" | "categorieen">[]): string[] {
+  return items.filter((l) => l.status === "actief" && l.categorieen.some((c) => c.categorie === "heren")).map((l) => l.id);
+}
+
+/** De namen van de actieve lichtingen waar een veteranencategorie in zit. */
+export function lichtingenVan(items: Pick<Lichting, "naam" | "status" | "categorieen">[], veteranencategorieId: string): string[] {
+  return items.filter((l) => l.status === "actief" && l.categorieen.some((c) => c.veteranencategorieId === veteranencategorieId)).map((l) => l.naam);
+}
+
 export function useLichtingen() {
   const { metSeizoen, clubId, seizoenId } = useClubpad();
   return useQuery({ queryKey: ["lichtingen", clubId, seizoenId], queryFn: () => api<Lichtingen>(metSeizoen("/lichtingen")) });
@@ -220,6 +230,7 @@ function LichtingPaneel({ lichting, seizoen, bijSluiten }: { lichting: Lichting 
   const bijwerken = () => {
     void qc.invalidateQueries({ queryKey: ["lichtingen", clubId] });
     void qc.invalidateQueries({ queryKey: ["clubcontext", clubId] });
+    void qc.invalidateQueries({ queryKey: ["analyse", clubId] });
     void qc.invalidateQueries({ queryKey: ["overzicht", clubId] });
   };
   const opslaan = useMutation({
