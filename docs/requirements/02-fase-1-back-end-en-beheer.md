@@ -1157,6 +1157,8 @@ De API is in fase 1 compleet voor alle beheerobjecten en bevat al de opslag voor
 
 Fase 1 is af als de fictieve pilotclub v.v. De Waterkant (2.6) zonder hulp van ons volledig is ingericht door een testgebruiker in de rol van clubbeheerder (Gate 1 uit het algemene tabblad).
 
+**Gate 1 is gehaald** (besluit van Martijn, 23 december 2026), met v.v. Lindewaard als fictieve club in plaats van De Waterkant. De stand per punt staat in `docs/backlog/README.md`.
+
 **Definition of Done fase 1.**
 
 - [ ] Alle 38 schermen zijn ontworpen in de states uit 2.4 en door de product owner goedgekeurd

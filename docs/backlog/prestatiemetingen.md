@@ -24,4 +24,4 @@ Gemeten op 23 december 2026 in een tijdelijke omgeving op een Mac, op `main` na 
 - De processor van de Mac is sneller dan die van Scaleway. Ter controle van de marge is de API ook gemeten met een kwart van de rekenkracht (API en database): Overzicht 1,5 s (1,9 s) en het logboek hoogstens 1,2 s. In dat ongunstige geval blijft voor het laden van Overzicht zelf bijna geen tijd over. Overzicht heeft dus de kleinste marge en is het eerste om na te meten zodra er een grote club op Scaleway staat.
 - De koude start van de API (ongeveer 30 seconden na een stille periode op test) telt niet mee; zie besluit T11.
 - Er is met één gebruiker tegelijk gemeten.
-- De eis van 15 minuten voor een nieuw seizoen gaat over de tijd die een gebruiker nodig heeft. Dat blijkt pas bij de pilotclub; het systeem zelf is hooguit enkele seconden van die tijd.
+- De eis van 15 minuten voor een nieuw seizoen gaat over de tijd die een gebruiker nodig heeft. De tijd uit de pilottest is niet doorgegeven; het systeem zelf is hooguit enkele seconden van die tijd.
