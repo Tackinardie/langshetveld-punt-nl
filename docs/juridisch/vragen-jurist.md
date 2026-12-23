@@ -35,6 +35,13 @@ Bij de concepten van 22 december 2026. **Context:** langshetveld.nl is een webap
 
 21. Wat verandert er bij beoordelingen en notities over spelers, ranglijsten, een portaal voor spelers en ouders, of foto's die buiten de staf worden gedeeld?
 
+## AI-koppeling
+
+22. **Rolverdeling.** Een club kan met een clubsleutel een AI-app (bijv. Claude) gegevens van spelers laten lezen en wijzigen ([concept](../requirements/10-ai-koppeling.md)). Klopt het dat de AI-aanbieder dan voor de club werkt en geen subverwerker van langshetveld.nl is? Wat moet de clubbeheerder bevestigen?
+23. **Persoonlijk abonnement.** Mag een vrijwilliger hiervoor een eigen AI-abonnement gebruiken, zonder verwerkersovereenkomst tussen de club en de aanbieder, ook bij verwerking buiten de EU?
+24. **Kinderen.** Is een DPIA nodig, en wat moet de club aan spelers, ouders en staf vertellen?
+25. **Gedeelde sleutel.** De toegang gaat met één sleutel per club, zodat niet is vast te leggen welke persoon gegevens inzag of wijzigde. Is dat verdedigbaar als beveiliging van gegevens van kinderen (art. 32)?
+
 ## Zelf in te vullen vóór de afspraak
 
 - Naam, rechtsvorm, adres en KvK-nummer.

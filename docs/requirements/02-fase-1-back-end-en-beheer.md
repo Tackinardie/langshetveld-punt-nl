@@ -15,6 +15,7 @@ Na fase 1 kan een pilotclub zelfstandig haar seizoen, teams, spelers en staf inr
 - Teams, spelers en staf beheren, inclusief import van spelers (CSV of Excel) en staf per team in één keer; Analyse van bezetting en doorstroom voor de technisch coördinator
 - Rollen, rechten, logboek, privacyverzoeken en bewaartermijnen
 - De datalaag en API voor wedstrijden, trainingen en gebeurtenissen (zonder schermen)
+- Een AI-koppeling (MCP) voor lezen en bewerken binnen de club, uitgegeven door de clubbeheerder (gebouwd na Gate 1: [10-ai-koppeling.md](10-ai-koppeling.md))
 
 **Niet in fase 1** (volgt in fase 2 en 3): opstellingen, wedstrijd- en trainingsregistratie, evaluaties, dashboards in de coach-app en alle telefoonschermen.
 
