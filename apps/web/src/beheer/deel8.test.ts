@@ -6,6 +6,10 @@ import {
   labelstap,
   percentageTekst,
   schaal,
+  DOORSTROOMKOLOMMEN,
+  seizoenKeuzeTekst,
+  TEAMKOLOMMEN,
+  voorlopigTekst,
   sorteerTeams,
   spelvormTekst,
   TABBLADEN,
@@ -125,5 +129,19 @@ describe("Analyse: filters", () => {
   it("een team buiten de gekozen categorie valt weg", () => {
     expect(geldigeFilters({ lichting: null, categorie: "JO9", team: "t2" }, keuzes).team).toBeNull();
     expect(geldigeFilters({ lichting: null, categorie: null, team: "t2" }, keuzes).team).toBe("t2");
+  });
+});
+
+describe("Analyse: uitleg en seizoen in voorbereiding", () => {
+  it("elke kolom van de teamtabel en van Doorstroom heeft uitleg", () => {
+    for (const k of [...TEAMKOLOMMEN, ...DOORSTROOMKOLOMMEN]) expect(k.uitleg.length, k.label).toBeGreaterThan(20);
+  });
+  it("de seizoenkeuze noemt de status, behalve bij het actieve seizoen", () => {
+    expect(seizoenKeuzeTekst({ naam: "2027-2028", status: "in_voorbereiding" })).toBe("2027-2028 (in voorbereiding)");
+    expect(seizoenKeuzeTekst({ naam: "2026-2027", status: "actief" })).toBe("2026-2027");
+  });
+  it("de voorlopige cijfers krijgen per tabblad een eigen uitleg", () => {
+    expect(voorlopigTekst("doorstroom", "2027-2028")).toContain("telt nog niet als vertrokken");
+    expect(voorlopigTekst("bezetting", "2027-2028")).toContain("Seizoen 2027-2028 is nog niet geactiveerd");
   });
 });

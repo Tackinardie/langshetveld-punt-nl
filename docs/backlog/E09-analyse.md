@@ -19,6 +19,7 @@ Acceptatiecriteria
 - ✓ Exporteren van het actieve tabblad als PDF of CSV, binnen het bereik.
 - ✓ Een technisch coördinator ziet nooit gegevens buiten de eigen lichting(en), ook niet via filters, doorklikken of export.
 - ✓ Buiten de versie de pagina "Niet in deze versie" (nooit Geen toegang).
+- ✓ Bij een seizoen in voorbereiding een kader "Voorlopige cijfers"; uitleg bij de kolomkoppen.
 - ◐ Exporteren is één knop met een menu; de slotpagina heeft geen contactknop en geen versievergelijking.
 - ◐ In Doorstroom heet de derde tegel "Naar andere lichting" (de API geeft niet mee welke).
 - ○ Fase 2: Ranglijst, Speeltijd, Aanwezigheid, Resultaten, Ontwikkeling en de melding "Te weinig gegevens".

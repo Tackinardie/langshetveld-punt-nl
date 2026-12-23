@@ -1089,6 +1089,8 @@ Privacy en logboek is alleen voor de clubbeheerder. Hier legt de club verantwoor
 | Aanwezigheid (fase 2) | Trainingsopkomst per team en per speler, met verloop per maand |
 | Resultaten (fase 2) | Per team aantal wedstrijden, gewonnen, gelijk, verloren en doelsaldo |
 | Ontwikkeling (fase 2) | Gemiddelde beoordeling per onderdeel van het beoordelingskader, per team en per geboortejaar; ontwikkeling van een speler over meerdere seizoenen |
+| Seizoen in voorbereiding | Bezetting en Doorstroom tonen boven de cijfers een kader "In voorbereiding · Voorlopige cijfers" met wat nog niet vaststaat; de seizoenkeuze noemt de status achter de naam en een export vermeldt hem in de filterregel (besluit 23 december 2026) |
+| Uitleg bij kolommen | Elke kolomkop die uitleg nodig heeft, toont die bij stilstaan met de muis, bij focus met het toetsenbord en bij een tik op een tablet; een stippellijn onder de kop laat zien dat er uitleg is (besluit 23 december 2026) |
 | Doorklikken | Elke grafiek en tabel opent de onderliggende teams of spelers (S12, S15) |
 | Exporteren | Het actieve tabblad als PDF-rapport of als CSV; altijd binnen het bereik van de gebruiker |
 | Privacy | Ranglijsten, ook van jeugdspelers, zijn alleen zichtbaar voor de technisch coördinator en de clubbeheerder binnen hun bereik, nooit voor spelers, ouders of in de coach-app (LF-10) |

@@ -25,12 +25,13 @@ import { Link, NavLink, useNavigate, useParams, useSearchParams } from "react-ro
 import { LaadFout, LegeStaat } from "../../componenten/blok";
 import { ICOON, Veld } from "../../componenten/formulier";
 import { Keuzemenu } from "../../componenten/keuzemenu";
+import { Kolomkop } from "../../componenten/kolomuitleg";
 import { Paneel } from "../../componenten/paneel";
 import { Skelet, SkeletBlok } from "../../componenten/skelet";
 import { useToast } from "../../componenten/toast";
 import { NietGevonden } from "../../schermen/toegang/GeenToegang";
 import { useMeldFout, useClubpad } from "../gegevens";
-import { standaardSeizoen, useBeheer, useBeheerLink } from "../omgeving";
+import { SEIZOEN_STATUS_KLASSE, SEIZOEN_STATUS_LABEL, standaardSeizoen, useBeheer, useBeheerLink } from "../omgeving";
 import { downloaden } from "../spelers/gegevens";
 import { hoofdletter } from "../club/teksten";
 import {
@@ -56,6 +57,9 @@ import {
   tabVan,
   TEAMKOLOMMEN,
   tooltipTekst,
+  UITLEG,
+  seizoenKeuzeTekst,
+  voorlopigTekst,
   verschilTekst,
   type Filters,
   type Leeftijdsjaar,
@@ -99,6 +103,7 @@ function Analysekop({ meta, actie }: { meta?: string; actie?: React.ReactNode })
 // --- Filters en tabbladen --------------------------------------------------------------------------
 
 function AnalyseInhoud({ seizoenId, tab }: { seizoenId: string; tab: Tab }) {
+  const { seizoen } = useBeheer();
   const basis = useFilterkeuzes(seizoenId, null);
   const [eigen, setEigen] = useState<Filters | null>(null);
   const onthouden = useFiltersOnthouden();
@@ -152,6 +157,14 @@ function AnalyseInhoud({ seizoenId, tab }: { seizoenId: string; tab: Tab }) {
       />
       <Tabbladen />
       <div className="lhv-analyse">
+        {seizoen?.status === "in_voorbereiding" && !tab.fase2 && (
+          <div className="lhv-voorlopig" role="note">
+            <span className={`lhv-status${SEIZOEN_STATUS_KLASSE.in_voorbereiding}`}>{SEIZOEN_STATUS_LABEL.in_voorbereiding}</span>
+            <p>
+              <strong>Voorlopige cijfers.</strong> {voorlopigTekst(tab.sleutel, seizoen.naam)}
+            </p>
+          </div>
+        )}
         {tab.fase2 ? (
           <LegeStaat icoon={<IconBallFootball {...ICOON} />} titel={tab.fase2.titel}>
             {tab.fase2.tekst}
@@ -215,7 +228,7 @@ function Filterbalk({
           bijWijzigen={(w) => bijWijzigen({ lichting: w || null, categorie: null, team: null })}
         />
       )}
-      <Keuze label="Seizoen" waarde={seizoen?.id ?? ""} opties={lijst.map((s) => ({ waarde: s.id, label: s.naam }))} bijWijzigen={kiesSeizoen} />
+      <Keuze label="Seizoen" waarde={seizoen?.id ?? ""} opties={lijst.map((s) => ({ waarde: s.id, label: seizoenKeuzeTekst(s) }))} bijWijzigen={kiesSeizoen} />
       <Keuze
         label="Categorie"
         waarde={filters.categorie ?? ""}
@@ -384,12 +397,15 @@ function Bezetting({ seizoenId, filters, gekozenLichting }: { seizoenId: string;
                 {TEAMKOLOMMEN.map((c) => {
                   const aan = sortering.kolom === c.kolom;
                   return (
-                    <th key={c.kolom} aria-sort={aan ? (sortering.oplopend ? "ascending" : "descending") : undefined}>
-                      <button type="button" className="lhv-sorteer" onClick={() => sorteer(c.kolom)}>
-                        {c.label}
-                        {aan && (sortering.oplopend ? <IconArrowUp {...ICOON} size={14} /> : <IconArrowDown {...ICOON} size={14} />)}
-                      </button>
-                    </th>
+                    <Kolomkop
+                      key={c.kolom}
+                      uitleg={c.uitleg}
+                      sortering={aan ? (sortering.oplopend ? "ascending" : "descending") : undefined}
+                      bijSorteren={() => sorteer(c.kolom)}
+                    >
+                      {c.label}
+                      {aan && (sortering.oplopend ? <IconArrowUp {...ICOON} size={14} /> : <IconArrowDown {...ICOON} size={14} />)}
+                    </Kolomkop>
                   );
                 })}
               </tr>
@@ -489,12 +505,12 @@ function Leeftijdsopbouw({ jaren, bijKlik }: { jaren: Leeftijdsjaar[]; bijKlik: 
         <table className="lhv-tabel lhv-tabel--compact" style={{ marginTop: "var(--ruimte-3)" }}>
           <thead>
             <tr>
-              <th>Geboortejaar</th>
-              <th>Categorie</th>
+              <Kolomkop uitleg={UITLEG.geboortejaar}>Geboortejaar</Kolomkop>
+              <Kolomkop uitleg={UITLEG.leeftijdscategorie}>Categorie</Kolomkop>
               <th>Jongens</th>
               <th>Meisjes</th>
-              <th>Onbekend</th>
-              <th>Totaal</th>
+              <Kolomkop uitleg={UITLEG.onbekend}>Onbekend</Kolomkop>
+              <Kolomkop uitleg={UITLEG.totaal}>Totaal</Kolomkop>
             </tr>
           </thead>
           <tbody>
@@ -685,12 +701,14 @@ function Doorstroom({ seizoenId, filters }: { seizoenId: string; filters: Filter
         <table className="lhv-tabel lhv-doorstroomtabel">
           <thead>
             <tr>
-              <th>Geboortejaar</th>
-              <th>Nu</th>
+              <Kolomkop uitleg={UITLEG.geboortejaar}>Geboortejaar</Kolomkop>
+              <Kolomkop uitleg={UITLEG.leeftijdscategorie}>Nu</Kolomkop>
               {DOORSTROOMKOLOMMEN.map((k) => (
-                <th key={k.kolom}>{k.label}</th>
+                <Kolomkop key={k.kolom} uitleg={k.uitleg}>
+                  {k.label}
+                </Kolomkop>
               ))}
-              <th>% behouden</th>
+              <Kolomkop uitleg={UITLEG.percentageBehouden}>% behouden</Kolomkop>
             </tr>
           </thead>
           <tbody>

@@ -2,6 +2,7 @@
 .lhv-analysekop { align-items: flex-end; }
 .lhv-analysefilters { margin-top: var(--ruimte-5); }
 .lhv-analysefilters .lhv-veld { width: 190px; margin: 0; }
+.lhv-analysefilters .lhv-veld:nth-child(2) { width: 270px; } /* seizoen met status */
 .lhv-analysefilters__onthouden { align-self: center; margin-top: 22px; color: var(--inkt-zacht); }
 .lhv-vastveld { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 var(--ruimte-3); color: var(--inkt); }
 .lhv-vastveld svg { color: var(--inkt-zacht); }
@@ -51,7 +52,8 @@
 .lhv-slotblok__contact { display: flex; align-items: center; gap: var(--ruimte-2); color: var(--inkt-zacht); }
 
 @media (max-width: 1099px) {
-  .lhv-analysefilters .lhv-veld { width: calc(50% - var(--ruimte-3)); }
+  .lhv-analysefilters .lhv-veld,
+  .lhv-analysefilters .lhv-veld:nth-child(2) { width: calc(50% - var(--ruimte-3)); }
   .lhv-analysefilters__onthouden { margin-top: 0; }
   .lhv-analyse .lhv-tegels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .lhv-analyse .lhv-tegels .lhv-tegel:nth-child(2) { border-right: 0; }
@@ -64,3 +66,15 @@
   .lhv-stroom__teken { font-size: 20px; }
   .lhv-slotblok { flex-direction: column; }
 }
+
+/* Kolomkop met uitleg. De ruimte tussen kop en uitleg is padding, zodat de muis er zonder sluiten heen kan. */
+.lhv-kolomkop { text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+span.lhv-kolomkop { cursor: help; }
+.lhv-kolomuitleg { position: fixed; z-index: 30; padding-top: 8px; }
+.lhv-kolomuitleg--boven { padding: 0 0 8px; transform: translateY(-100%); }
+.lhv-kolomuitleg__tekst { display: block; padding: 10px 12px; background: var(--inkt); color: var(--vlak-basis); border-radius: var(--hoek-1); box-shadow: 0 6px 18px rgba(22, 22, 24, .25); font-family: var(--font-tekst, inherit); font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; text-transform: none; white-space: normal; }
+
+/* Seizoen in voorbereiding */
+.lhv-voorlopig { margin-bottom: var(--ruimte-5); display: flex; align-items: flex-start; gap: var(--ruimte-3); padding: var(--ruimte-4); border: 1.5px dashed var(--inkt); border-radius: var(--hoek-1); background: var(--vlak-hoog); }
+.lhv-voorlopig .lhv-status { flex: none; }
+.lhv-voorlopig p { margin: 0; }

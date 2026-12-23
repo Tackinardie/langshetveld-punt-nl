@@ -19,7 +19,7 @@ const procent = (p: number | null) => (p === null ? "–" : `${p}%`);
 
 /** De filters als één regel: "Seizoen 2026-2027 · Lichting Onderbouw · Categorie JO9". */
 export function filterregel(g: Analysegegevens): string {
-  const delen = [`Seizoen ${g.seizoen.naam}`, g.lichting ? `Lichting ${g.lichting.naam} (${g.lichting.omschrijving})` : "Hele club of alle eigen lichtingen"];
+  const delen = [`Seizoen ${g.seizoen.naam}${g.seizoen.status === "in_voorbereiding" ? " (in voorbereiding, voorlopige cijfers)" : ""}`, g.lichting ? `Lichting ${g.lichting.naam} (${g.lichting.omschrijving})` : "Hele club of alle eigen lichtingen"];
   if (g.categorie) delen.push(`Categorie ${g.categorie.naam}`);
   if (g.team) delen.push(`Team ${g.team.naam}`);
   return delen.join(" · ");

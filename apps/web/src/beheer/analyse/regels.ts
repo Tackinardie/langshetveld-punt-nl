@@ -2,7 +2,8 @@
  * Rekenregels en teksten van Analyse (S28): tabbladen, sorteren van de teamtabel, de schaal van de
  * leeftijdsopbouw en de query voor de API. Puur, zodat ze los te testen zijn.
  */
-import type { BezettingAntwoord, DoorstroomAntwoord, DoorstroomKolom } from "@langshetveld/shared";
+import type { BezettingAntwoord, DoorstroomAntwoord, DoorstroomKolom, SeizoenKort } from "@langshetveld/shared";
+import { SEIZOEN_STATUS_LABEL } from "../omgeving";
 
 export type BezettingTeam = BezettingAntwoord["teams"][number];
 export type Leeftijdsjaar = BezettingAntwoord["leeftijdsopbouw"][number];
@@ -81,20 +82,36 @@ export const percentageTekst = (p: number | null) => (p === null ? "—" : `${p}
 
 export const aantalSpelers = (n: number) => `${n} ${n === 1 ? "speler" : "spelers"}`;
 
+/** "2027-2028 (in voorbereiding)" in de seizoenkeuze; het actieve seizoen zonder toevoeging. */
+export const seizoenKeuzeTekst = (s: Pick<SeizoenKort, "naam" | "status">) =>
+  s.status === "actief" ? s.naam : `${s.naam} (${SEIZOEN_STATUS_LABEL[s.status].toLowerCase()})`;
+
+/** Wat er bij een seizoen in voorbereiding nog niet vaststaat, per tabblad van fase 1. */
+export function voorlopigTekst(tab: string, seizoen: string): string {
+  return tab === "doorstroom"
+    ? `Seizoen ${seizoen} is nog niet geactiveerd. Deze vergelijking is een tussenstand: wie na het huidige seizoen vertrekt, telt nog niet als vertrokken, en de indeling kan nog wijzigen.`
+    : `Seizoen ${seizoen} is nog niet geactiveerd. Dit is de bezetting volgens de indeling tot nu toe; teams, spelers en staf kunnen nog wijzigen.`;
+}
+
 // --- Sorteren van de teamtabel ---------------------------------------------------------------------
 
 export type Teamkolom = "naam" | "spelvorm" | "vast" | "invallers" | "veld" | "verschil" | "coach" | "staf";
 export type Teamsortering = { kolom: Teamkolom; oplopend: boolean };
 
-export const TEAMKOLOMMEN: { kolom: Teamkolom; label: string; getal?: boolean }[] = [
-  { kolom: "naam", label: "Team" },
-  { kolom: "spelvorm", label: "Spelvorm" },
-  { kolom: "vast", label: "Vast", getal: true },
-  { kolom: "invallers", label: "Inv.", getal: true },
-  { kolom: "veld", label: "Veld", getal: true },
-  { kolom: "verschil", label: "Verschil", getal: true },
-  { kolom: "coach", label: "Coach" },
-  { kolom: "staf", label: "Staf", getal: true },
+export const TEAMKOLOMMEN: { kolom: Teamkolom; label: string; uitleg: string; getal?: boolean }[] = [
+  { kolom: "naam", label: "Team", uitleg: "De naam van het team. Klik op een regel om het team te openen." },
+  { kolom: "spelvorm", label: "Spelvorm", uitleg: "Hoeveel spelers per team tegelijk spelen, volgens de spelvorm van het team. Bijvoorbeeld 6-tegen-6." },
+  { kolom: "vast", label: "Vast", uitleg: "Aantal vaste spelers: spelers die dit team als eigen team hebben. Invallers tellen niet mee.", getal: true },
+  { kolom: "invallers", label: "Inv.", uitleg: "Invallers: spelers die bij dit team kunnen invallen, naast de vaste spelers.", getal: true },
+  { kolom: "veld", label: "Veld", uitleg: "Aantal spelers dat tegelijk op het veld staat, inclusief de keeper.", getal: true },
+  {
+    kolom: "verschil",
+    label: "Verschil",
+    uitleg: "Vaste spelers min spelers op het veld. +3 betekent drie wisselspelers; een getal onder nul (oranje stip) betekent dat het team te weinig vaste spelers heeft.",
+    getal: true,
+  },
+  { kolom: "coach", label: "Coach", uitleg: "Ja als minstens één staflid de rol Coach heeft bij dit team. Een trainer of assistent telt hier niet, maar bij Staf." },
+  { kolom: "staf", label: "Staf", uitleg: "Aantal overige stafleden: trainers, assistenten en teammanagers. Wie coach is, telt hier niet mee.", getal: true },
 ];
 
 /** Teamnamen natuurlijk: JO9-2 vóór JO10-1. */
@@ -156,13 +173,27 @@ export function tooltipTekst(j: Leeftijdsjaar): { kop: string; verdeling: string
 
 // --- Doorstroom ------------------------------------------------------------------------------------
 
-export const DOORSTROOMKOLOMMEN: { kolom: DoorstroomKolom; veld: keyof Omit<DoorstroomRij, "geboortejaar" | "leeftijdscategorie" | "percentageBehouden" | "vanAndereLichting">; label: string }[] = [
-  { kolom: "vorig_seizoen", veld: "vorigSeizoen", label: "Vorig seizoen" },
-  { kolom: "behouden", veld: "behouden", label: "Behouden" },
-  { kolom: "nieuw", veld: "nieuw", label: "Nieuw" },
-  { kolom: "vertrokken", veld: "vertrokken", label: "Vertrokken" },
-  { kolom: "naar_andere_lichting", veld: "naarAndereLichting", label: "Naar andere lichting" },
-  { kolom: "dit_seizoen", veld: "ditSeizoen", label: "Dit seizoen" },
+/** Koppen die in de leeftijdsopbouw en in Doorstroom hetzelfde betekenen. */
+export const UITLEG = {
+  geboortejaar: "Spelers zijn gegroepeerd op het jaar waarin ze zijn geboren.",
+  leeftijdscategorie: "De leeftijdscategorie die in het gekozen seizoen bij dit geboortejaar hoort, bijvoorbeeld O11. Het team van een speler kan anders zijn.",
+  onbekend: "Spelers van wie het geslacht niet is ingevuld, of als anders is vastgelegd.",
+  totaal: "Alle spelers van dit geboortejaar binnen de gekozen filters.",
+  percentageBehouden: "Welk deel van de spelers van vorig seizoen is gebleven. Spelers die naar een andere lichting zijn gegaan, tellen niet als verlies.",
+} as const;
+
+export const DOORSTROOMKOLOMMEN: {
+  kolom: DoorstroomKolom;
+  veld: keyof Omit<DoorstroomRij, "geboortejaar" | "leeftijdscategorie" | "percentageBehouden" | "vanAndereLichting">;
+  label: string;
+  uitleg: string;
+}[] = [
+  { kolom: "vorig_seizoen", veld: "vorigSeizoen", label: "Vorig seizoen", uitleg: "Aantal spelers dat vorig seizoen bij deze groep hoorde. De groep is wat je in de filters kiest: de hele club, een lichting of een categorie." },
+  { kolom: "behouden", veld: "behouden", label: "Behouden", uitleg: "Spelers die vorig seizoen bij deze groep hoorden en dit seizoen ook." },
+  { kolom: "nieuw", veld: "nieuw", label: "Nieuw", uitleg: "Spelers die dit seizoen bij deze groep horen en vorig seizoen niet. Ze zijn nieuw bij de club of komen uit een andere groep." },
+  { kolom: "vertrokken", veld: "vertrokken", label: "Vertrokken", uitleg: "Spelers die vorig seizoen bij deze groep hoorden en nu geen lid meer zijn van de club." },
+  { kolom: "naar_andere_lichting", veld: "naarAndereLichting", label: "Naar andere lichting", uitleg: "Spelers die nog lid zijn van de club, maar dit seizoen buiten deze groep vallen, bijvoorbeeld van Onderbouw naar Bovenbouw." },
+  { kolom: "dit_seizoen", veld: "ditSeizoen", label: "Dit seizoen", uitleg: "Aantal spelers dat in het gekozen seizoen bij deze groep hoort: behouden plus nieuw." },
 ];
 
 export const DOORSTROOMKOLOM_TITEL: Record<DoorstroomKolom, string> = {
