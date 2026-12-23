@@ -141,7 +141,7 @@ describe("Analyse: uitleg en seizoen in voorbereiding", () => {
     expect(seizoenKeuzeTekst({ naam: "2026-2027", status: "actief" })).toBe("2026-2027");
   });
   it("de voorlopige cijfers krijgen per tabblad een eigen uitleg", () => {
-    expect(voorlopigTekst("doorstroom", "2027-2028")).toContain("telt nog niet als vertrokken");
+    expect(voorlopigTekst("doorstroom", "2027-2028")).toContain("telt pas als vertrokken");
     expect(voorlopigTekst("bezetting", "2027-2028")).toContain("Seizoen 2027-2028 is nog niet geactiveerd");
   });
 });

@@ -63,13 +63,20 @@ export type Groep = {
   jeugdklassen: number[];
 };
 
-type Peil = { id: string; naam: string; peil: string };
+type Peil = {
+  id: string;
+  naam: string;
+  start: string;
+  peil: string;
+  /** Het vorige seizoen in Doorstroom: ook wie tijdens of per eind van dat seizoen is vertrokken, hoort erbij. */
+  metVertrekkers?: boolean;
+};
 
 /** Vandaag in Nederland, als datum. */
 export const vandaag = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(new Date());
 const peilVan = (s: Seizoen): Peil => {
   const v = vandaag();
-  return { id: s.id, naam: s.naam, peil: s.einddatum < v ? s.einddatum : v };
+  return { id: s.id, naam: s.naam, start: s.startdatum, peil: s.einddatum < v ? s.einddatum : v };
 };
 const eindjaar = (s: { naam: string }) => Number(s.naam.slice(5, 9));
 
@@ -114,14 +121,24 @@ function leeftijdInGroep(g: Groep, p: SQL, s: Peil): SQL {
   return sql.join(delen, sql` and `);
 }
 
+/**
+ * Loopt een teamlidmaatschap (x) op de peildatum? Bij vertrek eindigt het op de dag van vastleggen, niet op
+ * de vertrekdatum; voor het vorige seizoen in Doorstroom telt het team waaruit een speler vertrok daarom mee.
+ */
+const loopt = (p: SQL, s: Peil) => sql`(x.beeindigd_op is null or x.beeindigd_op > ${s.peil}::date
+  ${s.metVertrekkers ? sql`or (x.einde_reden = 'vertrokken' and ${p}.vertrekdatum is not null)` : sql``})`;
+
 const vastOpPeil = (p: SQL, s: Peil, extra: SQL = sql`true`) => sql`exists (
   select 1 from teamlidmaatschap x join team t on t.club_id = x.club_id and t.id = x.team_id
   where x.speler_id = ${p}.id and x.seizoen_id = ${s.id}::uuid and x.type = 'vast'
-    and (x.beeindigd_op is null or x.beeindigd_op > ${s.peil}::date) and ${extra})`;
+    and ${loopt(p, s)} and ${extra})`;
 
-/** Lid op de peildatum: aangemaakt op of vóór de peildatum, en niet vertrokken. */
+/**
+ * Lid op de peildatum: aangemaakt op of vóór de peildatum, en niet vertrokken. In een seizoen dat nog moet
+ * beginnen telt een al vastgelegd vertrek vóór de start mee. Met vertrekkers: lid op enig moment in het seizoen.
+ */
 const lidOp = (p: SQL, s: Peil) => sql`((${p}.aangemaakt_op at time zone 'Europe/Amsterdam')::date <= ${s.peil}::date
-  and (${p}.vertrekdatum is null or ${p}.vertrekdatum > ${s.peil}::date))`;
+  and (${p}.vertrekdatum is null or ${p}.vertrekdatum > ${s.metVertrekkers ? sql`${s.start}::date` : sql`greatest(${s.peil}::date, ${s.start}::date)`}))`;
 
 /** Vast in een team van de groep (na lidmaatschap op de peildatum). */
 const vastInGroep = (g: Groep, p: SQL, s: Peil) => vastOpPeil(p, s, teamInGroep(g, "t"));
@@ -136,7 +153,7 @@ const vastTeam = (p: SQL, s: Peil) => sql`(
   from teamlidmaatschap x join team t on t.club_id = x.club_id and t.id = x.team_id
   left join veteranencategorie v on v.club_id = t.club_id and v.id = t.veteranencategorie_id
   where x.speler_id = ${p}.id and x.seizoen_id = ${s.id}::uuid and x.type = 'vast'
-    and (x.beeindigd_op is null or x.beeindigd_op > ${s.peil}::date)
+    and ${loopt(p, s)}
   order by x.begonnen_op desc limit 1)`;
 
 // --- De groep uit de filters -------------------------------------------------------------------------
@@ -287,7 +304,7 @@ async function vorigSeizoenVan(db: Database, s: Seizoen): Promise<Seizoen | null
 
 async function stroom(db: Database, g: Groep, seizoen: Seizoen, vorig: Seizoen, extra: SQL = sql`true`): Promise<Stroomrij[]> {
   const s = peilVan(seizoen);
-  const p = peilVan(vorig);
+  const p = { ...peilVan(vorig), metVertrekkers: true };
   const sp = sql.raw("sp");
   const r = await db.execute<Stroomrij>(sql`
     select * from (
