@@ -79,6 +79,7 @@ export const wedstrijdAntwoord = spelvormWaarden.extend({
 export type WedstrijdAntwoord = z.infer<typeof wedstrijdAntwoord>;
 
 export const wedstrijdlijst = z.object({ seizoen: seizoenKort, items: z.array(wedstrijdAntwoord) });
+export type Wedstrijdlijst = z.infer<typeof wedstrijdlijst>;
 
 /** TAB-WVB-02, 03: selectie en opstelling. */
 export const wedstrijdselectieSpeler = z.object({
@@ -112,6 +113,8 @@ export const wedstrijdselectieAntwoord = z.object({
   ),
   versie: versie(),
 });
+
+export type WedstrijdselectieAntwoord = z.infer<typeof wedstrijdselectieAntwoord>;
 
 /** BE-EVT-03, 04: een gebeurtenis zoals de app haar vastlegt. */
 export const gebeurtenisInvoer = z.strictObject({
@@ -229,6 +232,21 @@ export const seizoenSpeeltijd = z.object({
     }),
   ),
 });
+
+/** Fase 2, C01 en C13: de spelers van een team voor de coach-app, met hun beschikbaarheid vandaag. */
+export const teamspelersAntwoord = z.object({
+  team: z.object({ id: uuid(), naam: z.string() }),
+  spelers: z.array(
+    z.object({
+      spelerId: uuid(),
+      naam: z.string(),
+      type: z.enum(LIDMAATSCHAP_TYPE),
+      rugnummer: z.number().int().nullable(),
+      onbeschikbaar: z.enum(ONBESCHIKBAARHEID).nullable(),
+    }),
+  ),
+});
+export type TeamspelersAntwoord = z.infer<typeof teamspelersAntwoord>;
 
 /** BE-EVT-06: eigen soorten gebeurtenis. */
 export const gebeurtenissoortAntwoord = z.object({

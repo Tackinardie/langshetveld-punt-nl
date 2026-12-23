@@ -77,6 +77,7 @@ export const trainingAntwoord = z.object({
 export type TrainingAntwoord = z.infer<typeof trainingAntwoord>;
 
 export const trainingenlijst = z.object({ seizoen: seizoenKort, items: z.array(trainingAntwoord) });
+export type Trainingenlijst = z.infer<typeof trainingenlijst>;
 
 export const onderdelenOpslaan = z.strictObject({
   versie: versie(),

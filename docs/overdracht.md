@@ -11,7 +11,7 @@ Stand van zaken op 15 december 2026. Tot nu toe is langshetveld.nl uitgewerkt in
 | Technische basis (T1–T10) | `docs/requirements/03-technische-basis.md` | Vastgesteld: Scaleway nl-ams, TypeScript, Fastify, Drizzle, PostgreSQL met row-level security, React met Vite, eigen authenticatie |
 | Design system | `docs/design-system/` | Tokens, componenten, logo, iconen en lettertypes (Barlow, Barlow Condensed, IBM Plex Mono) |
 | Schermontwerpen fase 1 | `docs/ontwerp/` | 121 schermen als afbeelding en HTML, per pagina van het canvas; zie `docs/ontwerp/README.md` |
-| Coach-app op tablet (fase 2, spoor A) | `docs/requirements/11-coach-app.md`, `docs/ontwerp/schermen/coach-app` | Stap A1 klaar op 23 december 2026: schermen C01–C16 goedgekeurd (CA1, CA4), backlog in `docs/backlog/fase-2-coach-app.md`. CA2: één app met twee werkplekken. Volgende: stap A2. Loopt los van de MCP-koppeling; let op de nummering van migraties zodra beide migraties toevoegen |
+| Coach-app op tablet (fase 2, spoor A) | `docs/requirements/11-coach-app.md`, `docs/ontwerp/schermen/coach-app` | Stap A1 klaar op 23 december 2026: schermen C01–C16 goedgekeurd (CA1, CA4), backlog in `docs/backlog/fase-2-coach-app.md`. CA2: één app met twee werkplekken. Stap A2 (fundament, C01–C03) gebouwd op 23 december 2026, code in `apps/web/src/coach`; lokaal bekijken met `db:demo-coach`. Volgende: stap A3 (programma en selectie). Loopt los van de MCP-koppeling; let op de nummering van migraties zodra beide migraties toevoegen |
 | Code | `apps/`, `packages/`, `infra/` | Fase 1 gebouwd (stap 1–6); uitrol wordt ingericht, zie hieronder |
 
 De bronnen in claude.ai blijven bestaan en zijn bij twijfel leidend:

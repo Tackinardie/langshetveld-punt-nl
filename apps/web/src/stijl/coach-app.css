@@ -1,0 +1,51 @@
+/*
+ * Aanvullingen op coach.css voor de werkende coach-app (zie ook app.css): schermvullend, scrollen, echte
+ * menu's en de overgang tussen de werkplekken. Geen eigen kleuren.
+ */
+.lhv-app.lhv-coach { background: var(--vlak-basis); color: var(--inkt); }
+.lhv-cinhoud { overflow-y: auto; }
+.lhv-coach a, .lhv-coach button { touch-action: manipulation; }
+.lhv-coach :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lhv-coach a.lhv-knop--primair { color: var(--op-kleur-3); }
+/* Zonder logo de letters in een cirkel, zoals in het ontwerp; een eigen logo houdt zijn vorm. */
+.lhv-cbalk .lhv-clublogo:not(:has(img)) { border-radius: 50%; border: 2px solid var(--kleur-3); }
+.lhv-cbalk__avatar { overflow: hidden; }
+.lhv-cbalk__avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* C01: de rijen groeien mee als de inhoud hoger is dan het scherm */
+.lhv-start { grid-template-rows: minmax(min-content, 1fr) minmax(204px, auto); }
+.lhv-coach--portret .lhv-start { grid-template-rows: minmax(min-content, 1fr) minmax(180px, auto) minmax(180px, auto) minmax(150px, auto); }
+.lhv-wedstrijdkop { overflow-wrap: anywhere; }
+.lhv-wedstrijdkop--lang { font-size: 52px; }
+.lhv-wedstrijdkop span { color: var(--accent-op-2, var(--kleur-3)); }
+.lhv-c-tegel__voet { padding-top: var(--ruimte-5); }
+.lhv-c-tegel .lhv-knop { text-decoration: none; }
+.lhv-c-stappen .klaar i { background: var(--accent-op-2, var(--kleur-3)); border-color: var(--accent-op-2, var(--kleur-3)); color: var(--op-accent-op-2, var(--op-kleur-3)); }
+/* Safari met adresbalk: alles past zonder scrollen op een iPad in landschap. */
+@media (max-height: 790px) and (min-width: 1100px) {
+  .lhv-start { grid-template-rows: minmax(min-content, 1fr) minmax(164px, auto); }
+  .lhv-c-tegel { padding: 20px var(--ruimte-5); }
+  .lhv-c-tegel--groot { padding: var(--ruimte-5) var(--ruimte-6); }
+  .lhv-wedstrijdkop { font-size: 60px; }
+  .lhv-wedstrijdkop--lang { font-size: 44px; }
+  .lhv-c-tegel__voet { padding-top: var(--ruimte-3); }
+  .lhv-c-stappen { margin-bottom: var(--ruimte-4); }
+}
+a.lhv-c-tegel:hover { background: var(--lijn); }
+
+/* C02: het keuzemenu van beheer in de maat van de coach-app */
+.lhv-coach .lhv-menu { width: 360px; max-width: calc(100vw - 16px); padding: var(--ruimte-2); background: var(--vlak-hoog); border-color: var(--lijn-sterk); border-radius: var(--hoek-2); }
+/* Bij een open menu is de rest van het scherm gedimd. */
+.lhv-coach .lhv-keuzemenu:has(> .lhv-menu)::after { content: ""; position: fixed; inset: 64px 0 0; z-index: 40; background: rgba(0, 0, 0, .66); pointer-events: none; }
+.lhv-coach .lhv-menu__item:hover, .lhv-coach .lhv-menu__item:focus-visible { background: var(--vlak-basis); }
+.lhv-coach .lhv-menu__item { min-height: 60px; gap: var(--ruimte-3); padding: 0 var(--ruimte-4); font-weight: 600; }
+.lhv-coach .lhv-menu__item > span { flex: 1; }
+.lhv-coach .lhv-menu__item small { display: block; font-size: 14px; line-height: 18px; font-weight: 400; color: var(--inkt-zacht); }
+.lhv-coach .lhv-menu__item--aan { background: var(--vlak-basis); }
+.lhv-coach .lhv-menu__item--aan > svg { color: var(--kleur-3); }
+
+/* Overgang tussen de werkplekken (BEH-ID-06): hoogstens 400 ms, of direct bij "beperk beweging" */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

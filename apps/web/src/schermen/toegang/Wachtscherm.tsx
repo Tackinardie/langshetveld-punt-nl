@@ -1,7 +1,7 @@
 /**
- * S33 Wachtscherm voor staf zonder beheerrol: de coach-app volgt in fase 2. Toont de rollen bij de
- * gekozen club, met Mijn profiel en Uitloggen. Licht en in de clubkleuren, zoals Mijn profiel en de
- * e-mails (besluit 22 december 2026); het donkere thema begint pas bij de coach-app zelf.
+ * S33 Wachtscherm voor een account zonder beheerrol en zonder team, bijvoorbeeld als de rol bij een
+ * nieuw seizoen hoort. Wie een team heeft, gaat naar de coach-app. Toont de rollen bij de gekozen club, met Mijn profiel en Uitloggen. Licht en in de clubkleuren, zoals Mijn profiel en de
+ * e-mails (besluit 22 december 2026); het donkere thema hoort bij de coach-app zelf.
  */
 import { CLUBROL_LABEL, tcBereik, TEAMROL_LABEL, type ClubcontextAntwoord } from "@langshetveld/shared";
 import { IconHourglassHigh, IconUserCircle } from "@tabler/icons-react";
@@ -11,7 +11,7 @@ import { api } from "../../api/client";
 import { clubkleuren, Clublogo } from "../../componenten/club";
 import { ICOON } from "../../componenten/formulier";
 import { SkeletBlok } from "../../componenten/skelet";
-import { gekozenClub, useIk, useKeuzeInTabblad, useUitloggen } from "../../sessie/sessie";
+import { bestemming, gekozenClub, useIk, useKeuzeInTabblad, useUitloggen } from "../../sessie/sessie";
 
 export function Wachtscherm() {
   const ik = useIk();
@@ -25,7 +25,10 @@ export function Wachtscherm() {
   });
 
   if (ik.data === null) return <Navigate to="/inloggen" replace />;
-  if (ik.data?.tweestapInstellenVereist) return <Navigate to="/tweestap-instellen" replace />;
+  if (ik.data) {
+    const naar = bestemming(ik.data, keuze);
+    if (naar !== "/wachten") return <Navigate to={naar} replace />;
+  }
 
   return (
     <div className="lhv lhv-app" data-theme="beheer" style={clubkleuren(club?.club)}>
@@ -51,7 +54,7 @@ export function Wachtscherm() {
               </h1>
               <p style={{ margin: 0, color: "var(--inkt-zacht)", lineHeight: "24px" }}>
                 {club
-                  ? `De coach-app voor ${club.club.naam} komt binnenkort beschikbaar. Je krijgt bericht zodra je kunt beginnen.`
+                  ? `Je hebt nog geen team bij ${club.club.naam}. Zodra de clubbeheerder je aan een team koppelt, kun je beginnen.`
                   : "Je hebt nog geen rol bij een club. Zodra een club je een rol geeft, krijg je bericht."}
               </p>
               {club &&

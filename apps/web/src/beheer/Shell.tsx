@@ -17,7 +17,7 @@ import {
 } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, type ReactNode } from "react";
-import { Link, Navigate, NavLink, Outlet, useLocation, useMatch, useNavigate, useSearchParams } from "react-router";
+import { Link, Navigate, NavLink, Outlet, useMatch, useNavigate, useSearchParams } from "react-router";
 import { api, ApiFout } from "../api/client";
 import { menustippen, useOverzicht } from "./overzicht/Overzicht";
 import logoLicht from "../beeld/logo-licht.svg";
@@ -27,12 +27,11 @@ import { Keuzemenu } from "../componenten/keuzemenu";
 import { SkeletBlok } from "../componenten/skelet";
 import { GeenToegangBeheer, Telefoon } from "../schermen/toegang/GeenToegang";
 import { clubrolLabel, optiesVan } from "../schermen/toegang/Contextkeuze";
+import { useIngelogd } from "../sessie/ingelogd";
 import {
   bestemming,
-  geldigeKeuze,
   gekozenClub,
   heeftBeheerrol,
-  useIk,
   useKeuzeInTabblad,
   zetKeuze,
   type Keuze,
@@ -52,18 +51,6 @@ import { TELEFOON, useMediaQuery } from "./useSchermbreedte";
 
 const MENU_ICOON = { size: 24, stroke: 1.5, "aria-hidden": true } as const;
 
-/** Laat de gebruiker inloggen of tweestap instellen voordat iets anders zichtbaar is. */
-export function useIngelogd(): { ik: IkAntwoord | undefined; omleiding: ReactNode | null } {
-  const ik = useIk();
-  const plek = useLocation();
-  if (ik.data === null) {
-    const terug = plek.pathname + plek.search;
-    return { ik: undefined, omleiding: <Navigate to={`/inloggen?terug=${encodeURIComponent(terug)}`} replace /> };
-  }
-  if (ik.data?.tweestapInstellenVereist) return { ik: undefined, omleiding: <Navigate to="/tweestap-instellen" replace /> };
-  return { ik: ik.data, omleiding: null };
-}
-
 function Laden() {
   return (
     <div className="lhv lhv-app" data-theme="beheer" style={{ padding: "var(--ruimte-7)" }}>
@@ -79,11 +66,14 @@ export function BeheerOmgeving({ children }: { children?: ReactNode }) {
   const telefoon = useMediaQuery(TELEFOON);
   const club = ik ? gekozenClub(ik, inTabblad) : null;
 
-  // De keuze vastzetten voor dit tabblad (V4), ook als die van de laatste keuze van het account komt.
-  const keuze = ik ? geldigeKeuze(ik, inTabblad) : null;
+  // De keuze vastzetten voor dit tabblad (V4). Het adres bepaalt de werkplek: wie /beheer opent, werkt in beheer.
+  const beheerrol = !!club && heeftBeheerrol(club);
+  const staflidId = club?.staflidId;
   useEffect(() => {
-    if (keuze && JSON.stringify(keuze) !== JSON.stringify(inTabblad)) zetKeuze(keuze);
-  }, [keuze, inTabblad]);
+    if (!staflidId || !beheerrol) return;
+    if (inTabblad && "staflidId" in inTabblad && inTabblad.staflidId === staflidId && inTabblad.werkplek === "beheer") return;
+    zetKeuze({ staflidId, werkplek: "beheer" });
+  }, [staflidId, beheerrol, inTabblad]);
 
   const clubId = club?.club.id;
   const context = useQuery({
@@ -100,9 +90,7 @@ export function BeheerOmgeving({ children }: { children?: ReactNode }) {
   if (omleiding) return omleiding;
   if (!ik) return <Laden />;
   if (!club) return <Navigate to={bestemming(ik, inTabblad)} replace />;
-  if (!heeftBeheerrol(club) || (keuze && "werkplek" in keuze && keuze.werkplek === "coach_app")) {
-    return heeftBeheerrol(club) ? <Navigate to="/wachten" replace /> : <GeenToegangBeheer club={club} />;
-  }
+  if (!heeftBeheerrol(club)) return <GeenToegangBeheer club={club} />;
   if (telefoon) return <Telefoon />;
   if (context.isError || seizoenen.isError) {
     const fout = (context.error ?? seizoenen.error) as ApiFout;
@@ -173,10 +161,7 @@ function BeheerShell({ children }: { children: ReactNode }) {
   const stippen = menustippen(overzicht.data?.signalen ?? []);
   const rol = clubrolLabel(club) ?? "";
   const volledig = useMatch("/beheer/seizoenen/nieuw");
-  const naarCoachApp = () => {
-    zetKeuze({ staflidId: club.staflidId, werkplek: "coach_app" });
-    navigate("/wachten");
-  };
+  const naarCoachApp = () => void navigate("/coach", { viewTransition: true });
 
   const band = (
     <div className="lhv-beheerband" role="banner">
