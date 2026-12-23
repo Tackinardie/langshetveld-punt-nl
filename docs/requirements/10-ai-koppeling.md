@@ -2,7 +2,7 @@
 
 **Status: concept van 23 december 2026, ter besluit. Er wordt nog niets gebouwd.**
 
-Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. M1 (toegang met één clubsleutel), M3 (beperkte set persoonsgegevens), M4 (alleen herstelbaar beheer), M5 (goedkeuring bij grotere wijzigingen, onbeperkt lezen) en M7 (geldigheid als instelling) zijn besloten; M2 en M6 volgen uit M1. M8 en M9 zijn nog open; de eisen gaan daar uit van het voorstel.
+Martijn heeft op 23 december 2026 besloten dat dit bij fase 1 hoort: een MCP-server die binnen de omgeving van één club kan lezen en bewerken, en die de clubbeheerder uitgeeft en beschikbaar stelt. M1 (toegang met één clubsleutel), M3 (beperkte set persoonsgegevens), M4 (alleen herstelbaar beheer), M5 (goedkeuring bij grotere wijzigingen, onbeperkt lezen), M7 (geldigheid als instelling) en M8 (alleen Topklasse) zijn besloten; M2 en M6 volgen uit M1. Alleen M9 is nog open.
 
 ## 1. Wat het is
 
@@ -50,12 +50,12 @@ Wat de sleutel mag, is de doorsnede van: het gekozen niveau, de versie van de cl
 | M5 | Goedkeuring van wijzigingen | Alleen grotere wijzigingen worden een voorstel dat een clubbeheerder goedkeurt (S37); de indeling staat in 5.2. Lezen vraagt nooit goedkeuring en kent geen andere beperking dan de gegevens uit 5.1 en 5.3 (Martijn, 23 december 2026) | Eén extra scherm. Om veel losse wijzigingen achter elkaar op te vangen, worden na 20 directe wijzigingen binnen een uur ook de volgende een voorstel (MCP-VST-06). Wie de sleutel heeft, kan alle beschikbare gegevens in korte tijd ophalen; het logboek legt dat vast |
 | M6 | Welke AI-apps (volgt uit M1) | Elke AI-app die MCP met een eigen sleutel ondersteunt; we testen met Claude | Met een sleutel is niet betrouwbaar vast te stellen welke app verbindt, dus een verplichte lijst vervalt |
 | M7 | Geldigheid van de sleutel | De clubbeheerder bepaalt dit zelf met een instelling in de beheermodule (S36). Onbeperkt is geen optie (Martijn, 23 december 2026). Keuzes: 30 dagen, 90 dagen (standaard), 180 dagen of 1 jaar | Een club die 1 jaar kiest, loopt langer risico bij een gelekte sleutel; S36 legt dat uit bij de keuze |
+| M8 | In welke versie | Alleen Topklasse, net als de publieke API (Martijn, 23 december 2026). Pilot en Proef hebben alle functies van Topklasse, dus ook deze | Platformbeheer kan een andere club de functie als uitzondering geven (4.12). Bij afwaarderen werkt de sleutel direct niet meer en vervallen open voorstellen |
 
 ### Open
 
 | Nr | Onderwerp | Voorstel | Alternatief | Waarom dit voorstel |
 | --- | --- | --- | --- | --- |
-| M8 | In welke versie | Topklasse, zoals de publieke API (INT-05). Tijdens de pilot heeft elke club het | In elke versie | Vraagt support en doorlopend onderhoud; past bij clubs met een technisch kader |
 | M9 | Plaats in fase 1 | Onderdeel van fase 1, gebouwd na stap 5 en 6 van de lopende acceptatietest, met een eigen teststap 7 vóór Gate 1 | Gate 1 eerst afronden zonder koppeling, en deze daarna leveren | Volgt de opdracht. Gevolg: Gate 1 schuift op met ontwerp, bouw en test van de koppeling |
 
 ## 5. Wat de koppeling kan
@@ -143,7 +143,7 @@ Prioriteit volgens MoSCoW (M = must, S = should, C = could).
 | MCP-SLE-03 | Aanzetten, een sleutel maken en vervangen vragen een geldige tweestapscode, ook in een lopende sessie. | M |
 | MCP-SLE-04 | De clubbeheerder stelt de geldigheid in: 30 dagen, 90 dagen (standaard), 180 dagen of 1 jaar, gerekend vanaf het maken van de sleutel. Onbeperkt bestaat niet; de API weigert een langere duur. Vanaf 14 dagen voor het verlopen staat er een signaal op Overzicht. | M |
 | MCP-SLE-10 | Een kortere geldigheid geldt direct voor de huidige sleutel; is die daardoor al verlopen, dan vraagt S36 eerst om bevestiging. Een langere geldigheid geldt pas voor een nieuwe sleutel. | M |
-| MCP-SLE-05 | Elk verzoek controleert in de database of de sleutel, de koppeling en de club geldig zijn. Vervangen of uitzetten werkt dus vanaf het volgende verzoek. | M |
+| MCP-SLE-05 | Elk verzoek controleert in de database of de sleutel, de koppeling en de club geldig zijn en of de functie in de versie van de club zit. Vervangen of uitzetten werkt dus vanaf het volgende verzoek. | M |
 | MCP-SLE-06 | De AI-app stuurt de sleutel alleen in de header `Authorization`. Een sleutel in het webadres wordt geweigerd. | M |
 | MCP-SLE-07 | De sleutel bepaalt de club; een andere club is ermee niet te bereiken. Hij werkt alleen op de MCP-server, niet op de gewone API of de beheermodule. | M |
 | MCP-SLE-08 | Bij een nieuwe of vervangen sleutel krijgen alle clubbeheerders een beveiligingsmelding per e-mail, zonder de sleutel zelf. | M |
