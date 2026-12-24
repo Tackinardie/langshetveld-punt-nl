@@ -27,7 +27,8 @@ Deze volgen uit de besluiten en vragen geen aparte keuze.
 - **Geheimen** (databasewachtwoord, SMTP-gegevens, sleutels): Scaleway Secret Manager.
 - **Geplande taken** (anonimiseren in de nacht, verlopen uitnodigingen, opschonen van sessies): Scaleway Serverless Jobs op een vast schema.
 - **Logging en bewaking**: Scaleway Cockpit, met meldingen bij fouten en hoge belasting. Het logboek voor clubs (S22) staat los hiervan in de database.
-- **Back-ups**: automatische dagelijkse back-ups van de database, met een bewaartermijn van 7 dagen voor test en 30 dagen voor productie.
+- **Back-ups**: automatische dagelijkse back-ups van de database, met een bewaartermijn van 7 dagen voor test en 30 dagen voor productie. De back-ups blijven in de regio Amsterdam (V2).
+- **Versleuteling van opgeslagen gegevens** (NFR-SEC-02, V1): de schijf van de database (`encryption_at_rest`) en elk nieuw bestand in de buckets (SSE-ONE, AES-256). Scaleway beheert de sleutels; eigen sleutels (SSE-KMS, SSE-C) geven meer beheer en het risico dat gegevens bij verlies van de sleutel weg zijn. Bij de database kan versleuteling niet meer uit. Terraform weigert de database of de bucket met bestanden te verwijderen of te vervangen (`prevent_destroy`).
 - **Infrastructuur als code**: alle Scaleway-onderdelen in Terraform (met de officiële Scaleway-provider) in dezelfde repo.
 
 ## Nog te regelen

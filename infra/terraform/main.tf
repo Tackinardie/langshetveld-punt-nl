@@ -31,12 +31,24 @@ resource "scaleway_rdb_instance" "main" {
 
   backup_schedule_frequency = 24
   backup_schedule_retention = var.db_backup_dagen
+  # V2: zonder deze instelling mag Scaleway logische back-ups in een andere regio bewaren.
+  backup_same_region = true
+
+  # V1, NFR-SEC-02: gegevens op schijf versleuteld, met een sleutel die Scaleway beheert. Op een bestaande
+  # database kopieert Scaleway alles naar een versleutelde schijf, met enkele seconden onderbreking.
+  # Kan daarna niet meer uit.
+  encryption_at_rest = true
 
   # Openbaar eindpunt, zodat de container en de nachtelijke taak de database bereiken.
   # Sinds provider 2.95 expliciet aanzetten en uitlezen via public_endpoint (load_balancer is vervallen).
   public_exposition = true
 
   tags = ["langshetveld", var.omgeving]
+
+  # De uitrol past wijzigingen zonder vragen toe. Een wijziging die de database zou vervangen, moet mislukken.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # Open punt 4 (docs/uitrol.md, B3): de API en de nachtelijke taak loggen in met een eigen gebruiker zonder
@@ -77,6 +89,10 @@ locals {
 resource "scaleway_object_bucket" "bestanden" {
   name = "${local.naam}-bestanden"
   tags = { omgeving = var.omgeving }
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # Front-end: statische bestanden van apps/web, via Edge Services (B2) als bucket-website. De bucket is privé
@@ -85,6 +101,23 @@ resource "scaleway_object_bucket" "bestanden" {
 resource "scaleway_object_bucket" "web" {
   name = "${local.naam}-web"
   tags = { omgeving = var.omgeving }
+}
+
+# V1, NFR-SEC-02: elk nieuw bestand wordt versleuteld opgeslagen (SSE-ONE, sleutels bij Scaleway). Lezen en
+# tijdelijke links werken ongewijzigd. Bestanden van vóór deze instelling blijven onversleuteld; de front-end
+# wordt bij elke uitrol opnieuw geüpload. De state-bucket staat niet in Terraform, zie docs/uitrol.md (A2).
+resource "scaleway_object_bucket_server_side_encryption_configuration" "versleuteld" {
+  for_each = {
+    bestanden = scaleway_object_bucket.bestanden.name
+    web       = scaleway_object_bucket.web.name
+  }
+  bucket = each.value
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
 }
 
 resource "scaleway_object_bucket_website_configuration" "web" {

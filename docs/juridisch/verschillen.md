@@ -1,6 +1,6 @@
 # Verschillen tussen teksten, eisen en applicatie
 
-Stand van 22 december 2026, op basis van de code en `infra/terraform`. De nummers V1–V18 komen terug in de concepten. Opgeloste punten staan onderaan.
+Stand van 24 december 2026, op basis van de code en `infra/terraform`. De nummers V1–V18 komen terug in de concepten. Opgeloste punten staan onderaan.
 
 **Besluit J7 (22 december 2026):** de open punten worden na de pilot opgelost, als onderdeel van [fase 2](../backlog/fase-2.md). Het advies was om groep A op te lossen vóór er echte gegevens van een club in staan; die indeling blijft staan als volgorde van belang. Tot die tijd mogen de teksten deze punten niet beloven.
 
@@ -8,8 +8,8 @@ Stand van 22 december 2026, op basis van de code en `infra/terraform`. De nummer
 
 | Nr | Verschil | Waar | Voorstel |
 | --- | --- | --- | --- |
-| V1 | **Opgeslagen gegevens zijn niet aantoonbaar versleuteld.** NFR-SEC-02 vraagt het. Terraform zet `encryption_at_rest` niet aan bij de database en geen versleuteling bij de buckets. Volgens de documentatie van Scaleway staan beide standaard uit. Een versleutelde database omvat volgens diezelfde documentatie mogelijk niet de logische back-ups | `infra/terraform/main.tf` | Beide aanzetten vóór productie en back-ups navragen. Aanzetten bij de database is niet terug te draaien; bestaande bestanden worden niet alsnog versleuteld |
-| V2 | **De regio van de back-ups staat niet vast.** `backup_same_region` ontbreekt, dus geldt de instelling van Scaleway | `infra/terraform/main.tf` | Instelling in de console controleren en `backup_same_region = true` vastleggen |
+| V1 | **Opgeslagen gegevens zijn nog niet volledig versleuteld.** NFR-SEC-02 vraagt het. De database en de buckets staan nu versleuteld in Terraform, maar dat is nog niet uitgerold. De dagelijkse back-ups zijn bij het huidige opslagtype (lokale schijf) logische back-ups, en [die versleutelt Scaleway niet](https://www.scaleway.com/en/docs/managed-databases-for-postgresql-and-mysql/api-cli/setting-up-encryption-at-rest/). Bij Block Storage zijn het snapshots, en die zijn wel versleuteld | `infra/terraform/main.tf` | Opslagtype kiezen (besluit van Martijn), uitrollen en controleren. State-bucket met de hand versleutelen (`docs/uitrol.md`, A2). Bestanden van vóór de wijziging blijven onversleuteld: op test zijn die fictief, productie begint leeg |
+| V2 | **De regio van de back-ups is nog niet bevestigd.** `backup_same_region = true` staat nu in Terraform, maar is nog niet uitgerold. Zonder die instelling mag Scaleway logische back-ups buiten Amsterdam bewaren | `infra/terraform/main.tf` | Uitrollen en in de console controleren |
 | V6 | **Een club kan niet worden geëxporteerd of verwijderd.** Alleen archiveren bestaat; gegevens blijven dan onbeperkt staan, al loopt het anonimiseren van vertrokken spelers door (J2) | `api/platform/index.ts` | Export en verwijderen van een club bouwen, met bevestiging en termijn van 90 dagen |
 | V8 | **Niet vastgelegd dat een ouder toestemming gaf.** De app bewaart ja of nee, datum en het staflid. NFR-PRV-03 vraagt toestemming van ouders onder 16 jaar | `db/schema/spelers.ts`, S16 | Vastleggen wie toestemming gaf (speler of ouder) en bij jonge spelers een duidelijke tekst tonen |
 | V9 | **Akkoord is niet goed aantoonbaar.** Alleen het moment wordt bewaard, niet de versie. De app vraagt akkoord op de privacyverklaring, terwijl die alleen informeert. Er is geen nieuwe vraag bij een nieuwe versie. Accounts die al zijn geactiveerd, accepteerden een lege pagina; de eerste platformbeheerder kreeg geen vraag | `auth/uitnodiging.ts`, `Activeren.tsx` | Versie bewaren, tekst wijzigen in "gelezen", opnieuw vragen bij een nieuwe versie |
