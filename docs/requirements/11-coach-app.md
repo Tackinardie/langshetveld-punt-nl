@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: 24 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06), stap A4 (opstelling, C07), stap A5 (trainingen en aanwezigheid, C08–C10), stap A6 (wedstrijd achteraf invullen, C11 en C12), stap A7 (speeltijd en spelers, C13–C15) en stap A8 (teamdashboard, C16) zijn gebouwd. Daarmee zijn alle schermen klaar.
+Status: 24 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06), stap A4 (opstelling, C07), stap A5 (trainingen en aanwezigheid, C08–C10), stap A6 (wedstrijd achteraf invullen, C11 en C12), stap A7 (speeltijd en spelers, C13–C15) en stap A8 (teamdashboard, C16) zijn gebouwd. Daarmee zijn alle schermen klaar. Volgende: de proef voor Gate 2 (CA3).
 
 ## Uitgangspunten
 
@@ -20,7 +20,7 @@ Bovenbalk met clublogo, teamnaam (teamkeuze) en profielmenu ("Naar beheer" allee
 
 ## Schermen
 
-Alleen de Must-eisen die nodig zijn voor Gate 2. Should en Could volgen op basis van de pilot (hoofdstuk 10 van het algemene document).
+Alleen de Must-eisen die nodig zijn voor Gate 2. Should en Could volgen op basis van de proef (hoofdstuk 10 van het algemene document).
 
 | Scherm | Inhoud | Eisen | Bouwstap | Ontwerp |
 | --- | --- | --- | --- | --- |
@@ -157,12 +157,7 @@ De API heeft nu alles voor de schermen C01–C16.
 | CA1 | De stijl van C01, C06 en C07 is de basis voor alle schermen van de coach-app | 23 december 2026 |
 | CA2 | Beheer en coach-app zijn één app met twee werkplekken, die elk apart laden; afweging onderaan (T4) | 23 december 2026 |
 | CA4 | Alle schermen C01–C16 en de toestanden zijn goedgekeurd, met de keuzes hierboven | 23 december 2026 |
-
-## Open besluiten
-
-| Nr. | Besluit | Uiterlijk |
-| --- | --- | --- |
-| CA3 | Invulling van Gate 2 | Vóór de pilot met coaches |
+| CA3 | Gate 2 is een proef met een fictief team op de testomgeving: drie coaches, elk op een eigen tablet, zonder uitleg vooraf. Een pilot met het eigen team hoort niet bij de gate. Opdrachten en criteria staan in het [draaiboek](../pilot/gate-2.md) | 24 december 2026 |
 
 ### CA2: één app of twee
 

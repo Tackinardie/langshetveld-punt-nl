@@ -73,17 +73,17 @@ ul{gap:0 32px}ul li{padding:0 0 16px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header class="band top">
-<h1>Gate 1 is gehaald, nu de coach‑app</h1>
-<p class="in">Fase 1 is gebouwd en getest, door jou en door een testgebruiker. Daarmee is Gate 1 gehaald. Nu volgen de coach-app en, daarnaast, de MCP-koppeling. Een volgende fase start pas breed na een geslaagde gate, een test met een pilotclub.</p>
+<h1>De coach‑app is gebouwd, nu Gate 2</h1>
+<p class="in">Fase 1 is gebouwd en getest, door jou en door een testgebruiker. Daarmee is Gate 1 gehaald. De coach-app voor de tablet en de MCP-koppeling zijn ook gebouwd. Nu volgt de proef met drie coaches. Een volgende fase start pas breed na een geslaagde gate.</p>
 <div class="veld">
 <section class="zone"><small>Fase 1</small><h3>Beheer</h3><p>De club richt seizoen, teams, spelers en staf in.</p><p>Tablet en computer</p><span class="nu">Gate 1 gehaald</span><div class="gate">Gate<br>1</div></section>
-<section class="zone"><small>Fase 2</small><h3>Coach‑app tablet</h3><p>De coach bereidt wedstrijden en trainingen voor en kijkt terug.</p><p>Eerste echte spelersgegevens</p><div class="gate">Gate<br>2</div></section>
+<section class="zone"><small>Fase 2</small><h3>Coach‑app tablet</h3><p>De coach bereidt wedstrijden en trainingen voor en kijkt terug.</p><p>Proef met een fictief team</p><div class="gate">Gate<br>2</div></section>
 <section class="zone"><small>Fase 3</small><h3>Live op telefoon</h3><p>De staf legt de wedstrijd vast langs de lijn, ook zonder internet.</p><p>Compleet voor de eerste publieke versie</p><div class="gate">Gate<br>3</div></section>
 <section class="zone"><small>Fase 4</small><h3>Uitbreiden</h3><p>Ouderportaal, wachtlijst, koppelingen en meer analyse.</p><p>Volgorde kiezen we later</p></section>
 </div>
 <div class="zijlijn"></div>
-<div class="naast"><a href="#ai"><b>AI‑koppeling</b>Onderdeel van fase 1, kan nu gebouwd worden. Houdt fase 2 niet op.</a></div>
-<p class="bij">Stand van 23 december 2026. De fasen, gates, inhoud en volgorde zijn vastgesteld. De invulling van Gate 2 en 3 en de opdeling in stappen van de MCP-koppeling zijn nog een voorstel. Er staan geen datums in, omdat die nog niet zijn vastgesteld.</p>
+<div class="naast"><a href="#ai"><b>AI‑koppeling</b>Onderdeel van fase 1, gebouwd en getest met fictieve gegevens.</a></div>
+<p class="bij">Stand van 24 december 2026. De fasen, gates, inhoud en volgorde zijn vastgesteld. De invulling van Gate 3 is nog een voorstel. Er staan geen datums in, omdat die nog niet zijn vastgesteld.</p>
 <nav aria-label="Onderdelen"><a href="#fase-1">Fase 1</a><a href="#ai">AI‑koppeling</a><a href="#fase-2">Fase 2</a><a href="#fase-3">Fase 3</a><a href="#fase-4">Fase 4</a><a href="#besluiten">Jouw besluiten</a></nav>
 </header>
 
@@ -98,10 +98,10 @@ ul{gap:0 32px}ul li{padding:0 0 16px}
 </section>
 
 <section class="band coach" id="fase-2">
-<div class="kop"><h2>Fase 2: de coach‑app op de tablet</h2><p>Twee sporen lopen naast elkaar. Ze moeten allebei klaar zijn vóór Gate 2, want coaches testen dan met hun eigen team en dus met echte kinderen in het systeem.</p></div>
-<div class="baan"><h3>Spoor A: de app bouwen</h3><p>Eerst ontwerpen, daarna in de volgorde waarin een coach werkt: programma, opstelling, training, terugkijken.</p><ol id="f2a" style="--n:4"></ol></div>
-<div class="baan"><h3>Spoor B: klaar voor echte gegevens</h3><p>Begin hier meteen mee. De jurist heeft een doorlooptijd die wij niet in de hand hebben.</p><ol id="f2b" style="--n:3"></ol></div>
-<div class="poort"><h3>Gate 2</h3><p>Voorstel: coaches van een pilotclub bereiden met hun eigen team een paar weken wedstrijden en trainingen voor, vullen uitslag en wissels na afloop in en vinden de speeltijd terug.</p></div>
+<div class="kop"><h2>Fase 2: de coach‑app op de tablet</h2><p>Twee sporen lopen naast elkaar. Voor Gate 2 is alleen spoor A nodig, want coaches testen met een fictief team. Spoor B moet klaar zijn vóór er echte spelers in het systeem komen.</p></div>
+<div class="baan"><h3>Spoor A: de app bouwen</h3><p>Alle acht stappen zijn klaar, in de volgorde waarin een coach werkt: programma, opstelling, training, terugkijken.</p><ol id="f2a" style="--n:4"></ol></div>
+<div class="baan"><h3>Spoor B: klaar voor echte gegevens</h3><p>Geen voorwaarde voor Gate 2, wel voor de eerste echte speler. De jurist heeft een doorlooptijd die wij niet in de hand hebben.</p><ol id="f2b" style="--n:3"></ol></div>
+<div class="poort"><h3>Gate 2</h3><p>Drie coaches bereiden zonder uitleg een wedstrijd en een training voor met een fictief team, vullen een gespeelde wedstrijd in en vinden de speeltijd terug. Op een eigen tablet, op de testomgeving.</p></div>
 <div class="later"><h3>Verdieping van fase 2</h3><p>Geen voorwaarde voor de gate. De feedback uit de pilot bepaalt wat het eerst komt.</p><ul id="f2c"></ul></div>
 </section>
 
@@ -142,17 +142,17 @@ stap('f1ai','AI',[
 ['Eisen en ontwerp','Tien besluiten genomen en twee schermen goedgekeurd: MCP-koppeling en Voorstel beoordelen.','','M1–M10, S36, S37','ok'],
 ['Vraag aan de jurist','Eén gedeelde sleutel per club is akkoord. Je ziet dan niet welke persoon iets las of wijzigde.','','Vraag 25','ok'],
 ['Sleutel en lezen','Aanzetten, sleutel maken met tweestapscode, vervangen en intrekken. De AI-app kan vragen beantwoorden.',W('Claude'),'S36, MCP-BEH, MCP-SLE','ok'],
-['Bewerken met goedkeuring','Kleine wijzigingen direct, grotere als voorstel. Alles komt in het logboek.',W('Claude'),'S37, MCP-GEB, MCP-VST'],
-['Eigen acceptatietest','Met De Waterkant verbinden vanuit Claude, iets vragen, wijzigen, goedkeuren en de sleutel vervangen. Echte gegevens pas na stap B1 tot en met B3.',W('jij, op test'),'10-ai-koppeling.md, hoofdstuk 12']]);
+['Bewerken met goedkeuring','Kleine wijzigingen direct, grotere als voorstel. Alles komt in het logboek.',W('Claude'),'S37, MCP-GEB, MCP-VST','ok'],
+['Eigen acceptatietest','Met De Waterkant verbinden vanuit Claude, iets vragen, wijzigen, goedkeuren en de sleutel vervangen. Echte gegevens pas na stap B1 tot en met B3.',W('jij, op test'),'10-ai-koppeling.md, hoofdstuk 12','ok']]);
 stap('f2a','A',[
-['Schermen ontwerpen','Alle tabletschermen in de donkere, game-achtige stijl, met De Waterkant als voorbeeld. Daarna de backlog.',W('jij en Claude'),'LF-01 t/m 06, LF-10'],
-['Fundament van de app','Startscherm met tegels, teamkeuze, wisselen met beheer en installeren op het beginscherm.',K('inloggen, contextkeuze en rechten per teamrol'),'LF-01, LF-02, TECH-05'],
-['Programma en selectie','Wedstrijden aanmaken en de selectie kiezen uit wie beschikbaar is, met spelerskaarten.',K('API'),'TAB-WVB-01, 02, LF-03'],
-['Opstelling op het veld','Spelers naar hun positie slepen, met een formatie die past bij de spelvorm.',K('opslag van formatie en vakken'),'TAB-WVB-03, LF-04'],
-['Trainingen en aanwezigheid','Kalender met vaste en losse trainingen, en per speler aanwezig, afgemeld, afwezig of geblesseerd.',K('API, inclusief de reeks uit vaste trainingen'),'TAB-TRN-01, 02'],
-['Wedstrijd achteraf invullen','Doelpunten, wissels en kaarten invoeren en corrigeren. Zolang de telefoon er niet is, komen de cijfers hiervandaan.',K('API en rekenregels'),'TAB-ANA-02, 03'],
-['Speeltijd en spelersprofiel','Per speler speeltijd, basisplaatsen, opkomst en doelpunten over het seizoen.',K('speeltijd per team; het profiel over meer teams nog niet'),'TAB-WVB-05, TAB-ONT-01'],
-['Teamdashboard','Resultaten, doelsaldo, doelpunten per periode en opkomst in één beeld.','','TAB-ANA-01']]);
+['Schermen ontwerpen','Alle tabletschermen in de donkere, game-achtige stijl, met De Waterkant als voorbeeld. Daarna de backlog.','','LF-01 t/m 06, LF-10','ok'],
+['Fundament van de app','Startscherm met tegels, teamkeuze, wisselen met beheer en installeren op het beginscherm.','','LF-01, LF-02, TECH-05','ok'],
+['Programma en selectie','Wedstrijden aanmaken en de selectie kiezen uit wie beschikbaar is, met spelerskaarten.','','TAB-WVB-01, 02, LF-03','ok'],
+['Opstelling op het veld','Spelers naar hun positie slepen, met een formatie die past bij de spelvorm.','','TAB-WVB-03, LF-04','ok'],
+['Trainingen en aanwezigheid','Kalender met vaste en losse trainingen, en per speler aanwezig, afgemeld, afwezig of geblesseerd.','','TAB-TRN-01, 02','ok'],
+['Wedstrijd achteraf invullen','Doelpunten, wissels en kaarten invoeren en corrigeren. Zolang de telefoon er niet is, komen de cijfers hiervandaan.','','TAB-ANA-02, 03','ok'],
+['Speeltijd en spelersprofiel','Per speler speeltijd, basisplaatsen, opkomst en doelpunten over het seizoen.','','TAB-WVB-05, TAB-ONT-01','ok'],
+['Teamdashboard','Resultaten, doelsaldo, doelpunten per periode en opkomst in één beeld.','','TAB-ANA-01','ok']]);
 stap('f2b','B',[
 ['Teksten en jurist','Bedrijfsgegevens en prijzen invullen, afspraken met Scaleway en mijn.host, daarna de juridische toets, ook van de MCP-koppeling.',W('jij en de jurist'),'JT1–JT3, V2, V18, vraag 22–24'],
 ['Privacy en beveiliging','Eerst versleuteling, back-up en herstel, toestemming van ouders en akkoord op voorwaarden. Daarna een eigen controle van het inloggen en de overige punten.',W('Claude; V8 en V9 na de jurist'),'V1, V8, V9, V14, IC1, dan de rest'],
@@ -191,12 +191,11 @@ los('f4',[
 ['Geavanceerde analyses','Nog uit te werken, op basis van de gegevens uit fase 2 en 3.','']]);
 document.getElementById('b').innerHTML=[
 ['Na stap 1.5','Moet de wizard Nieuw seizoen korter?','Mogelijk: na stap 02 al aanmaken, spelers en staf later. De pilot laat zien of dat nodig is.'],
-['Vóór stap AI3','Blijft het bij één gedeelde sleutel per club?','Je hebt daarvoor gekozen (M1). Het antwoord van de jurist kan dat veranderen, en dat raakt de hele opzet.'],
-['Vóór stap A2','Beheer en coach-app in één app of in twee?','Bepaalt de opzet van het fundament (T4).'],
 ['Vóór stap B1','Prijzen per versie en de staffel per aantal teams','Ze horen in de clubovereenkomst die naar de jurist gaat.'],
 ['Vóór stap B3','API altijd aan in productie?','Voorstel is ja, anders wacht de eerste bezoeker ongeveer 30 seconden (T11). De MCP-koppeling moet binnen 10 seconden reageren.'],
 ['Vóór de beoordelingen','Welk beoordelingskader is standaard, en hoeveel mag een club aanpassen?','Het scherm en de opslag hangen ervan af.'],
 ['Vóór stap 3.1','Welke beperkingen van web-apps op de iPhone accepteren we?','Raakt meldingen en opslag, en dus offline werken.'],
+['Vóór de proef van fase 3','Wat houdt Gate 3 in, en wanneer werken coaches met hun eigen team?','Bij Gate 2 is dat niet getest. Echte spelers kunnen pas na spoor B.'],
 ['Vóór de publieke versie','Wie geeft support, vooral in het weekend?','Wedstrijden zijn op zaterdag en zondag.'],
 ['Vóór de publieke versie','Mag een coach zonder club zelf starten?','Nu is de club altijd de klant.'],
 ['Vóór het ouderportaal','Vanaf welke leeftijd logt een speler zelf in, en wat zien ouders?','Bepaalt rechten en toestemming.']
