@@ -22,7 +22,7 @@ export function Programma() {
     );
   }
   const groepen = wedstrijden.data && programma(wedstrijden.data.items, nu);
-  const rijen = (lijst: WedstrijdAntwoord[]) => lijst.map((w) => <Rij key={w.id} w={w} nu={nu} mag={mag} />);
+  const rijen = (lijst: WedstrijdAntwoord[]) => lijst.map((w) => <Wedstrijdrij key={w.id} w={w} nu={nu} mag={mag} />);
   return (
     <>
       <main className="lhv-cinhoud" id="inhoud" aria-busy={!groepen || undefined}>
@@ -70,7 +70,8 @@ export function Programma() {
   );
 }
 
-function Rij({ w, nu, mag }: { w: WedstrijdAntwoord; nu: number; mag: ReturnType<typeof useMagWedstrijd> }) {
+/** Een wedstrijd als rij: datum, tegenstander en de volgende stap of de uitslag (ook in C16). */
+export function Wedstrijdrij({ w, nu, mag }: { w: WedstrijdAntwoord; nu: number; mag: ReturnType<typeof useMagWedstrijd> }) {
   const s = rijstatus(w, nu, mag);
   return (
     <Link to={s.pad} className={`lhv-wrij${w.status === "afgelast" ? " lhv-wrij--weg" : ""}`}>

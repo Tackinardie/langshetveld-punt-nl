@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { geldigeGebeurtenissen, geplandEinde, onmogelijkeWissels, opHetVeld, speelduur, speeltijd, spelerstatistiek, stand, wedstrijdminuut, type Gebeurtenisregel } from "./wedstrijdregels.js";
+import { geldigeGebeurtenissen, geplandEinde, onmogelijkeWissels, opHetVeld, seizoensresultaat, speelduur, speeltijd, spelerstatistiek, stand, wedstrijdminuut, type Gebeurtenisregel } from "./wedstrijdregels.js";
 
 let teller = 0;
 const BEGIN = Date.parse("2027-03-13T09:00:00Z");
@@ -81,6 +81,33 @@ describe("stand", () => {
         { periode: 2, voor: 1, tegen: 1 },
       ],
     });
+  });
+});
+
+describe("resultaten over het seizoen (TAB-ANA-01)", () => {
+  const s = (...perPeriode: [number, number][]) => ({
+    voor: perPeriode.reduce((n, [v]) => n + v, 0),
+    tegen: perPeriode.reduce((n, [, t]) => n + t, 0),
+    perPeriode: perPeriode.map(([voor, tegen], i) => ({ periode: i + 1, voor, tegen })),
+  });
+
+  it("telt gewonnen, gelijk, verloren en de doelpunten per helft", () => {
+    expect(seizoensresultaat([s([1, 1], [2, 1]), s([0, 0], [1, 1]), s([1, 2], [1, 1])])).toEqual({
+      gespeeld: 3, gewonnen: 1, gelijk: 1, verloren: 1, voor: 6, tegen: 6,
+      perPeriode: [{ periode: 1, voor: 2, tegen: 3 }, { periode: 2, voor: 4, tegen: 3 }],
+    });
+  });
+
+  it("alleen kwarten blijven kwarten; samen met helften worden het helften", () => {
+    const kwarten = s([1, 0], [2, 0], [3, 0], [4, 1]);
+    expect(seizoensresultaat([kwarten]).perPeriode.map((p) => p.voor)).toEqual([1, 2, 3, 4]);
+    expect(seizoensresultaat([kwarten, s([1, 1], [0, 0])]).perPeriode).toEqual([{ periode: 1, voor: 4, tegen: 1 }, { periode: 2, voor: 7, tegen: 1 }]);
+  });
+
+  it("een wedstrijd zonder helften telt wel in de stand; zonder wedstrijden is alles nul", () => {
+    expect(seizoensresultaat([s([3, 1]), s([1, 0], [0, 0])])).toMatchObject({ gewonnen: 2, voor: 4, perPeriode: [{ voor: 1 }, { voor: 0 }] });
+    expect(seizoensresultaat([s([3, 1])]).perPeriode).toEqual([]);
+    expect(seizoensresultaat([])).toMatchObject({ gespeeld: 0, voor: 0, perPeriode: [] });
   });
 });
 

@@ -494,6 +494,66 @@ describe.skipIf(!TEST_DATABASE_URL)("Wedstrijden (stap 4)", () => {
     });
   });
 
+  describe("teamdashboard (C16, TAB-ANA-01)", () => {
+    const pad = (teamId: string) => `${basis}/teams/${teamId}/dashboard`;
+
+    it("resultaten, doelpunten per helft en opkomst over het seizoen; afgelast en niet ingevuld tellen niet", async () => {
+      const c = waterkant.clubId;
+      const [team] = await db()
+        .insert(s.team)
+        .values({ clubId: c, seizoenId: waterkant.seizoenId, categorie: "JO", leeftijdsklasse: 11, volgnummer: 7, spelvorm: 8, periodes: 2, minutenPerPeriode: 30, timeOut: true, wisselregel: "doorlopend", veldafmeting: "half" })
+        .returning();
+      const teamId = team!.id;
+      const leeg = (await b.cb!.get(pad(teamId))).json();
+      expect(leeg).toMatchObject({ gespeeld: 0, gewonnen: 0, voor: 0, perPeriode: [], trainingen: [] });
+
+      const speel = async (doelpunten: Gebeurtenis[], klaar = true) => {
+        const w = (await b.cb!.post(`${basis}/teams/${teamId}/wedstrijden`, { aanvang: AANVANG, tegenstander: "FC Westerdijk", thuisUit: "uit", soort: "competitie" })).json();
+        const r = await sync(b.cb!, w.id, "A", [
+          g("periode_begonnen", 1, 0),
+          ...doelpunten,
+          ...(klaar ? [g("periode_beeindigd", 1, 1800), g("periode_begonnen", 2, 0), g("periode_beeindigd", 2, 1800)] : []),
+        ]);
+        expect(r.statusCode, r.body).toBe(200);
+      };
+      const weg = g("doelpunt_voor", 1, 700);
+      await speel([g("doelpunt_voor", 1, 60), g("doelpunt_voor", 2, 60), g("doelpunt_tegen", 2, 300), weg, g("ingetrokken", 1, 710, { verwijstNaar: weg.id })]);
+      await speel([g("doelpunt_tegen", 1, 100)]);
+      await speel([]);
+      await speel([g("doelpunt_voor", 1, 60)], false);
+
+      const training = async (datum: string, status: "gepland" | "afgelast", aanwezig: ("aanwezig" | "afgemeld")[]) => {
+        const [t] = await db().insert(s.training).values({ clubId: c, teamId, datum, begintijd: "17:30", eindtijd: "18:45", status }).returning();
+        const wie = [sp.sem!, sp.lars!, sp.fenna!];
+        if (aanwezig.length) await db().insert(s.aanwezigheid).values(aanwezig.map((x, i) => ({ clubId: c, trainingId: t!.id, spelerId: wie[i]!, status: x })));
+      };
+      await training("2026-01-13", "gepland", ["aanwezig", "aanwezig", "afgemeld"]);
+      await training("2026-01-06", "gepland", ["aanwezig", "afgemeld"]);
+      await training("2026-01-20", "gepland", []);
+      await training("2026-01-21", "gepland", ["afgemeld"]);
+      await training("2026-01-27", "afgelast", ["aanwezig"]);
+
+      const d = (await b.tc!.get(pad(teamId))).json();
+      expect(d).toMatchObject({ gespeeld: 3, gewonnen: 1, gelijk: 1, verloren: 1, voor: 2, tegen: 2 });
+      expect(d.perPeriode).toEqual([
+        { periode: 1, voor: 1, tegen: 1 },
+        { periode: 2, voor: 1, tegen: 1 },
+      ]);
+      expect(d.trainingen).toEqual([
+        { trainingId: expect.any(String), datum: "2026-01-06", aanwezig: 1, vastgelegd: 2 },
+        { trainingId: expect.any(String), datum: "2026-01-13", aanwezig: 2, vastgelegd: 3 },
+      ]);
+    });
+
+    it("elke rol van het team; een ander team is niet gevonden", async () => {
+      for (const x of ["coach", "assistent", "trainer", "teammanager", "tc", "cb"]) {
+        expect((await b[x]!.get(pad(waterkant.teamId))).statusCode, x).toBe(200);
+      }
+      expect((await b.andereCoach!.get(pad(waterkant.teamId))).statusCode).toBe(404);
+      expect((await b.tc!.get(pad(anderTeamId))).statusCode).toBe(404);
+    });
+  });
+
   describe("eigen soorten gebeurtenis (BE-EVT-06)", () => {
     it("de clubbeheerder beheert ze, iedereen ziet ze en registreert ermee", async () => {
       const n = await b.cb!.post(`${basis}/gebeurtenissoorten`, { naam: "Druk vooruit" });

@@ -163,6 +163,45 @@ export function stand(geldig: readonly Gebeurtenisregel[], periodes: number): St
   return { voor, tegen, perPeriode };
 }
 
+export type Seizoensresultaat = {
+  gespeeld: number;
+  gewonnen: number;
+  gelijk: number;
+  verloren: number;
+  voor: number;
+  tegen: number;
+  /** Doelpunten per helft of per kwart, over de wedstrijden met meer dan één periode; anders leeg. */
+  perPeriode: { periode: number; voor: number; tegen: number }[];
+};
+
+/**
+ * TAB-ANA-01: resultaten over het seizoen. Speelde het team zowel in helften als in kwarten, dan tellen twee
+ * kwarten als één helft, zodat alles in één beeld past.
+ */
+export function seizoensresultaat(standen: readonly Stand[]): Seizoensresultaat {
+  const tel = (f: (s: Stand) => boolean) => standen.filter(f).length;
+  const som = (f: (s: Stand) => number) => standen.reduce((n, s) => n + f(s), 0);
+  const verdeeld = standen.filter((s) => s.perPeriode.length > 1);
+  const delen = Math.min(...verdeeld.map((s) => s.perPeriode.length));
+  const perPeriode = Array.from({ length: verdeeld.length ? delen : 0 }, (_, i) => ({ periode: i + 1, voor: 0, tegen: 0 }));
+  for (const { perPeriode: p } of verdeeld) {
+    for (const x of p) {
+      const deel = perPeriode[Math.ceil((x.periode * delen) / p.length) - 1]!;
+      deel.voor += x.voor;
+      deel.tegen += x.tegen;
+    }
+  }
+  return {
+    gespeeld: standen.length,
+    gewonnen: tel((s) => s.voor > s.tegen),
+    gelijk: tel((s) => s.voor === s.tegen),
+    verloren: tel((s) => s.voor < s.tegen),
+    voor: som((s) => s.voor),
+    tegen: som((s) => s.tegen),
+    perPeriode,
+  };
+}
+
 export type Speeltijd = {
   /** Seconden op het veld per speler. */
   seconden: Map<string, number>;

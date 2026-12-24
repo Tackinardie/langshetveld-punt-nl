@@ -5,6 +5,7 @@ import "../stijl/coach-app.css";
 import { CoachOmgeving } from "./Shell";
 import { Volgt } from "./Volgt";
 import { Start } from "./start/Start";
+import { Dashboard } from "./statistieken/Dashboard";
 import { Speeltijd } from "./statistieken/Speeltijd";
 import { Statistieken } from "./statistieken/Statistieken";
 import { Speler } from "./team/Speler";
@@ -60,7 +61,9 @@ export const coachroutes: RouteObject[] = [
         path: "statistieken",
         element: <Statistieken />,
         children: [
-          { index: true, element: <Navigate to="speeltijd" replace /> },
+          // Zonder tabblad kiest Statistieken het eerste dat de gebruiker mag zien.
+          { index: true, element: null },
+          { path: "dashboard", element: <Dashboard /> },
           { path: "speeltijd", element: <Speeltijd /> },
         ],
       },
