@@ -215,6 +215,8 @@ const VELDNAAM: Record<string, string> = {
 };
 export function veldnaam(veld: string): string {
   if (VELDNAAM[veld]) return VELDNAAM[veld];
+  // De naam van een speler (bij een wedstrijdselectie) blijft zoals hij is.
+  if (/\s|^\p{Lu}/u.test(veld)) return veld;
   const woorden = veld
     .replace(/_/g, " ")
     .replace(/([a-z])([A-Z])/g, "$1 $2")
@@ -222,22 +224,26 @@ export function veldnaam(veld: string): string {
   return woorden.charAt(0).toUpperCase() + woorden.slice(1);
 }
 
-/** Een oude of nieuwe waarde als tekst: lijsten met komma's, ja/nee, leeg als "—". */
+/** Een oude of nieuwe waarde als tekst: lijsten met komma's, ja/nee, leeg als "—". Nooit ruwe JSON. */
 export function waardeTekst(w: unknown): string {
   if (w === null || w === undefined || w === "") return "—";
   if (typeof w === "boolean") return w ? "Ja" : "Nee";
   if (Array.isArray(w)) return w.length ? w.map(waardeTekst).join(", ") : "—";
-  if (typeof w === "object") return JSON.stringify(w);
+  if (typeof w === "object") return Object.entries(w).map(([k, v]) => `${veldnaam(k)}: ${waardeTekst(v)}`).join(", ");
   if (typeof w === "string" && /^\d{4}-\d{2}-\d{2}$/.test(w)) return datumKort(w);
   return String(w);
 }
+
+/** Langer wordt een regel in de lijst niet; de oude en nieuwe waarde staan dan alleen in het paneel. */
+const SAMENVATTING_MAX = 100;
 
 /** Korte samenvatting achter het object: "Rugnummer 11 → 2", of de referentie. */
 export function samenvatting(r: Pick<Logboekrij, "wijzigingen" | "referentie" | "actie">): string | null {
   const w = r.wijzigingen ?? [];
   if (r.actie === "gewijzigd" && w.length > 0) {
     const eerste = w[0]!;
-    const tekst = `${veldnaam(eerste.veld)} ${waardeTekst(eerste.oud)} → ${waardeTekst(eerste.nieuw)}`;
+    const voluit = `${veldnaam(eerste.veld)} ${waardeTekst(eerste.oud)} → ${waardeTekst(eerste.nieuw)}`;
+    const tekst = voluit.length > SAMENVATTING_MAX ? veldnaam(eerste.veld) : voluit;
     return w.length > 1 ? `${tekst} (+${w.length - 1})` : tekst;
   }
   // MCP-koppeling (S36): "Seizoen 2026-2027, status actief · 12 spelers".

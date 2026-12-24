@@ -35,6 +35,7 @@ import { inClub } from "../beheer.js";
 import { ApiFout, nietGevonden, veldFout } from "../fout.js";
 import { gegevensPdf, gegevensSpeler, gegevensStaflid } from "../gegevensoverzicht.js";
 import { log } from "../logboek.js";
+import { logwaarde, maakLeesbaar } from "../logboektekst.js";
 import {
   anonimiseerSpeler,
   anonimiseerStaflid,
@@ -120,8 +121,8 @@ export async function logboekrijVan(opslag: Opslag, x: Logboekrijdb) {
   };
 }
 
-export function leesLogboek(db: Database, waar: SQL, limiet: number) {
-  return db.execute<Logboekrijdb>(sql`
+export async function leesLogboek(db: Database, waar: SQL, limiet: number) {
+  const r = await db.execute<Logboekrijdb>(sql`
     select l.id, to_char(l.tijd at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') as tijd, l.actor_staflid_id,
       case when l.actor_staflid_id is not null then ${staflidnaam("ast", "aa")} when l.kanaal = 'support' then 'Support' when l.kanaal = 'platformbeheer' then 'Platformbeheer' when l.kanaal = 'ai_koppeling' then 'MCP-koppeling (clubsleutel)' else 'Systeem' end as wie,
       aa.profielfoto as actor_foto, l.actie, l.objecttype, l.object_id, ${objectnaam} as objectnaam,
@@ -133,6 +134,7 @@ export function leesLogboek(db: Database, waar: SQL, limiet: number) {
     where ${waar}
     order by l.tijd desc, l.id desc
     limit ${limiet}`);
+  return maakLeesbaar(db, r.rows);
 }
 
 // De cursor is de tijd (op de microseconde) en het id van de laatste regel.
@@ -150,7 +152,6 @@ const csvVeld = (v: unknown) => {
   const veilig = /^[=+\-@]/.test(t) ? `'${t}` : t;
   return /[";\n\r]/.test(veilig) ? `"${veilig.replaceAll('"', '""')}"` : veilig;
 };
-const waardeTekst = (v: unknown) => (v === null || v === undefined ? "leeg" : typeof v === "object" ? JSON.stringify(v) : String(v));
 
 // --- S23 Privacyverzoeken ------------------------------------------------------------------------
 
@@ -246,7 +247,7 @@ export async function privacyroutes(app: FastifyInstance, omg: AuthOmgeving) {
       inClub(pool, req, async (db) => {
         const { na, ...filters } = req.query;
         const waar = na ? sql`${logboekWaar(filters)} and ${leesCursor(na)}` : logboekWaar(filters);
-        const rijen = (await leesLogboek(db, waar, LOGBOEK_PER_KEER + 1)).rows;
+        const rijen = await leesLogboek(db, waar, LOGBOEK_PER_KEER + 1);
         const meer = rijen.length > LOGBOEK_PER_KEER;
         const pagina = rijen.slice(0, LOGBOEK_PER_KEER);
         const items = await Promise.all(pagina.map((x) => logboekrijVan(opslag, x)));
@@ -262,7 +263,7 @@ export async function privacyroutes(app: FastifyInstance, omg: AuthOmgeving) {
     },
     async (req, reply) => {
       const csv = await inClub(pool, req, async (db) => {
-        const rijen = (await leesLogboek(db, logboekWaar(req.body), LOGBOEK_EXPORT_MAX + 1)).rows;
+        const rijen = await leesLogboek(db, logboekWaar(req.body), LOGBOEK_EXPORT_MAX + 1);
         if (rijen.length > LOGBOEK_EXPORT_MAX) throw new ApiFout(422, "export_te_groot", { maximum: LOGBOEK_EXPORT_MAX });
         const lokaal = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam", dateStyle: "short", timeStyle: "medium" });
         const kop = ["Tijd", "Wie", "Actie", "Soort object", "Object", "Persoon", "Kanaal", "Wijzigingen", "Referentie"];
@@ -275,7 +276,7 @@ export async function privacyroutes(app: FastifyInstance, omg: AuthOmgeving) {
             x.objectnaam,
             x.persoonnaam,
             x.kanaal,
-            (x.wijzigingen ?? []).map((w) => `${w.veld}: ${waardeTekst(w.oud)} → ${waardeTekst(w.nieuw)}`).join("; "),
+            (x.wijzigingen ?? []).map((w) => `${w.veld}: ${logwaarde(w.oud)} → ${logwaarde(w.nieuw)}`).join("; "),
             x.referentie,
           ]
             .map(csvVeld)

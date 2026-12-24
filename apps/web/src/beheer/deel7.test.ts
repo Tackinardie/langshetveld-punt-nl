@@ -70,6 +70,17 @@ describe("S22 Logboek", () => {
     expect(waardeTekst("2026-06-30")).toBe("30 jun 2026");
   });
 
+  it("namen van spelers blijven heel en er komt geen ruwe JSON in beeld", () => {
+    expect(veldnaam("Noor Jansen")).toBe("Noor Jansen");
+    expect(veldnaam("inDeBasis")).toBe("In de basis");
+    expect(waardeTekst({ minutenPerPeriode: 30, timeOut: true })).toBe("Minuten per periode: 30, Time out: Ja");
+  });
+
+  it("een lange waarde staat alleen in het paneel", () => {
+    const lang = Array.from({ length: 12 }, (_, i) => `Oefening ${i + 1} (10 min)`);
+    expect(samenvatting(rij({ wijzigingen: [{ veld: "onderdelen", oud: [], nieuw: lang }] }))).toBe("Onderdelen");
+  });
+
   it("samenvatting: eerste wijziging en het aantal extra", () => {
     expect(samenvatting(rij({}))).toBe("Rugnummer 11 → 2");
     expect(samenvatting(rij({ wijzigingen: [{ veld: "rugnummer", oud: 11, nieuw: 2 }, { veld: "geboortejaar", oud: 2015, nieuw: 2016 }] }))).toBe("Rugnummer 11 → 2 (+1)");

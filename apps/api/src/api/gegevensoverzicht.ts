@@ -21,8 +21,10 @@ import PDFDocument from "pdfkit";
 import type { Database } from "../db/verbinding.js";
 import { voorstellenOver } from "./aivoorstel.js";
 import { nietGevonden } from "./fout.js";
+import { logwaarde, maakLeesbaar } from "./logboektekst.js";
 import { spelernaam, staflidnaam } from "./privacy.js";
 import { naamVan, teamnaamKolommen, type Teamnaamrij } from "./teamnaam.js";
+import type { Wijziging } from "./versie.js";
 
 type Waarde = string | number | boolean | null;
 type Item = Record<string, Waarde>;
@@ -30,13 +32,10 @@ type Item = Record<string, Waarde>;
 const lokaleTijd = (kolom: string) =>
   sql.raw(`to_char(${kolom} at time zone 'Europe/Amsterdam', 'YYYY-MM-DD HH24:MI')`);
 
-const wijzigingTekst = (w: unknown): string | null => {
-  if (!Array.isArray(w) || w.length === 0) return null;
-  const t = (v: unknown) => (v === null || v === undefined ? "leeg" : typeof v === "object" ? JSON.stringify(v) : String(v));
-  return w.map((x: { veld?: string; oud?: unknown; nieuw?: unknown }) => `${x.veld}: ${t(x.oud)} → ${t(x.nieuw)}`).join("; ");
-};
+const wijzigingTekst = (w: Wijziging[] | null): string | null =>
+  w?.length ? w.map((x) => `${x.veld}: ${logwaarde(x.oud)} → ${logwaarde(x.nieuw)}`).join("; ") : null;
 
-type Logrij = { tijd: string; actie: string; objecttype: string; objectnaam: string | null; wie: string; kanaal: string; wijzigingen: unknown };
+type Logrij = { tijd: string; actie: string; objecttype: string; objectnaam: string | null; wie: string; kanaal: string; wijzigingen: Wijziging[] | null };
 
 async function logboekOver(db: Database, kolom: "speler_id" | "staflid_id", id: string): Promise<Item[]> {
   const r = await db.execute<Logrij>(sql`
@@ -45,7 +44,7 @@ async function logboekOver(db: Database, kolom: "speler_id" | "staflid_id", id: 
     from logboek l
     left join staflid ast on ast.id = l.actor_staflid_id left join account aa on aa.id = ast.account_id
     where l.${sql.raw(kolom)} = ${id}::uuid order by l.tijd, l.id`);
-  return r.rows.map((x) => ({
+  return (await maakLeesbaar(db, r.rows)).map((x) => ({
     Tijd: x.tijd,
     Actie: x.actie,
     Object: x.objectnaam ? `${x.objecttype} ${x.objectnaam}` : x.objecttype,

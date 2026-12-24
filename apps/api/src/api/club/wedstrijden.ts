@@ -541,8 +541,10 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
         }
         const formatie = req.body.formatie !== undefined ? req.body.formatie : w.formatie;
         if (formatie !== w.formatie) await db.execute(sql`update wedstrijd set formatie = ${formatie} where id = ${w.id}::uuid`);
-        const oud = huidig.spelers.map(({ spelerId, basis, vak, rugnummer }) => ({ spelerId, basis, vak, rugnummer }));
-        const wijzigingen = verschillen({ spelers: oud, formatie: w.formatie }, { spelers, formatie });
+        // Op volgorde van speler, zodat een andere volgorde in de lijst geen wijziging is.
+        const opSpeler = (l: typeof spelers) =>
+          l.map(({ spelerId, basis, vak, rugnummer }) => ({ spelerId, basis, vak, rugnummer })).sort((a, b) => a.spelerId.localeCompare(b.spelerId));
+        const wijzigingen = verschillen({ spelers: opSpeler(huidig.spelers), formatie: w.formatie }, { spelers: opSpeler(spelers), formatie });
         await log(db, { actie: "gewijzigd", objecttype: "wedstrijdselectie", objectId: w.id, objectnaam: w.tegenstander, wijzigingen });
         const [na] = await leesWedstrijden(db, sql`w.id = ${w.id}::uuid`);
         return leesSelectie(db, na!);

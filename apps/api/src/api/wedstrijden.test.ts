@@ -226,6 +226,49 @@ describe.skipIf(!TEST_DATABASE_URL)("Wedstrijden (stap 4)", () => {
       expect(lijst.find((x) => x.id === w.id)?.selectie).toEqual({ gekozen: 2, opgesteld: 1 });
     });
 
+    it("het logboek toont de selectie per speler, zonder ruwe gegevens; ongewijzigd opslaan geeft geen regel", async () => {
+      const w = await nieuweWedstrijd();
+      const pad = `${basis}/wedstrijden/${w.id}/selectie`;
+      const bewaar = async (formatie: string, spelers: Record<string, unknown>[]) => {
+        const { versie } = (await b.coach!.get(pad)).json();
+        const r = await b.coach!.put(pad, { versie, formatie, spelers });
+        expect(r.statusCode, r.body).toBe(200);
+      };
+      const noor = { spelerId: sp.noor, basis: false, vak: null, rugnummer: 7 };
+      const sem = { spelerId: sp.sem, basis: false, vak: null, rugnummer: null };
+      await bewaar("1-3-2-2", [noor, sem]);
+      await bewaar("1-3-1-3", [{ ...noor, basis: true, vak: 1 }, sem]);
+      await bewaar("1-3-1-3", [sem, { ...noor, basis: true, vak: 1 }]);
+      await bewaar("1-3-1-3", [{ ...noor, basis: true, vak: 2 }]);
+
+      const { items } = (await b.cb!.get(`${basis}/logboek`)).json() as { items: { objectId: string; objecttype: string; wijzigingen: unknown }[] };
+      const regels = items.filter((x) => x.objectId === w.id && x.objecttype === "wedstrijdselectie").map((x) => x.wijzigingen);
+      expect(regels).toEqual([
+        [
+          { veld: "inDeSelectie", oud: 2, nieuw: 1 },
+          { veld: "Noor Jansen", oud: "Basis, plek 1, nr. 7", nieuw: "Basis, plek 2, nr. 7" },
+          { veld: "Sem Visser", oud: "Wissel", nieuw: "Niet in de selectie" },
+        ],
+        [
+          { veld: "inDeBasis", oud: 0, nieuw: 1 },
+          { veld: "Noor Jansen", oud: "Wissel, nr. 7", nieuw: "Basis, keeper, nr. 7" },
+          { veld: "formatie", oud: "1-3-2-2", nieuw: "1-3-1-3" },
+        ],
+        [
+          { veld: "inDeSelectie", oud: 0, nieuw: 2 },
+          { veld: "Noor Jansen", oud: "Niet in de selectie", nieuw: "Wissel, nr. 7" },
+          { veld: "Sem Visser", oud: "Niet in de selectie", nieuw: "Wissel" },
+          { veld: "formatie", oud: null, nieuw: "1-3-2-2" },
+        ],
+      ]);
+      // In het logboek zelf staan nooit namen (D6).
+      const ruw = await db().execute(sql`select wijzigingen from logboek where object_id = ${w.id}::uuid`);
+      expect(JSON.stringify(ruw.rows)).not.toContain("Jansen");
+      const csv = (await b.cb!.post(`${basis}/logboek/export`, {})).body;
+      expect(csv).toContain("Noor Jansen: Wissel, nr. 7 → Basis, keeper, nr. 7");
+      expect(csv).not.toContain("spelerId");
+    });
+
     it("een andere spelvorm maakt de opstelling leeg en houdt de selectie; met een verloop kan het niet", async () => {
       const w = await nieuweWedstrijd();
       const pad = `${basis}/wedstrijden/${w.id}`;
