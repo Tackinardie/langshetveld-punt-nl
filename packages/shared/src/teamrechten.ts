@@ -34,6 +34,8 @@ export const TEAMRECHTEN = {
   "wedstrijd.verslag": { rollen: ALLE, functie: "wedstrijd.verslag", inzien: true },
   /** Speeltijd en statistieken over het seizoen (TAB-WVB-05, TAB-ONT-01). */
   "seizoen.speeltijd": { rollen: ALLE, functie: "seizoen.speeltijd", inzien: true },
+  /** Teamdashboard met resultaten en opkomst (TAB-ANA-01); zelfde functie als het verslag. */
+  "team.dashboard": { rollen: ALLE, functie: "wedstrijd.verslag", inzien: true },
   /** Trainingen zien (ook de reeks uit de vaste trainingen, in elke versie). */
   "training.inzien": { rollen: ALLE, inzien: true },
   /** Trainingen plannen en wijzigen, onderdelen samenstellen (TAB-TRN-01, 03). */

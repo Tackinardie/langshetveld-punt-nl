@@ -17,6 +17,7 @@ import { spelvormroutes } from "./spelvormen.js";
 import { stafroutes } from "./staf.js";
 import { teamroutes } from "./teams.js";
 import { spelerseizoenroutes } from "./spelerseizoen.js";
+import { teamdashboardroutes } from "./teamdashboard.js";
 import { teamspelerroutes } from "./teamspelers.js";
 import { trainingroutes } from "./trainingen.js";
 import { wedstrijdroutes } from "./wedstrijden.js";
@@ -43,6 +44,7 @@ export function clubroutes(omg: AuthOmgeving): FastifyPluginAsync {
     await wedstrijdroutes(app, omg);
     await trainingroutes(app, pool);
     await teamspelerroutes(app, omg);
+    await teamdashboardroutes(app, omg);
     await spelerseizoenroutes(app, omg);
   };
 }

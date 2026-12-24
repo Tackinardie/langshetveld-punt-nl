@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: 24 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06), stap A4 (opstelling, C07), stap A5 (trainingen en aanwezigheid, C08–C10), stap A6 (wedstrijd achteraf invullen, C11 en C12) en stap A7 (speeltijd en spelers, C13–C15) zijn gebouwd.
+Status: 24 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06), stap A4 (opstelling, C07), stap A5 (trainingen en aanwezigheid, C08–C10), stap A6 (wedstrijd achteraf invullen, C11 en C12), stap A7 (speeltijd en spelers, C13–C15) en stap A8 (teamdashboard, C16) zijn gebouwd. Daarmee zijn alle schermen klaar.
 
 ## Uitgangspunten
 
@@ -137,15 +137,18 @@ Stap A7 (24 december 2026):
 - **Gespeelde tijd.** Balken gaan over de tijd die echt is gespeeld, niet over de geplande duur. Dat scheelt zodra live registratie extra tijd vastlegt.
 - **Posities** zijn de plekken waar de speler begon, met de namen uit de opstelling ("Middenvelder links"). Invallen staat er als aparte regel bij; schuiven tijdens de wedstrijd leggen we niet vast.
 - **Trainingen.** Bij één afwezigheid staat de datum, bij meer het aantal. De reden van een afmelding toont het profiel niet.
-- **Statistieken** opent op Speeltijd. Het tabblad Teamdashboard komt er in stap A8 bij.
 
-## Wat de API nog mist
+Stap A8 (24 december 2026):
 
-De meeste schermen werken op de bestaande API. Nog te bouwen, bij de genoemde stap:
+- **Tabbladen.** Statistieken opent op Teamdashboard; Speeltijd staat ernaast.
+- **Doelpunten per periode.** Speelt het team in kwarten, dan staan er vier kwarten. Heeft het zowel in helften als in kwarten gespeeld, dan tellen twee kwarten als één helft. Een wedstrijd zonder helften telt alleen mee in de stand.
+- **Opkomst.** De grafiek toont de laatste tien trainingen waarbij de aanwezigheid is ingevuld; het gemiddelde gaat over die trainingen. Een volle kolom betekent dat iedereen er was. "Van 15" is het aantal spelers waarvoor iets is ingevuld.
+- **Laatste wedstrijden** zijn de twee laatste met een uitslag; een tik opent het verslag.
+- **Te weinig gegevens.** Zonder wedstrijden en trainingen staat er een uitleg. Ontbreekt één van de twee, dan staat de uitleg in dat blok.
+- **Schermlezers** krijgen de grafieken als tabel.
+- **Recht.** Nieuw teamrecht `team.dashboard` (W2): alle teamrollen, en de technisch coördinator binnen zijn bereik. Het hoort bij dezelfde functie als het verslag, "Wedstrijdverslag en teamdashboard", en zit dus in elke versie.
 
-| Voor | Ontbreekt | Stap |
-| --- | --- | --- |
-| C16 | Resultaten, doelsaldo en doelpunten per helft over alle gespeelde wedstrijden | A8 |
+De API heeft nu alles voor de schermen C01–C16.
 
 ## Besluiten
 

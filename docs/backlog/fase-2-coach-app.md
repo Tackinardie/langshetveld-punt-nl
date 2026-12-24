@@ -2,7 +2,7 @@
 
 Zeven epics, één per bouwstap uit de [roadmap](../roadmap.html), in bouwvolgorde. Specificatie, ontwerpkeuzes en ontbrekende API-onderdelen: [11-coach-app.md](../requirements/11-coach-app.md). Ontwerpen: [overzicht C01–C16](../ontwerp/README.md). Alleen de Must-eisen; Should en Could volgen op basis van de pilot. Spoor B (privacy, juridisch, productie) staat in [fase-2.md](fase-2.md).
 
-E12 tot en met E17 zijn gebouwd (✓, 24 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
+Alle epics E12 tot en met E18 zijn gebouwd (✓, 24 december 2026). De tekens zijn die van de [backlog van fase 1](README.md).
 
 | Epic | Bouwstap | Schermen | Stories | Hangt af van |
 | --- | --- | --- | --- | --- |
@@ -146,7 +146,9 @@ Als coach wil ik zien of de speeltijd eerlijk is verdeeld.
 
 ## E18 Teamdashboard
 
-### US-18.01 Teamdashboard (C16)
+Gebouwd in stap A8. Code `apps/web/src/coach/statistieken/`, API `apps/api/src/api/club/teamdashboard.ts`, gedeeld `seizoensresultaat` in `packages/shared/src/wedstrijdregels.ts`; tests ernaast en in `apps/api/src/api/wedstrijden.test.ts`.
+
+### US-18.01 Teamdashboard (C16) ✓
 Als coach wil ik zien hoe het seizoen loopt.
 - Gewonnen, gelijk, verloren, doelpunten, doelsaldo, doelpunten per periode en opkomst per training.
 - Bij te weinig gegevens een uitleg in plaats van lege grafieken.

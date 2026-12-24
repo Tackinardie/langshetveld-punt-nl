@@ -44,6 +44,7 @@ Onder `/v1/clubs/{clubId}`:
 - `teams/{teamId}/trainingskalender`, `trainingen/{id}`, `trainingen/{id}/onderdelen`, `oefeningen` en `gebeurtenissoorten`.
 - `trainingen/{id}/aanwezigheid` en `wedstrijden/{id}/aanwezigheid`.
 - `teams/{teamId}/speeltijd` en `teams/{teamId}/spelers/{spelerId}/seizoen` (TAB-ONT-01, TAB-WVB-05), beide over het seizoen van het team.
+- `teams/{teamId}/dashboard`: resultaten, doelpunten per helft of kwart en opkomst per training (TAB-ANA-01).
 
 Alles volgens B2 t/m B7 (fouten, versies, `Idempotency-Key`, logboek, OpenAPI). Gebeurtenissen komen niet één voor één in het logboek; aanmaken, wijzigen en verwijderen van wedstrijden en trainingen wel, en correcties na afloop ook.
 
@@ -64,7 +65,7 @@ Vastgesteld op 15 december 2026.
 
 **Deel 1: rechten, datamodel, rekenregels en wedstrijden**
 
-- Rechten per teamrol (W2) staan in `packages/shared/src/teamrechten.ts` (`TEAMRECHTEN`): `wedstrijd.inzien`, `wedstrijd.beheren` (programma), `wedstrijd.selectie`, `wedstrijd.registreren` (functie `live.registratie`), `wedstrijd.verslag` (functie `wedstrijd.verslag`) en `seizoen.speeltijd` (functie `seizoen.speeltijd`). Een route van een team heeft actie `team`; de API controleert dan per team: eerst een lopende teamrol, dan de clubbeheerder, dan de technisch coördinator (alleen inzien, binnen bereik). Zonder band met het team antwoordt de API 404, met een band maar zonder recht 403. Wie via een teamrol iets wijzigt, komt in het logboek met kanaal coach-app.
+- Rechten per teamrol (W2) staan in `packages/shared/src/teamrechten.ts` (`TEAMRECHTEN`): `wedstrijd.inzien`, `wedstrijd.beheren` (programma), `wedstrijd.selectie`, `wedstrijd.registreren` (functie `live.registratie`), `wedstrijd.verslag` (functie `wedstrijd.verslag`), `team.dashboard` (functie `wedstrijd.verslag`, fase 2 stap A8) en `seizoen.speeltijd` (functie `seizoen.speeltijd`). Een route van een team heeft actie `team`; de API controleert dan per team: eerst een lopende teamrol, dan de clubbeheerder, dan de technisch coördinator (alleen inzien, binnen bereik). Zonder band met het team antwoordt de API 404, met een band maar zonder recht 403. Wie via een teamrol iets wijzigt, komt in het logboek met kanaal coach-app.
 - Tabellen `wedstrijd`, `wedstrijdspeler` (selectie: alleen geselecteerde spelers, basis of wissel, vak in de formatie, rugnummer), `gebeurtenis` en `gebeurtenissoort`, met row-level security per club. De api-rol mag gebeurtenissen alleen lezen en toevoegen, niet wijzigen of verwijderen (TECH-03).
 - Een doelpunt tegen met een speler is een eigen doelpunt van die speler. Een eigen doelpunt van de tegenstander is een gewoon doelpunt voor zonder scorer; daarom is er geen aparte soort.
 - Correcties zijn gebeurtenissen: `ingetrokken` (ongedaan maken, ook na afloop) en `niet_samenvoegen` (W5 terugdraaien), elk met een verwijzing naar de gebeurtenis. Een intrekking kan zelf worden ingetrokken.

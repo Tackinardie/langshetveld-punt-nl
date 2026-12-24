@@ -270,6 +270,25 @@ export const seizoenSpeeltijd = z.object({
 
 export type SeizoenSpeeltijd = z.infer<typeof seizoenSpeeltijd>;
 
+/** TAB-ANA-01, C16: het teamdashboard over het seizoen van het team. */
+export const teamdashboard = z.object({
+  seizoen: seizoenKort,
+  gespeeld: z.number().int(),
+  gewonnen: z.number().int(),
+  gelijk: z.number().int(),
+  verloren: z.number().int(),
+  voor: z.number().int(),
+  tegen: z.number().int(),
+  /** Per helft of per kwart; leeg als geen wedstrijd in delen is gespeeld. */
+  perPeriode: z.array(z.object({ periode: z.number().int(), voor: z.number().int(), tegen: z.number().int() })),
+  /**
+   * Gehouden trainingen waarbij de aanwezigheid is ingevuld (minstens één speler aanwezig), van vroeg naar laat.
+   * Leeg (null) als aanwezigheid niet in de versie van de club zit.
+   */
+  trainingen: z.array(z.object({ trainingId: uuid(), datum: z.string(), aanwezig: z.number().int(), vastgelegd: z.number().int() })).nullable(),
+});
+export type Teamdashboard = z.infer<typeof teamdashboard>;
+
 /**
  * TAB-ONT-01, C14: het seizoen van één speler, met een regel per wedstrijd en per training. Alleen uit teams
  * waarvan de gebruiker de speeltijd mag zien (W2). De app telt de regels op.

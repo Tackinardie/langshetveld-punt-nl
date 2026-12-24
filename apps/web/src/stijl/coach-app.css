@@ -171,3 +171,7 @@ body:has(.lhv-coach) .lhv-toast { background: var(--vlak-hoog); color: var(--ink
 .lhv-coach .lhv-staaf { cursor: default; }
 .lhv-coach .lhv-legenda { color: var(--inkt); }
 .lhv-coach .lhv-legenda i.streep { width: 2px; height: 18px; border-radius: 0; background: var(--inkt); }
+
+/* C16: een hoge stand (100 – 98) blijft op één regel; de tegel groeit dan mee. */
+.lhv-coach .lhv-cijferrij--team { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 1fr) minmax(0, 1fr); margin-bottom: var(--ruimte-5); }
+.lhv-coach .lhv-cijferrij--team strong { white-space: nowrap; }
