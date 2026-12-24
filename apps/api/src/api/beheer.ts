@@ -29,6 +29,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import type pg from "pg";
 import { alsClub, type Database } from "../db/verbinding.js";
 import { ApiFout } from "./fout.js";
+import { lijstParam } from "./sqlhulp.js";
 
 /**
  * Actie van een route: een actie uit de matrix, "context" voor de clubcontext (iedereen in de club),
@@ -186,6 +187,21 @@ export function spelerBinnenBereik(
           or (${lk} > ${LEEFTIJDSKLASSE_MAX} and (
             (lc.categorie = 'heren' and ${p}.geslacht is distinct from 'meisje_vrouw')
             or (lc.categorie = 'vrouwen' and ${p}.geslacht is distinct from 'jongen_man')))))))`;
+}
+
+/**
+ * Dezelfde regel als teamToegang, als voorwaarde op een team (alias): voor cijfers over meer teams tegelijk.
+ * Alleen voor acties om in te zien.
+ */
+export function teamMetToegang(req: FastifyRequest, alias = "t"): SQL {
+  const v = req.teamverzoek!;
+  const regel = teamregel(v.actie);
+  if (!regel.inzien) throw new Error(`${v.actie} is geen actie om in te zien`);
+  if (v.clubrol === "clubbeheerder") return sql`true`;
+  const viaRol = sql`exists (
+    select 1 from stafrol sr where sr.team_id = ${sql.raw(alias)}.id and sr.staflid_id = huidig_staflid()
+      and sr.beeindigd_op is null and sr.rol = any(${lijstParam([...regel.rollen], "text")}))`;
+  return v.clubrol === "technisch_coordinator" ? sql`(${viaRol} or ${teamBinnenBereik({ heleClub: v.heleClub }, alias)})` : viaRol;
 }
 
 export type Teamtoegang = {

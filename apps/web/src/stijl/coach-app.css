@@ -149,3 +149,25 @@ body:has(.lhv-coach) .lhv-toast { background: var(--vlak-hoog); color: var(--ink
 .lhv-coach .lhv-score__team { overflow-wrap: anywhere; }
 /* De terugknop van het inlogscherm heeft dezelfde klassenaam en staat daar bovenaan. */
 .lhv-coach .lhv-terug { align-self: center; margin-bottom: 0; }
+
+/* C13, C14, C15 */
+.lhv-coach .lhv-skaart--team { display: block; text-decoration: none; cursor: default; }
+.lhv-coach a.lhv-skaart--team { cursor: pointer; }
+.lhv-coach a.lhv-skaart--team:hover { border-color: var(--lijn-sterk); }
+.lhv-coach .lhv-skaart--team .lhv-skaart__nr, .lhv-coach .lhv-pkaart b { color: var(--accent-op-2, var(--kleur-3)); }
+.lhv-coach .lhv-skaart--team .lhv-skaart__foto { right: 8px; }
+.lhv-coach .lhv-pkaart img { position: absolute; right: 0; bottom: 0; width: 78%; height: 72%; object-fit: cover; object-position: top; filter: grayscale(1); opacity: .55; }
+.lhv-coach .lhv-pkaart p { right: var(--ruimte-4); overflow-wrap: anywhere; }
+.lhv-coach .lhv-cstatus { display: flex; align-items: center; gap: var(--ruimte-2); font-weight: 600; color: var(--aandacht-tekst); }
+.lhv-coach .lhv-ctabel--ruim td { height: 48px; padding-top: 4px; padding-bottom: 4px; }
+/* Een lange tegenstander of veel bijzonderheden breekt af; datum en minuten blijven op één regel. */
+.lhv-coach .lhv-ctabel--ruim td:nth-child(2), .lhv-coach .lhv-ctabel--ruim td:last-child { white-space: normal; overflow-wrap: anywhere; }
+.lhv-coach .lhv-ctabel--ruim th:nth-child(2) { min-width: 128px; }
+.lhv-coach .lhv-ctabel--ruim th:last-child { width: 28%; }
+.lhv-coach--portret .lhv-ctabel--ruim th:last-child { width: 38%; }
+.lhv-coach .lhv-ctabel td small { display: block; font-size: 14px; line-height: 18px; color: var(--inkt-zacht); }
+.lhv-coach .lhv-ctabel__nr { display: inline-block; width: 28px; }
+.lhv-coach .lhv-ctabel th.lhv-ctabel__groep { padding-top: var(--ruimte-4); }
+.lhv-coach .lhv-staaf { cursor: default; }
+.lhv-coach .lhv-legenda { color: var(--inkt); }
+.lhv-coach .lhv-legenda i.streep { width: 2px; height: 18px; border-radius: 0; background: var(--inkt); }

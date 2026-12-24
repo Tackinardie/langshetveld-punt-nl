@@ -1,11 +1,12 @@
 /** C01 Start: de eerstvolgende wedstrijd met de volgende stap, en tegels voor de andere onderdelen. */
-import type { Trainingenlijst, TeamspelersAntwoord } from "@langshetveld/shared";
+import type { Trainingenlijst } from "@langshetveld/shared";
 import { IconArrowRight, IconBallFootball, IconCalendar, IconChartBar, IconCheck, IconHome, IconMapPin, IconPlus, IconShirtSport } from "@tabler/icons-react";
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client";
 import { ICOON } from "../../componenten/formulier";
+import { useTeamspelers } from "../team/gegevens";
 import { useCoach } from "../omgeving";
 import { Laadmelding } from "../Shell";
 import { useWedstrijden } from "../wedstrijden/gegevens";
@@ -25,10 +26,7 @@ export function Start() {
     queryKey: ["trainingen", team.id, van, tot],
     queryFn: () => api<Trainingenlijst>(`${basis}/teams/${team.id}/trainingskalender?van=${van}&tot=${tot}`),
   });
-  const spelers = useQuery({
-    queryKey: ["teamspelers", team.id],
-    queryFn: () => api<TeamspelersAntwoord>(`${basis}/teams/${team.id}/spelers`),
-  });
+  const spelers = useTeamspelers();
   const eerste = wedstrijden.data ? eersteWedstrijd(wedstrijden.data.items, nu) : null;
 
   const vragen = [wedstrijden, trainingen, spelers];

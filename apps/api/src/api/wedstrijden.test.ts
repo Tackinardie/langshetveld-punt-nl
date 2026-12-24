@@ -361,8 +361,8 @@ describe.skipIf(!TEST_DATABASE_URL)("Wedstrijden (stap 4)", () => {
 
       // Speeltijd over het seizoen, met de spelers die nog niet speelden (TAB-WVB-05).
       const sz = (await b.trainer!.get(`${basis}/teams/${waterkant.teamId}/speeltijd`)).json();
-      expect(sz.wedstrijden).toBe(1);
-      expect(sz.spelers.find((x: { spelerId: string }) => x.spelerId === sp.fenna)).toMatchObject({ seconden: 0, inSelectie: 0 });
+      expect(sz).toMatchObject({ wedstrijden: 1, metOpstelling: 1, speelduur: 3600 });
+      expect(sz.spelers.find((x: { spelerId: string }) => x.spelerId === sp.fenna)).toMatchObject({ seconden: 0, inSelectie: 0, type: "vast" });
       expect(sz.spelers.find((x: { spelerId: string }) => x.spelerId === sp.daan)).toMatchObject({ seconden: 2400, basisplaatsen: 1, assists: 1 });
 
       // W4: volledig verwijderen van de scorer laat het doelpunt staan, zonder naam.
@@ -412,6 +412,85 @@ describe.skipIf(!TEST_DATABASE_URL)("Wedstrijden (stap 4)", () => {
       } finally {
         await db().execute(sql`update abonnement set versie = 'topklasse', status = 'pilot' where club_id = ${waterkant.clubId}::uuid`);
       }
+    });
+  });
+
+  describe("het seizoen van een speler (C14, TAB-ONT-01)", () => {
+    type Seizoen = {
+      naam: string;
+      teams: { id: string; naam: string; type: string | null }[];
+      wedstrijden: { wedstrijdId: string; teamId: string; basis: boolean; opstelling: boolean; vak: number | null; seconden: number; speelduur: number }[];
+      trainingen: { trainingId: string; status: string }[];
+    };
+    const pad = (teamId = waterkant.teamId, spelerId = sp.fenna!) => `${basis}/teams/${teamId}/spelers/${spelerId}/seizoen`;
+    const haal = async (browser: Browser, teamId?: string, spelerId?: string) => {
+      const r = await browser.get(pad(teamId, spelerId));
+      expect(r.statusCode, r.body).toBe(200);
+      return r.json() as Seizoen;
+    };
+    let eigen: string;
+    let ander: string;
+
+    beforeAll(async () => {
+      const c = waterkant.clubId;
+      // Fenna valt ook in bij JO9-1 en speelt daar een wedstrijd.
+      await db().insert(s.teamlidmaatschap).values({ clubId: c, teamId: anderTeamId, seizoenId: waterkant.seizoenId, spelerId: sp.fenna!, type: "invaller", rugnummer: 14 });
+      const speel = async (teamId: string, spelers: Record<string, unknown>[], extra: Gebeurtenis[]) => {
+        const w = (await b.cb!.post(`${basis}/teams/${teamId}/wedstrijden`, { aanvang: AANVANG, tegenstander: "FC Westerdijk", thuisUit: "uit", soort: "competitie", periodes: 2 })).json();
+        const sel = (await b.cb!.get(`${basis}/wedstrijden/${w.id}/selectie`)).json();
+        const opgeslagen = await b.cb!.put(`${basis}/wedstrijden/${w.id}/selectie`, { versie: sel.versie, spelers });
+        expect(opgeslagen.statusCode, opgeslagen.body).toBe(200);
+        const r = await sync(b.cb!, w.id, "A", [
+          g("periode_begonnen", 1, 0),
+          g("periode_beeindigd", 1, 1500),
+          g("periode_begonnen", 2, 0),
+          ...extra,
+          g("periode_beeindigd", 2, 1500),
+        ]);
+        expect(r.json().status, r.body).toBe("gespeeld");
+        return w.id as string;
+      };
+      eigen = await speel(
+        waterkant.teamId,
+        [
+          { spelerId: sp.sem, basis: true, vak: 1, rugnummer: null },
+          { spelerId: sp.fenna, basis: false, vak: null, rugnummer: null },
+        ],
+        [g("wissel", 2, 500, { spelerId: sp.sem, tweedeSpelerId: sp.fenna }), g("doelpunt_voor", 2, 900, { spelerId: sp.fenna })],
+      );
+      ander = await speel(anderTeamId, [{ spelerId: sp.fenna, basis: true, vak: 1, rugnummer: null }], []);
+      const [tr] = await db().insert(s.training).values({ clubId: c, teamId: waterkant.teamId, datum: "2026-01-06", begintijd: "17:30", eindtijd: "18:45" }).returning();
+      await db().insert(s.aanwezigheid).values({ clubId: c, trainingId: tr!.id, spelerId: sp.fenna!, status: "afgemeld", reden: "verjaardag" });
+    });
+
+    it("per wedstrijd de minuten, basis of wissel en doelpunten; per training de aanwezigheid zonder reden (W3)", async () => {
+      const x = await haal(b.trainer!);
+      expect(x.naam).toBe("Fenna Smit");
+      expect(x.wedstrijden).toHaveLength(1);
+      expect(x.wedstrijden[0]).toMatchObject({ wedstrijdId: eigen, opstelling: true, basis: false, vak: null, seconden: 1000, speelduur: 3000, doelpunten: 1 });
+      expect(x.trainingen).toEqual([{ trainingId: expect.any(String), teamId: waterkant.teamId, datum: "2026-01-06", status: "afgemeld" }]);
+      expect(JSON.stringify(x)).not.toContain("verjaardag");
+    });
+
+    it("alleen cijfers uit teams waar de gebruiker een rol heeft; de clubbeheerder ziet ze allemaal", async () => {
+      expect((await haal(b.coach!)).teams.map((x) => x.id)).toEqual([waterkant.teamId]);
+      const vanAnder = await haal(b.andereCoach!, anderTeamId);
+      expect(vanAnder.teams).toEqual([expect.objectContaining({ id: anderTeamId, type: "invaller", rugnummer: 14 })]);
+      expect(vanAnder.wedstrijden.map((x) => x.wedstrijdId)).toEqual([ander]);
+      expect(vanAnder.trainingen).toEqual([]);
+      const alles = await haal(b.cb!, anderTeamId);
+      expect(alles.teams.map((x) => x.id)).toEqual([anderTeamId, waterkant.teamId]);
+      expect(alles.wedstrijden.map((x) => x.wedstrijdId).sort()).toEqual([eigen, ander].sort());
+      // De technisch coördinator ziet alleen JO11: JO9 valt buiten zijn lichting.
+      expect((await haal(b.tc!)).teams.map((x) => x.id)).toEqual([waterkant.teamId]);
+      expect((await b.tc!.get(pad(anderTeamId))).statusCode).toBe(404);
+    });
+
+    it("een team zonder rol, of een speler die niet bij het team hoort, is niet gevonden", async () => {
+      expect((await b.andereCoach!.get(pad())).statusCode).toBe(404);
+      expect((await b.coach!.get(pad(anderTeamId))).statusCode).toBe(404);
+      expect((await b.andereCoach!.get(pad(anderTeamId, sp.sem))).statusCode).toBe(404);
+      expect((await b.cb!.get(pad(waterkant.teamId, randomUUID()))).statusCode).toBe(404);
     });
   });
 

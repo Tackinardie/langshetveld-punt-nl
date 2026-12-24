@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: 24 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06), stap A4 (opstelling, C07), stap A5 (trainingen en aanwezigheid, C08–C10) en stap A6 (wedstrijd achteraf invullen, C11 en C12) zijn gebouwd.
+Status: 24 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06), stap A4 (opstelling, C07), stap A5 (trainingen en aanwezigheid, C08–C10), stap A6 (wedstrijd achteraf invullen, C11 en C12) en stap A7 (speeltijd en spelers, C13–C15) zijn gebouwd.
 
 ## Uitgangspunten
 
@@ -129,13 +129,22 @@ Stap A6 (24 december 2026):
 - **Twee keer in dezelfde minuut.** De app voegt wat de coach achteraf toevoegt nooit samen met iets van een ander toestel (W5); de coach ziet het verloop immers voor zich.
 - **Verslag** opent vanuit het programma en vanaf Start. Het is er ook voor wie niet mag wijzigen, dan zonder knoppen.
 
+Stap A7 (24 december 2026):
+
+- **Meer teams.** Het spelersprofiel telt ook wedstrijden en trainingen uit andere teams van dit seizoen mee, maar alleen uit teams waarvan de gebruiker de cijfers mag zien (W2). Bij zo'n wedstrijd staat het team, en bovenaan staat "Cijfers van 2 teams samen". De kaart op Team en de tabel Speeltijd gaan alleen over het gekozen team.
+- **Gemiddelde.** De streep is het gemiddelde van iedereen die nu in het team zit, ook van invallers en van wie nog niet speelde. Wie niet (meer) in het team zit maar wel meespeelde, staat onderaan en telt niet mee.
+- **Zonder opstelling** is de speeltijd van een wedstrijd niet bekend. Zo'n wedstrijd telt niet mee in "Van de … minuten"; dat staat onder de tabel. In het profiel staat dan een streepje bij de minuten.
+- **Gespeelde tijd.** Balken gaan over de tijd die echt is gespeeld, niet over de geplande duur. Dat scheelt zodra live registratie extra tijd vastlegt.
+- **Posities** zijn de plekken waar de speler begon, met de namen uit de opstelling ("Middenvelder links"). Invallen staat er als aparte regel bij; schuiven tijdens de wedstrijd leggen we niet vast.
+- **Trainingen.** Bij één afwezigheid staat de datum, bij meer het aantal. De reden van een afmelding toont het profiel niet.
+- **Statistieken** opent op Speeltijd. Het tabblad Teamdashboard komt er in stap A8 bij.
+
 ## Wat de API nog mist
 
 De meeste schermen werken op de bestaande API. Nog te bouwen, bij de genoemde stap:
 
 | Voor | Ontbreekt | Stap |
 | --- | --- | --- |
-| C14 | Speler over het seizoen: per wedstrijd de minuten, basis of wissel, doelpunten, assists en vak; aanwezigheid per training. Ook over meer teams | A7 |
 | C16 | Resultaten, doelsaldo en doelpunten per helft over alle gespeelde wedstrijden | A8 |
 
 ## Besluiten

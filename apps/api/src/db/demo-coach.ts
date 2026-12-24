@@ -63,6 +63,12 @@ export async function maakDemocoach(databaseUrl: string): Promise<void> {
           select speler_id, rugnummer from teamlidmaatschap where team_id = ${eigen.id} and beeindigd_op is null order by rugnummer nulls last, id`)
       ).rows;
 
+      // Een speler van JO10-1 valt in.
+      await tx.execute(sql`
+        insert into teamlidmaatschap (club_id, team_id, seizoen_id, speler_id, type, rugnummer)
+        select tl.club_id, ${eigen.id}::uuid, tl.seizoen_id, tl.speler_id, 'invaller', ${spelers.length + 1}
+        from teamlidmaatschap tl where tl.team_id = ${(await team(10)).id}::uuid and tl.type = 'vast' and tl.beeindigd_op is null order by tl.rugnummer desc nulls last limit 1`);
+
       const vandaag = new Date();
       const zaterdag = new Date(vandaag.getTime() + ((6 - vandaag.getDay() + 7) % 7 || 7) * DAG).toISOString().slice(0, 10);
       for (const [week, tegenstander, thuisUit, soort, afloop] of PROGRAMMA) {
@@ -77,10 +83,13 @@ export async function maakDemocoach(databaseUrl: string): Promise<void> {
               spelvorm, periodes, minuten_per_periode, time_out, wisselregel, max_wissels, veldafmeting
             from team where id = ${eigen.id} returning id, aanvang`)
         ).rows[0]!;
-        // Gespeeld: selectie met opstelling. De eerstvolgende wedstrijd: alleen de selectie.
+        // Gespeeld: selectie met opstelling, elke week met andere wissels. De eerstvolgende wedstrijd: alleen de selectie.
+        const [keeper, ...rest] = spelers;
+        const schuif = ((week + 4) * 3) % rest.length;
+        const selectie = [keeper!, ...rest.slice(schuif), ...rest.slice(0, schuif)].slice(0, 13);
         if (stand || week === 0) {
           await tx.insert(s.wedstrijdspeler).values(
-            spelers.slice(0, 13).map((p, i) => ({
+            (stand ? selectie : spelers.slice(0, 13)).map((p, i) => ({
               clubId,
               wedstrijdId: w.id,
               spelerId: p.speler_id,
@@ -93,7 +102,7 @@ export async function maakDemocoach(databaseUrl: string): Promise<void> {
         if (!stand) continue;
         const minuut = eigen.minuten_per_periode * 60;
         const start = new Date(w.aanvang).getTime();
-        const gebeurtenis = (soort: "periode_begonnen" | "periode_beeindigd" | "doelpunt_voor" | "doelpunt_tegen", periode: number, seconde: number, spelerId?: string) => ({
+        const gebeurtenis = (soort: "periode_begonnen" | "periode_beeindigd" | "doelpunt_voor" | "doelpunt_tegen" | "wissel", periode: number, seconde: number, spelerId?: string, tweedeSpelerId?: string) => ({
           clubId,
           wedstrijdId: w.id,
           soort,
@@ -102,11 +111,14 @@ export async function maakDemocoach(databaseUrl: string): Promise<void> {
           tijdstip: new Date(start + ((periode - 1) * (minuut + 900) + seconde) * 1000),
           toestel: "demo",
           spelerId: spelerId ?? null,
+          tweedeSpelerId: tweedeSpelerId ?? null,
         });
         await tx.insert(s.gebeurtenis).values([
           ...Array.from({ length: eigen.periodes }, (_, i) => [gebeurtenis("periode_begonnen", i + 1, 0), gebeurtenis("periode_beeindigd", i + 1, minuut)]).flat(),
-          ...Array.from({ length: stand[0] }, (_, i) => gebeurtenis("doelpunt_voor", (i % eigen.periodes) + 1, 300 + i * 240, spelers[6 + (i % 2)]?.speler_id)),
+          ...Array.from({ length: stand[0] }, (_, i) => gebeurtenis("doelpunt_voor", (i % eigen.periodes) + 1, 300 + i * 240, selectie[6 + (i % 2)]?.speler_id, i % 2 ? undefined : selectie[5]?.speler_id)),
           ...Array.from({ length: stand[1] }, (_, i) => gebeurtenis("doelpunt_tegen", (i % eigen.periodes) + 1, 420 + i * 240)),
+          // In de rust en halverwege de tweede helft komen de wissels erin; de scorers blijven staan.
+          ...[0, 0, 600, 900].map((seconde, i) => gebeurtenis("wissel", 2, seconde, selectie[1 + i]?.speler_id, selectie[eigen.spelvorm + i]?.speler_id)),
         ]);
       }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { geldigeGebeurtenissen, geplandEinde, onmogelijkeWissels, opHetVeld, speeltijd, spelerstatistiek, stand, wedstrijdminuut, type Gebeurtenisregel } from "./wedstrijdregels.js";
+import { geldigeGebeurtenissen, geplandEinde, onmogelijkeWissels, opHetVeld, speelduur, speeltijd, spelerstatistiek, stand, wedstrijdminuut, type Gebeurtenisregel } from "./wedstrijdregels.js";
 
 let teller = 0;
 const BEGIN = Date.parse("2027-03-13T09:00:00Z");
@@ -108,6 +108,12 @@ describe("speeltijd", () => {
     const r = speeltijd(basis, lijst, 2, { periode: 1, seconde: 420 });
     expect(Object.fromEntries(r.seconden)).toEqual({ daan: 420, lars: 420 });
     expect(r.periodeBeeindigd).toBe(false);
+  });
+
+  it("de speelduur telt wat echt gespeeld is, ook met extra tijd en een rode kaart", () => {
+    const lijst = [g("periode_begonnen", 1, 0), g("rode_kaart", 1, 300, { spelerId: "daan" }), g("periode_beeindigd", 1, 1860), g("periode_begonnen", 2, 0), g("periode_beeindigd", 2, 1800)];
+    expect(speelduur(lijst, 2)).toBe(3660);
+    expect(speelduur([], 2)).toBe(0);
   });
 
   it("zonder start van de wedstrijd is er nog geen speeltijd", () => {
