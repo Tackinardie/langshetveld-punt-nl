@@ -223,9 +223,9 @@ async function bereikVan(db: Database, b: B, seizoen: Seizoen): Promise<Overzich
 async function recenteActiviteit(db: Database, opslag: Opslag, b: B): Promise<OverzichtAntwoord["recenteActiviteit"]> {
   if (b.rol !== "clubbeheerder") return [];
   // Alleen wijzigingen: geen inzage, export of inloggen.
-  const r = await leesLogboek(db, sql`l.actie not in ('ingezien', 'geexporteerd', 'ingelogd', 'inloggen_mislukt')`, RECENTE_ACTIVITEIT_AANTAL);
+  const rijen = await leesLogboek(db, sql`l.actie not in ('ingezien', 'geexporteerd', 'ingelogd', 'inloggen_mislukt')`, RECENTE_ACTIVITEIT_AANTAL);
   return Promise.all(
-    r.rows.map(async (x) => {
+    rijen.map(async (x) => {
       const rij = await logboekrijVan(opslag, x);
       return { ...rij, omschrijving: logboekzin(rij) };
     }),

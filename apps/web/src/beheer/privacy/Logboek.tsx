@@ -183,8 +183,8 @@ function Detail({ r, bijSluiten }: { r: Logboekrij; bijSluiten: () => void }) {
               </tr>
             </thead>
             <tbody>
-              {r.wijzigingen.map((w) => (
-                <tr key={w.veld}>
+              {r.wijzigingen.map((w, i) => (
+                <tr key={i}>
                   <td>{veldnaam(w.veld)}</td>
                   <td className="lhv-logvelden__oud">{w.oud === null || w.oud === undefined ? "—" : <s>{waardeTekst(w.oud)}</s>}</td>
                   <td aria-hidden="true">→</td>
