@@ -27,6 +27,7 @@ Terraform houdt in deze bucket bij wat er in Scaleway staat.
    - regio **Amsterdam (nl-ams)**
    - zichtbaarheid **private**
 3. Zet onder *Bucket settings* het **versiebeheer** (versioning) aan. Daarmee is een vorige state terug te halen.
+4. Zet onder *Settings* › *Bucket encryption* de versleuteling aan en kies **SSE-ONE** (V1). In de state staan wachtwoorden en sleutels. Deze bucket staat niet in Terraform, dus dit is handwerk. Versies van vóór deze stap blijven onversleuteld.
 
 Eén bucket voor beide omgevingen is genoeg. De state staat per omgeving onder een eigen pad (`test/` en `prod/`), zoals vastgelegd in `infra/terraform/omgevingen/*.backend.hcl`.
 

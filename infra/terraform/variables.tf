@@ -24,6 +24,12 @@ variable "db_node_type" {
   default     = "DB-DEV-S"
 }
 
+variable "db_opslag_gb" {
+  description = "Opslag van de database in GB, een veelvoud van 5 (T13); kan alleen groter worden"
+  type        = number
+  default     = 5
+}
+
 variable "db_backup_dagen" {
   description = "Aantal dagen dat back-ups bewaard blijven (test 7, prod 30)"
   type        = number

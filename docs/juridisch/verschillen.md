@@ -1,6 +1,6 @@
 # Verschillen tussen teksten, eisen en applicatie
 
-Stand van 22 december 2026, op basis van de code en `infra/terraform`. De nummers V1–V18 komen terug in de concepten. Opgeloste punten staan onderaan.
+Stand van 24 december 2026, op basis van de code en `infra/terraform`. De nummers V1–V18 komen terug in de concepten. Opgeloste punten staan onderaan.
 
 **Besluit J7 (22 december 2026):** de open punten worden na de pilot opgelost, als onderdeel van [fase 2](../backlog/fase-2.md). Het advies was om groep A op te lossen vóór er echte gegevens van een club in staan; die indeling blijft staan als volgorde van belang. Tot die tijd mogen de teksten deze punten niet beloven.
 
@@ -8,8 +8,6 @@ Stand van 22 december 2026, op basis van de code en `infra/terraform`. De nummer
 
 | Nr | Verschil | Waar | Voorstel |
 | --- | --- | --- | --- |
-| V1 | **Opgeslagen gegevens zijn niet aantoonbaar versleuteld.** NFR-SEC-02 vraagt het. Terraform zet `encryption_at_rest` niet aan bij de database en geen versleuteling bij de buckets. Volgens de documentatie van Scaleway staan beide standaard uit. Een versleutelde database omvat volgens diezelfde documentatie mogelijk niet de logische back-ups | `infra/terraform/main.tf` | Beide aanzetten vóór productie en back-ups navragen. Aanzetten bij de database is niet terug te draaien; bestaande bestanden worden niet alsnog versleuteld |
-| V2 | **De regio van de back-ups staat niet vast.** `backup_same_region` ontbreekt, dus geldt de instelling van Scaleway | `infra/terraform/main.tf` | Instelling in de console controleren en `backup_same_region = true` vastleggen |
 | V6 | **Een club kan niet worden geëxporteerd of verwijderd.** Alleen archiveren bestaat; gegevens blijven dan onbeperkt staan, al loopt het anonimiseren van vertrokken spelers door (J2) | `api/platform/index.ts` | Export en verwijderen van een club bouwen, met bevestiging en termijn van 90 dagen |
 | V8 | **Niet vastgelegd dat een ouder toestemming gaf.** De app bewaart ja of nee, datum en het staflid. NFR-PRV-03 vraagt toestemming van ouders onder 16 jaar | `db/schema/spelers.ts`, S16 | Vastleggen wie toestemming gaf (speler of ouder) en bij jonge spelers een duidelijke tekst tonen |
 | V9 | **Akkoord is niet goed aantoonbaar.** Alleen het moment wordt bewaard, niet de versie. De app vraagt akkoord op de privacyverklaring, terwijl die alleen informeert. Er is geen nieuwe vraag bij een nieuwe versie. Accounts die al zijn geactiveerd, accepteerden een lege pagina; de eerste platformbeheerder kreeg geen vraag | `auth/uitnodiging.ts`, `Activeren.tsx` | Versie bewaren, tekst wijzigen in "gelezen", opnieuw vragen bij een nieuwe versie |
@@ -32,6 +30,8 @@ Stand van 22 december 2026, op basis van de code en `infra/terraform`. De nummer
 
 | Nr | Oplossing | Wat nog open is |
 | --- | --- | --- |
+| V1 | Database en nieuwe bestanden worden versleuteld opgeslagen (`encryption_at_rest`, SSE-ONE). De database staat op Block Storage, zodat de dagelijkse back-ups versleutelde snapshots zijn (besluit T13). Uitgerold op test op 24 december 2026; productie krijgt dezelfde instellingen bij de eerste uitrol | De eerste snapshot in de console bekijken. Daarna kan `[NOG NIET WAAR: V1]` uit de juridische teksten. De state-bucket met de hand op SSE-ONE zetten (`docs/uitrol.md`, A2). De drie bestanden die al op test stonden, zijn fictief en blijven onversleuteld. Logische back-ups van vóór de overgang zijn niet versleuteld en verlopen op test na 7 dagen |
+| V2 | `backup_same_region = true` staat in Terraform en op test. De dagelijkse back-ups zijn nu snapshots (T13) | In de console de regio van de back-ups controleren. Daarna de regio invullen in de privacyverklaring |
 | V3 | Logs bevatten van een verzoek alleen methode, pad en IP-adres, zonder zoekdeel. Van een databasefout blijven code, tabel en regel over, zonder ingevoerde waarden; e-mailadressen in meldingen worden gemaskeerd (`apps/api/src/logging.ts`) | De bewaartermijn van de logs nakijken in de Scaleway-console en in de privacyverklaring invullen |
 | V4 | Het overzicht bij inzage en export bevat nu ook selecties, gebeurtenissen met toelichting, aanwezigheid met reden en eerdere privacyverzoeken. Namen uit gekoppelde velden van andere spelers staan er niet bij | Vrije tekst kan een andere persoon noemen: de club leest het overzicht na vóór het verstrekken. Sessies, inlogpogingen en akkoord vallen onder langshetveld.nl (J1) en komen niet in het overzicht van de club; een verzoek daarover is voorlopig handwerk |
 | V5 | Anonimiseren verwijdert blessures en notities over de speler, wist de toelichting bij andere gebeurtenissen en de reden van een afmelding, en maakt van aanwezigheid "geblesseerd" "afgemeld" (`apps/api/drizzle/0025_anonimiseren_wedstrijden.sql`) | Een notitie die niet aan de speler is gekoppeld maar hem wel noemt, wordt niet gevonden. Blessures van actieve spelers bij wedstrijden en trainingen hebben geen termijn; dat hangt af van vraag 3 aan de jurist |

@@ -18,8 +18,8 @@ Besluit J8 (22 december 2026). In deze volgorde, vóór de eerste club met echte
 
 | Nr | Punt | Klaar als | Epic | Wie |
 | --- | --- | --- | --- | --- |
-| V1 | Versleuteling van opgeslagen gegevens | database en buckets staan versleuteld in Terraform; duidelijk is of de back-ups dat ook zijn | E11 | bouw, Martijn (console) |
-| V2 | Regio van de back-ups | vastgelegd in Terraform en gecontroleerd in de console | E11 | bouw, Martijn (console) |
+| V1 ✓ | Versleuteling van opgeslagen gegevens (op test, 24 december 2026; nog te doen: eerste snapshot bekijken, state-bucket) | database en buckets staan versleuteld in Terraform; duidelijk is of de back-ups dat ook zijn | E11 | bouw, Martijn (console) |
+| V2 | Regio van de back-ups (in Terraform en op test; nog te doen: controle in de console) | vastgelegd in Terraform en gecontroleerd in de console | E11 | bouw, Martijn (console) |
 | V6 | Club exporteren en verwijderen | platformbeheer kan alle gegevens van een club leveren en ze 90 dagen na het contract verwijderen (J2) | E10 | bouw |
 | V7 | Accounts zonder rol | de nachtelijke taak verwijdert ze na 12 maanden (J3) | E07, E11 | bouw |
 | V8 | Toestemming van ouders voor een foto | de app legt vast wie toestemming gaf en let op spelers jonger dan 16 jaar | E06 | bouw, na de jurist |
@@ -51,4 +51,4 @@ De juridische teksten zijn dan nog concept en de app doet bovenstaande dingen no
 - Wil een club toch met echte gegevens werken, dan eerst JT1 tot en met JT5 en minstens V1, V8, V14 en V18.
 - Ook testgebruikers hebben een account met hun eigen naam en e-mailadres. Houd die groep klein, vertel hun wat er wordt bewaard en verwijder de accounts na de pilot.
 - De concepten gaan niet naar een club.
-- V1 wordt later meer werk als er al bestanden staan: versleuteling geldt daar niet vanzelf voor.
+- V1 geldt voor bestanden die na 24 december 2026 zijn opgeslagen. Oudere bestanden staan alleen op test en zijn fictief.
