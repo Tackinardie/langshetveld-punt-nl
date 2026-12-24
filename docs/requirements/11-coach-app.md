@@ -162,7 +162,7 @@ De API heeft nu alles voor de schermen C01–C16.
 
 | Nr. | Besluit | Uiterlijk |
 | --- | --- | --- |
-| CA3 | Invulling van Gate 2 | Vóór de pilot met coaches |
+| CA3 | Invulling van Gate 2; er ligt een [voorstel](../pilot/gate-2.md) | Vóór de pilot met coaches |
 
 ### CA2: één app of twee
 
