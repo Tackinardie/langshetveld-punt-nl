@@ -19,13 +19,13 @@ export type Rijstatus = { soort: "let" | "goed" | "zacht" | "uitslag"; tekst: st
 export function rijstatus(
   w: WedstrijdAntwoord,
   nu: number,
-  mag: { selectie: boolean; registreren: boolean; beheren: boolean },
+  mag: { selectie: boolean; registreren: boolean; beheren: boolean; verslag: boolean },
 ): Rijstatus {
   const basis = `/coach/wedstrijden/${w.id}`;
   if (w.status === "afgelast") return { soort: "zacht", tekst: "Afgelast", pad: mag.beheren ? `${basis}/wijzigen` : basis };
   if (w.status === "gespeeld" && w.stand) {
     const { voor, tegen } = w.stand;
-    return { soort: "uitslag", uitslag: uitslag(w), tekst: voor > tegen ? "Gewonnen" : voor < tegen ? "Verloren" : "Gelijk", pad: basis };
+    return { soort: "uitslag", uitslag: uitslag(w), tekst: voor > tegen ? "Gewonnen" : voor < tegen ? "Verloren" : "Gelijk", pad: mag.verslag ? `${basis}/verslag` : basis };
   }
   if (eindeVan(w) <= nu) {
     return mag.registreren ? { soort: "let", tekst: "Verloop invullen", pad: `${basis}/verloop` } : { soort: "zacht", tekst: "Nog geen uitslag", pad: basis };

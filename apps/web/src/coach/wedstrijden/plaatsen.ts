@@ -59,3 +59,10 @@ export function korteNamen(spelers: { spelerId: string; naam: string }[]): Map<s
     }),
   );
 }
+
+/** Voor lijsten: de korte naam, of de hele naam als twee spelers anders niet te onderscheiden zijn. */
+export function lijstnamen(spelers: { spelerId: string; naam: string }[]): Map<string, string> {
+  const kort = korteNamen(spelers);
+  const aantal = (naam: string) => [...kort.values()].filter((n) => n === naam).length;
+  return new Map(spelers.map(({ spelerId, naam }) => [spelerId, aantal(kort.get(spelerId)!) > 1 ? naam : kort.get(spelerId)!]));
+}

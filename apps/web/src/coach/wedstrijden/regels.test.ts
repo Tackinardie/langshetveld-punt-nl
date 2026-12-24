@@ -5,8 +5,8 @@ import { conceptVan, controleer, invoerVan, isGewijzigd, kaartgroepen, leegFormu
 const nu = Date.parse("2026-10-08T10:00:00Z");
 const w = (id: string, aanvang: string, p: Partial<WedstrijdAntwoord> = {}) =>
   ({ id, aanvang, thuisUit: "thuis", soort: "competitie", status: "gepland", stand: null, periodes: 2, minutenPerPeriode: 30, spelvorm: 8, selectie: { gekozen: 0, opgesteld: 0 }, ...p }) as WedstrijdAntwoord;
-const alles = { selectie: true, registreren: true, beheren: true };
-const niets = { selectie: false, registreren: false, beheren: false };
+const alles = { selectie: true, registreren: true, beheren: true, verslag: true };
+const niets = { selectie: false, registreren: false, beheren: false, verslag: false };
 
 describe("programma (C04)", () => {
   it("komend van vroeg naar laat, gespeeld de laatste bovenaan, ook zonder verloop", () => {
@@ -24,7 +24,8 @@ describe("programma (C04)", () => {
   });
   it("uitslag, verloop en afgelast", () => {
     const gespeeld = rijstatus(w("1", "2026-10-03T08:30:00Z", { status: "gespeeld", thuisUit: "uit", stand: { voor: 4, tegen: 1 } }), nu, niets);
-    expect(gespeeld).toMatchObject({ uitslag: "1 – 4", tekst: "Gewonnen" });
+    expect(gespeeld).toMatchObject({ uitslag: "1 – 4", tekst: "Gewonnen", pad: "/coach/wedstrijden/1" });
+    expect(rijstatus(w("1", "2026-10-03T08:30:00Z", { status: "gespeeld", stand: { voor: 4, tegen: 1 } }), nu, alles).pad).toBe("/coach/wedstrijden/1/verslag");
     expect(rijstatus(w("1", "2026-10-03T08:30:00Z"), nu, alles)).toMatchObject({ tekst: "Verloop invullen", pad: "/coach/wedstrijden/1/verloop" });
     expect(rijstatus(w("1", "2026-10-03T08:30:00Z"), nu, niets).tekst).toBe("Nog geen uitslag");
     expect(rijstatus(w("1", "2026-10-12T08:30:00Z", { status: "afgelast" }), nu, alles).pad).toBe("/coach/wedstrijden/1/wijzigen");

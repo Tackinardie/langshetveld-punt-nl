@@ -131,3 +131,21 @@ body:has(.lhv-coach) .lhv-toast { background: var(--vlak-hoog); color: var(--ink
 .lhv-coach .lhv-aanw .lhv-segment { grid-auto-columns: auto; grid-template-columns: 1fr 1fr 1fr 1.15fr; }
 :where(.lhv-coach) .lhv-aanw__rij > span { min-width: 0; overflow-wrap: anywhere; }
 :where(.lhv-coach) .lhv-aanw__reden { grid-column: 3; min-height: 48px; width: 100%; padding: 0 12px; background: var(--vlak-basis); color: var(--inkt); border: 1px solid var(--lijn-sterk); border-radius: var(--hoek-1); font: inherit; font-size: 16px; }
+
+/* C11, C12: toestanden die het ontwerp niet tekent */
+/* De tijdlijn van seizoenen in beheer heeft dezelfde klassenaam. */
+.lhv-coach .lhv-tijdlijn { display: block; padding: 0; }
+.lhv-coach .lhv-tijdlijn li { grid-template-columns: minmax(40px, auto) 28px minmax(0, 1fr) auto; }
+.lhv-coach .lhv-tijdlijn li:has(.lhv-tijdlijn__let) { padding: 8px 0; }
+.lhv-coach .lhv-tijdlijn li.lhv-tijdlijn__leeg { display: flex; min-height: 48px; }
+.lhv-coach .lhv-tijdlijn small.lhv-tijdlijn__let { display: flex; align-items: center; gap: 4px; color: var(--aandacht-tekst); }
+.lhv-coach .lhv-tijdlijn .lhv-cicoonknop[aria-pressed="true"] { background: var(--kleur-3); color: var(--op-kleur-3); border-radius: var(--hoek-1); }
+.lhv-coach .lhv-geel { color: #f2c230; }
+.lhv-coach .lhv-rood { color: #e5484d; }
+.lhv-coach .lhv-spelerkeuze button { overflow: hidden; text-overflow: ellipsis; }
+.lhv-coach .lhv-c-veld.lhv-c-veld--klein { height: 300px; }
+.lhv-coach .lhv-cform__rij > .lhv-knop { width: 100%; justify-content: center; }
+.lhv-coach .lhv-cform > .lhv-knop { justify-content: center; }
+.lhv-coach .lhv-score__team { overflow-wrap: anywhere; }
+/* De terugknop van het inlogscherm heeft dezelfde klassenaam en staat daar bovenaan. */
+.lhv-coach .lhv-terug { align-self: center; margin-bottom: 0; }

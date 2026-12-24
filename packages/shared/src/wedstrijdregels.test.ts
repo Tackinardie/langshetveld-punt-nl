@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { geldigeGebeurtenissen, speeltijd, spelerstatistiek, stand, type Gebeurtenisregel } from "./wedstrijdregels.js";
+import { geldigeGebeurtenissen, geplandEinde, onmogelijkeWissels, opHetVeld, speeltijd, spelerstatistiek, stand, wedstrijdminuut, type Gebeurtenisregel } from "./wedstrijdregels.js";
 
 let teller = 0;
 const BEGIN = Date.parse("2027-03-13T09:00:00Z");
@@ -125,5 +125,43 @@ describe("spelerstatistiek", () => {
     expect(r.get("noor")).toEqual({ doelpunten: 1, assists: 0, eigenDoelpunten: 0, geleKaarten: 1, rodeKaarten: 0 });
     expect(r.get("daan")?.assists).toBe(1);
     expect(r.get("lars")?.eigenDoelpunten).toBe(1);
+  });
+});
+
+describe("achteraf invullen (C11)", () => {
+  const wissel = (periode: number, seconde: number, eruit: string, erin: string) => g("wissel", periode, seconde, { spelerId: eruit, tweedeSpelerId: erin });
+  const moment = (periode: number, seconde: number) => ({ id: "nieuw", periode, seconde, tijdstip: "2027-04-01T00:00:00Z" });
+  const op = (x: { veld: Set<string> }) => [...x.veld].sort().join("");
+
+  it("de doorlopende minuut, met de rust en de extra tijd", () => {
+    const m = (soort: Gebeurtenisregel["soort"], periode: number | null, seconde: number | null) => wedstrijdminuut({ soort, periode, seconde }, 30);
+    expect([m("doelpunt_voor", 1, 480), m("doelpunt_voor", 1, 481), m("doelpunt_voor", 2, 840), m("wissel", 2, 0)]).toEqual(["8'", "9'", "44'", "Rust"]);
+    expect([m("doelpunt_voor", 2, 0), m("wissel", 1, 0), m("doelpunt_voor", 1, 1860), m("notitie", null, null)]).toEqual(["31'", "1'", "30+1'", ""]);
+  });
+
+  it("wie er op het veld staat vlak voor een moment", () => {
+    const lijst = [wissel(1, 900, "a", "c"), wissel(2, 0, "c", "a"), g("rode_kaart", 2, 600, { spelerId: "b" })];
+    expect(op(opHetVeld(["a", "b"], lijst, moment(1, 600)))).toBe("ab");
+    expect(op(opHetVeld(["a", "b"], lijst, moment(1, 900)))).toBe("bc");
+    expect(op(opHetVeld(["a", "b"], lijst, moment(2, 0)))).toBe("ab");
+    const na = opHetVeld(["a", "b"], lijst, moment(2, 900));
+    expect([op(na), [...na.eraf]]).toEqual(["a", ["b"]]);
+    // Bij het wijzigen telt de gebeurtenis zelf niet mee.
+    expect(op(opHetVeld(["a", "b"], lijst, lijst[0]!))).toBe("ab");
+  });
+
+  it("een wissel die door het weghalen van een eerdere niet meer kan, valt op", () => {
+    const eerste = wissel(1, 900, "a", "c");
+    const tweede = wissel(2, 0, "c", "a");
+    expect(onmogelijkeWissels(["a", "b"], [eerste, tweede]).size).toBe(0);
+    expect([...onmogelijkeWissels(["a", "b"], [tweede])]).toEqual([tweede.id]);
+    expect(onmogelijkeWissels([], [tweede]).size).toBe(0);
+    const rood = g("rode_kaart", 1, 60, { spelerId: "b" });
+    const terug = wissel(1, 120, "a", "b");
+    expect([...onmogelijkeWissels(["a", "b"], [rood, terug])]).toEqual([terug.id]);
+  });
+
+  it("het geplande einde telt de rust mee", () => {
+    expect(new Date(geplandEinde({ aanvang: "2027-03-13T09:00:00Z", periodes: 2, minutenPerPeriode: 30 })).toISOString()).toBe("2027-03-13T10:15:00.000Z");
   });
 });

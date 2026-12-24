@@ -8,6 +8,8 @@ import { Start } from "./start/Start";
 import { AanwezigheidPagina } from "./trainingen/AanwezigheidPagina";
 import { Kalender } from "./trainingen/Kalender";
 import { TrainingPaneel } from "./trainingen/TrainingPaneel";
+import { Verloop } from "./verloop/Verloop";
+import { Verslag } from "./verloop/Verslag";
 import { Programma } from "./wedstrijden/Programma";
 import { Opstelling } from "./wedstrijden/Opstelling";
 import { Selectie } from "./wedstrijden/Selectie";
@@ -37,7 +39,8 @@ export const coachroutes: RouteObject[] = [
           { path: "opstelling", element: <Opstelling /> },
         ],
       },
-      { path: "wedstrijden/:wedstrijdId/verloop", element: <Volgt titel="Verloop invullen" tekst="Hier vul je straks na afloop de doelpunten, wissels en kaarten in." /> },
+      { path: "wedstrijden/:wedstrijdId/verloop", element: <Verloop /> },
+      { path: "wedstrijden/:wedstrijdId/verslag", element: <Verslag /> },
       {
         path: "trainingen",
         element: <Kalender />,

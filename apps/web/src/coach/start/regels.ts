@@ -1,16 +1,13 @@
 /** Regels van het startscherm (C01): welke wedstrijd voorop staat en wat de coach als eerste moet doen. */
-import type { TrainingAntwoord, WedstrijdAntwoord } from "@langshetveld/shared";
+import { geplandEinde, type TrainingAntwoord, type WedstrijdAntwoord } from "@langshetveld/shared";
 import type { Teamrecht } from "../omgeving";
 
 const MINUUT = 60_000;
 const DAG = 24 * 60 * MINUUT;
-/** Tussen twee periodes rekenen we een kwartier rust. */
-const RUST = 15;
 /** Zo lang vraagt het startscherm nog om het verloop van een gespeelde wedstrijd. */
 const NAZORG = 7 * DAG;
 
-export const eindeVan = (w: Pick<WedstrijdAntwoord, "aanvang" | "periodes" | "minutenPerPeriode">) =>
-  Date.parse(w.aanvang) + (w.periodes * w.minutenPerPeriode + (w.periodes - 1) * RUST) * MINUUT;
+export const eindeVan = geplandEinde;
 
 /**
  * De wedstrijd voor de grote tegel. Een gespeelde wedstrijd zonder afgerond verloop gaat voor, tot een

@@ -272,7 +272,7 @@ export function Opstelling() {
   );
 }
 
-function Lijnen({ portret }: { portret: boolean }) {
+export function Lijnen({ portret }: { portret: boolean }) {
   const lijn = { fill: "none", stroke: "currentColor", strokeWidth: 2 };
   return portret ? (
     <svg viewBox="0 0 772 660" preserveAspectRatio="none" aria-hidden="true">

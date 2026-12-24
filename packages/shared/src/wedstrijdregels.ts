@@ -268,3 +268,61 @@ export function spelerstatistiek(geldig: readonly Gebeurtenisregel[]): Map<strin
   }
   return uit;
 }
+
+/** Tussen twee periodes rekenen we een kwartier rust. */
+export const RUST_MINUTEN = 15;
+
+/** Het geplande einde van een wedstrijd (ms sinds 1970), met de rust erbij. */
+export const geplandEinde = (w: { aanvang: string; periodes: number; minutenPerPeriode: number }) =>
+  Date.parse(w.aanvang) + (w.periodes * w.minutenPerPeriode + (w.periodes - 1) * RUST_MINUTEN) * 60_000;
+
+/**
+ * De doorlopende wedstrijdminuut: 1–60 seconden is de eerste minuut. Een wissel op seconde 0 van een latere
+ * periode is in de rust gedaan. Na de speelduur van een periode staat de extra tijd erachter ("30+2'").
+ */
+export function wedstrijdminuut(g: Pick<Gebeurtenisregel, "soort" | "periode" | "seconde">, minutenPerPeriode: number): string {
+  if (g.periode === null || g.seconde === null) return "";
+  if (g.soort === "wissel" && g.seconde === 0 && g.periode > 1) return "Rust";
+  const minuut = Math.max(1, Math.ceil(g.seconde / 60));
+  const eerder = (g.periode - 1) * minutenPerPeriode;
+  return minuut > minutenPerPeriode ? `${eerder + minutenPerPeriode}+${minuut - minutenPerPeriode}'` : `${eerder + minuut}'`;
+}
+
+type Veldstand = { veld: Set<string>; eraf: Set<string>; fout: Set<string> };
+
+/** Loopt de wissels en rode kaarten langs. Een wissel klopt als de een op het veld staat en de ander niet. */
+function loopVeld(basis: readonly string[], gebeurtenissen: readonly Gebeurtenisregel[]): Veldstand {
+  const veld = new Set(basis);
+  const eraf = new Set<string>();
+  const fout = new Set<string>();
+  for (const g of [...gebeurtenissen].sort(opWedstrijdtijd)) {
+    if (g.soort === "rode_kaart" && g.spelerId) {
+      veld.delete(g.spelerId);
+      eraf.add(g.spelerId);
+    } else if (g.soort === "wissel" && g.spelerId && g.tweedeSpelerId) {
+      if (!veld.has(g.spelerId) || veld.has(g.tweedeSpelerId) || eraf.has(g.tweedeSpelerId)) fout.add(g.id);
+      veld.delete(g.spelerId);
+      veld.add(g.tweedeSpelerId);
+    }
+  }
+  return { veld, eraf, fout };
+}
+
+/** Wie er vlak voor een moment op het veld staat, en wie er met een rode kaart af is en niet meer terug mag. */
+export function opHetVeld(
+  basis: readonly string[],
+  geldig: readonly Gebeurtenisregel[],
+  moment: Pick<Gebeurtenisregel, "id" | "periode" | "seconde" | "tijdstip">,
+): { veld: Set<string>; eraf: Set<string> } {
+  const grens = { ...moment, soort: "wissel" as const, toestel: "", spelerId: null, tweedeSpelerId: null, verwijstNaar: null };
+  const { veld, eraf } = loopVeld(basis, geldig.filter((g) => g.id !== moment.id && opWedstrijdtijd(g, grens) < 0));
+  return { veld, eraf };
+}
+
+/**
+ * Wissels die niet (meer) kunnen, bijvoorbeeld doordat een eerdere wissel is verwijderd. Zonder basisspelers
+ * valt er niets te controleren. De server weigert ze niet: gebeurtenissen kunnen in een andere volgorde binnenkomen.
+ */
+export function onmogelijkeWissels(basis: readonly string[], geldig: readonly Gebeurtenisregel[]): Set<string> {
+  return basis.length ? loopVeld(basis, geldig).fout : new Set();
+}

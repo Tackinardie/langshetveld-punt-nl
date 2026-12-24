@@ -13,7 +13,7 @@ import { Opslaanvraag } from "../Opslaanvraag";
 import { Laadmelding } from "../Shell";
 import { dagkort, datum as datumtekst, isJa } from "../start/regels";
 import { useClubpad } from "../wedstrijden/gegevens";
-import { korteNamen } from "../wedstrijden/plaatsen";
+import { lijstnamen } from "../wedstrijden/plaatsen";
 import { opRugnummer } from "../wedstrijden/regels";
 import { useAanwezigheid, useTraining, useVerversTraining } from "./gegevens";
 import { invullingVan, kies, restAanwezig, STATUSSEN, teBewaren, tellers, veldVan, type Wijzigingen } from "./regels";
@@ -79,12 +79,7 @@ function Invullen(p: { id: string; dag: string; kop: string; onder: string; afge
   const [wijzigingen, setWijzigingen] = useState<Wijzigingen>({});
   const klaar = useRef(false);
   const spelers = [...p.spelers].sort(opRugnummer);
-  const kort = korteNamen(spelers);
-  /** Voornamen, zoals op het veld; is dat niet genoeg om twee spelers te onderscheiden, dan de hele naam. */
-  const naamVan = (s: Speler) => {
-    const naam = kort.get(s.spelerId)!;
-    return [...kort.values()].filter((n) => n === naam).length > 1 ? s.naam : naam;
-  };
+  const namen = lijstnamen(spelers);
   const open = teBewaren(spelers, wijzigingen);
   const aantal = tellers(spelers, wijzigingen);
   const anders = open.length > 0;
@@ -175,7 +170,7 @@ function Invullen(p: { id: string; dag: string; kop: string; onder: string; afge
               return (
                 <div key={s.spelerId} className="lhv-aanw__rij">
                   <b>{s.rugnummer ?? "–"}</b>
-                  <span>{naamVan(s)}</span>
+                  <span>{namen.get(s.spelerId)}</span>
                   <div className="lhv-segment" role="group" aria-label={s.naam}>
                     {STATUSSEN.map(({ waarde, label }) => (
                       <button
