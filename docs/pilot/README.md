@@ -1,5 +1,7 @@
 # Test met een pilotclub (Gate 1)
 
+Voor de coach-app is er een eigen draaiboek: [Gate 2](gate-2.md).
+
 **Uitkomst:** de test is gedaan en Gate 1 is gehaald (besluit van Martijn, 23 december 2026). Er kwamen geen punten uit die nu opgelost moeten worden. De tijden en de hulp per opdracht zijn niet doorgegeven.
 
 Draaiboek voor de begeleider. De tester krijgt alleen de [opdracht](opdracht-tester.md).

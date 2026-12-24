@@ -43,6 +43,8 @@ Besluit van 22 december 2026, nu de externe beveiligingstest buiten scope is. On
 
 ## Tijdens de pilot
 
+Dit geldt ook voor de proef van [Gate 2](../pilot/gate-2.md): die gebruikt een fictief team (besluit CA3, 24 december 2026). De punten hierboven zijn daarom geen voorwaarde voor Gate 2, wel voor de eerste echte spelersgegevens.
+
 De juridische teksten zijn dan nog concept en de app doet bovenstaande dingen nog niet. Daarom:
 
 - **Alleen fictieve gegevens van spelers en contactpersonen**, zoals die van v.v. De Waterkant. Zonder gesloten verwerkersovereenkomst mag een club geen echte persoonsgegevens laten verwerken (AVG art. 28).

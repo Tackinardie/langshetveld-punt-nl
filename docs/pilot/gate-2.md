@@ -1,94 +1,124 @@
-# Voorstel: invulling van Gate 2 (CA3)
+# Proef met drie coaches (Gate 2)
 
-Status: voorstel van 24 december 2026, nog niet vastgesteld. Martijn besluit; daarna komt het besluit in [11-coach-app.md](../requirements/11-coach-app.md).
+**Besluit (Martijn, 24 december 2026, CA3):** Gate 2 is een proef met een fictief team. Het advies was om daarna ook een pilot met het eigen team te doen; die hoort niet bij de gate. Gevolgen:
 
-## Het voorstel in het kort
+- De proef wacht niet op de jurist en productie. Die blijven wel nodig vóór de eerste echte speler ([spoor B](../backlog/fase-2.md)).
+- We weten na Gate 2 of een coach er zonder uitleg uitkomt, maar niet of coaches de app week na week blijven gebruiken. Wanneer we dat testen, hoort bij de invulling van Gate 3.
 
-Gate 2 krijgt twee delen. De gate is gehaald als beide delen zijn geslaagd.
+Dit is het draaiboek voor de begeleider. De tester krijgt alleen de [opdracht](opdracht-coach.md) en één [teamblad](teambladen-coach.md).
 
-| | Deel 1: proef met een fictief team | Deel 2: pilot met het eigen team |
-| --- | --- | --- |
-| Vraag | Komt een coach er zonder uitleg uit? | Gebruikt een coach de app week na week, en kloppen de cijfers? |
-| Wie | Drie coaches, elk apart | Eén club, minstens vier teams, vier speelweken |
-| Gegevens | Verzonnen spelers van v.v. Lindewaard | Echte spelers |
-| Waar | Testomgeving | Productie |
-| Kan beginnen | Zodra de proef is voorbereid | Als spoor B klaar is voor echte gegevens |
+**Doel.** Een coach die langshetveld.nl niet kent, bereidt zonder uitleg een wedstrijd en een training voor, vult een gespeelde wedstrijd in en vindt de cijfers terug.
 
-## Waarom twee delen
+**Testers.** Drie coaches of trainers die de schermen nooit hebben gezien, elk apart. Minstens één van een jeugdteam dat kleiner speelt dan 11 tegen 11, en één van een team dat 11 tegen 11 speelt.
 
-Twee documenten spreken elkaar nu tegen. De [roadmap](../roadmap.html) laat coaches bij Gate 2 met hun eigen team testen, dus met echte kinderen in het systeem. De [backlog van fase 2](../backlog/fase-2.md) staat tijdens de pilot alleen fictieve gegevens toe, zolang er geen verwerkersovereenkomst is.
+**Apparaat.** De eigen tablet van de tester. Samen minstens één iPad en één Android-tablet. Dit is ook de eerste controle van de app op een echte tablet.
 
-Met twee delen klopt het allebei. Fouten in de bediening vinden we nu al, terwijl de jurist nog bezig is, en niet pas met echte spelers.
+**Duur.** Ongeveer een uur per tester. Dat is een schatting; noteer de tijd per opdracht.
 
-| Andere mogelijkheid | Voordeel | Nadeel |
-| --- | --- | --- |
-| Alleen een fictief team | Snel klaar, wacht niet op de jurist | We weten niet of coaches de app blijven gebruiken. Echte gegevens komen dan voor het eerst in fase 3, tegelijk met live registreren |
-| Alleen het eigen team | Eén ronde | Alles wacht op de jurist en productie. Fouten in de bediening komen pas dan boven |
+## Vooraf klaarzetten
 
-## Deel 1: proef met een fictief team
+Eén keer, op <https://test.langshetveld.nl>, als clubbeheerder van v.v. Lindewaard:
 
-**Wie.** Drie coaches of trainers die de app nooit hebben gezien. Minstens één van een jeugdteam dat kleiner speelt dan 11 tegen 11, en één van een team dat 11 tegen 11 speelt.
+- [ ] **Club.** v.v. Lindewaard is nog actief, met 2026-2027 als actief seizoen. Is de club gearchiveerd, zet haar dan terug in Platformbeheer › Clubs.
+- [ ] **Teams.** Kijk of deze teams nog kloppen. De teambladen gaan uit van de spelers uit `docs/testdata/spelers-lindewaard-320.csv`.
 
-**Hoe.** Ieder op een eigen tablet, met een begeleider ernaast zoals bij [Gate 1](README.md). Samen gebruiken ze minstens één iPad en één Android-tablet. Zo is meteen de controle op een echte tablet gedaan. Elke tester krijgt een eigen team, zodat ze elkaar niet in de weg zitten. Schatting: ongeveer een uur per persoon.
+  | Tester | Team | Spelvorm | Speeltijd | Spelers |
+  | --- | --- | --- | --- | --- |
+  | A | JO11-1 | 8 tegen 8 | 2 × 30 minuten | 11 |
+  | B | JO12-1 | 8 tegen 8 | 2 × 30 minuten | 12 |
+  | C | JO14-1 | 11 tegen 11 | 2 × 35 minuten | 14 |
 
-| Opdracht | Schermen | Klaar als |
-| --- | --- | --- |
-| 1 Inloggen en de app op het beginscherm zetten | S02, C01, C03 | De app opent vanaf het icoon, zonder adresbalk |
-| 2 De wedstrijd van zaterdag toevoegen | C04, C05 | De wedstrijd staat op het startscherm |
-| 3 De selectie kiezen; één speler is geblesseerd | C06 | De selectie is opgeslagen zonder die speler |
-| 4 Een opstelling maken | C07 | Alle plekken op het veld zijn gevuld |
-| 5 Een training toevoegen en de aanwezigheid van de vorige invullen | C08–C10 | Beide staan in de kalender |
-| 6 Een gespeelde wedstrijd invullen vanaf een papieren wedstrijdformulier | C11, C12 | Uitslag, doelpunten en wissels in het verslag kloppen met het formulier |
-| 7 Drie vragen beantwoorden, bijvoorbeeld: wie speelde het minst? | C13–C16 | De antwoorden kloppen |
+  Extra spelers in een team zijn geen probleem. Een ontbrekende speler wel: zet die terug, anders klopt het teamblad niet.
+- [ ] **Tweestapsverificatie voor alle staf** staat uit (Club › Instellingen). Anders heeft elke tester ook een authenticator-app nodig.
+- [ ] **Jouw eigen toegang.** Geef jezelf bij de drie teams de rol Coach. Daarna staat "Naar coach-app" in je profielmenu.
 
-**Geslaagd als:**
+Per tester, hoogstens een paar dagen vooraf:
 
-1. alle drie de testers alle opdrachten afronden zonder hulp 2 (de begeleider wijst het aan of zegt wat er moet gebeuren);
-2. opdracht 6 binnen 10 minuten lukt;
-3. de app op de iPad en de Android-tablet te installeren is en goed werkt;
-4. er geen blokkerende bevindingen meer open staan. Na een oplossing doet iemand alleen die opdracht opnieuw.
+- [ ] **Uitnodiging.** Nodig een coach uit met een verzonnen naam en een `+`-adres van je eigen mailbox (`jouwnaam+coach-a@…`), alleen voor het team van die tester. Zo staan er geen gegevens van de tester op test. Activeer het account niet zelf.
+- [ ] **Geblesseerde speler.** Zet in beheer de speler van het teamblad op geblesseerd, vanaf vandaag en zonder einddatum.
+- [ ] **Gespeelde wedstrijd.** Voeg in de coach-app de gespeelde wedstrijd van het teamblad toe, op de afgelopen zaterdag. Vul verder niets in.
+- [ ] **Gehouden training.** Voeg een training toe op een dag in de afgelopen week. Vul de aanwezigheid niet in.
+- [ ] **Teamblad.** Druk het blad van dit team af en vul de datums met de hand in.
+- [ ] **Vlak voor de start** <https://test.langshetveld.nl> openen. Na een stille periode duurt de eerste keer ongeveer 30 seconden.
 
-## Deel 2: pilot met het eigen team
+Loop de proef vooraf één keer zelf door op een tablet, met een ander team. Daarna kun je bij een tester rustig kijken in plaats van zoeken.
 
-**Wie.** Eén club met een clubbeheerder die meedoet en minstens vier teams van verschillende leeftijden. Onder die teams minstens één dat kleiner speelt dan 11 tegen 11.
+## Tijdens de test
 
-**Hoe.** Vier speelweken. De clubbeheerder zet alleen de teams klaar die meedoen, zodat er niet meer spelers in het systeem staan dan nodig. De coaches krijgen geen uitleg vooraf, wel een adres voor vragen. Elke week een kort gesprek of bericht per coach.
+Stuur de link uit de uitnodigingsmail naar de tablet van de tester. Zeg verder niets over de app.
 
-**Eerst nodig, vóór de eerste echte speler:**
+Laat stiltes vallen en wijs niets aan. Vraagt de tester iets, vraag dan terug: "Wat zou je nu proberen?" Zit iemand ongeveer twee minuten vast, help dan in stappen en noteer hoever je moest gaan:
 
-| Onderwerp | Punten | Bron |
-| --- | --- | --- |
-| Juridische teksten ingevuld, getoetst, geplaatst en getekend | JT1–JT5 | [fase-2.md](../backlog/fase-2.md) |
-| Versleuteling, toestemming van ouders voor foto's, back-up en herstel, locatie van de mail | V1, V8, V14, V18 | [fase-2.md](../backlog/fase-2.md) |
-| Akkoord met de voorwaarden aantoonbaar | V9 | [roadmap](../roadmap.html), stap B2 |
-| Eigen controle van het inlogdeel | IC1 | [fase-2.md](../backlog/fase-2.md) |
-| Productie live | deel D | [uitrol.md](../uitrol.md) |
-| Deel 1 geslaagd | | dit voorstel |
+| Hulp | Wat je doet |
+| --- | --- |
+| 0 | Niets; de tester komt er zelf uit |
+| 1 | Een open vraag of de opdracht nog eens voorlezen |
+| 2 | Je wijst de plek aan of vertelt wat er moet gebeuren |
 
-Volgens de backlog staan deze punten op 24 december 2026 nog allemaal open. De MCP-koppeling blijft uit in productie; de pilot heeft haar niet nodig.
+| Opdracht | Schermen | Klaar als | Let op | Tijd | Hulp |
+| --- | --- | --- | --- | --- | --- |
+| 1 Aan de slag | S02, C01, C03 | De app opent vanaf het icoon, zonder adresbalk | Vindt de tester zelf waar je de app op het beginscherm zet? Moet die daarna opnieuw inloggen? | | |
+| 2 Wedstrijd plannen | C04, C05 | De wedstrijd staat op het startscherm | Begint de tester op Start of bij Wedstrijden? | | |
+| 3 Selectie | C06 | Opgeslagen, zonder de geblesseerde speler | Valt op wie geblesseerd is? Is duidelijk dat Opslaan nodig is? | | |
+| 4 Opstelling | C07 | Alle plekken gevuld en opgeslagen | Slepen of tikken? Wordt de formatie gevonden? | | |
+| 5 Trainingen | C08–C10 | Nieuwe training in de kalender; aanwezigheid van de vorige opgeslagen | Gebruikt de tester "Iedereen aanwezig"? | | |
+| 6 Gespeelde wedstrijd | C06, C07, C11, C12 | Het verslag klopt met het teamblad | Zie hieronder | | |
+| 7 Terugkijken | C14–C16 | Drie juiste antwoorden | Waar zoekt de tester als eerste? | | |
 
-**Geslaagd als:**
+### Extra aandacht: de gespeelde wedstrijd
 
-1. elk team minstens drie gespeelde wedstrijden heeft met selectie, opstelling en verloop. Een afgelaste wedstrijd telt niet; dan loopt de pilot voor dat team door;
-2. bij minstens driekwart van de gehouden trainingen de aanwezigheid is ingevuld;
-3. de uitslag en de speeltijd van één wedstrijd per team kloppen met de eigen aantekeningen van de coach;
-4. minstens drie van de vier coaches de app willen blijven gebruiken. Doen er meer teams mee, dan driekwart van de coaches;
-5. er geen blokkerende bevindingen open staan, er geen ingevoerde gegevens zijn kwijtgeraakt en niemand gegevens van een ander team of een andere club heeft gezien die niet voor die persoon bedoeld zijn.
+Dit is het meeste werk voor een coach en het onderdeel dat elke week terugkomt. Noteer:
 
-## Planning
+- De tijd van het openen van de wedstrijd tot de knop Klaar, dus met selectie en opstelling erbij.
+- Of de tester begrijpt dat eerst de opstelling nodig is.
+- Of de wissel in de rust lukt.
+- Of de tester een vergissing zelf herstelt.
 
-Datums staan er bewust niet in: de doorlooptijd van de jurist bepaalt wanneer deel 2 kan beginnen. Wel twee dingen om rekening mee te houden:
+### Antwoorden
 
-- Deel 1 past goed in de winterstop, als coaches meer tijd hebben.
-- Deel 2 heeft vier speelweken nodig vóór het einde van de competitie. Lukt dat dit voorjaar niet, dan wordt het de start van seizoen 2027-2028.
+Gecontroleerd op 24 december 2026: de drie gespeelde wedstrijden zijn lokaal helemaal in de app ingevuld en gaven deze antwoorden. Klopt een antwoord niet, kijk dan eerst of het verloop volledig is ingevuld.
 
-## Wat er na het besluit gebeurt
+| Team | Uitslag | Minste minuten (van wie meedeed) | Doelpunten na rust | Plek en assists |
+| --- | --- | --- | --- | --- |
+| JO11-1 | 3 – 2 gewonnen | Levi Koster, 25 | 2 | Finn Kramer: middenvelder links, 1 assist |
+| JO12-1 | 2 – 3 gewonnen (uit) | Dex Visser, 25 | 2 | Thijs Boukhari: middenvelder centraal, 1 assist |
+| JO14-1 | 2 – 2 gelijk | Mohammed Wouters, 20 | 1 | Sem van Beek: middenvelder rechts, 1 assist |
 
-- [ ] Het besluit vastleggen als CA3, en de roadmap en de backlog van fase 2 gelijk maken.
-- [ ] Voor deel 1: een opdrachtblad voor de tester, papieren wedstrijdformulieren en een draaiboek voor de begeleider, zoals bij Gate 1.
-- [ ] Op test controleren of v.v. Lindewaard nog actief is en drie teams met een coach heeft. De uitnodigingen gaan naar `+`-adressen van Martijn, zodat er geen gegevens van testers op test staan.
-- [ ] Drie coaches vragen voor deel 1 en alvast een club zoeken voor deel 2 (Martijn).
+## Vragen na afloop
 
-De aantallen (drie testers, vier teams, vier weken, 10 minuten, driekwart) zijn een voorstel, geen gemeten waarden; ze zijn los van elkaar aan te passen.
+1. Wat kostte de meeste moeite?
+2. Wat ging makkelijker dan verwacht?
+3. Welk woord of welke knop begreep je niet meteen?
+4. Hoe houd je opstelling, speeltijd en aanwezigheid nu bij?
+5. Zou je na elke wedstrijd de tijd nemen om dit in te vullen? Waarom wel of niet?
+6. Wat zou je missen als je dit morgen met je eigen team ging gebruiken?
+7. Zou je de app willen gebruiken? Geef een cijfer van 1 tot 10.
 
-**Volgt als apart besluit:** of het ontwerpen van fase 3 na deel 1 mag beginnen, of pas na heel Gate 2.
+Vraag 5 en 7 zijn belangrijk: ze zijn bij Gate 2 de enige aanwijzing of coaches de app zouden blijven gebruiken.
+
+## Bevindingen
+
+Eén regel per bevinding, zonder de naam van de tester. **Blokkerend:** de tester komt niet verder zonder hulp 2. **Hinderlijk:** het lukt, maar met zoeken of fouten. **Wens:** het werkt, maar kan prettiger.
+
+| Nr. | Tester | Tablet | Opdracht | Wat gebeurde er? | Wat zei de tester? | Ernst |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | | | | | | |
+| 2 | | | | | | |
+| 3 | | | | | | |
+| 4 | | | | | | |
+| 5 | | | | | | |
+
+## Wanneer is Gate 2 gehaald?
+
+1. Alle drie de testers ronden alle zeven opdrachten af zonder hulp 2.
+2. Opdracht 6 lukt binnen 10 minuten.
+3. De app is op een iPad en op een Android-tablet te installeren en werkt daar goed.
+4. Er staan geen blokkerende bevindingen meer open. Na een oplossing doet iemand alleen die opdracht opnieuw, het liefst een ander.
+
+De 10 minuten zijn een keuze vooraf, geen gemeten waarde. Martijn beslist na de proef.
+
+## Na de test
+
+- [ ] Bevindingen en tijden doorgeven, zodat ze in de backlog komen.
+- [ ] De accounts van de testers intrekken en de app van hun tablet verwijderen.
+- [ ] Jouw eigen coachrollen bij Lindewaard intrekken als je ze niet meer nodig hebt.

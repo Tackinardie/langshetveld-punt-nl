@@ -366,11 +366,13 @@ Elke fase wordt eerst getest bij een of meer pilotclubs; pas na een geslaagde ga
 **Volgorde binnen fase 2 en 3** (vastgesteld op 22 december 2026, uitgewerkt in de [roadmap](../roadmap.html)).
 
 - **Fase 2, spoor A (de app):** schermen ontwerpen, fundament van de app, programma en selectie, opstelling, trainingen en aanwezigheid, wedstrijd achteraf invullen, speeltijd en spelersprofiel, teamdashboard.
-- **Fase 2, spoor B (klaar voor echte gegevens), tegelijk met spoor A:** juridische teksten en jurist, privacy en beveiliging, productie live. Beide sporen zijn klaar vóór Gate 2.
+- **Fase 2, spoor B (klaar voor echte gegevens), tegelijk met spoor A:** juridische teksten en jurist, privacy en beveiliging, productie live. Spoor B is geen voorwaarde voor Gate 2 (besluit van 24 december 2026), wel voor de eerste echte spelersgegevens.
 - **Fase 3:** schermen ontwerpen, wedstrijd openen, offline werken, klok en doelpunten, wissels, kaarten en blessures, proef langs het veld.
 - De Should- en Could-eisen van een fase zijn geen voorwaarde voor de gate en volgen op basis van de pilot.
 
-Nog open: de invulling van Gate 2 en Gate 3.
+**Gate 2** (vastgesteld op 24 december 2026, CA3 in [11-coach-app.md](11-coach-app.md)): een proef met een fictief team op de testomgeving, met drie coaches op een eigen tablet. Zie het [draaiboek](../pilot/gate-2.md).
+
+Nog open: de invulling van Gate 3, met daarin wanneer coaches voor het eerst met hun eigen team werken.
 
 **Prioriteringsregels.**
 
@@ -418,3 +420,4 @@ Nog open: de invulling van Gate 2 en Gate 3.
 | 23 dec 2026 | Een MCP-koppeling die binnen de club leest en bewerkt, uitgegeven door de clubbeheerder, hoort bij fase 1 en wordt gebouwd na Gate 1. Toegang gaat met één sleutel per club (M1). De uitwerking en de besluiten staan in [10-ai-koppeling.md](10-ai-koppeling.md). |
 | 23 dec 2026 | De koppeling heet MCP-koppeling in plaats van AI-koppeling (M10). De jurist is akkoord met één sleutel per club (M1). |
 | 23 dec 2026 | Gate 1 is gehaald. Een testgebruiker heeft op de testomgeving een fictieve club ingericht (v.v. Lindewaard, in plaats van De Waterkant; zie `docs/pilot/`). Er kwamen geen punten uit die nu opgelost moeten worden. De tijden en de hulp per opdracht zijn niet doorgegeven. |
+| 24 dec 2026 | Gate 2 is een proef met een fictief team op de testomgeving: drie coaches, elk op een eigen tablet, zonder uitleg vooraf (CA3). Een pilot met het eigen team hoort niet bij de gate, tegen het advies in. Gevolg: spoor B (juridisch, privacy, productie) houdt Gate 2 niet op, en of coaches de app week na week blijven gebruiken is dan nog niet getest. Echte spelersgegevens komen pas na spoor B. |

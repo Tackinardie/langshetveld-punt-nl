@@ -2,7 +2,7 @@
 
 Zeven epics, één per bouwstap uit de [roadmap](../roadmap.html), in bouwvolgorde. Specificatie, ontwerpkeuzes en ontbrekende API-onderdelen: [11-coach-app.md](../requirements/11-coach-app.md). Ontwerpen: [overzicht C01–C16](../ontwerp/README.md). Alleen de Must-eisen; Should en Could volgen op basis van de pilot. Spoor B (privacy, juridisch, productie) staat in [fase-2.md](fase-2.md).
 
-Alle epics E12 tot en met E18 zijn gebouwd (✓, 24 december 2026). De tekens zijn die van de [backlog van fase 1](README.md).
+Alle epics E12 tot en met E18 zijn gebouwd (✓, 24 december 2026). Volgende: de proef met drie coaches voor [Gate 2](../pilot/gate-2.md). De tekens zijn die van de [backlog van fase 1](README.md).
 
 | Epic | Bouwstap | Schermen | Stories | Hangt af van |
 | --- | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Alle epics E12 tot en met E18 zijn gebouwd (✓, 24 december 2026). De tekens zi
 
 ## E12 Fundament van de app
 
-Code `apps/web/src/coach/` en `apps/web/src/sessie/`, API `apps/api/src/api/club/teamspelers.ts`; tests `apps/web/src/coach/coach.test.ts` en `apps/api/src/api/wedstrijden.test.ts`. De knoppen op het startscherm wijzen naar schermen uit E13–E18; tot die er zijn, staat daar "Dit onderdeel wordt nog gebouwd". Nog te doen: installeren proberen op een echte iPad en Android-tablet.
+Code `apps/web/src/coach/` en `apps/web/src/sessie/`, API `apps/api/src/api/club/teamspelers.ts`; tests `apps/web/src/coach/coach.test.ts` en `apps/api/src/api/wedstrijden.test.ts`. De knoppen op het startscherm wijzen naar schermen uit E13–E18; alle onderdelen zijn inmiddels gebouwd. Nog te doen: installeren proberen op een echte iPad en Android-tablet, in de proef voor Gate 2.
 
 ### US-12.01 Werken in de coach-app ✓
 Als coach wil ik na het inloggen direct in de coach-app van mijn team komen.
