@@ -76,7 +76,7 @@ Dit is het meeste werk voor een coach en het onderdeel dat elke week terugkomt. 
 
 ### Antwoorden
 
-Gecontroleerd op 24 december 2026: de drie gespeelde wedstrijden zijn lokaal helemaal in de app ingevuld en gaven deze antwoorden. Klopt een antwoord niet, kijk dan eerst of het verloop volledig is ingevuld.
+Gecontroleerd op 24 december 2026: het verloop van de drie wedstrijden is lokaal in de app ingevuld en gaf deze antwoorden. De selectie en de opstelling zijn daarbij via de API klaargezet, niet met de hand. Klopt een antwoord niet, kijk dan eerst of het verloop volledig is ingevuld.
 
 | Team | Uitslag | Minste minuten (van wie meedeed) | Doelpunten na rust | Plek en assists |
 | --- | --- | --- | --- | --- |
