@@ -65,7 +65,7 @@ Met twee delen klopt het allebei. Fouten in de bediening vinden we nu al, terwij
 | Productie live | deel D | [uitrol.md](../uitrol.md) |
 | Deel 1 geslaagd | | dit voorstel |
 
-Deze punten staan op 24 december 2026 nog allemaal open. De MCP-koppeling blijft uit in productie; de pilot heeft haar niet nodig.
+Volgens de backlog staan deze punten op 24 december 2026 nog allemaal open. De MCP-koppeling blijft uit in productie; de pilot heeft haar niet nodig.
 
 **Geslaagd als:**
 
