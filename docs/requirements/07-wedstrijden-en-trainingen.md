@@ -43,7 +43,7 @@ Onder `/v1/clubs/{clubId}`:
 - `wedstrijden/{id}/verslag`: stand, tijdlijn, opstelling, speeltijd per speler (TAB-ANA-02).
 - `teams/{teamId}/trainingskalender`, `trainingen/{id}`, `trainingen/{id}/onderdelen`, `oefeningen` en `gebeurtenissoorten`.
 - `trainingen/{id}/aanwezigheid` en `wedstrijden/{id}/aanwezigheid`.
-- `teams/{teamId}/speeltijd?seizoen=…` en `spelers/{id}/statistieken?seizoen=…` (TAB-ONT-01, TAB-WVB-05).
+- `teams/{teamId}/speeltijd` en `teams/{teamId}/spelers/{spelerId}/seizoen` (TAB-ONT-01, TAB-WVB-05), beide over het seizoen van het team.
 
 Alles volgens B2 t/m B7 (fouten, versies, `Idempotency-Key`, logboek, OpenAPI). Gebeurtenissen komen niet één voor één in het logboek; aanmaken, wijzigen en verwijderen van wedstrijden en trainingen wel, en correcties na afloop ook.
 
@@ -75,7 +75,8 @@ Vastgesteld op 15 december 2026.
 - Selectie: in één keer opslaan met versie; ten hoogste zoveel basisspelers als de spelvorm, elk vak één keer, alleen actieve spelers (ook van buiten het team). De kandidaten zijn de spelers van het team met hun beschikbaarheid op de dag van de wedstrijd (D4).
 - Speeltijd over het seizoen (`GET /teams/{teamId}/speeltijd`): over de gespeelde wedstrijden van het team, met ook de spelers die nog niet speelden, de minste speeltijd bovenaan.
 - W4 in de database: de verwijzingen van een gebeurtenis naar spelers zijn `ON DELETE SET NULL` op alleen die kolom; het doelpunt blijft, zonder naam. Het opruimen van kaarten, notities en aanwezigheid bij volledig verwijderen staat bij deel 2.
-- Statistieken per speler over meerdere teams (TAB-ONT-01 op spelerniveau) volgen met het scherm in fase 2; de speeltijd per team dekt TAB-WVB-05.
+- Het seizoen van één speler (`GET /teams/{teamId}/spelers/{spelerId}/seizoen`, fase 2 stap A7, TAB-ONT-01): een regel per gespeelde wedstrijd en per training, ook uit andere teams van dat seizoen. Alleen teams waarvan de gebruiker `seizoen.speeltijd` heeft (`teamMetToegang`, dezelfde regel als `teamToegang`); hoort de speler niet bij het gevraagde team, dan 404. De route hangt onder een team in plaats van onder `spelers/{id}`, zoals eerst bedacht: zo gelden de teamrechten van W2 en ligt het seizoen vast. De reden van een afmelding gaat niet mee.
+- De speeltijd per team geeft sinds stap A7 ook per speler het type en rugnummer, het aantal wedstrijden met opstelling (`metOpstelling`) en de gespeelde tijd daarvan (`speelduur`).
 
 **Deel 2: trainingen, oefeningen en aanwezigheid**
 

@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import {
+  AANWEZIGHEID,
   FORMATIE_MAX,
   GEBEURTENIS_SOORT,
   GEBEURTENIS_TOELICHTING_MAX,
@@ -239,12 +240,19 @@ export const seizoenSpeeltijd = z.object({
   seizoen: seizoenKort,
   /** Gespeelde wedstrijden van het team in het seizoen. */
   wedstrijden: z.number().int(),
+  /** Daarvan met een opstelling; alleen daarvan is de speeltijd bekend. */
+  metOpstelling: z.number().int(),
+  /** Wat iemand gespeeld heeft die in al die wedstrijden met opstelling steeds op het veld stond. */
+  speelduur: z.number().int(),
   /** Gehouden trainingen: tot en met vandaag en niet afgelast (TAB-ANA-01). */
   trainingen: z.number().int(),
   spelers: z.array(
     z.object({
       spelerId: uuid(),
       naam: z.string(),
+      /** De plek in het team nu; leeg voor wie van buiten het team meedeed of niet meer in het team zit. */
+      type: z.enum(LIDMAATSCHAP_TYPE).nullable(),
+      rugnummer: z.number().int().nullable(),
       inSelectie: z.number().int(),
       basisplaatsen: z.number().int(),
       seconden: z.number().int(),
@@ -261,6 +269,45 @@ export const seizoenSpeeltijd = z.object({
 });
 
 export type SeizoenSpeeltijd = z.infer<typeof seizoenSpeeltijd>;
+
+/**
+ * TAB-ONT-01, C14: het seizoen van één speler, met een regel per wedstrijd en per training. Alleen uit teams
+ * waarvan de gebruiker de speeltijd mag zien (W2). De app telt de regels op.
+ */
+export const spelerseizoen = z.object({
+  spelerId: uuid(),
+  naam: z.string(),
+  ...spelerskaart,
+  onbeschikbaar: z.enum(ONBESCHIKBAARHEID).nullable(),
+  seizoen: seizoenKort,
+  /** Het gevraagde team staat vooraan. Zonder type zit de speler nu niet (meer) in dat team. */
+  teams: z.array(z.object({ id: uuid(), naam: z.string(), type: z.enum(LIDMAATSCHAP_TYPE).nullable(), rugnummer: z.number().int().nullable() })),
+  /** Gespeelde wedstrijden waarvoor de speler in de selectie zat, van vroeg naar laat. */
+  wedstrijden: z.array(
+    z.object({
+      wedstrijdId: uuid(),
+      teamId: uuid(),
+      aanvang: z.string(),
+      tegenstander: z.string(),
+      /** Zonder opstelling zijn de speeltijd en de plek niet bekend. */
+      opstelling: z.boolean(),
+      basis: z.boolean(),
+      vak: z.number().int().nullable(),
+      formatie: z.string().nullable(),
+      spelvorm: z.number().int(),
+      seconden: z.number().int(),
+      /** De gespeelde tijd van de hele wedstrijd, in seconden. */
+      speelduur: z.number().int(),
+      doelpunten: z.number().int(),
+      assists: z.number().int(),
+      geleKaarten: z.number().int(),
+      rodeKaarten: z.number().int(),
+    }),
+  ),
+  /** Gehouden trainingen waarbij voor deze speler iets is ingevuld, van vroeg naar laat; nooit een reden (W3). */
+  trainingen: z.array(z.object({ trainingId: uuid(), teamId: uuid(), datum: z.string(), status: z.enum(AANWEZIGHEID) })),
+});
+export type Spelerseizoen = z.infer<typeof spelerseizoen>;
 
 /** Fase 2, C01 en C13: de spelers van een team voor de coach-app, met hun beschikbaarheid vandaag. */
 export const teamspelersAntwoord = z.object({

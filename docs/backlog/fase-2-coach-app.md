@@ -2,7 +2,7 @@
 
 Zeven epics, één per bouwstap uit de [roadmap](../roadmap.html), in bouwvolgorde. Specificatie, ontwerpkeuzes en ontbrekende API-onderdelen: [11-coach-app.md](../requirements/11-coach-app.md). Ontwerpen: [overzicht C01–C16](../ontwerp/README.md). Alleen de Must-eisen; Should en Could volgen op basis van de pilot. Spoor B (privacy, juridisch, productie) staat in [fase-2.md](fase-2.md).
 
-E12 tot en met E16 zijn gebouwd (✓, 24 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
+E12 tot en met E17 zijn gebouwd (✓, 24 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
 
 | Epic | Bouwstap | Schermen | Stories | Hangt af van |
 | --- | --- | --- | --- | --- |
@@ -128,17 +128,19 @@ Als staflid wil ik de wedstrijd terugzien.
 
 ## E17 Speeltijd en spelers
 
-### US-17.01 Team (C13)
+Gebouwd in stap A7. Code `apps/web/src/coach/team/` en `apps/web/src/coach/statistieken/`, API `apps/api/src/api/club/spelerseizoen.ts`; tests ernaast en in `apps/api/src/api/wedstrijden.test.ts`.
+
+### US-17.01 Team (C13) ✓
 Als coach wil ik mijn spelers als kaarten zien.
 - Vaste spelers en invallers op rugnummer, met beschikbaarheid; geen cijfer of ranglijst bij jeugd (LF-10).
 
-### US-17.02 Spelersprofiel (C14)
+### US-17.02 Spelersprofiel (C14) ✓
 Als coach wil ik het seizoen van één speler zien.
 - Speeltijd, basisplaatsen, doelpunten, assists, kaarten, opkomst en posities, met een regel per wedstrijd.
 - Een coach ziet alleen cijfers uit teams waarvoor hij een rol heeft; clubbeheerder en technisch coördinator zien alle teams binnen hun bereik.
 - API: nieuwe route per speler per seizoen.
 
-### US-17.03 Speeltijd van het team (C15)
+### US-17.03 Speeltijd van het team (C15) ✓
 Als coach wil ik zien of de speeltijd eerlijk is verdeeld.
 - Minuten, basisplaatsen en opkomst per speler op rugnummer, met het gemiddelde als streep.
 

@@ -16,6 +16,7 @@ import {
   geplandEinde,
   lijst,
   seizoenSpeeltijd,
+  speelduur,
   speeltijd,
   spelerstatistiek,
   stand,
@@ -86,7 +87,7 @@ type Wedstrijdrij = Teamnaamrij & {
   versie: string;
 };
 
-async function leesWedstrijden(db: Database, filter: ReturnType<typeof sql>, voorWijzigen = false): Promise<Wedstrijdrij[]> {
+export async function leesWedstrijden(db: Database, filter: ReturnType<typeof sql>, voorWijzigen = false): Promise<Wedstrijdrij[]> {
   const r = await db.execute<Wedstrijdrij>(sql`
     select w.id, w.team_id, t.status as team_status, t.seizoen_id, se.status as seizoen_status, ${teamnaamKolommen},
       w.aanvang, w.tegenstander, w.thuis_uit, w.soort, w.veld_id,
@@ -108,7 +109,7 @@ async function leesWedstrijden(db: Database, filter: ReturnType<typeof sql>, voo
 }
 
 /** De gebeurtenissen van wedstrijden als regels voor de rekenregels. */
-async function leesGebeurtenissen(db: Database, wedstrijdIds: string[], sinds = 0) {
+export async function leesGebeurtenissen(db: Database, wedstrijdIds: string[], sinds = 0) {
   if (!wedstrijdIds.length) return [];
   const r = await db.execute<{
     id: string;
@@ -809,6 +810,8 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
           vastgelegdTrainingen: number;
         };
         const totaal = new Map<string, Totaal>();
+        let metOpstelling = 0;
+        let duur = 0;
         const van = (id: string) => {
           let x = totaal.get(id);
           if (!x) {
@@ -824,8 +827,11 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
             if (x.basis) van(x.speler_id).basisplaatsen++;
           }
           const geldig = geldigeGebeurtenissen(alle.filter((g) => g.wedstrijdId === w.id)).geldig;
-          for (const [id, sec] of speeltijd(s.filter((x) => x.basis).map((x) => x.speler_id), geldig, w.periodes).seconden) {
-            van(id).seconden += sec;
+          const basis = s.filter((x) => x.basis).map((x) => x.speler_id);
+          for (const [id, sec] of speeltijd(basis, geldig, w.periodes).seconden) van(id).seconden += sec;
+          if (basis.length) {
+            metOpstelling++;
+            duur += speelduur(geldig, w.periodes);
           }
           for (const [id, st] of spelerstatistiek(geldig)) {
             const x = van(id);
@@ -836,10 +842,11 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
           }
         }
         // Ook de spelers van het team die nog niet hebben gespeeld (eerlijke verdeling, TAB-WVB-05).
-        const leden = await db.execute<{ speler_id: string }>(sql`
-          select tl.speler_id from teamlidmaatschap tl join speler sp on sp.club_id = tl.club_id and sp.id = tl.speler_id
+        const leden = await db.execute<{ speler_id: string; type: "vast" | "invaller"; rugnummer: number | null }>(sql`
+          select tl.speler_id, tl.type, tl.rugnummer from teamlidmaatschap tl join speler sp on sp.club_id = tl.club_id and sp.id = tl.speler_id
           where tl.team_id = ${req.params.teamId}::uuid and tl.beeindigd_op is null and sp.status = 'actief'`);
         for (const l of leden.rows) van(l.speler_id);
+        const lid = new Map(leden.rows.map((l) => [l.speler_id, l]));
         // Aanwezigheid bij gehouden trainingen (tot en met vandaag, niet afgelast).
         const gehouden = sql`tr.team_id = ${req.params.teamId}::uuid and tr.status = 'gepland' and tr.datum <= current_date`;
         const trainingen = await db.execute<{ n: number }>(sql`select count(*)::int as n from training tr where ${gehouden}`);
@@ -863,9 +870,11 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
         return {
           seizoen: seizoenKort(seizoen),
           wedstrijden: wedstrijden.length,
+          metOpstelling,
+          speelduur: duur,
           trainingen: trainingen.rows[0]!.n,
           spelers: spelerIds
-            .map((id) => ({ spelerId: id, naam: namen.get(id) ?? "Verwijderde speler", ...totaal.get(id)! }))
+            .map((id) => ({ spelerId: id, naam: namen.get(id) ?? "Verwijderde speler", type: lid.get(id)?.type ?? null, rugnummer: lid.get(id)?.rugnummer ?? null, ...totaal.get(id)! }))
             .sort((a, b) => a.seconden - b.seconden || a.naam.localeCompare(b.naam, "nl")),
         };
       }),
