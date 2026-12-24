@@ -29,9 +29,15 @@ resource "scaleway_rdb_instance" "main" {
   password       = random_password.db.result
   disable_backup = false
 
+  # T13: Block Storage. De dagelijkse back-ups zijn dan snapshots, en die zijn versleuteld; logische back-ups
+  # (bij een lokale schijf) niet. De opslag kan wel groeien, maar niet krimpen.
+  volume_type       = "sbs_5k"
+  volume_size_in_gb = var.db_opslag_gb
+
   backup_schedule_frequency = 24
   backup_schedule_retention = var.db_backup_dagen
-  # V2: zonder deze instelling mag Scaleway logische back-ups in een andere regio bewaren.
+  # V2: geldt voor logische back-ups, bijvoorbeeld een die je met de hand maakt. Zonder deze instelling mag
+  # Scaleway die in een andere regio bewaren.
   backup_same_region = true
 
   # V1, NFR-SEC-02: gegevens op schijf versleuteld, met een sleutel die Scaleway beheert. Op een bestaande
