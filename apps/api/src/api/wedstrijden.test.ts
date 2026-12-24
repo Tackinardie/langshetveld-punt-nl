@@ -390,11 +390,22 @@ describe.skipIf(!TEST_DATABASE_URL)("Wedstrijden (stap 4)", () => {
       await db().execute(sql`update abonnement set versie = 'aftrap', status = 'actief' where club_id = ${waterkant.clubId}::uuid`);
       try {
         const w = await nieuweWedstrijd();
+        await db().execute(sql`update wedstrijd set aanvang = now() where id = ${w.id}::uuid`);
         expect((await sync(b.coach!, w.id, "A", [g("periode_begonnen", 1, 0)])).statusCode).toBe(200);
         const tweede = await sync(b.assistent!, w.id, "B", [g("doelpunt_voor", 1, 60)]);
         expect([tweede.statusCode, tweede.json().fout]).toEqual([409, "ander_toestel"]);
         // Meekijken kan wel.
         expect((await sync(b.assistent!, w.id, "B", [])).json().gebeurtenissen).toHaveLength(1);
+        // Na het geplande einde mag elk toestel het verloop invullen, en na afloop corrigeren.
+        await db().execute(sql`update wedstrijd set aanvang = now() - interval '2 hours' where id = ${w.id}::uuid`);
+        expect((await sync(b.assistent!, w.id, "B", [g("doelpunt_voor", 1, 60)])).json()).toMatchObject({ status: "bezig", stand: { voor: 1, tegen: 0 } });
+        const eind = await sync(b.coach!, w.id, "A", [g("periode_beeindigd", 1, 1800), g("periode_begonnen", 2, 0), g("periode_beeindigd", 2, 1800)]);
+        expect(eind.json().status).toBe("gespeeld");
+        await db().execute(sql`update wedstrijd set aanvang = now() where id = ${w.id}::uuid`);
+        expect((await sync(b.assistent!, w.id, "B", [g("doelpunt_tegen", 2, 120)])).json().stand).toEqual({ voor: 1, tegen: 1 });
+        // De correctie na afloop staat in het logboek, het invullen zelf niet (TAB-ANA-03).
+        const logregels = await db().execute(sql`select 1 from logboek where object_id = ${w.id}::uuid and objecttype = 'gebeurtenis'`);
+        expect(logregels.rows).toHaveLength(1);
         // Eigen soorten zitten niet in Aftrap.
         const soort = await b.cb!.post(`${basis}/gebeurtenissoorten`, { naam: "Balverovering" });
         expect(soort.json().fout).toBe("functie_niet_in_versie");

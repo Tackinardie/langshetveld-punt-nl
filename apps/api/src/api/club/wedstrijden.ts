@@ -13,6 +13,7 @@ import {
   gebeurtenissoortWijzigen,
   GEBEURTENIS_MET_SPELER,
   geldigeGebeurtenissen,
+  geplandEinde,
   lijst,
   seizoenSpeeltijd,
   speeltijd,
@@ -586,7 +587,7 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
         tags,
         summary: "Synchroniseren: nieuwe gebeurtenissen afleveren en ophalen wat er sinds is bijgekomen",
         description:
-          "Een bekende sleutel wordt overgeslagen, zodat opnieuw versturen nooit een dubbeling geeft. Zonder de functie live.samen-registreren registreert alleen het eerste toestel (W5).",
+          "Een bekende sleutel wordt overgeslagen, zodat opnieuw versturen nooit een dubbeling geeft. Zonder de functie live.samen-registreren registreert tijdens de wedstrijd alleen het eerste toestel (W5).",
         params: wedstrijdParams,
         body: gebeurtenissenSync,
         response: { 200: gebeurtenissenAntwoord },
@@ -601,7 +602,11 @@ export async function wedstrijdroutes(app: FastifyInstance, omg: AuthOmgeving) {
           vereisWijzigbaar(w);
           if (w.status === "afgelast") throw veldFout("status", "ongeldig", "Deze wedstrijd is afgelast");
           const functies = req.teamverzoek!.functies;
-          if (!functies.has("live.samen-registreren")) {
+          // W5 gaat over live registreren. Na afloop kan elk toestel het verloop invullen en corrigeren.
+          const live =
+            w.status !== "gespeeld" &&
+            Date.now() < geplandEinde({ aanvang: iso(w.aanvang), periodes: w.periodes, minutenPerPeriode: w.minuten_per_periode });
+          if (live && !functies.has("live.samen-registreren")) {
             const ander = await db.execute(sql`
               select 1 from gebeurtenis where wedstrijd_id = ${w.id}::uuid and toestel <> ${toestel} limit 1`);
             if (ander.rows.length) throw new ApiFout(409, "ander_toestel");

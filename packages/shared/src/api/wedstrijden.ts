@@ -188,6 +188,7 @@ export const gebeurtenissenAntwoord = z.object({
   status: z.enum(WEDSTRIJD_STATUS),
   stand: standKort,
 });
+export type GebeurtenissenAntwoord = z.infer<typeof gebeurtenissenAntwoord>;
 
 const spelerKort = z.object({ id: uuid(), naam: z.string() }).nullable();
 
@@ -230,6 +231,8 @@ export const wedstrijdverslag = z.object({
     }),
   ),
 });
+
+export type Wedstrijdverslag = z.infer<typeof wedstrijdverslag>;
 
 /** TAB-WVB-05, TAB-ONT-01: speeltijd en statistieken over het seizoen, per speler van het team. */
 export const seizoenSpeeltijd = z.object({

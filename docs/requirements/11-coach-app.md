@@ -2,7 +2,7 @@
 
 Ontwerp voor de schermen van de coach-app op tablet, op basis van [01-algemeen.md](01-algemeen.md) (hoofdstuk 6 en 8.1), de herkenbaarheid uit fase 1 (2.7) en de API van [07-wedstrijden-en-trainingen.md](07-wedstrijden-en-trainingen.md). De telefoon (live registreren, offline) volgt in fase 3.
 
-Status: 23 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06), stap A4 (opstelling, C07) en stap A5 (trainingen en aanwezigheid, C08–C10) zijn gebouwd.
+Status: 24 december 2026. Alle zestien schermen zijn ontworpen en goedgekeurd (CA1, CA4); stap A1 is klaar met de [backlog](../backlog/fase-2-coach-app.md). Stap A2 (fundament, C01–C03), stap A3 (programma en selectie, C04–C06), stap A4 (opstelling, C07), stap A5 (trainingen en aanwezigheid, C08–C10) en stap A6 (wedstrijd achteraf invullen, C11 en C12) zijn gebouwd.
 
 ## Uitgangspunten
 
@@ -116,6 +116,18 @@ Stap A5 (23 december 2026):
 - **Tegelijk invullen.** Alleen gewijzigde spelers worden opgeslagen, zodat twee trainers elkaars spelers niet overschrijven. Vullen zij dezelfde speler in, dan geldt de laatste.
 - **Nog in te vullen** is een gehouden training zolang niemand op aanwezig staat; alleen vooraf ingevulde afmeldingen tellen niet als ingevuld.
 - **Opkomst** wordt per speler berekend over de gehouden trainingen waarbij voor die speler iets is ingevuld. Geblesseerd telt als niet aanwezig.
+
+Stap A6 (24 december 2026):
+
+- **Klaar rondt af.** Bij de eerste gebeurtenis legt de app het begin van alle helften vast, en pas bij Klaar het einde. Zo blijft een half ingevulde wedstrijd op Start staan en telt de uitslag pas mee als de coach klaar is. Staat er nog niets, dan vraagt de app of het 0 – 0 is gebleven.
+- **Zonder opstelling** vraagt de app eerst om de opstelling (C07). "Verder zonder opstelling" kan ook, voor wie alleen de uitslag wil vastleggen of de opstelling niet mag maken. Wissels en speeltijd zijn er dan niet.
+- **Wissel in de rust** is een eigen keuze tussen de helften, zonder minuut. Bij vier kwarten staat er tussen elk kwart een.
+- **Wissel die niet meer klopt.** Verwijdert de coach een wissel, dan kan een latere onmogelijk worden. De app wijst die aan, en Klaar kan pas als alle wissels kloppen; anders kloppen de minuten niet.
+- **Minuut.** Minuut 15 is 15:00 op de wedstrijdklok, zodat een speler die dan wisselt 15 minuten heeft gespeeld. Extra tijd uit live registratie toont als 30+2'.
+- **Eigen doelpunt** kan bij een doelpunt van de tegenstander, en mag leeg blijven. Dat stond niet in het ontwerp.
+- **Wijzigen** gebeurt in hetzelfde formulier als toevoegen, met Annuleren en Verwijderen erbij. Een bevestiging staat onder de knop, zodat de stand vrij blijft.
+- **Twee keer in dezelfde minuut.** De app voegt wat de coach achteraf toevoegt nooit samen met iets van een ander toestel (W5); de coach ziet het verloop immers voor zich.
+- **Verslag** opent vanuit het programma en vanaf Start. Het is er ook voor wie niet mag wijzigen, dan zonder knoppen.
 
 ## Wat de API nog mist
 

@@ -2,7 +2,7 @@
 
 Zeven epics, één per bouwstap uit de [roadmap](../roadmap.html), in bouwvolgorde. Specificatie, ontwerpkeuzes en ontbrekende API-onderdelen: [11-coach-app.md](../requirements/11-coach-app.md). Ontwerpen: [overzicht C01–C16](../ontwerp/README.md). Alleen de Must-eisen; Should en Could volgen op basis van de pilot. Spoor B (privacy, juridisch, productie) staat in [fase-2.md](fase-2.md).
 
-E12 tot en met E15 zijn gebouwd (✓, 23 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
+E12 tot en met E16 zijn gebouwd (✓, 24 december 2026); de andere stories staan op ○ (open). De tekens zijn die van de [backlog van fase 1](README.md).
 
 | Epic | Bouwstap | Schermen | Stories | Hangt af van |
 | --- | --- | --- | --- | --- |
@@ -112,7 +112,9 @@ Als trainer wil ik de aanwezigheid binnen een minuut invullen.
 
 ## E16 Wedstrijd achteraf invullen
 
-### US-16.01 Verloop invullen en corrigeren (C11)
+Gebouwd in stap A6. Code `apps/web/src/coach/verloop/`, API `apps/api/src/api/club/wedstrijden.ts`, gedeeld `packages/shared/src/wedstrijdregels.ts`; tests ernaast en in `apps/api/src/api/wedstrijden.test.ts`.
+
+### US-16.01 Verloop invullen en corrigeren (C11) ✓
 Als coach wil ik na afloop doelpunten, wissels, kaarten en blessures invoeren.
 - Elke gebeurtenis wordt direct bewaard; de stand rekent meteen mee.
 - Wijzigen en verwijderen gaan via intrekken; het logboek toont correcties na afloop.
@@ -120,7 +122,7 @@ Als coach wil ik na afloop doelpunten, wissels, kaarten en blessures invoeren.
 - Een doelpunt kan zonder scorer; een blessure heeft geen toelichting (W3).
 - Zonder opstelling vraagt de app eerst om de basisspelers.
 
-### US-16.02 Verslag (C12)
+### US-16.02 Verslag (C12) ✓
 Als staflid wil ik de wedstrijd terugzien.
 - Uitslag, tijdlijn, opstelling en minuten per speler; de minuten tellen op tot de gespeelde tijd.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatiekeuzes, formatieVan, kiesFormatie, korteNamen, plaats, tik } from "./plaatsen";
+import { formatiekeuzes, formatieVan, kiesFormatie, korteNamen, lijstnamen, plaats, tik } from "./plaatsen";
 import type { Concept } from "./regels";
 
 const c = (vakken: Record<string, number | null>, formatie: string | null = "1-3-2-2"): Concept => ({
@@ -54,5 +54,8 @@ describe("opstelling (C07)", () => {
   it("korte namen, met een letter erbij als de voornaam dubbel is", () => {
     const n = korteNamen([{ spelerId: "1", naam: "Teun van den Heuvel" }, { spelerId: "2", naam: "Teun Meijer" }, { spelerId: "3", naam: "Noor Jansen" }]);
     expect([...n.values()]).toEqual(["Teun H.", "Teun M.", "Noor"]);
+    // In een lijst staat de hele naam als ook de letter niet genoeg is.
+    const l = lijstnamen([{ spelerId: "1", naam: "Teun van den Heuvel" }, { spelerId: "2", naam: "Teun Hendriks" }, { spelerId: "3", naam: "Noor Jansen" }]);
+    expect([...l.values()]).toEqual(["Teun van den Heuvel", "Teun Hendriks", "Noor"]);
   });
 });

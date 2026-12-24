@@ -39,18 +39,24 @@ export function useSpeeltijd() {
   });
 }
 
-/** Na een wijziging: het programma, het startscherm, de wedstrijd en de selectie (beschikbaarheid hangt af van de datum). */
+/** Na een wijziging: het programma, het startscherm, de speeltijd, de wedstrijd met haar verslag en de selectie (beschikbaarheid hangt af van de datum). */
 export function useVerversWedstrijd() {
   const client = useQueryClient();
   const { team } = useCoach();
   return (id?: string) =>
     Promise.all([
       client.invalidateQueries({ queryKey: ["wedstrijden", team.id] }),
-      ...(id ? [client.invalidateQueries({ queryKey: ["wedstrijd", id] }), client.invalidateQueries({ queryKey: ["selectie", id] })] : []),
+      client.invalidateQueries({ queryKey: ["speeltijd", team.id] }),
+      ...(id ? ["wedstrijd", "selectie", "verslag"].map((soort) => client.invalidateQueries({ queryKey: [soort, id] })) : []),
     ]);
 }
 
 export function useMagWedstrijd() {
   const { mag } = useCoach();
-  return { selectie: isJa(mag("wedstrijd.selectie")), registreren: isJa(mag("wedstrijd.registreren")), beheren: isJa(mag("wedstrijd.beheren")) };
+  return {
+    selectie: isJa(mag("wedstrijd.selectie")),
+    registreren: isJa(mag("wedstrijd.registreren")),
+    beheren: isJa(mag("wedstrijd.beheren")),
+    verslag: isJa(mag("wedstrijd.verslag")),
+  };
 }

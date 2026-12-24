@@ -133,7 +133,7 @@ export function Start() {
         </div>
       </Link>
 
-      <Link to={r.laatste ? `/coach/wedstrijden/${r.laatste.id}` : "/coach/wedstrijden"} className="lhv-c-tegel lhv-c-tegel--laatste">
+      <Link to={r.laatste ? `/coach/wedstrijden/${r.laatste.id}${isJa(mag("wedstrijd.verslag")) ? "/verslag" : ""}` : "/coach/wedstrijden"} className="lhv-c-tegel lhv-c-tegel--laatste">
         <Tegelkop titel="Laatste uitslag" icoon={<IconBallFootball {...ICOON} size={24} />} />
         <div className="lhv-c-tegel__voet lhv-kern">
           {r.laatste ? (

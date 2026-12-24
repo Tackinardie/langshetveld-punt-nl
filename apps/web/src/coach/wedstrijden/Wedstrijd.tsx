@@ -16,6 +16,7 @@ import { Opslaanvraag } from "../Opslaanvraag";
 import { Laadmelding } from "../Shell";
 import { dagkort, datum, klok, uitslag } from "../start/regels";
 import { Volgt } from "../Volgt";
+import { kanVerloop } from "../verloop/regels";
 import { useClubpad, useMagWedstrijd, useVerversWedstrijd, useWedstrijd } from "./gegevens";
 import { conceptVan, isGewijzigd, plaatsVan, type Concept } from "./regels";
 import { Keuze } from "./WedstrijdPaneel";
@@ -119,6 +120,18 @@ function Inhoud({ wedstrijd: w, opgeslagen }: { wedstrijd: WedstrijdAntwoord; op
               <IconPencil {...ICOON} />
             </Link>
           )}
+          {kanVerloop(w, Date.now()) &&
+            (w.status === "gespeeld"
+              ? mag.verslag && (
+                  <Link to={`${pad}/verslag`} className="lhv-knop lhv-knop--secundair">
+                    Verslag
+                  </Link>
+                )
+              : mag.registreren && (
+                  <Link to={`${pad}/verloop`} className="lhv-knop lhv-knop--secundair">
+                    Verloop invullen
+                  </Link>
+                ))}
           {magWijzigen && (
             <button type="button" className="lhv-knop lhv-knop--primair" disabled={!anders || bewaren.isPending} onClick={() => void opslaan()}>
               Opslaan
