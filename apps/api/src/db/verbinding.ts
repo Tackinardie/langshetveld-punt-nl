@@ -41,8 +41,19 @@ export const API_TIJDSLIMIETEN = {
   idle_in_transaction_session_timeout: 300_000,
 } satisfies Partial<pg.PoolConfig>;
 
+/**
+ * Valt een verbinding weg (herstart of onderhoud van de database, een tijdslimiet), dan meldt pg dat als
+ * gebeurtenis "error". Zonder luisteraar stopt Node dan het hele proces. De luisteraar op de verbinding zelf
+ * geldt ook terwijl een verzoek haar gebruikt; de pool ruimt haar op en maakt bij het volgende verzoek een
+ * nieuwe. In het logboek komt alleen de foutcode, geen adres of gebruiker.
+ */
 export function maakPool(databaseUrl: string, ca?: string, max?: number, extra: Partial<pg.PoolConfig> = {}): pg.Pool {
-  return new pg.Pool({ connectionString: databaseUrl, ssl: sslInstellingen(ca), max, ...extra });
+  const pool = new pg.Pool({ connectionString: databaseUrl, ssl: sslInstellingen(ca), max, ...extra });
+  pool.on("connect", (client) => {
+    client.on("error", (fout: Error & { code?: string }) => console.error(`Databaseverbinding verbroken (${fout.code ?? "zonder code"})`));
+  });
+  pool.on("error", () => undefined); // Al gemeld door de verbinding zelf.
+  return pool;
 }
 
 async function inTransactie<T>(
@@ -52,6 +63,7 @@ async function inTransactie<T>(
   werk: (db: Database) => Promise<T>,
 ): Promise<T> {
   const client = await pool.connect();
+  let kapot = false;
   try {
     await client.query("BEGIN");
     await client.query(`SET LOCAL ROLE ${rol}`);
@@ -63,10 +75,11 @@ async function inTransactie<T>(
     await client.query("COMMIT");
     return resultaat;
   } catch (fout) {
-    await client.query("ROLLBACK");
+    // Lukt terugdraaien niet, dan is de verbinding weg of onbetrouwbaar: niet hergebruiken, en de eerste fout telt.
+    await client.query("ROLLBACK").catch(() => (kapot = true));
     throw fout;
   } finally {
-    client.release();
+    client.release(kapot);
   }
 }
 
