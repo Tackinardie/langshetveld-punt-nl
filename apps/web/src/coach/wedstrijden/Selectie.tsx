@@ -1,9 +1,10 @@
 /** C06 Wedstrijd · Selectie: spelerskaarten op rugnummer; wie niet kan, staat apart en is toch te kiezen (D4). */
 import type { SeizoenSpeeltijd } from "@langshetveld/shared";
-import { IconAlertTriangle, IconCheck, IconEye } from "@tabler/icons-react";
+import { IconCheck, IconEye } from "@tabler/icons-react";
 import { ICOON } from "../../componenten/formulier";
 import { useSpeeltijd } from "./gegevens";
-import { kaartgroepen, positielabel, REDEN, wissel, type Kaart } from "./regels";
+import { kaartgroepen, wissel, type Kaart } from "./regels";
+import { Kaartinhoud } from "./Spelerskaart";
 import { useWedstrijdscherm } from "./Wedstrijd";
 
 export function Selectie() {
@@ -14,7 +15,7 @@ export function Selectie() {
   const kaarten = (lijst: Kaart[]) => (
     <div className="lhv-kaarten">
       {lijst.map((k) => (
-        <Spelerskaart
+        <Keuzekaart
           key={k.spelerId}
           kaart={k}
           gekozen={gekozen.has(k.spelerId)}
@@ -70,48 +71,14 @@ export function Selectie() {
   );
 }
 
-function Spelerskaart({ kaart: k, gekozen, cijfers, bijKiezen }: { kaart: Kaart; gekozen: boolean; cijfers?: SeizoenSpeeltijd; bijKiezen?: () => void }) {
-  const c = cijfers?.spelers.find((s) => s.spelerId === k.spelerId);
+function Keuzekaart({ kaart, gekozen, cijfers, bijKiezen }: { kaart: Kaart; gekozen: boolean; cijfers?: SeizoenSpeeltijd; bijKiezen?: () => void }) {
   return (
     <button type="button" className="lhv-skaart" aria-pressed={gekozen} disabled={!bijKiezen} onClick={bijKiezen}>
-      <span className="lhv-skaart__kop">
-        <span className="lhv-skaart__nr">{k.rugnummer ?? "–"}</span>
-        <span className="lhv-skaart__pos">{positielabel(k)}</span>
-        {k.profielfoto ? (
-          <img className="lhv-skaart__foto" src={k.profielfoto} alt="" />
-        ) : (
-          <svg className="lhv-skaart__sil" viewBox="0 0 104 120" fill="currentColor" aria-hidden="true">
-            <circle cx="52" cy="38" r="22" />
-            <path d="M8 120c2-28 20-44 44-44s42 16 44 44z" />
-          </svg>
-        )}
+      <Kaartinhoud kaart={kaart} cijfers={cijfers}>
         <span className="lhv-skaart__vink">
           <IconCheck {...ICOON} size={16} className="lhv-ico lhv-ico--16" />
         </span>
-      </span>
-      <span className="lhv-skaart__naam">{k.naam}</span>
-      {k.onbeschikbaar ? (
-        <span className="lhv-skaart__status">
-          <IconAlertTriangle {...ICOON} size={16} className="lhv-ico lhv-ico--16" />
-          {REDEN[k.onbeschikbaar]}
-        </span>
-      ) : (
-        c && (
-          <span className="lhv-skaart__cijfers">
-            <Cijfer n={Math.round(c.seconden / 60)} tekst="min" />
-            <Cijfer n={c.doelpunten} tekst="doelp." />
-            <Cijfer n={c.assists} tekst="assists" />
-            <Cijfer n={c.vastgelegdTrainingen ? `${Math.round((100 * c.aanwezigTrainingen) / c.vastgelegdTrainingen)}%` : "–"} tekst="opk." />
-          </span>
-        )
-      )}
+      </Kaartinhoud>
     </button>
   );
 }
-
-const Cijfer = ({ n, tekst }: { n: number | string; tekst: string }) => (
-  <span>
-    <b>{n}</b>
-    {tekst}
-  </span>
-);

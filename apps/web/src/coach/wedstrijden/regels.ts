@@ -181,6 +181,10 @@ export function kaartgroepen(s: Pick<WedstrijdselectieAntwoord, "spelers" | "kan
 
 export const REDEN = { geblesseerd: "Geblesseerd", geschorst: "Geschorst", afwezig: "Afwezig" } as const;
 
-const POSITIE = { keeper: "Keeper", verdediger: "Verdediger", middenvelder: "Middenvelder", aanvaller: "Aanvaller" } as const;
+export const POSITIE = { keeper: "Keeper", verdediger: "Verdediger", middenvelder: "Middenvelder", aanvaller: "Aanvaller" } as const;
 export const positielabel = (k: Pick<Kaart, "type" | "voorkeursposities">) =>
   k.type === "invaller" ? "Invaller" : k.voorkeursposities[0] ? POSITIE[k.voorkeursposities[0]] : "";
+
+/** De opkomst telt alleen trainingen waarbij voor deze speler iets is ingevuld. */
+export const opkomst = (c: { aanwezigTrainingen: number; vastgelegdTrainingen: number }) =>
+  c.vastgelegdTrainingen ? `${Math.round((100 * c.aanwezigTrainingen) / c.vastgelegdTrainingen)}%` : "–";

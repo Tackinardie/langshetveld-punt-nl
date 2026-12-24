@@ -235,6 +235,9 @@ export function speeltijd(
   return { seconden, opVeld: [...opVeld.keys()], periode: laatste, periodeBeeindigd: beeindigd };
 }
 
+/** Hoeveel seconden er gespeeld is: de speeltijd van iemand die de hele wedstrijd op het veld staat. */
+export const speelduur = (geldig: readonly Gebeurtenisregel[], periodes: number): number => speeltijd(["-"], geldig, periodes).seconden.get("-") ?? 0;
+
 export type Spelerstatistiek = {
   doelpunten: number;
   assists: number;
